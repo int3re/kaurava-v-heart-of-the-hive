@@ -2,9 +2,9 @@
 
 # Каурава V · Сердце улья
 
-**0.15.3 preview** · Одиночная кампания *Soulstorm* для *Warhammer 40,000: Dawn of War – Definitive Edition*
+**0.16.0 preview** · Одиночная кампания *Soulstorm* для *Warhammer 40,000: Dawn of War – Definitive Edition*
 
-[Карта штурма](docs/map.html) · [Галерея Blender](docs/gallery.md) · [Как проверить код](docs/SOURCE.md) · [Элита и звёздные врата](docs/QA-0.15.3.md) · [Гарнизон и два маршрута](docs/QA-0.15.2.md) · [Сохранения и награды](docs/QA-0.15.1.md) · [Штурм](docs/QA-0.15.md) · [История версий](docs/CHANGELOG.md) · [Исходный код](src/) · [English](#english)
+[Что проверено в 0.16](docs/QA-0.16.0.md) · [Как передать мод](docs/TEST.md) · [Карта штурма](docs/map.html) · [Галерея Blender](docs/gallery.md) · [Как проверить код](docs/SOURCE.md) · [Элита и звёздные врата](docs/QA-0.15.3.md) · [Гарнизон и два маршрута](docs/QA-0.15.2.md) · [Сохранения и награды](docs/QA-0.15.1.md) · [Штурм](docs/QA-0.15.md) · [История версий](docs/CHANGELOG.md) · [Исходный код](src/) · [English](#english)
 
 Из пустой шахты № 9 доносятся четыре удара. Так ночная смена просила поднять клеть. Мастер спускается за людьми, хотя последний горняк уже расписался в журнале на выходе.
 
@@ -44,6 +44,12 @@
 
 Элита и выводки из врат оставляют свободными места для обычного найма. Если вы продолжаете старую кампанию, у счётчика пехоты могут увеличиться обе цифры. Например, **12/17** означает, что вам по-прежнему доступны пять мест. [Разбор двух высадок и счётчика](docs/QA-0.15.3.md).
 
+## Девять крепостей
+
+В атаках на родные миры приходится менять тактику. У тау улей вырастет, когда рой снесёт пять зданий на передовом посту. У тёмных эльдар придётся вызволить строителя из клетки. Если штаб эльдар исчез у вас на глазах, ищите источник миража за скалами.
+
+В [девяти крепостях](docs/QA-0.16.0.md) проверены вход, состав роя и загрузка тактического сохранения. На Нан-Яное проверили ещё и захват плацдарма. Исход всей кампании и совместную игру эта проверка не охватывает.
+
 ## Штурм Сердца улья
 
 В ручном бою за столицу Тиранидов **защитники** удерживают гнездо матки и уничтожают базу противника. **Штурмующие** могут выбрать, какой из двух синаптических узлов разрушить первым. Когда оба узла падут, у гнезда появится последняя охрана и после короткой сцены матка станет уязвимой.
@@ -60,9 +66,9 @@
 
 ## Что входит в репозиторий
 
-Здесь собраны [исходники проекта](src/), карта и иллюстрации. **Это предварительная версия 0.15.3.** Готового установщика и кооперативного режима в этом репозитории нет. Что проверено и что ещё предстоит проверить в игре, перечислено в [отчёте по версии 0.15.3](docs/QA-0.15.3.md). Отдельно можно изучить [прототип распределения отрядов](native/README-RU.md).
+Здесь собраны [исходники проекта](src/), карта и иллюстрации. **Версия 0.16.0 проходит закрытый одиночный тест.** В [отдельном ZIP](docs/TEST.md) собраны установщик и кампания. В репозитории доступны [исходники установщика](installer/), в том числе проверка и обратимое отключение мода. Что проверено и что ещё предстоит проверить в игре, перечислено в [отчёте по версии 0.16.0](docs/QA-0.16.0.md). Отдельно можно изучить [прототип распределения отрядов](native/README-RU.md).
 
-Для игры нужна собственная установка **Dawn of War – Definitive Edition** с *Soulstorm* и совместимые модули `Tyranids`, `Tyranids_Art`, `FreeUI` и `objective_points_SS`. Они предоставляются отдельно. Штатные модули `DXP3`, `DXP2`, `WXP` и `W40k` берутся из игры. Unification для этого проекта не требуется.
+Для игры нужна собственная установка **Dawn of War – Definitive Edition** с *Soulstorm* и модули `Tyranids`, `Tyranids_Art` и `FreeUI`. Кнопка «Установить» загружает недостающие зависимости. Существующий совместимый комплект с Objective Points можно оставить. Штатные модули `DXP3`, `DXP2`, `WXP` и `W40k` берутся из игры. Unification для этого проекта не требуется.
 
 Карту и галерею можно изучить без установки игры или модов. Для [базовой проверки исходников](docs/SOURCE.md) достаточно Python и команды `python -B src/check_source.py` из корня проекта.
 
@@ -70,7 +76,7 @@
 
 **Kaurava V — Heart of the Hive** is a fan-made single-player campaign project for *Dawn of War – Definitive Edition: Soulstorm*. Begin in a mining district overrun by Hive Fleet Moloch and face the Imperial Guard across four neighbouring provinces.
 
-This **0.15.3 source preview** includes a [Blender gallery](docs/gallery.md) and a [self-contained tactical map](docs/map.html). Download the raw HTML file and open it locally to explore both attack directions. The project requires your own game and compatible copies of `Tyranids`, `Tyranids_Art`, `FreeUI` and `objective_points_SS`. Version 0.15.3 separates honour guard from normal training costs, restores arrivals at both gates and lets the swarm bypass relay towers in the Wastes. Version 0.15.1 fixes a crash when saving during a battle. If a save was interrupted in 0.15, resume from an earlier strategic save. No installer or playable co-op is included. Run `python -B src/check_source.py` from the project root for offline checks.
+This **0.16.0 source preview** includes a [Blender gallery](docs/gallery.md) and a [self-contained tactical map](docs/map.html). Download the raw HTML file and open it locally to explore both attack directions. The project requires your own game and compatible copies of `Tyranids`, `Tyranids_Art` and `FreeUI`. This build passed launch and tactical save/load checks in all nine stock strongholds. A full campaign clear and online play remain unverified. Version 0.15.3 separates honour guard from normal training costs, restores arrivals at both gates and lets the swarm bypass relay towers in the Wastes. Version 0.15.1 fixes a crash when saving during a battle. If a save was interrupted in 0.15, resume from an earlier strategic save. The test ZIP is distributed privately. The repository includes the [installer source](installer/). Two-player campaign entry is still under development. Run `python -B src/check_source.py` from the project root for offline checks.
 
 ---
 

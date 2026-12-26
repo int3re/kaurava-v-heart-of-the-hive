@@ -2,9 +2,9 @@
 
 # Каурава V · Сердце улья
 
-**0.15.2 preview** · Одиночная кампания *Soulstorm* для *Warhammer 40,000: Dawn of War – Definitive Edition*
+**0.15.3 preview** · Одиночная кампания *Soulstorm* для *Warhammer 40,000: Dawn of War – Definitive Edition*
 
-[Карта штурма](docs/map.html) · [Галерея Blender](docs/gallery.md) · [Как проверить код](docs/SOURCE.md) · [Гарнизон и два маршрута](docs/QA-0.15.2.md) · [Сохранения и награды](docs/QA-0.15.1.md) · [Штурм](docs/QA-0.15.md) · [История версий](docs/CHANGELOG.md) · [Исходный код](src/) · [English](#english)
+[Карта штурма](docs/map.html) · [Галерея Blender](docs/gallery.md) · [Как проверить код](docs/SOURCE.md) · [Элита и звёздные врата](docs/QA-0.15.3.md) · [Гарнизон и два маршрута](docs/QA-0.15.2.md) · [Сохранения и награды](docs/QA-0.15.1.md) · [Штурм](docs/QA-0.15.md) · [История версий](docs/CHANGELOG.md) · [Исходный код](src/) · [English](#english)
 
 Из пустой шахты № 9 доносятся четыре удара. Так ночная смена просила поднять клеть. Мастер спускается за людьми, хотя последний горняк уже расписался в журнале на выходе.
 
@@ -38,6 +38,12 @@
 
 Эти отряды можно нанять в «Армии» и взять с собой. В «Подкреплении» покупают отряды и постройки для защиты выбранной территории. В версии 0.15.2 у всех четырёх построек и орбитального флота [новые карточки](docs/QA-0.15.2.md).
 
+## Что ждёт за вратами
+
+На Каураве V два выхода. После Мёртвого города в **Низинах Ялаганда** рой встретят три термаганта. Через Заражённые пустоши путь ведёт на **хребет Морхолт**, где к армии присоединятся три гаргульи.
+
+Элита и выводки из врат оставляют свободными места для обычного найма. Если вы продолжаете старую кампанию, у счётчика пехоты могут увеличиться обе цифры. Например, **12/17** означает, что вам по-прежнему доступны пять мест. [Разбор двух высадок и счётчика](docs/QA-0.15.3.md).
+
 ## Штурм Сердца улья
 
 В ручном бою за столицу Тиранидов **защитники** удерживают гнездо матки и уничтожают базу противника. **Штурмующие** могут выбрать, какой из двух синаптических узлов разрушить первым. Когда оба узла падут, у гнезда появится последняя охрана и после короткой сцены матка станет уязвимой.
@@ -54,7 +60,7 @@
 
 ## Что входит в репозиторий
 
-Здесь собраны [исходники проекта](src/), карта и иллюстрации. **Это предварительная версия 0.15.2.** Готового установщика и кооперативного режима в этом репозитории нет. Что проверено и что ещё предстоит проверить в игре, перечислено в [отчёте по версии 0.15.2](docs/QA-0.15.2.md). Отдельно можно изучить [прототип распределения отрядов](native/README-RU.md).
+Здесь собраны [исходники проекта](src/), карта и иллюстрации. **Это предварительная версия 0.15.3.** Готового установщика и кооперативного режима в этом репозитории нет. Что проверено и что ещё предстоит проверить в игре, перечислено в [отчёте по версии 0.15.3](docs/QA-0.15.3.md). Отдельно можно изучить [прототип распределения отрядов](native/README-RU.md).
 
 Для игры нужна собственная установка **Dawn of War – Definitive Edition** с *Soulstorm* и совместимые модули `Tyranids`, `Tyranids_Art`, `FreeUI` и `objective_points_SS`. Они предоставляются отдельно. Штатные модули `DXP3`, `DXP2`, `WXP` и `W40k` берутся из игры. Unification для этого проекта не требуется.
 
@@ -64,7 +70,7 @@
 
 **Kaurava V — Heart of the Hive** is a fan-made single-player campaign project for *Dawn of War – Definitive Edition: Soulstorm*. Begin in a mining district overrun by Hive Fleet Moloch and face the Imperial Guard across four neighbouring provinces.
 
-This **0.15.2 source preview** includes a [Blender gallery](docs/gallery.md) and a [self-contained tactical map](docs/map.html). Download the raw HTML file and open it locally to explore both attack directions. The project requires your own game and compatible copies of `Tyranids`, `Tyranids_Art`, `FreeUI` and `objective_points_SS`. Version 0.15.2 adds five garrison portraits, reports on two campaign routes and includes a standalone C++ test for squad ownership. Version 0.15.1 fixes a crash when saving during a battle. If a save was interrupted in 0.15, resume from an earlier strategic save. No installer or playable co-op is included. Run `python -B src/check_source.py` from the project root for offline checks.
+This **0.15.3 source preview** includes a [Blender gallery](docs/gallery.md) and a [self-contained tactical map](docs/map.html). Download the raw HTML file and open it locally to explore both attack directions. The project requires your own game and compatible copies of `Tyranids`, `Tyranids_Art`, `FreeUI` and `objective_points_SS`. Version 0.15.3 separates honour guard from normal training costs, restores arrivals at both gates and lets the swarm bypass relay towers in the Wastes. Version 0.15.1 fixes a crash when saving during a battle. If a save was interrupted in 0.15, resume from an earlier strategic save. No installer or playable co-op is included. Run `python -B src/check_source.py` from the project root for offline checks.
 
 ---
 

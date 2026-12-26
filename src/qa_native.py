@@ -75,6 +75,8 @@ def check_engine_data():
     lines=loc.read_text('utf16').splitlines()
     strings={int(k):v for k,v in (s.split('\t',1) for s in lines)}
     assert len(lines)==len(strings)
+    import fleet16
+    fleet16.check(mods,data)
     expected=translated(mods/'Tyranids/Tyranids/Locale/Russian/Tyranids.ucs')
     import locale7
     used={n for n in expected if locale7.remap(n) in strings}
@@ -261,7 +263,7 @@ def check_movie():
     assert race.IntroMovie=='k5_intro'
     defence=(sp/'races/tyranids_race.race').read_text('latin1').split('AIStartingStructuresDefending =',1)[1].split('AIStartingSquadsAttacking =',1)[0]
     assert 'tyranids_spore_chimney' not in defence and 'tyranids_squad_gargoyle' in defence
-    current=(base/'k5-build.txt').read_text('ascii').strip() in ('0.9 preview','0.10 preview','0.11 preview','0.12 preview','0.13 preview','0.14 preview','0.15 preview','0.15.1 preview','0.15.2 preview','0.15.3 preview')
+    current=(base/'k5-build.txt').read_text('ascii').strip() in ('0.9 preview','0.10 preview','0.11 preview','0.12 preview','0.13 preview','0.14 preview','0.15 preview','0.15.1 preview','0.15.2 preview','0.15.3 preview','0.16.0 preview')
     cues=dispatches.subtitles if current else dispatches.legacy07
     duration=151.4 if current else 98
     media=root/'assets'/('K5-Port' if current else 'K5-Chronicle')
@@ -306,5 +308,17 @@ if __name__=='__main__':
     check_gear()
     check_surface()
     check_scar()
+    import qa_fortresses16
+    qa_fortresses16.check(data)
+    import qa_hints16
+    qa_hints16.check(data)
+    import qa_escort16
+    qa_escort16.check(data)
+    import roles16
+    roles16.check(data)
+    import ai16
+    ai16.check(mods,data)
+    import strength16
+    strength16.check(mods,data)
     check_movie()
     print('PASS / OFFLINE ONLY')

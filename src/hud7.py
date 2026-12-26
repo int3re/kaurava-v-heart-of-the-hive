@@ -4,6 +4,44 @@ import re,os
 from qa_native import fresh
 root=Path(__file__).parent
 
+def _check_fleet(bg,bar,child):
+    """Verify the two click surfaces and the unmodified ability row.
+
+    Compare in logical units. Pixel samples are from the 1920x1061 client
+    area, even when the file is built from a 1920x1080 display setting.
+    """
+    def rect(group,name):
+        button=child(group,name)
+        area=button.HitArea[1]
+        assert area.type=='Rectangle' and button.type=='Button'
+        pos=[bg.position[i]+group.position[i]+button.position[i]+
+             button.size[i]*area.position[i] for i in (1,2)]
+        return (*pos,*(pos[i-1]+button.size[i]*area.size[i] for i in (1,2)))
+
+    def inside(r,x,y):
+        u=.5+(x-960)*.75/1061
+        v=y/1061
+        return r[0]<=u<=r[2] and r[1]<=v<=r[3]
+
+    brain=rect(bar,'btnTyranidBrain')
+    jaw=rect(bar,'btnHideTaskbar')
+    dark=rect(bar,'btnHideTaskbarDE')
+    assert abs(brain[3]-jaw[1])<1e-6 and jaw[3]-jaw[1]>=.04
+    assert inside(dark,953,806) and abs((dark[3]-dark[1])-.054)<1e-6
+    for x in (930,958,962,990):
+        for y in range(756,817):
+            assert inside(brain,x,y) and not inside(jaw,x,y),('brain',x,y)
+        for y in (826,844,858):
+            assert inside(jaw,x,y) and not inside(brain,x,y),('toggle',x,y)
+    for index in range(10):
+        side='grpSoulAbilities1' if index in (0,1,2,3,9) else 'grpSoulAbilities2'
+        skill=rect(child(bg,side),'btnSoulAbility%02d'%index)
+        assert skill[2]<brain[0] or skill[0]>brain[2],('fleet ability',index)
+        assert abs(skill[2]-skill[0]-.03)<1e-6 and abs(skill[3]-skill[1]-.04)<1e-6
+    for slot,x in ((3,841),(9,888),(4,1029),(5,1075),(6,1121)):
+        side='grpSoulAbilities1' if x<960 else 'grpSoulAbilities2'
+        assert inside(rect(child(bg,side),'btnSoulAbility%02d'%slot),x,801),slot
+
 def check_hits(screen,width,height):
     """Test the serialized legacy canvas, including both sides of the 4:3 frame."""
     def child(w,key):
@@ -18,6 +56,8 @@ def check_hits(screen,width,height):
     world=child(root,'ctmSimVis')
     bg=child(root,'grpBackground')
     bar=child(bg,'grpTaskbar')
+    _check_fleet(bg,bar,child)
+    if width*3<=height*4:return
     margin=(width*3/(height*4)-1)/2
     for surface in (root,world):
         for x in (-margin,1+margin):
@@ -41,11 +81,10 @@ def check_hits(screen,width,height):
                 assert -margin<=x<=1+margin and 0<=y<=1 and hit(root,x,y),(button.name,x,y)
 
 def layout(mods,data,width,height):
-    if width*3<=height*4:return
     free=mods/'FreeUI/FreeUI/Data'
     path='art/ui/screens/gamescreen.screen'
     vm=fresh()
-    vm.globals().K5Margin=min(.375,(width*3/(height*4)-1)/2)
+    vm.globals().K5Margin=max(0,min(.375,(width*3/(height*4)-1)/2))
     vm.execute((free/path).read_bytes())
     vm.execute((root/'hud7.lua').read_bytes())
     serialize=vm.eval(r'''function(root)
@@ -76,6 +115,7 @@ def layout(mods,data,width,height):
     output=data/path
     output.parent.mkdir(exist_ok=True,parents=True)
     output.write_text(doc,'latin1',newline='\r\n')
+    if width*3<=height*4:return
     scripts='game/taskbar.lua'
     src=(free/scripts).read_text('latin1')
     for key,count in [('artTaskbar',5),('artMenubar',2)]:

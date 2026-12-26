@@ -47,6 +47,19 @@ do
     local bg=find(root,"grpBackground")
     local bar=find(bg,"grpTaskbar")
     local top=find(bg,"grpMenubar")
+    -- FreeUI paints the brain *behind* the taskbar frame. Keep that draw
+    -- order and its SCAR button, but split the two overlapping input boxes.
+    -- The upper quarter of the standard toggle covers the glowing lobes.
+    -- Its lower three quarters (the jaw) remain the mouse toggle. Both move
+    -- with grpTaskbar. The Dark Eldar have their own untouched button.
+    local brain=find(bar,"btnTyranidBrain")
+    local jaw=find(bar,"btnHideTaskbar")
+    local split=jaw.position[2]+jaw.size[2]*.25
+    local bottom=(split-brain.position[2])/brain.size[2]
+    brain.HitArea={{type="Rectangle",position={.075,.06},size={.85,bottom-.06}}}
+    jaw.HitArea={{type="Rectangle",position={0,.25},size={1,.75}}}
+    -- Native 4:3 keeps its original art, minimap and input canvas.
+    if dx==0 then return end
     -- FreeUI's 4:3 input rectangles end at x=1, inside the first command
     -- column at 1920x1080. Use the DE play screen's input extents on both
     -- layers. Keep the 4:3 coordinate origin so the world and HUD stay put.

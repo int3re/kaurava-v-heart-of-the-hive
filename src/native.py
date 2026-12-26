@@ -33,27 +33,26 @@ def edit(s,k,v):
     if not n:raise ValueError(k)
     return s
 if base.exists() and not (base/'k5-build.txt').exists(): raise FileExistsError(base)
-write(base/'k5-build.txt','0.15.3 preview\n')
+write(base/'k5-build.txt','0.16.0 preview\n')
 write(base/'KauravaNative.module','''[global]
 UIName = Kaurava V - Heart of the Hive
 Description = Soulstorm - The invasion of Kaurava V by Hive Fleet Moloch
 DllName = DXP3Mod
 Playable = 1
 ModFolder = Mod
-ModVersion = 0.15.3
+ModVersion = 0.16.0
 TextureFE =
 TextureIcon =
 RuntimeMode = 3
 UseLegacyCampaignList = 0
 DataFolder.1 = Data
 RequiredMod.1 = Tyranids
-RequiredMod.2 = objective_points_SS
-RequiredMod.3 = FreeUI
-RequiredMod.4 = Tyranids_Art
-RequiredMod.5 = DXP3
-RequiredMod.6 = DXP2
-RequiredMod.7 = WXP
-RequiredMod.8 = W40k
+RequiredMod.2 = FreeUI
+RequiredMod.3 = Tyranids_Art
+RequiredMod.4 = DXP3
+RequiredMod.5 = DXP2
+RequiredMod.6 = WXP
+RequiredMod.7 = W40k
 ''')
 texts={0:'Тираниды',1:'Флот-улей «Молох»',2:'Сердце улья',3:'Бассейн биомассы',4:'Споровые поля',5:'Мёртвый город',6:'Заражённые пустоши',7:'Каурава V',8:'Споры осели на поверхности пятого мира. Рой пробивается к порталам на другие планеты.',9:'Рой захватил провинцию.',10:'Рой отступил. Синаптическая связь ослабла.',11:'Разрушение синаптических узлов остановило вторжение.',12:'Мутация флота-улья'}
 gear=[('hivetyrant_carapace','Хитиновый панцирь'),('hivetyrant_adrenal','Адреналиновые железы'),('hivetyrant_implant','Имплант-атака'),('hivetyrant_warp_field','Варп-поле'),('hivetyrant_toxic_miasma','Ядовитые миазмы'),('hivetyrant_wings','Крылья'),('warrior_adrenal_glands','Ярость воинов'),('warrior_ext_carapace','Защита воинов'),('warrior_leaping','Бросок воинов'),('hormagaunt_adrenal_glands','Адреналин гормогантов')]
@@ -180,7 +179,10 @@ victory14.install(sp,get,write)
 from russian import translated
 ru=translated(mods/'Tyranids/Tyranids/Locale/Russian/Tyranids.ucs')
 import locale7
+import hints16
 private=locale7.override(mods,data,ru)
+import fleet16
+fleet16.build(mods,data,ru,private)
 print('Russian gameplay strings',len(ru))
 for lang in ('Russian','English'):
     l=base/'Mod/Locale'/lang/'K5.ucs'
@@ -192,6 +194,7 @@ for lang in ('Russian','English'):
     localized.update(progression13.strings(lang))
     localized.update(damage15.strings(lang))
     localized.update(relay12.strings(lang))
+    hints16.add_strings(localized, lang)
     # Match the in-place 0.7 upgrade by appending the new caption block after gameplay strings.
     l.write_text(''.join(f'{i}\t{v}\n' for i,v in sorted(localized.items(),key=lambda row:(18145260<=row[0]<18145260+len(dispatches.subtitles),row[0]))),'utf16',newline='\r\n')
 print('OK',len(set(refs)),'blueprints',len(territories),'new territories')
@@ -237,6 +240,8 @@ relay12.build(source,data)
 organisms14.build(data)
 import siege_units14
 siege_units14.build(data)
+import roles16
+roles16.build(data)
 import siege_research15, remesh15, living15, troops15, air15, reserves15
 # Existing saves can still name the older generic prop.
 (data/'attrib/ebps/environment/k5/relichive.rgd').write_bytes(invasion9.fern(source,'relichive'))
@@ -248,6 +253,13 @@ air15.build(data)
 reserves15.build(data)
 import honour15
 honour15.build(data)
+import ai16
+ai16.build(mods,data)
+import strength16
+strength16.build(mods,data)
+import fortress16, strongholds16
+fortress16.build(data)
+strongholds16.build(data)
 movies=base/'Mod/Movies'
 # The campaign resolves names in Movies. W40k_PlayMovie resolves DOWMissions/NIS.
 clip='movie = "k5_intro.webm"\naudio = "speech/nis/k5_intro"\nmaintainAspect = '

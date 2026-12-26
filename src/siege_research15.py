@@ -76,18 +76,22 @@ def _identity(name, row):
 def _wanted(entries, targets):
     """Return missing copies, accounting for repeated identical modifiers."""
     rows = list(_squad_rows(entries))
-    issued = set(targets.values())
+    import roles16
+    issued = set(targets.values()) | set(roles16.SOLDIERS.values())
     available = Counter(_identity(name, row) for _, name, row in rows if name in issued)
     missing = []
     for _, name, row in rows:
         if name not in targets:
             continue
-        clone = targets[name]
-        signature = _identity(clone, row)
-        if available[signature]:
-            available[signature] -= 1
-        else:
-            missing.append((clone, row))
+        clones = [targets[name]]
+        if name in roles16.SOLDIERS:
+            clones.append(roles16.SOLDIERS[name])
+        for clone in clones:
+            signature = _identity(clone, row)
+            if available[signature]:
+                available[signature] -= 1
+            else:
+                missing.append((clone, row))
     if any(available.values()):
         raise ValueError("Unmatched or duplicate siege research bonus")
     return missing

@@ -55,8 +55,11 @@ def check7():
     assert strings['Russian'][18426140]=='Тиран Улья' and strings['English'][18426140]=='Hive Tyrant'
     rgds=list((data/'attrib').rglob('*.rgd'))
     scenery={f for f in rgds if f.parent==data/'attrib/ebps/environment/k5'}
-    assert len(rgds)-len(scenery)==248, (len(rgds),len(scenery))
-    if (base/'k5-build.txt').read_text('ascii').strip() in ('0.9 preview','0.10 preview','0.11 preview','0.12 preview','0.13 preview','0.14 preview','0.15 preview','0.15.1 preview','0.15.2 preview','0.15.3 preview'):
+    import roles16
+    cast={data/roles16.SBPS/(dst+'.rgd') for _,dst in roles16.roles()}
+    assert len(cast)==13 and cast<=set(rgds) and not cast&scenery
+    assert len(set(rgds)-scenery-cast)==248, (len(rgds),len(scenery))
+    if (base/'k5-build.txt').read_text('ascii').strip() in ('0.9 preview','0.10 preview','0.11 preview','0.12 preview','0.13 preview','0.14 preview','0.15 preview','0.15.1 preview','0.15.2 preview','0.15.3 preview','0.16.0 preview'):
         import invasion9
         assert {f.stem for f in scenery}=={model for bio in invasion9.biomes for model in bio[-1]}|{'relichive'}
     for f in rgds:
@@ -86,6 +89,12 @@ def check7():
     delta13.check(data)
     import victory14,organisms14,hive14
     victory14.check(data)
+    if (base/'k5-build.txt').read_text('ascii').strip()=='0.16.0 preview':
+        import fortress16, strongholds16
+        fortress16.check(data)
+        strongholds16.check(data)
+        assert len(list((data/'scenarios/sp').glob('stronghold_*.scar')))==9
+        print('FORTRESSES PASS - 9 original missions with native Tyranid start branches')
     organisms14.check(data)
     import siege_units14
     siege_units14.check(data)
@@ -95,7 +104,7 @@ def check7():
         extra.check(data)
     battle_gear12.check(data)
     loading12.check(data)
-    if (base/'k5-build.txt').read_text('ascii').strip() in ('0.15.2 preview','0.15.3 preview'):
+    if (base/'k5-build.txt').read_text('ascii').strip() in ('0.15.2 preview','0.15.3 preview','0.16.0 preview'):
         import garrison15
         garrison15.check(data)
         icons12.check(data, garrison=True)

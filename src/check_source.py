@@ -18,6 +18,7 @@ K5Landing.scar
 K5Masts.scar
 K5Port.scar
 K5Restore.scar
+ai16.py
 air15.py
 artwork.py
 audit_geometry15.py
@@ -36,10 +37,14 @@ damage15.py
 delta13.py
 dispatches.py
 districts10.py
+escort16.py
+fleet16.py
+fortress16.py
 garrison15.py
 gearwide12.py
 gfx.py
 health13.py
+hints16.py
 hive14.py
 hiveqa14.py
 honour15.py
@@ -59,10 +64,14 @@ preview15.py
 progression13.py
 province7.py
 qa7.py
+qa_escort16.py
+qa_fortresses16.py
+qa_hints16.py
 qa_native.py
 relay12.py
 remesh15.py
 reserves15.py
+roles16.py
 routes7.py
 russian.py
 selection.py
@@ -70,6 +79,8 @@ sga.py
 siege_research15.py
 siege_units14.py
 story.py
+strength16.py
+strongholds16.py
 surface9.py
 terrain12.py
 terrain13.py
@@ -79,6 +90,7 @@ test_brood.lua
 test_damage15.py
 test_delta13.lua
 test_escort15.lua
+test_escort16.lua
 test_health13.py
 test_hive14.lua
 test_masts15.lua

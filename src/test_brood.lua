@@ -49,7 +49,50 @@ function Squad_SetPlayerOwner(s,p)
   s.owner=p
   moves=moves+1
 end
+-- Every lookup may yield a new wrapper for the same simulation object.
+-- Keep these doubles local to the ownership fixture, leaving the other
+-- mission fixtures free to install their own engine functions.
+local function exerciseHandles()
+  local function value(x) return x.item or x end
+  local function ref(x) return {item=x} end
+  local byName={}
+  function World_GetPlayerAt(i) return ref(assert(players[i+1])) end
+  function Player_GetID(p) return value(p).id end
+  function Cpu_IsCpuPlayer(p) return value(p).cpu or false end
+  function Player_IsAllied(p,q) return allied and value(p)==host and value(q)==guest end
+  function Player_IsAlive(p) return value(p).alive end
+  function Player_GetRaceName(p) return value(p).race end
+  function Player_GetSquads(p)
+    local group={}
+    assert(value(p)==host)
+    for _,s in ipairs(squads) do if s.owner==host then table.insert(group,s) end end
+    return group
+  end
+  function SGroup_GetSpawnedSquadAt(g,i) return ref(assert(g[i])) end
+  function Squad_GetBlueprintName(s) return value(s).bp end
+  function Squad_IsAttached(s) return value(s).attached end
+  function Squad_GetPlayerOwner(s) return ref(value(s).owner) end
+  function Squad_SetPlayerOwner(s,p)
+    local sq=value(s)
+    assert(sq.owner==host and value(p)==guest and not sq.attached)
+    sq.owner=guest
+    moves=moves+1
+  end
+  function SGroup_Exists(name) return byName[name]~=nil end
+  function SGroup_CreateIfNotFound(name)
+    if not byName[name] then byName[name]={} end
+    return ref(byName[name])
+  end
+  function SGroup_FromName(name) return ref(assert(byName[name])) end
+  function SGroup_ContainsSquad(g,s) return value(g)[value(s)]==true end
+  function SGroup_Add(g,s) value(g)[value(s)]=true end
+  host.id,guest.id,cpu.id=4,91,46
+  return byName
+end
 function exercise(case)
+  local groups=exerciseHandles()
+  local key="sg_k5_brood_assigned"
+  local mid=case=='drop_flag' or case=='drop_group' or case=='replacement' or case=='new_human'
   if case=='solo' then paired=false
   elseif case=='no_query' then MetaMap_IsCoop=nil
   elseif case=='outside' then MetaMap_IsCoop=function() error('Outside campaign') end
@@ -59,20 +102,45 @@ function exercise(case)
   elseif case=='other_race' then guest.race='guard_race'
   elseif case=='no_pcall' then pcall=nil
   elseif case=='dead' then guest.alive=false
-  else assert(case=='pair') end
+  elseif case=='duplicate_id' then guest.id=host.id
+  elseif case=='collision' then groups[key]={}
+  elseif case=='missing_group' then SGroup_CreateIfNotFound=function() return nil end
+  elseif case=='interleaved' then players={cpu,host,guest}
+  else assert(case=='pair' or mid) end
   init()
   init()
-  if case=='dead' then if tick then tick() end end
-  if case~='pair' then
+  if mid then
+    assert(K5Brood.active and tick)
+    if case=='drop_flag' then paired=false end
+    if case=='drop_group' then groups[key]=nil end
+    if case=='replacement' then guest.id=5 end
+    if case=='new_human' then cpu.cpu=false end
+    tick()
+  end
+  if case~='pair' and case~='interleaved' then
     assert(not tick and not K5Brood.active and moves==0 and a.owner==host,case)
     return 0
   end
-  assert(K5Brood.active and tick and K5Brood.host==host and K5Brood.guest==guest)
+  assert(K5Brood.active and tick and K5Brood.hostId==host.id and K5Brood.guestId==guest.id)
+  assert(K5Brood.hostSlot==(case=='pair' and 0 or 1))
+  assert(K5Brood.guestSlot==K5Brood.hostSlot+1)
+  assert(groups[key])
   tick()
   assert(moves==2 and a.owner==guest and b.owner==host and c.owner==guest)
   assert(hero.owner==host and worker.owner==host and attached.owner==host)
+  assert(groups[key][a] and groups[key][b] and groups[key][c])
+  -- Repeated lookups, an externally returned squad and rebuilding the rule's
+  -- table from saved scalar keys must not deal the same units twice.
+  a.owner=host
+  local restored={}
+  for k,v in pairs(K5Brood) do
+    if k~='units' then assert(type(v)=='number' or type(v)=='boolean',k) end
+    restored[k]=v
+  end
+  K5Brood=restored
+  init()
   tick()
-  assert(moves==2)
+  assert(moves==2 and a.owner==host and b.owner==host and c.owner==guest)
   local d,e=add('hormagaunt'),add('lictor')
   tick()
   assert(moves==3 and d.owner==host and e.owner==guest)
@@ -86,7 +154,6 @@ function exercise(case)
   assert(not tick and not K5Brood.active and moves==19)
   return moves
 end
-
 
 local scheduled,created,spawned
 function Rule_AddOneShot(fn,delay)

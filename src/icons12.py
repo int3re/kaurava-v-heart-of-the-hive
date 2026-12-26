@@ -38,11 +38,12 @@ def build(data,gear):
             if i==0:shutil.copyfile(p,icons/('wargear_awarded_tyranids_race'+('_large' if suffix else '')+'.dds'))
         for suffix,size in [('',256),('_large',1024)]:
             shutil.copyfile(src/'icons'/str(size)/f'broods{i}.dds',icons/f'tyranids_squad_{unit}{suffix}.dds')
-def check(data):
+def check(data, garrison=False):
     icons=data/'art/ui/swf/icons'
     for key,sz in [('tyranids_*_research_preview.dds',512),('tyranids_squad_*_large.dds',1024)]:
         group=[f.read_bytes() for f in icons.glob(key)]
-        assert len({hashlib.sha256(b).digest() for b in group})==10
+        expected=11 if garrison and sz==1024 else 10
+        assert len(group)==len({hashlib.sha256(b).digest() for b in group})==expected
         assert all(struct.unpack_from('<II',b,12)==(sz,sz) for b in group)
-    print('K5 ART PASS - ten unique gear previews and ten squad portraits')
+    print('K5 ART PASS - ten unique gear previews and',expected,'squad portraits')
 if __name__=='__main__':export()

@@ -220,10 +220,15 @@ def check_scar():
         vm.execute((root/'test_brood.lua').read_bytes())
         vm.execute(code)
         return vm.globals().exercise(case)
-    for case in ('no_query','outside','solo','no_pcall','solo_cpu','three','enemy','other_race','dead'):
+    for case in ('no_query','outside','solo','no_pcall','solo_cpu','three','enemy','other_race','dead',
+                 'duplicate_id','collision','missing_group','drop_flag','drop_group','replacement','new_human'):
         assert exercise(scar,case)==0
-    assert exercise(scar,'pair')==19
-    for before,after,case in [('not ok or not paired','not ok','solo'),('not state.giveNext','true','pair'),('not Squad_IsAttached(sq)','true','pair')]:
+    for case in ('pair','interleaved'):
+        assert exercise(scar,case)==19
+    for before,after,case in [('not ok or not paired','not ok','solo'),('not state.giveNext','true','pair'),('not Squad_IsAttached(sq)','true','pair'),
+                              ('Player_GetID(Squad_GetPlayerOwner(sq)) == state.hostId','Squad_GetPlayerOwner(sq) == h','pair'),
+                              ('not SGroup_ContainsSquad(seen,sq)','true','pair'),
+                              ('Player_GetID(h) == Player_GetID(g)','h == g','duplicate_id')]:
         try:exercise(scar.replace(before,after),case)
         except LuaError:continue
         raise AssertionError('Undetected mutation '+before)
@@ -235,7 +240,7 @@ def check_scar():
             f,t=(a+1,b+1) if case=='onebased' else (b,a) if case=='reverse' else (11,b) if case=='unrelated' else (a,b)
             vm.globals().landing(f,t,case,'tyranids_squad_'+unit if case in ('ok','onebased') else None)
     print('ROUTE MOCK PASS - 20 conditions, duplicate callbacks do not repeat deployments')
-    print('MOCK SCAR PASS - 10 scenarios, 19 simulated transfers, 3 deliberate regressions detected')
+    print('MOCK SCAR PASS - 18 scenarios, 2 x 19 simulated transfers, 6 deliberate regressions detected')
 def check_movie():
     m=base/'Mod/Movies'
     race=lua(sp/'races/tyranids_race.race')
@@ -243,7 +248,7 @@ def check_movie():
     assert race.IntroMovie=='k5_intro'
     defence=(sp/'races/tyranids_race.race').read_text('latin1').split('AIStartingStructuresDefending =',1)[1].split('AIStartingSquadsAttacking =',1)[0]
     assert 'tyranids_spore_chimney' not in defence and 'tyranids_squad_gargoyle' in defence
-    current=(base/'k5-build.txt').read_text('ascii').strip() in ('0.9 preview','0.10 preview','0.11 preview','0.12 preview','0.13 preview','0.14 preview','0.15 preview','0.15.1 preview')
+    current=(base/'k5-build.txt').read_text('ascii').strip() in ('0.9 preview','0.10 preview','0.11 preview','0.12 preview','0.13 preview','0.14 preview','0.15 preview','0.15.1 preview','0.15.2 preview')
     cues=dispatches.subtitles if current else dispatches.legacy07
     duration=151.4 if current else 98
     media=root/'assets'/('K5-Port' if current else 'K5-Chronicle')

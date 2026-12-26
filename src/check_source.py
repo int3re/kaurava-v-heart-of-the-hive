@@ -34,6 +34,7 @@ colony15.py
 delta13.py
 dispatches.py
 districts10.py
+garrison15.py
 gearwide12.py
 gfx.py
 health13.py
@@ -212,12 +213,13 @@ def check_lua():
         lua.globals().testPort(case)
     print("PORT PASS | 11 simulated cases")
     for case in ("no_query", "outside", "solo", "no_pcall", "solo_cpu", "three",
-                 "enemy", "other_race", "dead", "pair"):
+                 "enemy", "other_race", "dead", "pair", "interleaved", "duplicate_id",
+                 "collision", "missing_group", "drop_flag", "drop_group", "replacement", "new_human"):
         lua = vm("test_brood.lua")
         lua.execute(combined)
-        require(lua.globals().exercise(case) == (19 if case == "pair" else 0),
+        require(lua.globals().exercise(case) == (19 if case in ("pair", "interleaved") else 0),
                 "Unexpected mock ownership change")
-    print("OWNERSHIP PASS | 10 simulation cases only, no multiplayer session")
+    print("OWNERSHIP PASS | 18 simulation cases only, no multiplayer session")
     for a, b, unit in [(34, 3, "termagant"), (35, 23, "gargoyle")]:
         for case in ("ok", "onebased", "invalid", "defence", "other", "outside",
                      "ai", "no_position", "reverse", "unrelated"):

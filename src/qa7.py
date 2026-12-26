@@ -56,7 +56,7 @@ def check7():
     rgds=list((data/'attrib').rglob('*.rgd'))
     scenery={f for f in rgds if f.parent==data/'attrib/ebps/environment/k5'}
     assert len(rgds)-len(scenery)==241
-    if (base/'k5-build.txt').read_text('ascii').strip() in ('0.9 preview','0.10 preview','0.11 preview','0.12 preview','0.13 preview','0.14 preview','0.15 preview','0.15.1 preview'):
+    if (base/'k5-build.txt').read_text('ascii').strip() in ('0.9 preview','0.10 preview','0.11 preview','0.12 preview','0.13 preview','0.14 preview','0.15 preview','0.15.1 preview','0.15.2 preview'):
         import invasion9
         assert {f.stem for f in scenery}=={model for bio in invasion9.biomes for model in bio[-1]}|{'relichive'}
     for f in rgds:
@@ -91,7 +91,12 @@ def check7():
         extra.check(data)
     battle_gear12.check(data)
     loading12.check(data)
-    icons12.check(data)
+    if (base/'k5-build.txt').read_text('ascii').strip()=='0.15.2 preview':
+        import garrison15
+        garrison15.check(data)
+        icons12.check(data, garrison=True)
+    else:
+        icons12.check(data)
     assert [(t,b,p) for t,r,b,p in rows if r=='tyranids_race']==[
         (t,'tyranids_squad_'+s,str(p)) for t,s,p in
         zip(('K5_Pool','K5_Spores','K5_Ruins','K5_Wastes'),('warrior','termagant','genestealer','ravener'),(275,125,225,325))]

@@ -1,4 +1,4 @@
-# Closed set for the public source preview. Add new deliverables explicitly.
+# Closed set for the private source preview. Add new deliverables explicitly.
 /*
 !/.gitignore
 !/README.md
@@ -13,6 +13,13 @@
 /.github/workflows/*
 !/.github/workflows/*.yml
 !/.github/workflows/*.yaml
+!/native/
+/native/*
+!/native/checkpoint.hpp
+!/native/campaign.hpp
+!/native/checks.cpp
+!/native/check.ps1
+!/native/README-RU.md
 !/docs/
 /docs/*
 !/docs/*.md
@@ -38,6 +45,7 @@
 !/src/delta13.py
 !/src/dispatches.py
 !/src/districts10.py
+!/src/garrison15.py
 !/src/gearwide12.py
 !/src/gfx.py
 !/src/health13.py

@@ -126,7 +126,7 @@ class Setup:
         panel = tk.Frame(body, bg=PANEL, highlightthickness=1, highlightbackground=BORDER)
         panel.grid(row=5, column=0, sticky="ew", pady=(px(19), 0))
         panel.grid_columnconfigure(0, weight=1)
-        self.heading = self.label(panel, "Перед установкой", self.bold, GOLD)
+        self.heading = self.label(panel, "Установка и обновление", self.bold, GOLD)
         self.heading.grid(row=0, column=0, sticky="w", padx=px(15), pady=(px(12), px(8)))
         self.retry = self.button(panel, "Повторить", self.repeat, "text")
         self.retry.grid(row=0, column=0, sticky="e", padx=px(15), pady=(px(8), px(4)))
@@ -151,7 +151,7 @@ class Setup:
 
         self.details.configure(yscrollcommand=on_scroll)
         self.describe("Запустите игру один раз через Steam и закройте её. Распакуйте весь ZIP.\n"
-                      "Понадобится 2 ГБ на диске профиля Windows. Права администратора и Unification не нужны.")
+                      "«Установить» обновит проверенную 0.16.0 с резервной копией. Кооператив пока недоступен.")
         root.update_idletasks()
         w, h = px(710), root.winfo_reqheight()
         root.minsize(w, h)
@@ -228,8 +228,8 @@ class Setup:
     def source_text(self):
         if self.cache is None:
             self.source.configure(text="Выбрать локальный кэш…")
-            self.info.configure(text="При нажатии «Установить» из сети загрузятся недостающие файлы "
-                                "Tyranid Mod 0.5b3, FreeUI 2.78 и программа распаковки. При первой установке — около 101 МБ.")
+            self.info.configure(text="Для чистой установки понадобятся 2 ГБ места, "
+                                "Tyranid Mod 0.5b3 и FreeUI 2.78. Из сети загрузится около 101 МБ с распаковщиком. Обновление 0.16.0 работает без сети.")
         else:
             self.source.configure(text="Вернуться к загрузке из сети")
             name = self.cache.name or self.cache.anchor

@@ -33,14 +33,14 @@ def edit(s,k,v):
     if not n:raise ValueError(k)
     return s
 if base.exists() and not (base/'k5-build.txt').exists(): raise FileExistsError(base)
-write(base/'k5-build.txt','0.16.0 preview\n')
+write(base/'k5-build.txt','0.17.0 preview\n')
 write(base/'KauravaNative.module','''[global]
 UIName = Kaurava V - Heart of the Hive
 Description = Soulstorm - The invasion of Kaurava V by Hive Fleet Moloch
 DllName = DXP3Mod
 Playable = 1
 ModFolder = Mod
-ModVersion = 0.16.0
+ModVersion = 0.17.0
 TextureFE =
 TextureIcon =
 RuntimeMode = 3
@@ -61,7 +61,7 @@ import delta13
 delta13.install(texts,dispatches)
 import hive14,organisms14,victory14
 hive14.install(texts,dispatches)
-import relay12,damage15
+import relay12,damage15,gear17,hq17,elite17,base17
 relay12.install(texts)
 texts[315]='Рой удержал провинцию.'
 texts.update({
@@ -193,6 +193,10 @@ for lang in ('Russian','English'):
     localized.update(victory14.strings(lang))
     localized.update(progression13.strings(lang))
     localized.update(damage15.strings(lang))
+    assert not set(localized).intersection(gear17.strings(lang))
+    localized.update(gear17.strings(lang))
+    assert not set(localized).intersection(elite17.strings(lang))
+    localized.update(elite17.strings(lang))
     localized.update(relay12.strings(lang))
     hints16.add_strings(localized, lang)
     # Match the in-place 0.7 upgrade by appending the new caption block after gameplay strings.
@@ -212,7 +216,7 @@ masts=re.sub(r'@(\w+)@',lambda m:str(keys.index(m[1])),masts)
 battleGear=Path(__file__).with_name('K5Gear.scar').read_text('ascii')
 escort=Path(__file__).with_name('K5Escort.scar').read_text('ascii')
 restore=Path(__file__).with_name('K5Restore.scar').read_text('ascii')
-write(data/'scar/winconditions/K5Brood.scar','\n'.join([scar,evac,port,masts,battleGear,escort,landing,delta13.script(keys),hive14.script(keys),restore]))
+write(data/'scar/winconditions/K5Brood.scar','\n'.join([scar,evac,port,masts,battleGear,escort,landing,delta13.script(keys),hive14.script(keys),hq17.script(sp,keys),base17.script(sp,keys),restore]))
 import selection
 selection.build(data)
 
@@ -225,17 +229,24 @@ metamap.build(data)
 artwork.build(data,mods,gear)
 import icons12,loading12,gearwide12,battle_gear12
 icons12.build(data,gear)
+import flag17
+flag17.build(game,mods,data,include_op=False)
 import garrison15
 garrison15.build(data)
 loading12.build(data)
 import hud7
 hud7.build(mods,data)
+import retinue17
+retinue17.build(mods,data)
+import menu17
+menu17.build(data)
 gearwide12.build(data)
 import carapace7
 carapace7.build(mods,data)
 battle_gear12.build(data)
 import health13
 health13.build(data)
+elite17.build(data)
 relay12.build(source,data)
 organisms14.build(data)
 import siege_units14
@@ -257,6 +268,9 @@ import ai16
 ai16.build(mods,data)
 import strength16
 strength16.build(mods,data)
+import choice17, shared17
+choice17.build(mods,data)
+shared17.build(mods,data)
 import fortress16, strongholds16
 fortress16.build(data)
 strongholds16.build(data)

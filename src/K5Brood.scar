@@ -26,17 +26,30 @@ function K5Brood_Pair()
     if not Player_IsAlive(h) or not Player_IsAlive(g) or not Player_IsAllied(h,g)
        or Player_GetRaceName(h) ~= "tyranids_race" or Player_GetRaceName(g) ~= "tyranids_race"
        or Player_GetID(h) == Player_GetID(g) then return end
+    if type(Player_GetTeam)=="function" then
+        local team = Player_GetTeam(h)
+        if team==nil or team~=Player_GetTeam(g) then return end
+    end
     return h,g,a,b
+end
+
+-- Resolve fresh engine handles only while both original human slots are active.
+function K5Brood_Players()
+    local state = K5Brood
+    if not state.active then return end
+    local h,g,a,b = K5Brood_Pair()
+    if not h or a ~= state.hostSlot or b ~= state.guestSlot or
+       Player_GetID(h) ~= state.hostId or Player_GetID(g) ~= state.guestId or
+       not SGroup_Exists("sg_k5_brood_assigned") then return end
+    return h,g
 end
 
 function K5Brood_Tick()
     local state = K5Brood
     if not state.active then return end
-    local h,g,a,b = K5Brood_Pair()
+    local h,g = K5Brood_Players()
     local key = "sg_k5_brood_assigned"
-    if not h or a ~= state.hostSlot or b ~= state.guestSlot or
-       Player_GetID(h) ~= state.hostId or Player_GetID(g) ~= state.guestId or
-       not SGroup_Exists(key) then
+    if not h then
         state.active = false
         Rule_Remove(K5Brood_Tick)
         return

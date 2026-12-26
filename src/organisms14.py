@@ -14,7 +14,10 @@ from world3d import chunk, parts, walk, header
 MODS = Path(os.environ["APPDATA"]) / "Relic Entertainment/Dawn of War/Mods"
 NIDS = MODS / "Tyranids/Tyranids/Data"
 ART = MODS / "Tyranids_Art/Tyranids_Art/Data"
-STRUCTURES = Path("attrib/ebps/races/tyranids/structures")
+# Keep the basename used by SCAR, but place mission entities outside
+# the folder the Tyranid race blueprint scans for construction orders.
+BUILD_MENU = Path("attrib/ebps/races/tyranids/structures")
+STRUCTURES = Path("attrib/ebps/races/npc/structures")
 MODELS = Path("art/ebps/races/tyranids/structures")
 SHARE = MODELS.parent / "texture_share"
 OLD_SKIN = (SHARE / "elitehive").as_posix()
@@ -58,12 +61,15 @@ def strings(lang):
 # or support capacity, nor the capillary tower's planet-wide modifiers.
 KEEP = {
     "modifier", "type", "event_manager", "structure", "sim_entity",
-    "entity_blueprint", "health", "sight", "ui", "cost", "structure_buildable",
+    # Match the campaign NPC beacons. Keep structure_ext for ownership,
+    # targeting and building counts. No structure_buildable_ext or cost_ext.
+    "entity_blueprint", "health", "sight", "ui",
 }
 BLUEPRINT, ANIMATOR = 0x794AAAA1, 0x92B8C01E
 HEALTH, MAX_HP = 0x90255BA9, 0xF0A351FD
 TYPE_EXT, TELEPORT, POSSESS = 0x105C0436, 0x850503E5, 0x865274F1
 UI, HOTKEY, INFO = 0xA279183E, 0xCD51558C, 0x092474F8
+UI_INDEX = 0x13CB3140
 TITLE, HELP, ICON = 0xF3E31B6E, 0x4E5C158E, 0x931D540E
 LINES = (0x277F7F59, 0x015BA553, 0x0EF8BC15)
 
@@ -86,7 +92,7 @@ def _set_text(table, key, value):
 
 def _make_ebp(data, name):
     source, hp, first, model, _ = OBJECTS[name]
-    raw = (NIDS / STRUCTURES / ("tyranids_" + source + ".rgd")).read_bytes()
+    raw = (NIDS / BUILD_MENU / ("tyranids_" + source + ".rgd")).read_bytes()
     root = {k: v for k, v in _table(_read(raw)).items() if _extension(v) in KEEP}
     assert {_extension(e) for e in root.values()} == KEEP
     blueprint = _table(root[BLUEPRINT][1])
@@ -110,6 +116,8 @@ def _make_ebp(data, name):
     root[HEALTH] = 100, _pack(health)
     ui = _table(root[UI][1])
     _set_text(ui, HOTKEY, "")
+    # Restore the stock NPC default, not the donor's button position.
+    ui[UI_INDEX] = 0, struct.pack("<f", 1.0)
     info = _table(ui[INFO][1])
     _set_text(info, TITLE, "$" + str(first))
     lines = _table(info[HELP][1])
@@ -221,7 +229,14 @@ def _material():
                           + chunk("FOLDSHDR", sv, shader, SKIN), SKIN)
 
 
+def _reject_old_copies(data):
+    for name in OBJECTS:
+        if (data / BUILD_MENU / (name + ".rgd")).exists():
+            raise ValueError(f"{name} still in the Tyranid build menu. Use a clean staging directory.")
+
+
 def build(data):
+    _reject_old_copies(data)
     for name in OBJECTS:
         _make_ebp(data, name)
     folder = data / MODELS
@@ -233,7 +248,34 @@ def build(data):
     (data / (SKIN + ".rsh")).write_bytes(_material())
 
 
+def _check_menu(data):
+    _reject_old_copies(data)
+    race = Path("attrib/racebps/tyranids_race.rgd")
+    race = (data if (data / race).is_file() else NIDS) / race
+    paths = _table(_table(_read(race.read_bytes()))[0xED38FCA3][1])
+    folder = Path("attrib/ebps") / _string(paths[0x5F0C22B7]).replace("\\", "/")
+    assert folder == BUILD_MENU and not STRUCTURES.is_relative_to(folder)
+    for name in OBJECTS:
+        copies = list((data / "attrib/ebps").rglob(name + ".rgd"))
+        assert copies == [data / STRUCTURES / (name + ".rgd")], copies
+    # Localization and skin changes elsewhere must not alter construction.
+    def commands(p):
+        rgd = _table(_read(p.read_bytes()))
+        bindings = {_extension(e): e for e in rgd.values()}
+        ui = _table(rgd[UI][1])
+        return (ui[HOTKEY], ui[UI_INDEX], bindings["structure_buildable"],
+                bindings["cost"], bindings["requirement"])
+    units = list((NIDS / BUILD_MENU).glob("tyranids_*.rgd"))
+    assert len(units) >= 10
+    for donor in units:
+        overlay = data / BUILD_MENU / donor.name
+        if overlay.exists():
+            assert commands(overlay) == commands(donor), donor.name
+    print("BUILD MENU PASS", len(units), "Tyranid structures, two NPC-only objectives")
+
+
 def check(data):
+    _check_menu(data)
     for name, (_, hp, first, model, icon) in OBJECTS.items():
         body = _read((data / STRUCTURES / (name + ".rgd")).read_bytes())
         root = _table(body)
@@ -245,6 +287,8 @@ def check(data):
         ui = _table(root[UI][1])
         info = _table(ui[INFO][1])
         assert not _string(ui[HOTKEY])
+        assert ui[UI_INDEX] == (0, struct.pack("<f", 1.0))
+        assert b"structure_buildable_ext" not in body and b"cost_ext" not in body
         assert all(_table(root[TYPE_EXT][1])[k][1][0] == 0 for k in (TELEPORT, POSSESS))
         assert _string(info[ICON]) == "tyranids_icons/" + icon
         for sub in ("ingame", "ingame_disabled"):

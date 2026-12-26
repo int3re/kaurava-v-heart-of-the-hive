@@ -61,6 +61,12 @@ function K5D_Present(pl,x,z,r)
     end
     return false
 end
+-- Both players advance a single objective clock. Reward squads are born
+-- with the host and go through the ordinary K5Brood rotation exactly once.
+function K5D_Own(guest,x,z,r)
+    if K5D_Present(K5Delta.swarm,x,z,r) then return true end
+    return guest~=nil and K5D_Present(guest,x,z,r)
+end
 function K5D_Raise(pl,bp,key,x,z,n,tx,tz)
     local p=K5D_Pos(x,z)
     local sq=Squad_Create(bp,pl,p,n)
@@ -84,10 +90,10 @@ end
 function K5D_Check(id)
     pcall(Objective_SetState,id,OS_Complete)
 end
-function K5D_Basin()
+function K5D_Basin(guest)
     local s=K5Delta
     if s.complete then return end
-    local own=K5D_Present(s.swarm,0,0,16)
+    local own=K5D_Own(guest,0,0,16)
     local free=own and not K5D_Present(s.guard,0,0,14)
     s.paused=not free and s.hold>0
     if not free then
@@ -140,13 +146,13 @@ function K5D_Nursery(sign)
     if sign==1 then return "near" end
     return "far"
 end
-function K5D_Fields()
+function K5D_Fields(guest)
     local s=K5Delta
     if s.complete then return end
     if s.t>=s.switch and not s.used[K5D_Nursery(-s.sign)] then K5D_Wind(-s.sign) end
     if s.used[K5D_Nursery(s.sign)] then return end
     local z=96*s.sign
-    if not K5D_Present(s.swarm,0,z,18) then return end
+    if not K5D_Own(guest,0,z,18) then return end
     local id=1
     if s.sign<0 then id=2 end
     s.used[K5D_Nursery(s.sign)]=true
@@ -173,6 +179,18 @@ function K5D_End()
 end
 function K5D_Update()
     local s=K5Delta
+    local guest
+    if s.paired then
+        -- Reacquire validated players each tick. No guest handle to serialize.
+        if type(K5Brood_Players)~="function" then K5D_End() return end
+        local host,partner=K5Brood_Players()
+        if not host or not partner or Player_IsAllied(host,s.guard) or Player_IsAllied(partner,s.guard) then
+            K5D_End()
+            return
+        end
+        s.swarm=host
+        guest=partner
+    end
     s.t=s.t+1
     if not Player_IsAlive(s.swarm) or not Player_IsAlive(s.guard) then K5D_End() return end
     if s.t<4 then return end
@@ -191,7 +209,7 @@ function K5D_Update()
             K5D_Wind(1)
         end
     end
-    if s.basin then K5D_Basin() else K5D_Fields() end
+    if s.basin then K5D_Basin(guest) else K5D_Fields(guest) end
     K5D_Radio()
     if s.complete and not s.caption and table.getn(s.queue)==0 then K5D_End() end
 end
@@ -205,18 +223,31 @@ end
 function K5D_Start()
     local s=K5Delta
     local k=MetaMap_GetDefendingTerritoryIndex()
-    if s.started or (k~=s.pool and k~=s.fields) or MetaMap_IsCoop() then return end
+    if s.started or (k~=s.pool and k~=s.fields) then return end
     if MetaMap_GetAttackerRaceName()~="tyranids_race" or MetaMap_GetPlayerRaceName()~="tyranids_race" or MetaMap_GetDefenderRaceName()~="guard_race" then return end
+    local host,guest
+    if MetaMap_IsCoop() then
+        if type(K5Brood_Players)~="function" then return end
+        host,guest=K5Brood_Players()
+        if not host or not guest then return end
+    end
+    local swarm,swarmSlot,guard,guardSlot
     for i=0,World_GetPlayerCount()-1 do
         local p=World_GetPlayerAt(i)
         if Player_GetRaceName(p)=="guard_race" and Cpu_IsCpuPlayer(p) then
             local home=Player_GetStartPosition(p)
-            if home.x<0 and home.z<0 then s.guard=p s.guardSlot=i end
+            if home.x<0 and home.z<0 then guard=p guardSlot=i end
         elseif Player_GetRaceName(p)=="tyranids_race" and not Cpu_IsCpuPlayer(p) then
-            s.swarm=p s.swarmSlot=i
+            if not host or Player_GetID(p)==Player_GetID(host) then
+                if swarm then return end
+                swarm=p swarmSlot=i
+            end
         end
     end
-    if not s.swarm or not s.guard or Player_IsAllied(s.swarm,s.guard) then return end
+    if not swarm or not guard or Player_IsAllied(swarm,guard) or (guest and Player_IsAllied(guest,guard)) then return end
+    s.swarm,s.swarmSlot=swarm,swarmSlot
+    s.guard,s.guardSlot=guard,guardSlot
+    s.paired=guest~=nil
     s.started=true
     s.basin=k==s.pool
     if s.basin then s.objective=18145380 else s.objective=18145385 end

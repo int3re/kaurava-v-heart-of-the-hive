@@ -8,11 +8,13 @@ import xml.etree.ElementTree as ET
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parent
-SOURCES = frozenset("""K5Brood.scar
+SOURCES = frozenset("""K5Base17.scar
+K5Brood.scar
 K5Delta.scar
 K5Escort.scar
 K5Evac.scar
 K5Gear.scar
+K5HQ17.scar
 K5Hive.scar
 K5Landing.scar
 K5Masts.scar
@@ -22,10 +24,12 @@ ai16.py
 air15.py
 artwork.py
 audit_geometry15.py
+base17.py
 battle_gear12.py
 biomorphs.py
 carapace7.py
 check_source.py
+choice17.py
 chunks.py
 cinema/__init__.py
 cinema/mix13.py
@@ -37,10 +41,13 @@ damage15.py
 delta13.py
 dispatches.py
 districts10.py
+elite17.py
 escort16.py
+flag17.py
 fleet16.py
 fortress16.py
 garrison15.py
+gear17.py
 gearwide12.py
 gfx.py
 health13.py
@@ -48,6 +55,7 @@ hints16.py
 hive14.py
 hiveqa14.py
 honour15.py
+hq17.py
 hud7.lua
 hud7.py
 icons12.py
@@ -55,6 +63,7 @@ invasion9.py
 living15.py
 loading12.py
 locale7.py
+menu17.py
 metamap.py
 native.py
 organisms14.py
@@ -64,18 +73,25 @@ preview15.py
 progression13.py
 province7.py
 qa7.py
+qa_base17.py
+qa_contacts17.py
+qa_delta17.py
 qa_escort16.py
 qa_fortresses16.py
 qa_hints16.py
+qa_hq17.py
 qa_native.py
+qa_shared17.py
 relay12.py
 remesh15.py
 reserves15.py
+retinue17.py
 roles16.py
 routes7.py
 russian.py
 selection.py
 sga.py
+shared17.py
 siege_research15.py
 siege_units14.py
 story.py
@@ -86,16 +102,25 @@ terrain12.py
 terrain13.py
 terrain14.py
 terrain15.py
+test_base17.lua
 test_brood.lua
+test_color17.py
+test_contacts17.lua
 test_damage15.py
 test_delta13.lua
+test_delta17.lua
+test_elite17.py
 test_escort15.lua
 test_escort16.lua
+test_flag17.py
 test_health13.py
 test_hive14.lua
+test_hq17.lua
 test_masts15.lua
+test_nest17.py
 test_port.lua
 test_restore.lua
+test_retinue17.py
 troops15.py
 victory14.py
 world3d.py""".split())
@@ -123,6 +148,11 @@ def table(filename, name):
 
 
 def scenario(stem):
+    if stem in ("K5Base17","K5HQ17"):
+        text=read(stem+".scar")
+        expected={"K5Base17":{"K5_BASE_LAYOUTS","K5_HIVE_SITE"},"K5HQ17":{"K5_ORDINARY"}}
+        require(set(re.findall(r"@(\w+)@", text))==expected[stem],"Invalid template "+stem)
+        return text.replace("@K5_BASE_LAYOUTS@","").replace("@K5_HIVE_SITE@","31").replace("@K5_ORDINARY@","{}")
     return re.sub(r"@(\w+)@", lambda m: str(KEYS.index(m[1])), read(stem + ".scar"))
 
 
@@ -209,6 +239,17 @@ def check_lua():
     delta = delta13.script(KEYS)
     hive = hive14.script(KEYS)
     combined = "\n".join([*(scenario(stem) for stem in BATTLE), delta, hive, scenario("K5Restore")])
+    from qa_contacts17 import TESTS as contacts
+    from qa_delta17 import CASES as deltas
+    for territory, case in contacts:
+        lua = vm("test_contacts17.lua")
+        lua.execute(combined)
+        lua.globals().contacts17(territory, case)
+    for case in deltas:
+        lua = vm("test_delta17.lua")
+        lua.execute(combined)
+        require(lua.globals().verifyDelta17(case),"Unexpected mission result "+case)
+    print("PAIR PASS |",len(contacts)+len(deltas),"mission simulations, no network connection")
     for script, method, count in (("test_escort15.lua", "verifyEscort", 15),
                                   ("test_masts15.lua", "verifyMasts", 24)):
         lua = vm(script)

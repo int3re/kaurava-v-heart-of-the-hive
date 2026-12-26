@@ -160,6 +160,9 @@ function K5Masts_Stop()
     local s=K5Masts
     if s.done then return end
     s.done=true
+    if s.duo and s.stopAt and s.gunLive and Player_IsAlive(s.guard) and Cpu_IsCpuPlayer(s.guard) then
+        pcall(K5Masts_Silence)
+    end
     if s.caption then pcall(W40k_HideSystemMessage,s.caption) end
     for _,post in ipairs(s.posts) do
         if post.team then pcall(Cpu_UnlockSGroup,s.guard,post.team) end
@@ -168,7 +171,7 @@ function K5Masts_Stop()
     if s.gun then pcall(Cpu_UnlockSGroup,s.guard,s.gun) end
     Rule_Remove(K5Masts_Step)
 end
-function K5Masts_Fire()
+function K5Masts_Fire(owners)
     local s=K5Masts
     if s.gunLive and SGroup_CountSpawned(s.gun)==0 then
         s.gunLive=false
@@ -197,27 +200,33 @@ function K5Masts_Fire()
         end
     end
     if s.stopAt and s.t>=s.stopAt then K5Masts_Silence() end
-    local squads=Player_GetSquads(s.swarm)
     local target=nil
     local best=99999
-    for i=1,SGroup_CountSpawned(squads) do
-        local squad=SGroup_GetSpawnedSquadAt(squads,i)
-        if Squad_GetBlueprintName(squad)~="tyranids_squad_woth" then
-            local p=Squad_GetPosition(squad)
-            local d=(p.x+58)^2+(p.z+66)^2
-            if not s.last and (p.x+96)^2+(p.z+96)^2<46*46 then
-                s.last=true
-                K5Masts_Cue(9)
-            end
-            if not s.close and ((p.x+58)^2+(p.z-1)^2<23*23 or (p.x-1)^2+(p.z+34)^2<23*23) then
-                s.close=true
-                K5Masts_Cue(4)
-            end
-            if d<best and d<90*90 and d>21*21 then
-                for _,post in ipairs(s.posts) do
-                    if post.live and (post.x-p.x)^2+(post.z-p.z)^2<54*54 then
-                        best=d
-                        target=p
+    for _,owner in ipairs(owners) do
+        local squads=Player_GetSquads(owner)
+        for i=1,SGroup_CountSpawned(squads) do
+            local squad=SGroup_GetSpawnedSquadAt(squads,i)
+            if Squad_GetBlueprintName(squad)~="tyranids_squad_woth" then
+                local p=Squad_GetPosition(squad)
+                local d=(p.x+58)^2+(p.z+66)^2
+                if not s.last and (p.x+96)^2+(p.z+96)^2<46*46 then
+                    s.last=true
+                    K5Masts_Cue(9)
+                end
+                if not s.close and ((p.x+58)^2+(p.z-1)^2<23*23 or (p.x-1)^2+(p.z+34)^2<23*23) then
+                    s.close=true
+                    K5Masts_Cue(4)
+                end
+                -- Equal-distance contacts use map coordinates in a paired battle.
+                -- A transfer between owners must not redirect the same salvo.
+                local tie=s.duo and target and d==best and
+                          (p.x<target.x or (p.x==target.x and p.z<target.z))
+                if (d<best or tie) and d<90*90 and d>21*21 then
+                    for _,post in ipairs(s.posts) do
+                        if post.live and (post.x-p.x)^2+(post.z-p.z)^2<54*54 then
+                            best=d
+                            target=p
+                        end
                     end
                 end
             end
@@ -240,8 +249,13 @@ function K5Masts_Update()
     s.t=s.t+1
     if not Player_IsAlive(s.swarm) or not Player_IsAlive(s.guard) then K5Masts_Stop() return end
     if s.t<4 then return end
+    local owners=K5Contacts_Players(s)
+    if not owners then
+        K5Masts_Stop()
+        return
+    end
     if s.t==4 then K5Masts_Setup() end
-    K5Masts_Fire()
+    K5Masts_Fire(owners)
     -- A load may recreate the independent win-condition table after this
     -- rule. Retry on the next step, then at the normal two-second cadence.
     -- Never store the engine table, or append duplicate exceptions.
@@ -263,16 +277,21 @@ function K5Masts_Start()
     local s=K5Masts
     if s.registered or MetaMap_GetDefendingTerritoryIndex()~=s.territory then return end
     if MetaMap_GetAttackerRaceName()~="tyranids_race" or MetaMap_GetDefenderRaceName()~="guard_race" or MetaMap_GetPlayerRaceName()~="tyranids_race" then return end
+    local humans=0
     for i=0,World_GetPlayerCount()-1 do
         local p=World_GetPlayerAt(i)
-        if Player_GetRaceName(p)=="guard_race" and Cpu_IsCpuPlayer(p) then
+        local cpu=Cpu_IsCpuPlayer(p)
+        if not cpu then humans=humans+1 end
+        if cpu and Player_GetRaceName(p)=="guard_race" then
             local home=Player_GetStartPosition(p)
             if home.x<0 and home.z<0 then s.guard=p s.guardSlot=i end
-        elseif Player_GetRaceName(p)=="tyranids_race" and not Cpu_IsCpuPlayer(p) then
-            s.swarm=p s.swarmSlot=i
+        elseif not cpu and Player_GetRaceName(p)=="tyranids_race" then
+            if not s.swarm then s.swarm=p s.swarmSlot=i end
         end
     end
     if not s.swarm or not s.guard or Player_IsAllied(s.swarm,s.guard) then return end
+    if humans>2 then return end
+    if humans==2 then s.duo=true end
     s.registered=true
     Rule_AddInterval(K5Masts_Step,1)
     print("K5Masts active "..s.territory)

@@ -194,6 +194,15 @@ def check_scar():
     meta=lua(rules/'K5Brood_local.lua').Localization
     assert not meta.exclusive and not meta.always_on and not meta.victory_condition
     scar=(rules/'K5Brood.scar').read_text('ascii')
+    if (base/'k5-build.txt').read_text('ascii').strip()=='0.17.0 preview':
+        import qa_delta17,qa_contacts17,qa_shared17
+        qa_delta17.check(scar)
+        assert qa_contacts17.check(scar)==45
+        assert qa_shared17.check(mods,data)==58
+        import qa_hq17
+        assert qa_hq17.check(mods,data)==158
+        import qa_base17
+        assert qa_base17.check(mods,data)==118
     doc=(Path(os.environ['GAME'])/'Tools/ScarDoc/function_list.htm').read_text('utf16')
     for f in set(re.findall(r'\b([A-Z]\w+_\w+)\b',scar)):
         if f=='SCMD_Move':
@@ -263,7 +272,7 @@ def check_movie():
     assert race.IntroMovie=='k5_intro'
     defence=(sp/'races/tyranids_race.race').read_text('latin1').split('AIStartingStructuresDefending =',1)[1].split('AIStartingSquadsAttacking =',1)[0]
     assert 'tyranids_spore_chimney' not in defence and 'tyranids_squad_gargoyle' in defence
-    current=(base/'k5-build.txt').read_text('ascii').strip() in ('0.9 preview','0.10 preview','0.11 preview','0.12 preview','0.13 preview','0.14 preview','0.15 preview','0.15.1 preview','0.15.2 preview','0.15.3 preview','0.16.0 preview')
+    current=(base/'k5-build.txt').read_text('ascii').strip() in ('0.9 preview','0.10 preview','0.11 preview','0.12 preview','0.13 preview','0.14 preview','0.15 preview','0.15.1 preview','0.15.2 preview','0.15.3 preview','0.16.0 preview','0.17.0 preview')
     cues=dispatches.subtitles if current else dispatches.legacy07
     duration=151.4 if current else 98
     media=root/'assets'/('K5-Port' if current else 'K5-Chronicle')

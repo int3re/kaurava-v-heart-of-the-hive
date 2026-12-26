@@ -13,7 +13,8 @@ from sga import SGA
 PACK = "Heart-of-the-Hive.k5"
 MOD = "KauravaNative"
 TITLE = "Kaurava V - Heart of the Hive"
-VERSION = "0.16.0 preview"
+VERSION = "0.17.0-preview.1"
+BUILD_MARKERS = {VERSION, "0.17.0 preview"}
 KINDS = {".rgd",".dds",".tga",".whm",".fda",".rat",".ter",".lua",".whe",".scar",
          ".race",".events",".sgb",".gfx",".rtx",".rsh",".webm",".ucs",".txt",".module",
          ".map",".mmcamp",".screen",".teamcolour",".ai"}
@@ -52,6 +53,33 @@ def rebuild(source,delta,size):
         raise ValueError("Неполный результат сборки")
     return bytes(out)
 
+MENU = "art/ui/screens/mainmenu.screen"
+REINFORCE = "art/ui/swf/reinforcescreen.gfx"
+POINT_WHE = frozenset("art/ebps/environment/gameplay/" + name + ".whe"
+                      for name in ("strategic_point", "strategic_objective", "relic"))
+NPC = {"attrib/ebps/races/npc/structures/k5_queen_nest.rgd":
+       "attrib/ebps/races/tyranids/structures/tyranids_xeno_hive.rgd",
+       "attrib/ebps/races/npc/structures/k5_synapse_node.rgd":
+       "attrib/ebps/races/tyranids/structures/tyranids_capillary_tower.rgd"}
+POINT_OP = "art/ebps/environment/gameplay/strategic_point_op.whe"
+SPECIAL = {MENU: ("Engine", MENU), REINFORCE: ("DXP3", REINFORCE),
+           **{name: ("DXP3WHM", name) for name in POINT_WHE},
+           **{name: ("T", src) for name, src in NPC.items()}}
+ARCHIVES = {"Engine": "Engine/Engine.sga",
+            "DXP3WHM": "DXP3/DXP3Data-Whm-Definitive.sga"}
+
+
+def patch_base(kind, data):
+    if kind != "Engine":
+        return data
+    # The stage reorders Lua table fields and compacts indentation.
+    # Provide an equivalent text dictionary in addition to the unmodified
+    # bytes. The index authenticates the actual installed screen first.
+    lines = re.sub(rb"\r\n[\t ]*", b"\r\n", data)
+    lines = re.sub(rb"=\s+\{", b"= {", lines)
+    return data + b"\n" + lines.replace(b"{\r\n", b"{")
+
+
 class Inputs:
     def __init__(self,game,trees):
         self.game=game
@@ -63,6 +91,12 @@ class Inputs:
             mod=DEPS[kind]
             base=self.trees[mod]/mod/"Data"
             return (base/name).read_bytes()
+        if kind in ARCHIVES:
+            if SPECIAL.get(name) != (kind, name):
+                raise ValueError("Недопустимый источник интерфейса")
+            if kind not in self.db:
+                self.db[kind] = SGA(self.game/ARCHIVES[kind])
+            return self.db[kind].read(name)
         if kind not in ("DXP3","DXP2","WXP","W40k"):
             raise ValueError("Неизвестный источник")
         if kind not in self.db:
@@ -81,6 +115,11 @@ def validate_index(index):
         unique.add(name.lower())
         if not (0<rec['size']<=MAX_BYTES and re.fullmatch('[a-f0-9]{64}',rec['sha'])):
             raise ValueError("Неверная запись контрольных сумм")
+        relative = name.lower().removeprefix("mod/data/")
+        if relative == POINT_OP:
+            raise ValueError("Набор для чистой установки не должен содержать Objective Points")
+        if relative in SPECIAL and tuple(rec.get("input", [])[:2]) != SPECIAL[relative]:
+            raise ValueError("Нужны изменения проверенного исходного файла интерфейса или постройки")
         if 'input' in rec:
             _kind,src,source_hash=rec['input']
             validate_path(src)
@@ -88,7 +127,10 @@ def validate_index(index):
                 raise ValueError("Неверная запись исходного файла")
         if not re.fullmatch('[a-f0-9]{64}',rec['item']):
             raise ValueError("Ошибка блока данных")
-    if len(unique)<600 or not {"k5-build.txt","kauravanative.module","mod/data/scenarios/sp/kaurava.map"}.issubset(unique):
+    required = {"k5-build.txt","kauravanative.module","mod/data/scenarios/sp/kaurava.map",
+                "mod/data/scar/winconditions/k5brood.scar", "mod/data/" + MENU,
+                *("mod/data/" + k for k in NPC)}
+    if not required.issubset(unique):
         raise ValueError("Неполный список файлов")
     return files
 
@@ -124,7 +166,7 @@ def restore(index,payload,game,trees,target,report):
                         raise ValueError(f"Нет нужного исходного файла в {kind}  ·  {src}") from exc
                     if digest(base)!=expected:
                         raise ValueError(f"Исходный файл отличается от проверенного. Сравните версию DE и модов  ·  {kind}/{src}")
-                    data=rebuild(base,data,rec['size'])
+                    data=rebuild(patch_base(kind,base),data,rec['size'])
                 if len(data)!=rec['size'] or digest(data)!=rec['sha']:
                     raise ValueError("Ошибка сборки  ·  "+rec['file'])
                 path=target/rec['file']

@@ -1,0 +1,129 @@
+-- Only the stock CheckAnnihilate calls this function. Do not start a second
+-- victory timer, change objectives or award a result from a side mission.
+function K5HQ17_Ordinary(index)
+    return @K5_ORDINARY@
+end
+
+function K5HQ17_Observe(player,side,exceptions)
+    local group=Player_GetEntities(player)
+    local function read(entity,hidden)
+        if not Entity_IsBuilding(entity) then return end
+        local bp=Entity_GetBlueprintName(entity)
+        local main=bp==side.bp or bp==side.bp.."_sp_dxp3" or bp==side.bp.."_sp_dxp3_player"
+        if main and (hidden or (type(Entity_IsRelocating)=="function" and Entity_IsRelocating(entity))) then
+            side.moving=true
+            return
+        end
+        if hidden or Entity_GetBuildingProgress(entity)~=1 or Entity_GetHealth(entity)<=0 then return end
+        if main then side.hq=true return end
+        for _,except in ipairs(exceptions) do if except==bp then return end end
+        side.other=true
+    end
+    for i=1,EGroup_CountSpawned(group) do read(EGroup_GetSpawnedEntityAt(group,i),false) end
+    if type(EGroup_CountDeSpawned)=="function" and type(EGroup_GetDeSpawnedEntityAt)=="function" then
+        for i=1,EGroup_CountDeSpawned(group) do read(EGroup_GetDeSpawnedEntityAt(group,i),true) end
+    end
+end
+
+function K5HQ17_Status()
+    if type(K5Brood)~="table" or type(MetaMap_GetPlayerRaceName)~="function" or
+       MetaMap_GetPlayerRaceName()~="tyranids_race" then return end
+    local site=MetaMap_GetDefendingTerritoryIndex()
+    if not K5HQ17_Ordinary(site) or MetaMap_IsTerritoryStronghold(site)~=false then return end
+    local attacker,defender=MetaMap_GetAttackerRaceName(),MetaMap_GetDefenderRaceName()
+    local race="tyranids_race"
+    local foe=nil
+    if attacker==race then foe=defender elseif defender==race then foe=attacker end
+    -- Only static main bases. Do not turn a mobile HQ into a defeat.
+    local bases={guard_race="guard_hq",ork_race="ork_hq",tau_race="tau_hq",
+        chaos_marine_race="chaos_hq",space_marine_race="space_marine_hq",
+        sisters_race="sisters_hq",dark_eldar_race="dark_eldar_hq",eldar_race="eldar_hq"}
+    if not bases[foe] then return end
+    local paired=MetaMap_IsCoop()
+    if paired==true then
+        local h,g=K5Brood_Players()
+        if not h or not g then return end
+    elseif paired~=false then return end
+    local state=K5HQ17
+    if state and state.site==site and state.foe==foe and (state.settle or 0)>0 then
+        state.settle=state.settle-1
+        return {wait=true}
+    end
+    local home={bp="tyranids_hq"}
+    local enemy={bp=bases[foe]}
+    local humans=0
+    local members={}
+    local count=World_GetPlayerCount()
+    for i=0,count-1 do
+        local p=World_GetPlayerAt(i)
+        if Player_IsAlive(p) then
+            local kind=Player_GetRaceName(p)
+            local side=nil
+            if kind==race then side=home elseif kind==foe then side=enemy else return end
+            if not Cpu_IsCpuPlayer(p) then
+                if side~=home then return end
+                humans=humans+1
+            end
+            local team=Player_GetTeam(p)
+            if type(team)~="number" or team<0 or (side.team and side.team~=team) then return end
+            side.team=team
+            side.player=p
+            members[i]=side
+        end
+    end
+    -- A slot may be temporarily absent during the starting deployment.
+    -- Do not let the stock one-team test confuse that with a defeated army.
+    if not home.player or not enemy.player then
+        if not state or state.site~=site or not (state.homeSeen and state.enemySeen) then
+            return {wait=true}
+        end
+        return
+    end
+    if humans~=(paired and 2 or 1) or home.team==enemy.team or Player_IsAllied(home.player,enemy.player) then return end
+    local exceptions=_Annihilate.g_annihilate_exceptions
+    if type(exceptions)~="table" then return end
+    if not state or state.site~=site or state.foe~=foe or state.team~=home.team or state.otherTeam~=enemy.team then
+        state={site=site,foe=foe,team=home.team,otherTeam=enemy.team,settle=0}
+        K5HQ17=state
+    end
+    -- Only these transient tables contain player handles. During deserialization
+    -- entity lists can be empty, so never reuse a missing-HQ observation.
+    local result={}
+    for i=0,count-1 do if members[i] then result[i]=false end end
+    for i=0,count-1 do
+        if members[i] then
+            local ok=pcall(K5HQ17_Observe,World_GetPlayerAt(i),members[i],exceptions)
+            if not ok then return end
+        end
+    end
+    if home.moving or enemy.moving then return result end
+    if home.hq then state.homeSeen=true end
+    if enemy.hq then state.enemySeen=true end
+    if home.other then state.homeOther=true end
+    if enemy.other then state.enemyOther=true end
+    if state.homeSeen and state.enemySeen then
+        -- Preserve the original game's tie handling when both sides lose
+        -- their bases in the same interval. Never select a winner by slot.
+        if not home.hq and not enemy.hq then return end
+        for i=0,count-1 do
+            if members[i] then result[i]=not members[i].hq end
+        end
+    else
+        -- An absent opponent is not evidence that a player destroyed a base.
+        -- For a side which never had a finished HQ, only resume the original
+        -- check after observing a different completed, qualifying building.
+        for i=0,count-1 do
+            if members[i]==home and state.homeOther and not state.homeSeen and not home.other then
+                result[i]=nil
+            elseif members[i]==enemy and state.enemyOther and not state.enemySeen and not enemy.other then
+                result[i]=nil
+            end
+        end
+    end
+    return result
+end
+
+function K5HQ17_OnLoad()
+    if type(K5HQ17)=="table" then K5HQ17.settle=2 end
+end
+if type(Scar_AddLoad)=="function" then Scar_AddLoad(K5HQ17_OnLoad) end

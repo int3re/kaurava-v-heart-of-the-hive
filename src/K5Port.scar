@@ -71,20 +71,35 @@ function K5Port_Deploy(bp,size,x,z,name,dx,dz,patient)
     return unit
 end
 
-function K5Port_Range()
-    local s=K5Port
-    local squads=Player_GetSquads(s.swarm)
+-- City and Wastes share this lookup in the assembled K5Brood rule.
+-- Resolve only from tick four onwards, after all Scar_AddInit callbacks.
+-- Neither PlayerIDs nor a second copy of the active pair are persisted.
+function K5Contacts_Players(s)
+    if not s.duo then return {s.swarm} end
+    if type(K5Brood_Players)~="function" then return end
+    local ok,h,g=pcall(K5Brood_Players)
+    if not ok or not h or not g or Player_GetID(h)~=Player_GetID(s.swarm) or
+       not Cpu_IsCpuPlayer(s.guard) or Player_IsAllied(h,s.guard) or Player_IsAllied(g,s.guard) then
+        return
+    end
+    return {h,g}
+end
+
+function K5Port_Range(owners)
     local plaza=99999
     local gate=99999
-    for i=1,SGroup_CountSpawned(squads) do
-        local sq=SGroup_GetSpawnedSquadAt(squads,i)
-        -- The orbital builder has a position but is not a ground contact.
-        if Squad_GetBlueprintName(sq)~="tyranids_squad_woth" then
-            local pos=Squad_GetPosition(sq)
-            local a=pos.x*pos.x+pos.z*pos.z
-            local b=(pos.x+80)*(pos.x+80)+(pos.z+60)*(pos.z+60)
-            if a<plaza then plaza=a end
-            if b<gate then gate=b end
+    for _,owner in ipairs(owners) do
+        local squads=Player_GetSquads(owner)
+        for i=1,SGroup_CountSpawned(squads) do
+            local sq=SGroup_GetSpawnedSquadAt(squads,i)
+            -- The orbital builder has a position but is not a ground contact.
+            if Squad_GetBlueprintName(sq)~="tyranids_squad_woth" then
+                local pos=Squad_GetPosition(sq)
+                local a=pos.x*pos.x+pos.z*pos.z
+                local b=(pos.x+80)*(pos.x+80)+(pos.z+60)*(pos.z+60)
+                if a<plaza then plaza=a end
+                if b<gate then gate=b end
+            end
         end
     end
     return plaza,gate
@@ -106,6 +121,9 @@ function K5Port_Update()
         K5Port_Release()
         return
     end
+    if s.clock<4 then return end
+    local owners=K5Contacts_Players(s)
+    if not owners then K5Port_Release() return end
     if s.caption and s.clock>=s.hideAt then K5Port_Clear() end
     K5Evac_Step()
     if s.lastCall and s.clock>=s.lastCall and s.phase==5 then
@@ -113,7 +131,6 @@ function K5Port_Update()
         K5Port_Signal("$18145314",-80,-60)
     end
     if s.phase==0 then
-        if s.clock<4 then return end
         s.phase=1
         K5Port_Deploy("guard_squad_guardsmen",4,-16,6,"sg_k5_west",-12,5)
         K5Port_Deploy("guard_squad_guardsmen",4,3,-12,"sg_k5_post",6,-9)
@@ -153,7 +170,7 @@ function K5Port_Update()
         end
         return
     end
-    local plaza,gate=K5Port_Range()
+    local plaza,gate=K5Port_Range(owners)
     if s.phase==1 then
         if s.clock<13 or (plaza>50*50 and gate>72*72 and count>=2) then return end
         s.phase=2
@@ -216,16 +233,21 @@ function K5Port_Start()
     if s.scheduled or MetaMap_GetDefendingTerritoryIndex()~=s.territory then return end
     if MetaMap_GetAttackerRaceName()~="tyranids_race" or MetaMap_GetDefenderRaceName()~="guard_race" or
        MetaMap_GetPlayerRaceName()~="tyranids_race" then return end
+    local humans=0
     for i=0,World_GetPlayerCount()-1 do
         local p=World_GetPlayerAt(i)
-        if Cpu_IsCpuPlayer(p) and Player_GetRaceName(p)=="guard_race" then
+        local cpu=Cpu_IsCpuPlayer(p)
+        if not cpu then humans=humans+1 end
+        if cpu and Player_GetRaceName(p)=="guard_race" then
             local home=Player_GetStartPosition(p)
             if home.x<0 and home.z<0 then s.guard=p s.guardSlot=i end
-        elseif not Cpu_IsCpuPlayer(p) and Player_GetRaceName(p)=="tyranids_race" then
+        elseif not cpu and Player_GetRaceName(p)=="tyranids_race" then
             if not s.swarm then s.swarm=p s.swarmSlot=i end
         end
     end
     if not s.guard or not s.swarm or Player_IsAllied(s.swarm,s.guard) then return end
+    if humans>2 then return end
+    if humans==2 then s.duo=true end
     s.scheduled=true
     Rule_AddInterval(K5Port_Step,1)
     print("K5Port active "..s.territory)

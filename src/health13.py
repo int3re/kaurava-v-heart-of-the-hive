@@ -10,6 +10,7 @@ import struct
 
 import battle_gear12 as gear
 import damage15
+import gear17,elite17
 import gearwide12
 import gfx
 from selection import push, tag, u
@@ -122,6 +123,7 @@ def _callbacks(movie, ranges, damage=None):
         damage_stats, damage_icon = damage15.callbacks(movie, names[:2], race + _GET, damage)
         stats += damage_stats
         icon += damage_icon
+    if movie=="wargear":stats += gear17.callback()
     return {_STATS[movie][0]: stats, _RACE_PARAM: icon}
 
 
@@ -153,7 +155,9 @@ def _labels(raw):
 
 def _patch(source, movie, ranges, damage):
     if movie=="wargear":
-        source=_labels(source)
+        source=gear17.patch(_labels(source))
+    elif movie=="commanderscreen":
+        source=elite17.patch(source)
     source = damage15.captions(source, movie)
     def callbacks(raw):
         root, = [r for r in gfx.tags(raw, 21) if r[1] == 12 and _RACE_PARAM in r[2]]

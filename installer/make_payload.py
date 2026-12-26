@@ -9,13 +9,13 @@ from bundle import digest, validate_path
 from sga import SGA
 import deps16
 
-def delta(base,data):
+def delta(base,data,*,compact=False):
     if base==data:
         return bundle.MAGIC+struct.pack("<II",0,len(data))
     # Match common stretches at any shift. The comparison below is exact.
-    stride=24 if len(base)<1000000 else 48
+    stride=5 if compact else (24 if len(base)<1000000 else 48)
     ix={}
-    for offset in range(0,len(base)-stride+1,stride):
+    for offset in range(0,len(base)-stride+1,1 if compact else stride):
         ix.setdefault(base[offset:offset+stride],offset)
     pos=start=0
     patch=bytearray(bundle.MAGIC)
@@ -67,6 +67,10 @@ class Local(bundle.Inputs):
         if not name.startswith("Mod/Data/"):
             return None
         name=name[len("Mod/Data/"):].lower()
+        if name == bundle.POINT_OP:
+            raise ValueError("Personal Objective Points overlay present. Build with include_op=False.")
+        if name in bundle.SPECIAL:
+            return bundle.SPECIAL[name]
         for candidate in aliases(name):
             for key,tree in bundle.DEPS.items():
                 if (self.trees[tree]/tree/'Data'/candidate).is_file():
@@ -84,7 +88,7 @@ def add(pack,ident,b):
     pack.writestr(info,b)
 
 def build(mod,dest,game,mods):
-    if not ((mod/'k5-build.txt').read_text('ascii').strip()==bundle.VERSION and
+    if not ((mod/'k5-build.txt').read_text('ascii').strip() in bundle.BUILD_MARKERS and
           ('UIName = '+bundle.TITLE) in (mod/'KauravaNative.module').read_text('ascii')):
         raise RuntimeError("wrong release")
     if mod.name!=bundle.MOD or dest.resolve().is_relative_to(mod.resolve()):
@@ -105,6 +109,9 @@ def build(mod,dest,game,mods):
             if not path.is_file():
                 continue
             rel=validate_path(path.relative_to(mod).as_posix())
+            if rel.lower() in ("mod/data/attrib/ebps/races/tyranids/structures/k5_queen_nest.rgd",
+                               "mod/data/attrib/ebps/races/tyranids/structures/k5_synapse_node.rgd"):
+                raise ValueError("Old Tyranid build-menu entry in release tree")
             b=path.read_bytes()
             if any(w.encode('utf8') in b or w.encode('utf-16le') in b for w in forbid):
                 raise ValueError('unsafe payload '+rel)
@@ -113,7 +120,8 @@ def build(mod,dest,game,mods):
             if src:
                 srcb=inputs.read(*src)
                 rec['input']=[*src,digest(srcb)]
-                diff=delta(srcb,b)
+                srcb=bundle.patch_base(src[0],srcb)
+                diff=delta(srcb,b,compact=src[0]=="Engine")
                 if bundle.rebuild(srcb,diff,len(b))!=b:
                     raise ValueError('diff failed '+rel)
                 b=diff
@@ -131,7 +139,7 @@ def build(mod,dest,game,mods):
            'payload':deps16.checksum(destpack).lower(),'files':rows}
     bundle.validate_index(index)
     print("files",len(rows),seen,"blocks",len({q['item'] for q in rows}),index['bytes'],index['payload'],flush=True)
-    if seen['DXP3']<70 or seen['T']<200 or seen['F']!=2:
+    if not all(seen[k] for k in ("DXP3","T","A","F","Engine")):
         raise ValueError('missing originals')
     (dest/'build.json').write_text(json.dumps(index,sort_keys=True,ensure_ascii=True,indent=1)+'\n','ascii')
 if __name__=='__main__':

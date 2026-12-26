@@ -13,6 +13,7 @@ import winreg
 import zipfile
 
 import deps16
+import legacy16
 import bundle
 from bundle import VERSION, MOD, TITLE, PACK
 
@@ -24,7 +25,7 @@ PROFILE=Path("Relic Entertainment")/"Dawn of War"
 
 def valid(game):
     return bool(game and all((game/path).is_file() for path in
-                       ("W40k.exe","DXP3/DXP3Data.sga","W40k/W40kData.sga")))
+                       ("W40k.exe","DXP3/DXP3Data.sga","W40k/W40kData.sga",*bundle.ARCHIVES.values())))
 
 def discover():
     libraries=[]
@@ -124,11 +125,12 @@ def dependencies(profile,report,partial=False):
         raise ValueError(f"В Mods уже есть другая версия {name}. Сохраните эту папку вне Mods и повторите установку.")
     return missing
 
-def archive(profile,index,folder,report):
+def archive(profile,index,folder,report,stop=ensure_closed):
     verify_files(index,folder,report)
+    stop()
     dst=guard(profile/'KauravaV-Backups',profile)
     dst.mkdir(exist_ok=True)
-    backup=Path(tempfile.mkdtemp(prefix='disabled-0.16.0-',dir=dst))/MOD
+    backup=Path(tempfile.mkdtemp(prefix='disabled-'+VERSION+'-',dir=dst))/MOD
     guard(backup,profile)
     folder.rename(backup)
     try:
@@ -161,6 +163,58 @@ def publish(profile,pending,check):
             raise RuntimeError(f"Изменения отменены. Копии в {saved.name}. "+str(exc)) from exc
         raise
 
+def old_marker(folder):
+    key = folder / 'k5-build.txt'
+    if (not key.is_file() or deps16._linked(key) or key.stat().st_size > 64):
+        return False
+    return key.read_bytes().strip() == legacy16.VERSION.encode("ascii")
+
+
+def upgrade(profile, fresh, index, report, stop):
+    """Update an intact 0.16.0 only after staging a complete replacement.
+
+    The archive sits outside the transient staging tree. If activation fails,
+    publish keeps any new result and we put the old version back if possible.
+    A concurrent third-party destination must never be overwritten.
+    """
+    folder = guard(profile / "Mods" / MOD, profile)
+    root = guard(profile / "KauravaV-Backups", profile)
+    verify_files(index, fresh, report)
+    dependencies(profile, report)
+    legacy16.verify(folder, report)
+    stop()
+    root.mkdir(exist_ok=True)
+    backup = guard(Path(tempfile.mkdtemp(prefix="before-0.17.0-from-0.16.0-", dir=root)) / MOD, profile)
+    if os.path.lexists(backup):
+        raise FileExistsError("Папка резервной копии уже занята")
+    report("Сохранение проверенной версии 0.16.0 в KauravaV-Backups")
+    stop()
+    folder.rename(backup)
+    try:
+        legacy16.verify(backup, report)
+        stop()
+
+        def final_check():
+            dependencies(profile, report)
+            verify_files(index, folder, report)
+
+        publish(profile, [fresh], final_check)
+    except Exception as exc:
+        # Keep the known previous files, even if another program created a
+        # directory in Mods during activation or interfered with recovery.
+        try:
+            if os.path.lexists(folder):
+                raise FileExistsError(folder.name)
+            guard(folder, profile)
+            guard(backup, profile)
+            backup.rename(folder)
+        except Exception as recovery:
+            raise RuntimeError("Замена прервана. Копия 0.16.0 сохранена в KauravaV-Backups / "
+                               + backup.parent.name + ". " + str(exc)) from recovery
+        raise RuntimeError("Замена прервана. Версия 0.16.0 возвращена в Mods. " + str(exc)) from exc
+    return backup
+
+
 def long_path(folder):
     # The longest original speech name adds 171 characters under Mods.
     # Only the installer uses extended paths. The engine is given plain names.
@@ -182,30 +236,38 @@ def operate(action,game,cache,report,profile,index,payload,stop=ensure_closed):
     dest=guard(mods/MOD,profile)
     if action=='remove':
         stop()
-        return archive(profile,index,dest,report)
+        return archive(profile,index,dest,report,stop)
     present=dest.exists()
-    if present or action=='verify':
+    upgrading = present and old_marker(dest)
+    if upgrading:
+        legacy16.verify(dest,report)
+        # Every old dependency must be present already. In particular, never
+        # repair or fetch missing pieces in the middle of an update.
+        dependencies(profile,report)
+        if action=='verify':
+            return "Проверена установленная 0.16.0. Для обновления до "+VERSION+" нажмите «Установить»."
+    elif present or action=='verify':
         try:
             count=verify_files(index,dest,report)
         except ValueError as e:
             raise ValueError(str(e)+". Сохраните прежнюю KauravaNative вне Mods. Установщик её не изменял.") from e
-    missing=dependencies(profile,report,partial=action=='install')
-    if present and not missing:
+    missing=[] if upgrading else dependencies(profile,report,partial=action=='install')
+    if present and not upgrading and not missing:
         return f"Готово. Совпали {count} файлов и все зависимости. Запустите игру через Steam и включите «{TITLE}»."
     stop()
-    if not present:
+    if not present or upgrading:
         if game and game.name.lower()=="w40k.exe":
             game=game.parent
         if not valid(game):
-            raise ValueError("Выберите папку Definitive Edition с W40k.exe и каталогом DXP3.")
+            raise ValueError("Выберите папку Definitive Edition с W40k.exe, Engine, W40k и DXP3.")
         if not payload.is_file() or payload.stat().st_size!=index['bytes']:
             raise ValueError("Поместите рядом с установщиком полный "+PACK+". Распакуйте весь ZIP.")
         report("Проверка источника кампании")
         if deps16.checksum(payload).lower()!=index['payload']:
             raise ValueError("Повреждён "+PACK+". Распакуйте ZIP заново.")
-    if cache is not None and not cache.is_dir():
+    if missing and cache is not None and not cache.is_dir():
         raise ValueError("Выберите существующую папку кэша или вернитесь к установке через интернет.")
-    need=(0 if present else sum(r['size'] for r in index['files'])) + (820*1024**2 if missing else 0)+96*1024**2
+    need=(0 if present and not upgrading else sum(r['size'] for r in index['files'])) + (820*1024**2 if missing else 0)+96*1024**2
     if shutil.disk_usage(profile).free<need:
         raise OSError("Освободите 2 ГБ на диске профиля Windows и повторите попытку.")
     with tempfile.TemporaryDirectory(prefix='K5-stage-',dir=profile) as tmp:
@@ -216,9 +278,14 @@ def operate(action,game,cache,report,profile,index,payload,stop=ensure_closed):
             deps16.prepare(missing,stage,base/'work',cache,report)
         trees={name:(stage if name in missing else mods)/name for name in deps16.NAMES}
         fresh=stage/MOD
-        if not present:
+        if not present or upgrading:
             bundle.restore(index,payload,game,trees,fresh,report)
             count=verify_files(index,fresh,report)
+        if upgrading:
+            backup = upgrade(profile, fresh, index, report, stop)
+            return ("Установлена "+VERSION+". Проверено файлов — "+str(count)+
+                    ".\nКопия 0.16.0 в KauravaV-Backups / "+backup.parent.name+
+                    ". Сохранения остались на месте. Для новой кампании выберите отдельный слот.")
         stop()
         guard(mods,profile)
         mods.mkdir(exist_ok=True)

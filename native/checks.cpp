@@ -222,6 +222,44 @@ static void checkBattles() {
         reject(battle("DXP2",map,brood+rule),k5);
         reject(battle("DXP3",map+"_copy",brood+rule),k5);
     }
+    const S landing="K5Landing =  \r\n{\r\nroutes = {}\r\n}\r\n";
+    const std::map<S,uint32_t> gates={{"8P_MORHOLT_RANGE",23},{"8P_Morholt_Range",23},
+        {"8P_JALAGANDA_LOWLANDS",3},{"8P_Jalaganda_Lowlands",3}};
+    for(const auto& item:gates) {
+        const auto& id=item.first;
+        const auto target=item.second;
+        auto raw=battle("DXP3",id,landing+brood);
+        auto combat=inspect(raw,k5);
+        assert(combat.target==target && combat.scenario=="DATA:Scenarios\\SP\\"+id);
+        reject(raw,Campaign::Soulstorm);
+        reject(raw,Campaign::DarkCrusade);
+        reject(battle("DXP3",id),k5);
+        reject(battle("DXP3",id,brood),k5);
+        reject(battle("DXP3",id,landing),k5);
+        reject(battle("DXP3",id,brood+"K5LandingFake = {}\n"),k5);
+        reject(battle("DXP3",id,brood+landing,true),k5);
+        reject(battle("DXP3",id,brood+landing,false,true),k5);
+        reject(battle("DXP2",id,brood+landing),k5);
+        reject(battle("DXP3",id+"_extra",brood+landing),k5);
+        auto ordinary=inspect(battle("DXP3",id),Campaign::Soulstorm);
+        assert(ordinary.place==Place::Battle && ordinary.target==UINT32_MAX);
+        Map pending;
+        assert(!matchesKauravaBattle(inspect(pending.make(),k5),combat));
+        pending.tail=word(target)+word(target)+S(14,'\0');
+        auto strategy=inspect(pending.make(),k5);
+        assert(matchesKauravaBattle(strategy,combat));
+        assert(!matchesKauravaBattle(strategy,ordinary));
+        assert(!matchesKauravaBattle(combat,strategy));
+        assert(!matchesKauravaBattle(strategy,strategy));
+        // Selected is not necessarily the province being fought over.
+        pending.tail=word(target)+word(target==3?23:3)+S(14,'\0');
+        assert(!matchesKauravaBattle(inspect(pending.make(),k5),combat));
+        checkHost(k5,&strategy,combat);
+    }
+    for(auto invalid:{"8P_UNKNOWN","8P_JALAGANDA","8P_MORHOLT_RANGE.sgb",
+                      "4p_k5_MORHOLT_RANGE","8P_JALAGANDA_LOWLANDS\\extra","8p_morholt_range"}) {
+        reject(battle("DXP3",invalid,brood+landing),k5);
+    }
     reject(battle("DXP3","test_stock",brood),k5);
     reject(battle("DXP3","test_stock",brood),Campaign::Soulstorm);
     Map value;
@@ -238,7 +276,7 @@ static void checkBattles() {
     assert(!transition.resume(transition.ticket(),inspect(value.make(),k5),0));
     value.owner=3;
     assert(transition.resume(transition.ticket(),inspect(value.make(),k5),0));
-    std::cout<<"PASS: four stock battle headers, five K5 scenarios, marker checks, map-battle-map replay\n";
+    std::cout<<"PASS: four stock battle headers, five K5 scenarios and two shared gate destinations, marker checks, map-battle-map replay\n";
 }
 } // namespace fixture
 
@@ -254,7 +292,8 @@ static int run(int argc,wchar_t** argv) {
     fixture::checkBattles();
     std::map<uint64_t,Checkpoint> uniqueMaps;
     std::map<uint64_t,uint64_t> files;
-    size_t maps=0,battles=0,renamed=0,withGarrison=0;
+    size_t maps=0,battles=0,renamed=0,withGarrison=0,matched=0,gates=0;
+    std::map<fs::path,Checkpoint> strategies,combats;
     for(int k=1;k+1<argc;k+=2) {
         auto game=module(fs::path(argv[k]).string());
         fs::path file(argv[k+1]);
@@ -269,6 +308,7 @@ static int run(int argc,wchar_t** argv) {
             reject(bytes,Campaign::Soulstorm);
             if(state.place==Place::Strategy) {
                 ++maps;
+                strategies.emplace(file,state);
                 assert(state.territories==36 && state.factions==11 && state.sites.size()==36);
                 auto prev=uniqueMaps.find(state.digest);
                 if(prev!=uniqueMaps.end()) {
@@ -284,15 +324,30 @@ static int run(int argc,wchar_t** argv) {
                 }
                 if(state.sites[32].buildings.size()==4 && state.sites[32].garrison.size()==2)
                     ++withGarrison;
-            } else ++battles;
+            } else {
+                ++battles;
+                combats.emplace(file,state);
+            }
         }
         checkHost(game,nullptr,state);
         checkHost(game,&state,Checkpoint{game,Place::Complete,45,{},0,{},{}});
     }
+    // Match only the files supplied by the offline runner. Do not open
+    // any other saves. The basename groups fixtures, the actual test is
+    // against the parsed destination and game-specific scenario markers.
+    for(const auto& sample:combats) {
+        auto path=sample.first;
+        const auto map=strategies.find(path.replace_extension(".cmp"));
+        if(map==strategies.end()) continue;
+        expect(matchesKauravaBattle(map->second,sample.second),"wrong paired battle target");
+        ++matched;
+        if(sample.second.target==3 || sample.second.target==23) ++gates;
+    }
     if(maps+battles) {
         std::cout<<"PASS: KauravaNative "<<maps<<" strategic files, "<<uniqueMaps.size()
             <<" distinct states, "<<renamed<<" distinct-file aliases, "<<withGarrison
-            <<" samples with 4 buildings + 2 squads, "<<battles<<" DXP3 battles\n";
+            <<" samples with 4 buildings + 2 squads, "<<battles<<" DXP3 battles, "
+            <<matched<<" matched battle / map pairs ("<<gates<<" beyond the gates)\n";
     }
     return 0;
 }

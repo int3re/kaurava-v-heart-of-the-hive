@@ -18,9 +18,9 @@ try {
     $pairs=@()
     $saved=@{}
     if($KauravaSamples) {
-        # Only six controlled, offline runs. No user directories or profile lookup.
+        # Only nine controlled, offline runs. No user directories or profile lookup.
         $runs=Join-Path $root 'local\kaurava\film-engine\v15'
-        foreach($key in 'clear','garrison152','spores152','captions','city152','hive152'){
+        foreach($key in 'clear','garrison152','spores152','captions','city152','hive152','morholt153','limits153','jala153'){
             $pointer=Get-Item -LiteralPath (Join-Path $runs ($key+'-run.txt'))
             if($pointer.Attributes -band [System.IO.FileAttributes]::ReparsePoint){throw 'Redirected run marker'}
             $name=(Get-Content -LiteralPath $pointer.FullName -Raw -Encoding utf8).Trim()

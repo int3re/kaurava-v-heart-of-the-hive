@@ -198,18 +198,30 @@ inline bool hasTable(Bytes cfg, Bytes key) {
     }
     return false;
 }
-inline Bytes missionTable(Bytes id) {
-    if(id=="cistern") return "K5Hive";
-    if(id=="terraces" || id=="glasshouse") return "K5Delta";
-    if(id=="breakwater") return "K5Port";
-    if(id=="masts") return "K5Masts";
+struct Mission {
+    Bytes rule;
+    uint32_t target=UINT32_MAX;
+};
+inline Mission k5Mission(Bytes id) {
+    constexpr Bytes prefix="DATA:Scenarios\\SP\\";
+    if(id.substr(0,prefix.size())!=prefix) return {};
+    id.remove_prefix(prefix.size());
+    if(id=="4p_k5_cistern") return {"K5Hive",31};
+    if(id=="4p_k5_terraces") return {"K5Delta",32};
+    if(id=="4p_k5_glasshouse") return {"K5Delta",33};
+    if(id=="4p_k5_breakwater") return {"K5Port",34};
+    if(id=="4p_k5_masts") return {"K5Masts",35};
+    // These are also ordinary Soulstorm maps. Accept only the two .ter
+    // names and their uppercase save spellings, and require K5Landing below.
+    if(id=="8P_Morholt_Range" || id=="8P_MORHOLT_RANGE") return {"K5Landing",23};
+    if(id=="8P_Jalaganda_Lowlands" || id=="8P_JALAGANDA_LOWLANDS") return {"K5Landing",3};
     return {};
 }
-inline void verifyDXP3(Reader body,Reader::Chunk desc,Bytes id,bool k5) {
+inline uint32_t verifyDXP3(Reader body,Reader::Chunk desc,Bytes id,bool k5) {
     constexpr Bytes prefix="DATA:Scenarios\\SP\\4p_k5_";
     bool reserved=id.substr(0,prefix.size())==prefix;
-    const auto mission=reserved ? missionTable(id.substr(prefix.size())) : Bytes{};
-    expect(k5 ? !mission.empty() : !reserved,"campaign and scenario disagree");
+    const auto mission=k5Mission(id);
+    expect(k5 ? !mission.rule.empty() : !reserved,"campaign and scenario disagree");
     if(k5) {
         auto reference=Reader{body.find("FOLDSREF").data}.find("DATASDSC");
         expect(reference.version==desc.version && reference.data==desc.data,"conflicting mission descriptors");
@@ -217,12 +229,17 @@ inline void verifyDXP3(Reader body,Reader::Chunk desc,Bytes id,bool k5) {
     Reader node=body;
     for(auto tag:{"FOLDSMEG","FOLDSCAR","FOLDSCAR","DATALCFG"}) {
         const auto part=node.find(tag,k5);
-        if(part.tag.empty()) return; // Stock DXP3 may omit serialized SCAR.
+        if(part.tag.empty()) return UINT32_MAX; // Stock DXP3 may omit serialized SCAR.
         node.tail=part.data;
         if(k5 && part.tag=="DATALCFG") expect(part.version==1,"unsupported SCAR config");
     }
     const bool brood=hasTable(node.tail,"K5Brood");
-    expect(k5 ? brood && hasTable(node.tail,mission) : !brood,"wrong campaign rule set");
+    if(k5) {
+        expect(brood && hasTable(node.tail,mission.rule),"wrong campaign rule set");
+        return mission.target;
+    }
+    expect(!brood && !hasTable(node.tail,"K5Landing"),"unexpected Kaurava campaign data");
+    return UINT32_MAX;
 }
 } // namespace detail
 
@@ -254,11 +271,19 @@ inline Checkpoint inspect(Bytes raw, Campaign game) {
         scenario.take(uint64_t(scenario.number())*2);
         auto id=scenario.text();
         expect(id.size()>15 && id.size()<=256 && id.substr(0,15)=="DATA:Scenarios\\" && id.find('\0')==Bytes::npos,"bad scenario id");
-        if(engine==Campaign::Soulstorm) detail::verifyDXP3(body,desc,id,game==Campaign::KauravaV);
+        if(engine==Campaign::Soulstorm) result.target=detail::verifyDXP3(body,desc,id,game==Campaign::KauravaV);
         result.scenario=std::string(id);
         result.place=Place::Battle;
         result.digest=digest(raw);
     }
     return result;
+}
+// A matching destination is necessary but does not prove a shared session.
+// A map without a pending target cannot be paired with a combat checkpoint.
+inline bool matchesKauravaBattle(const Checkpoint& map,const Checkpoint& battle) {
+    return map.game==Campaign::KauravaV && map.place==Place::Strategy &&
+           battle.game==Campaign::KauravaV && battle.place==Place::Battle &&
+           map.target<map.territories && map.target==battle.target &&
+           detail::k5Mission(battle.scenario).target==battle.target;
 }
 } // namespace vc

@@ -1,4 +1,10 @@
-param([switch]$KauravaSamples, [string]$OwnershipRoot)
+param(
+    [switch]$KauravaSamples,
+    [string]$OwnershipRoot,
+    [ValidateSet('available','tau16','tauold16','necron16','eldar16','dark16','chaos16','marines16','ork16')]
+    [string[]]$ExtraRuns=@()
+)
+if($ExtraRuns.Count -and !$KauravaSamples){throw '-ExtraRuns requires -KauravaSamples'}
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
 if(!$OwnershipRoot){$OwnershipRoot=Join-Path (Split-Path -Parent $root) 'coop-anything\tools\ownership'}
@@ -18,9 +24,18 @@ try {
     $pairs=@()
     $saved=@{}
     if($KauravaSamples) {
-        # Only nine controlled, offline runs. No user directories or profile lookup.
+        $pairs+='--samples'
+        # Only controlled, offline runs. No user directories or profile lookup.
         $runs=Join-Path $root 'local\kaurava\film-engine\v15'
-        foreach($key in 'clear','garrison152','spores152','captions','city152','hive152','morholt153','limits153','jala153'){
+        $keys=@('clear','garrison152','spores152','captions','city152','hive152','morholt153','limits153','jala153','lowlands16','guard16','sisters16')
+        $optional=@('tau16','necron16','eldar16','dark16','chaos16','marines16','ork16')
+        foreach($key in $optional){
+            $ready=($ExtraRuns -contains 'available') -and (Test-Path -LiteralPath (Join-Path $runs ($key+'-run.txt')) -PathType Leaf)
+            if($ready -or ($ExtraRuns -contains $key)){ $keys+=$key }
+        }
+        # The older actor layout is a migration sample, not a second map.
+        if($ExtraRuns -contains 'tauold16'){ $keys+='tauold16' }
+        foreach($key in $keys){
             $pointer=Get-Item -LiteralPath (Join-Path $runs ($key+'-run.txt'))
             if($pointer.Attributes -band [System.IO.FileAttributes]::ReparsePoint){throw 'Redirected run marker'}
             $name=(Get-Content -LiteralPath $pointer.FullName -Raw -Encoding utf8).Trim()
@@ -32,6 +47,10 @@ try {
             }
             $files=@(Get-ChildItem -LiteralPath $dir -File | Where-Object { $_.Name -match '^savegame\d+\.(cmp|sav)$' } | Sort-Object Name)
             if(!$files.Count){throw 'Missing run samples'}
+            if($key -in 'guard16','sisters16','tauold16' -or $optional -contains $key){
+                if(!($files.Extension -contains '.sav')){throw "Missing stronghold battle in $key"}
+                Write-Output "Including stronghold run $key"
+            }
             foreach($file in $files){
                 if($file.Attributes -band [System.IO.FileAttributes]::ReparsePoint){throw 'Redirected sample'}
                 $pairs+=@('KauravaNative',$file.FullName)

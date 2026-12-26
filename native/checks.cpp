@@ -193,6 +193,82 @@ static void checkMaps() {
     reject(k.make(),k5);
     std::cout<<"PASS: synthetic DC/SS/K5 maps, renamed and reordered saves, replay history, variable garrisons\n";
 }
+static void checkStrongholds() {
+    struct Case { const char* name; uint32_t target; const char* actor; bool setup; };
+    const Case cases[]={
+        {"Stronghold_Imperial_Guard",0,"hormagaunt",true},
+        {"Stronghold_Sisters",1,"termagant",false},
+        {"Stronghold_Space_Marines",6,"hormagaunt",false},
+        {"Stronghold_Ork",10,"hormagaunt",false},
+        {"Stronghold_Tau",14,"genestealer",true},
+        {"Stronghold_Eldar",18,"termagant",true},
+        {"Stronghold_Necron",22,"termagant",false},
+        {"Stronghold_Chaos_Marines",24,"hormagaunt",false},
+        {"Stronghold_Dark_Eldar",30,"termagant",true}
+    };
+    constexpr auto k5=Campaign::KauravaV;
+    const S tables="t_unit_exceptions = \r\n{\r\n\"tyranids_squad_woth\",\r\n}\r\n"
+                   "t_building_exceptions =\r\n{\r\n\"tyranids_adv_magma_vent\",\r\n}\r\n";
+    const S setup="g_factionName = \"$18145001\"\r\ng_colorScheme = \"Moloch\"\r\n"
+                  "g_raceName = \"tyranids_race\"\r\ng_HQ_blueprint = \"tyranids_hq\"\r\n"
+                  "g_Builder_blueprint = \"tyranids_squad_woth\"\r\n";
+    const S base="factionname = \"$18145001\"\ncolorscheme = \"Moloch\"\n"
+                 "g_bonus_generator = \"tyranids_digest_pool\"\ng_bonus_barracks = \"tyranids_gaunt_hive\"\n"
+                 "g_bonus_barracks2 = \"tyranids_xeno_hive\"\ng_bonus_research = \"tyranids_warrior_hive\"\n";
+    for(const auto& item:cases) {
+        S uppercase=item.name;
+        for(char& c:uppercase) if(c>='a' && c<='z') c=static_cast<char>(c-'a'+'A');
+        for(const auto& id:{S(item.name),uppercase}) for(const auto prefix:{"","k5nis_"}) {
+            const S actor=S("g_Nis_Blueprint = \"tyranids_squad_")+prefix+item.actor+"\"\n";
+            const S fields=item.setup ? setup : base;
+            const S other=item.setup ? base : setup;
+            const auto cfg=tables+fields+actor;
+            const auto raw=battle("DXP3",id,cfg);
+            auto state=inspect(raw,k5);
+            assert(state.place==Place::Battle && state.target==item.target);
+            assert(state.scenario=="DATA:Scenarios\\SP\\"+id);
+            reject(raw,Campaign::Soulstorm);
+            reject(raw,Campaign::DarkCrusade);
+            reject(battle("DXP3",id),k5);
+            reject(battle("DXP3",id,fields+actor),k5);
+            reject(battle("DXP3",id,tables+other+actor),k5);
+            reject(battle("DXP3",id,tables+other+actor),Campaign::Soulstorm);
+            reject(battle("DXP3",id,tables+fields+other+actor),k5);
+            reject(battle("DXP3",id,fields+actor+"t_unit_exceptions = {broken\nt_building_exceptions = {}\n"),k5);
+            for(const auto& role:{S("tyranids_squad_zealot"),S("tyranids_squad_k5nis_zealot"),
+                                  S("tyranids_squad_k5nis_k5nis_")+item.actor,
+                                  S("tyranids_squad_k5nis_")+item.actor+"_copy",
+                                  S("k5_aux_tyranids_squad_")+item.actor,S("k5_tyranids_squad_")+item.actor})
+                reject(battle("DXP3",id,tables+fields+"g_Nis_Blueprint = \""+role+"\"\n"),k5);
+            if(item.setup) {
+                // A zero live-HQ count is valid during the first assault.
+                auto early=cfg+"g_playerHQ_built = false\ng_player_hq_created = false\n";
+                assert(inspect(battle("DXP3",id,early),k5).target==item.target);
+                // The blueprint itself must already be initialized.
+                early.replace(early.find("tyranids_hq"),S("tyranids_hq").size()," ");
+                reject(battle("DXP3",id,early),k5);
+            }
+            reject(battle("DXP3",id,tables+fields),k5);
+            reject(battle("DXP3",id,tables+fields+"fake_"+actor),k5);
+            reject(battle("DXP3",id,cfg+actor),k5);
+            reject(battle("DXP3",id,cfg+"K5Brood = {}\n"),k5);
+            reject(battle("DXP3",id,tables+"other =\n{\n"+fields+actor+"}\n"),k5);
+            reject(battle("DXP3",id,cfg,true),k5);
+            reject(battle("DXP3",id,cfg,false,true),k5);
+            reject(battle("DXP3",id+"_copy",cfg),k5);
+            reject(battle("DXP2",id,cfg),k5);
+            const auto ordinary=battle("DXP3",id,tables+"factionname = \"other\"\n");
+            reject(ordinary,k5);
+            assert(inspect(ordinary,Campaign::Soulstorm).target==UINT32_MAX);
+            Map pending;
+            pending.tail=word(3)+word(item.target)+S(14,'\0');
+            assert(matchesKauravaBattle(inspect(pending.make(),k5),state));
+            pending.tail=word(item.target)+word((item.target+1)%36)+S(14,'\0');
+            assert(!matchesKauravaBattle(inspect(pending.make(),k5),state));
+        }
+    }
+    std::cout<<"PASS: 9 DXP3 strongholds, 18 exact scenario names, both actor revisions, 2 K5 script schemas and rejected mismatches\n";
+}
 static void checkBattles() {
     constexpr auto k5=Campaign::KauravaV;
     assert(module("KauravaNative")==k5 && module("DXP3")==Campaign::Soulstorm);
@@ -280,7 +356,61 @@ static void checkBattles() {
 }
 } // namespace fixture
 
+// Check the first NIS role in real mission configurations. Exercise the
+// alternate spelling in memory only, without modifying a source checkpoint.
+static bool checkActorRevision(Bytes raw,const Checkpoint& battle) {
+    auto mission=detail::k5Mission(battle.scenario);
+    Reader fields{raw.substr(24)};
+    for(auto tag:{"FOLDSVGM","FOLDSMEG","FOLDSCAR","FOLDSCAR","DATALCFG"})
+        fields.tail=fields.find(tag).data;
+    std::string cfg(fields.tail);
+    const auto at=cfg.find("g_Nis_Blueprint = \"tyranids_squad_");
+    expect(at!=std::string::npos,"missing saved NIS role");
+    const auto role=cfg.find("tyranids_squad_",at)+Bytes("tyranids_squad_").size();
+    constexpr Bytes isolated="k5nis_";
+    bool current=Bytes(cfg).substr(role,isolated.size())==isolated;
+    if(current) cfg.erase(role,isolated.size());
+    else cfg.insert(role,isolated);
+    assert(detail::matchesStronghold(cfg,mission));
+    cfg.insert(role,isolated);
+    if(current) cfg.insert(role,isolated);
+    assert(!detail::matchesStronghold(cfg,mission));
+    return current;
+}
+// Compare three independent runs by their strategic contents. A filename
+// only pairs a battle and its own pending strategy in the same directory.
+using Snapshots=std::map<fs::path,Checkpoint>;
+static void checkLowlands(const Snapshots& maps,const Snapshots& fights) {
+    auto hasAttack=[&](const fs::path& folder,uint32_t target) {
+        for(const auto& fight:fights)
+            if(fight.first.parent_path()==folder && fight.second.target==target) return true;
+        return false;
+    };
+    auto repeated=[&](const Checkpoint& state,uint32_t attack) {
+        for(const auto& m:maps)
+            if(m.second.sections==state.sections && hasAttack(m.first.parent_path(),attack)) return true;
+        return false;
+    };
+    for(const auto& before:maps) {
+        const auto& from=before.second;
+        if(from.selected!=34 || from.target!=UINT32_MAX || from.sites[3].owner!=3) continue;
+        for(const auto& after:maps) {
+            if(before.first.parent_path()!=after.first.parent_path()) continue;
+            const auto& to=after.second;
+            if(to.selected!=3 || to.target!=UINT32_MAX || to.sites[3].owner!=10) continue;
+            if(!repeated(from,3) || !repeated(to,0)) continue;
+            assert(from.digest!=to.digest && from.sites[0].owner==3 && to.sites[0].owner==3);
+            checkHost(Campaign::KauravaV,&from,to);
+            std::cout<<"PASS: Lowlands owner 3 -> 10, matching states before Lowlands and Guard assaults\n";
+            return;
+        }
+    }
+    throw std::runtime_error("missing strategic transition across the Lowlands");
+}
 static int run(int argc,wchar_t** argv) {
+    const bool samples=argc>1 && std::wstring_view(argv[1])==L"--samples";
+    const int first=samples?2:1;
+    expect((argc-first)%2==0,"expected pairs: module and file");
     for(auto g:{Campaign::Tartarus,Campaign::WinterAssault,Campaign::DarkCrusade,Campaign::Soulstorm,Campaign::KauravaV}) {
         Checkpoint battle{g,Place::Battle,11,"fixture",0,{},{}};
         Checkpoint finalState{g,Place::Complete,12,{},0,{},{}};
@@ -290,11 +420,12 @@ static int run(int argc,wchar_t** argv) {
     std::cout<<"PASS: 5 synthetic campaigns, stock bypass, two views, ownership, replay and stale order rejection\n";
     fixture::checkMaps();
     fixture::checkBattles();
+    fixture::checkStrongholds();
     std::map<uint64_t,Checkpoint> uniqueMaps;
     std::map<uint64_t,uint64_t> files;
-    size_t maps=0,battles=0,renamed=0,withGarrison=0,matched=0,gates=0;
-    std::map<fs::path,Checkpoint> strategies,combats;
-    for(int k=1;k+1<argc;k+=2) {
+    size_t maps=0,battles=0,renamed=0,withGarrison=0,matched=0,gates=0,fortresses=0,isolatedActors=0;
+    Snapshots strategies,combats;
+    for(int k=first;k+1<argc;k+=2) {
         auto game=module(fs::path(argv[k]).string());
         fs::path file(argv[k+1]);
         expect(fs::file_size(file)<256*1024*1024,"oversized file");
@@ -327,6 +458,10 @@ static int run(int argc,wchar_t** argv) {
             } else {
                 ++battles;
                 combats.emplace(file,state);
+                if(detail::k5Mission(state.scenario).schema!=detail::BattleSchema::Tables) {
+                    ++fortresses;
+                    if(checkActorRevision(bytes,state)) ++isolatedActors;
+                }
             }
         }
         checkHost(game,nullptr,state);
@@ -338,20 +473,30 @@ static int run(int argc,wchar_t** argv) {
     for(const auto& sample:combats) {
         auto path=sample.first;
         const auto map=strategies.find(path.replace_extension(".cmp"));
-        if(map==strategies.end()) continue;
+        if(map==strategies.end()) {
+            expect(!samples,"sample battle missing paired map");
+            continue;
+        }
         expect(matchesKauravaBattle(map->second,sample.second),"wrong paired battle target");
         ++matched;
         if(sample.second.target==3 || sample.second.target==23) ++gates;
+    }
+    if(samples) {
+        expect(std::any_of(combats.begin(),combats.end(),[](const auto& pair) {
+            return pair.second.target==1 && detail::k5Mission(pair.second.scenario).schema==detail::BattleSchema::PlayerBase;
+        }),"missing Sisters stronghold sample");
+        checkLowlands(strategies,combats);
     }
     if(maps+battles) {
         std::cout<<"PASS: KauravaNative "<<maps<<" strategic files, "<<uniqueMaps.size()
             <<" distinct states, "<<renamed<<" distinct-file aliases, "<<withGarrison
             <<" samples with 4 buildings + 2 squads, "<<battles<<" DXP3 battles, "
-            <<matched<<" matched battle / map pairs ("<<gates<<" beyond the gates)\n";
+            <<matched<<" matched battle / map pairs ("<<gates<<" gate arrivals, "<<fortresses<<" fortress battles)\n";
+        if(fortresses) std::cout<<"NIS roles: "<<isolatedActors<<" isolated, "<<fortresses-isolatedActors<<" original\n";
     }
     return 0;
 }
 int wmain(int argc,wchar_t** argv) {
-    try {expect(argc%2==1,"expected pairs: module and file");return run(argc,argv);}
+    try {return run(argc,argv);}
     catch(const std::exception& e){ std::cerr<<e.what()<<"\n";return 1; }
 }

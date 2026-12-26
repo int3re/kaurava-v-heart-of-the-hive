@@ -198,9 +198,11 @@ inline bool hasTable(Bytes cfg, Bytes key) {
     }
     return false;
 }
+enum class BattleSchema { Tables, RaceSetup, PlayerBase };
 struct Mission {
-    Bytes rule;
+    Bytes marker; // Required table for province battles, first NIS role for strongholds.
     uint32_t target=UINT32_MAX;
+    BattleSchema schema=BattleSchema::Tables;
 };
 inline Mission k5Mission(Bytes id) {
     constexpr Bytes prefix="DATA:Scenarios\\SP\\";
@@ -215,13 +217,85 @@ inline Mission k5Mission(Bytes id) {
     // names and their uppercase save spellings, and require K5Landing below.
     if(id=="8P_Morholt_Range" || id=="8P_MORHOLT_RANGE") return {"K5Landing",23};
     if(id=="8P_Jalaganda_Lowlands" || id=="8P_JALAGANDA_LOWLANDS") return {"K5Landing",3};
+    // DXP3 kaurava.map order and MissionFileAttacking names from its .ter files.
+    // These are the nine first assaults, never the multiplayer or replay maps.
+    using Kind=BattleSchema;
+    if(id=="Stronghold_Imperial_Guard" || id=="STRONGHOLD_IMPERIAL_GUARD") return {"hormagaunt",0,Kind::RaceSetup};
+    if(id=="Stronghold_Sisters" || id=="STRONGHOLD_SISTERS") return {"termagant",1,Kind::PlayerBase};
+    if(id=="Stronghold_Space_Marines" || id=="STRONGHOLD_SPACE_MARINES") return {"hormagaunt",6,Kind::PlayerBase};
+    if(id=="Stronghold_Ork" || id=="STRONGHOLD_ORK") return {"hormagaunt",10,Kind::PlayerBase};
+    if(id=="Stronghold_Tau" || id=="STRONGHOLD_TAU") return {"genestealer",14,Kind::RaceSetup};
+    if(id=="Stronghold_Eldar" || id=="STRONGHOLD_ELDAR") return {"termagant",18,Kind::RaceSetup};
+    if(id=="Stronghold_Necron" || id=="STRONGHOLD_NECRON") return {"termagant",22,Kind::PlayerBase};
+    if(id=="Stronghold_Chaos_Marines" || id=="STRONGHOLD_CHAOS_MARINES") return {"hormagaunt",24,Kind::PlayerBase};
+    if(id=="Stronghold_Dark_Eldar" || id=="STRONGHOLD_DARK_ELDAR") return {"termagant",30,Kind::RaceSetup};
     return {};
+}
+// Relic writes table braces and scalar assignments on separate lines.
+// Read just the top-level, unambiguous fields used by the local K5 scripts.
+// Never execute DATALCFG or take a name embedded in another value as a field.
+inline Bytes trimmed(Bytes s) {
+    while(!s.empty() && space(s.front())) s.remove_prefix(1);
+    while(!s.empty() && space(s.back())) s.remove_suffix(1);
+    return s;
+}
+inline bool matchesStronghold(Bytes cfg,Mission mission) {
+    if(mission.schema==BattleSchema::Tables) return false;
+    std::map<Bytes,Bytes> fields;
+    size_t depth=0;
+    while(!cfg.empty()) {
+        auto n=cfg.find('\n');
+        Bytes line=trimmed(cfg.substr(0,n));
+        cfg.remove_prefix(n==Bytes::npos ? cfg.size() : n+1);
+        if(line=="{") { ++depth; continue; }
+        if(line=="}" || line=="},") {
+            if(depth==0) return false;
+            --depth;
+            continue;
+        }
+        if(depth) continue;
+        auto eq=line.find('=');
+        if(eq==Bytes::npos) continue;
+        auto key=trimmed(line.substr(0,eq)), value=trimmed(line.substr(eq+1));
+
+        for(Bytes want:{"g_factionName","factionname","g_colorScheme","colorscheme","g_raceName",
+                        "g_HQ_blueprint","g_Builder_blueprint","g_Nis_Blueprint","g_bonus_generator",
+                        "g_bonus_barracks","g_bonus_research","g_bonus_barracks2",
+                        "t_unit_exceptions","t_building_exceptions"}) {
+            if(key==want) {
+                if(!fields.emplace(key,value).second) return false;
+                if(key=="t_unit_exceptions" || key=="t_building_exceptions") {
+                    const auto nextLine=trimmed(cfg.substr(0,cfg.find('\n')));
+                    if(value!="{}" && !(value.empty() && nextLine=="{")) return false;
+                }
+                break;
+            }
+        }
+    }
+    if(depth || !fields.count("t_unit_exceptions") || !fields.count("t_building_exceptions")) return false;
+    if(fields.count("g_factionName")+fields.count("factionname")!=1) return false;
+    // The later 0.16 build separates cutscene actors from honour guard
+    // squads. Only the exact old and new role for this scenario are valid.
+    const auto suffix=std::string(mission.marker)+"\"";
+    const auto actor=fields["g_Nis_Blueprint"];
+    if(actor!="\"tyranids_squad_"+suffix && actor!="\"tyranids_squad_k5nis_"+suffix) return false;
+    // RaceSetup always serializes blueprints, including before the player
+    // unlocks construction on Tau, Eldar and Dark Eldar. No live HQ needed.
+    if(mission.schema==BattleSchema::RaceSetup)
+        return fields["g_factionName"]=="\"$18145001\"" && fields["g_colorScheme"]=="\"Moloch\"" &&
+               fields["g_raceName"]=="\"tyranids_race\"" && fields["g_HQ_blueprint"]=="\"tyranids_hq\"" &&
+               fields["g_Builder_blueprint"]=="\"tyranids_squad_woth\"";
+    return fields["factionname"]=="\"$18145001\"" && fields["colorscheme"]=="\"Moloch\"" &&
+           fields["g_bonus_generator"]=="\"tyranids_digest_pool\"" &&
+           fields["g_bonus_barracks"]=="\"tyranids_gaunt_hive\"" &&
+           fields["g_bonus_barracks2"]=="\"tyranids_xeno_hive\"" &&
+           fields["g_bonus_research"]=="\"tyranids_warrior_hive\"";
 }
 inline uint32_t verifyDXP3(Reader body,Reader::Chunk desc,Bytes id,bool k5) {
     constexpr Bytes prefix="DATA:Scenarios\\SP\\4p_k5_";
     bool reserved=id.substr(0,prefix.size())==prefix;
     const auto mission=k5Mission(id);
-    expect(k5 ? !mission.rule.empty() : !reserved,"campaign and scenario disagree");
+    expect(k5 ? mission.target!=UINT32_MAX : !reserved,"campaign and scenario disagree");
     if(k5) {
         auto reference=Reader{body.find("FOLDSREF").data}.find("DATASDSC");
         expect(reference.version==desc.version && reference.data==desc.data,"conflicting mission descriptors");
@@ -234,8 +308,15 @@ inline uint32_t verifyDXP3(Reader body,Reader::Chunk desc,Bytes id,bool k5) {
         if(k5 && part.tag=="DATALCFG") expect(part.version==1,"unsupported SCAR config");
     }
     const bool brood=hasTable(node.tail,"K5Brood");
+    if(mission.schema!=BattleSchema::Tables) {
+        // Incomplete or mixed K5 fields are not proof of an ordinary DXP3 save.
+        const bool valid=k5 ? matchesStronghold(node.tail,mission) :
+            node.tail.find("\"$18145001\"")==Bytes::npos && node.tail.find("\"tyranids_race\"")==Bytes::npos;
+        expect(!brood && !hasTable(node.tail,"K5Landing") && valid,"wrong stronghold campaign");
+        return k5 ? mission.target : UINT32_MAX;
+    }
     if(k5) {
-        expect(brood && hasTable(node.tail,mission.rule),"wrong campaign rule set");
+        expect(brood && hasTable(node.tail,mission.marker),"wrong campaign rule set");
         return mission.target;
     }
     expect(!brood && !hasTable(node.tail,"K5Landing"),"unexpected Kaurava campaign data");

@@ -1,0 +1,662 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1572" height="1090" viewBox="0 0 1572 1090" role="img" aria-labelledby="name description">
+<title id="name">Сердце улья. Штурм с юго-запада</title>
+<desc id="description">Из центрального двора пути ведут к северному и восточному узлам. Гнездо находится на северо-востоке. Укрытия показаны бирюзовыми штрихами.</desc>
+    <defs>
+      <radialGradient id="bg"><stop stop-color="#213037"/><stop offset="1" stop-color="#14191f"/></radialGradient>
+      <radialGradient id="m"><stop stop-color="#b83d5c" stop-opacity=".48"/><stop offset="1" stop-color="#a53345" stop-opacity="0"/></radialGradient>
+      <clipPath id="crop"><path d="M66 96H994V1024H66Z"/></clipPath>
+    </defs>
+    <style>
+      .hive {cursor:help} .hive:hover {filter:brightness(1.7)}
+      .sideN {display:none} .sideP {display:inline}
+      .flip .sideN {display:inline} .flip .sideP {display:none}
+      .clear .colony {display:none} .noCover .cover {display:none}
+      .noAssault .assault {display:none}
+    </style>
+    <rect width="1572" height="1090" fill="#121619"/>
+    <rect x="66" y="96" width="928" height="928" fill="url(#bg)" stroke="#a48961"/>
+    
+<text x="66" y="55" text-anchor="start" font-family="Georgia,sans-serif" font-size="39" fill="#e6dcc4" font-weight="600" letter-spacing="0">Сердце улья</text>
+<text x="994" y="51" text-anchor="end" font-family="Segoe UI,sans-serif" font-size="16" fill="#d9b677" font-weight="650" letter-spacing="2">КАУРАВА V    /    ШАХТА № 9</text>
+<text x="1044" y="52" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="18" fill="#d9b677" font-weight="650" letter-spacing="3">СХЕМА ШТУРМА</text>
+<text x="1515" y="52" text-anchor="end" font-family="Consolas,sans-serif" font-size="20" fill="#abb3af" font-weight="500" letter-spacing="0">0.15</text>
+<path d="M1044 72L1515 72" stroke="#66583c" stroke-width="1"/>
+<text x="66.0" y="1046" text-anchor="middle" font-family="Consolas,sans-serif" font-size="14" fill="#abb3af" font-weight="400" letter-spacing="0">-128</text>
+<text x="55" y="1029.0" text-anchor="end" font-family="Consolas,sans-serif" font-size="14" fill="#abb3af" font-weight="400" letter-spacing="0">-128</text>
+<path d="M124.0 96L124.0 1024" stroke="#2c363d" stroke-width="0.8"/>
+<path d="M66 966.0L994 966.0" stroke="#2c363d" stroke-width="0.8"/>
+<path d="M182.0 96L182.0 1024" stroke="#49535a" stroke-width="0.8"/>
+<path d="M66 908.0L994 908.0" stroke="#49535a" stroke-width="0.8"/>
+<text x="182.0" y="1046" text-anchor="middle" font-family="Consolas,sans-serif" font-size="14" fill="#abb3af" font-weight="400" letter-spacing="0">-96</text>
+<text x="55" y="913.0" text-anchor="end" font-family="Consolas,sans-serif" font-size="14" fill="#abb3af" font-weight="400" letter-spacing="0">-96</text>
+<path d="M240.0 96L240.0 1024" stroke="#2c363d" stroke-width="0.8"/>
+<path d="M66 850.0L994 850.0" stroke="#2c363d" stroke-width="0.8"/>
+<path d="M298.0 96L298.0 1024" stroke="#49535a" stroke-width="0.8"/>
+<path d="M66 792.0L994 792.0" stroke="#49535a" stroke-width="0.8"/>
+<text x="298.0" y="1046" text-anchor="middle" font-family="Consolas,sans-serif" font-size="14" fill="#abb3af" font-weight="400" letter-spacing="0">-64</text>
+<text x="55" y="797.0" text-anchor="end" font-family="Consolas,sans-serif" font-size="14" fill="#abb3af" font-weight="400" letter-spacing="0">-64</text>
+<path d="M356.0 96L356.0 1024" stroke="#2c363d" stroke-width="0.8"/>
+<path d="M66 734.0L994 734.0" stroke="#2c363d" stroke-width="0.8"/>
+<path d="M414.0 96L414.0 1024" stroke="#49535a" stroke-width="0.8"/>
+<path d="M66 676.0L994 676.0" stroke="#49535a" stroke-width="0.8"/>
+<text x="414.0" y="1046" text-anchor="middle" font-family="Consolas,sans-serif" font-size="14" fill="#abb3af" font-weight="400" letter-spacing="0">-32</text>
+<text x="55" y="681.0" text-anchor="end" font-family="Consolas,sans-serif" font-size="14" fill="#abb3af" font-weight="400" letter-spacing="0">-32</text>
+<path d="M472.0 96L472.0 1024" stroke="#2c363d" stroke-width="0.8"/>
+<path d="M66 618.0L994 618.0" stroke="#2c363d" stroke-width="0.8"/>
+<path d="M530.0 96L530.0 1024" stroke="#49535a" stroke-width="0.8"/>
+<path d="M66 560.0L994 560.0" stroke="#49535a" stroke-width="0.8"/>
+<text x="530.0" y="1046" text-anchor="middle" font-family="Consolas,sans-serif" font-size="14" fill="#abb3af" font-weight="400" letter-spacing="0">0</text>
+<text x="55" y="565.0" text-anchor="end" font-family="Consolas,sans-serif" font-size="14" fill="#abb3af" font-weight="400" letter-spacing="0">0</text>
+<path d="M588.0 96L588.0 1024" stroke="#2c363d" stroke-width="0.8"/>
+<path d="M66 502.0L994 502.0" stroke="#2c363d" stroke-width="0.8"/>
+<path d="M646.0 96L646.0 1024" stroke="#49535a" stroke-width="0.8"/>
+<path d="M66 444.0L994 444.0" stroke="#49535a" stroke-width="0.8"/>
+<text x="646.0" y="1046" text-anchor="middle" font-family="Consolas,sans-serif" font-size="14" fill="#abb3af" font-weight="400" letter-spacing="0">+32</text>
+<text x="55" y="449.0" text-anchor="end" font-family="Consolas,sans-serif" font-size="14" fill="#abb3af" font-weight="400" letter-spacing="0">+32</text>
+<path d="M704.0 96L704.0 1024" stroke="#2c363d" stroke-width="0.8"/>
+<path d="M66 386.0L994 386.0" stroke="#2c363d" stroke-width="0.8"/>
+<path d="M762.0 96L762.0 1024" stroke="#49535a" stroke-width="0.8"/>
+<path d="M66 328.0L994 328.0" stroke="#49535a" stroke-width="0.8"/>
+<text x="762.0" y="1046" text-anchor="middle" font-family="Consolas,sans-serif" font-size="14" fill="#abb3af" font-weight="400" letter-spacing="0">+64</text>
+<text x="55" y="333.0" text-anchor="end" font-family="Consolas,sans-serif" font-size="14" fill="#abb3af" font-weight="400" letter-spacing="0">+64</text>
+<path d="M820.0 96L820.0 1024" stroke="#2c363d" stroke-width="0.8"/>
+<path d="M66 270.0L994 270.0" stroke="#2c363d" stroke-width="0.8"/>
+<path d="M878.0 96L878.0 1024" stroke="#49535a" stroke-width="0.8"/>
+<path d="M66 212.0L994 212.0" stroke="#49535a" stroke-width="0.8"/>
+<text x="878.0" y="1046" text-anchor="middle" font-family="Consolas,sans-serif" font-size="14" fill="#abb3af" font-weight="400" letter-spacing="0">+96</text>
+<text x="55" y="217.0" text-anchor="end" font-family="Consolas,sans-serif" font-size="14" fill="#abb3af" font-weight="400" letter-spacing="0">+96</text>
+<path d="M936.0 96L936.0 1024" stroke="#2c363d" stroke-width="0.8"/>
+<path d="M66 154.0L994 154.0" stroke="#2c363d" stroke-width="0.8"/>
+<text x="994.0" y="1046" text-anchor="middle" font-family="Consolas,sans-serif" font-size="14" fill="#abb3af" font-weight="400" letter-spacing="0">+128</text>
+<text x="55" y="101.0" text-anchor="end" font-family="Consolas,sans-serif" font-size="14" fill="#abb3af" font-weight="400" letter-spacing="0">+128</text>
+<text x="52" y="82" text-anchor="end" font-family="Consolas,sans-serif" font-size="14" fill="#d9b677" font-weight="600" letter-spacing="0">Z</text>
+<text x="1026" y="1046" text-anchor="start" font-family="Consolas,sans-serif" font-size="14" fill="#d9b677" font-weight="600" letter-spacing="0">X</text>
+<g clip-path="url(#crop)">
+<rect x="791.0" y="357.0" width="58.0" height="58.0" fill="#42404a" stroke="#766576" stroke-width="1.05"/>
+<rect x="675.0" y="241.0" width="58.0" height="58.0" fill="#42404a" stroke="#766576" stroke-width="1.05"/>
+<rect x="588.0" y="386.0" width="29.0" height="29.0" fill="#42404a" stroke="#766576" stroke-width="1.05"/>
+<rect x="675.0" y="473.0" width="29.0" height="29.0" fill="#42404a" stroke="#766576" stroke-width="1.05"/>
+<rect x="791.0" y="444.0" width="29.0" height="58.0" fill="#42404a" stroke="#766576" stroke-width="1.05"/>
+<rect x="588.0" y="241.0" width="29.0" height="58.0" fill="#42404a" stroke="#766576" stroke-width="1.05"/>
+<rect x="762.0" y="647.0" width="58.0" height="58.0" fill="#42404a" stroke="#766576" stroke-width="1.05"/>
+<rect x="588.0" y="618.0" width="29.0" height="58.0" fill="#42404a" stroke="#766576" stroke-width="1.05"/>
+<rect x="878.0" y="531.0" width="29.0" height="58.0" fill="#42404a" stroke="#766576" stroke-width="1.05"/>
+<rect x="907.0" y="444.0" width="58.0" height="29.0" fill="#42404a" stroke="#766576" stroke-width="1.05"/>
+<rect x="617.0" y="154.0" width="29.0" height="58.0" fill="#42404a" stroke="#766576" stroke-width="1.05"/>
+<rect x="617.0" y="937.0" width="58.0" height="29.0" fill="#42404a" stroke="#766576" stroke-width="1.05"/>
+<rect x="675.0" y="821.0" width="58.0" height="29.0" fill="#42404a" stroke="#766576" stroke-width="1.05"/>
+<rect x="588.0" y="821.0" width="29.0" height="29.0" fill="#42404a" stroke="#766576" stroke-width="1.05"/>
+<rect x="936.0" y="647.0" width="29.0" height="29.0" fill="#42404a" stroke="#766576" stroke-width="1.05"/>
+<rect x="820.0" y="734.0" width="29.0" height="58.0" fill="#42404a" stroke="#766576" stroke-width="1.05"/>
+<rect x="501.0" y="154.0" width="58.0" height="29.0" fill="#42404a" stroke="#766576" stroke-width="1.05"/>
+<rect x="675.0" y="763.0" width="58.0" height="29.0" fill="#42404a" stroke="#766576" stroke-width="1.05"/>
+<rect x="211.0" y="705.0" width="58.0" height="58.0" fill="#42404a" stroke="#766576" stroke-width="1.05"/>
+<rect x="327.0" y="821.0" width="58.0" height="58.0" fill="#42404a" stroke="#766576" stroke-width="1.05"/>
+<rect x="443.0" y="705.0" width="29.0" height="29.0" fill="#42404a" stroke="#766576" stroke-width="1.05"/>
+<rect x="356.0" y="618.0" width="29.0" height="29.0" fill="#42404a" stroke="#766576" stroke-width="1.05"/>
+<rect x="240.0" y="618.0" width="29.0" height="58.0" fill="#42404a" stroke="#766576" stroke-width="1.05"/>
+<rect x="443.0" y="821.0" width="29.0" height="58.0" fill="#42404a" stroke="#766576" stroke-width="1.05"/>
+<rect x="240.0" y="415.0" width="58.0" height="58.0" fill="#42404a" stroke="#766576" stroke-width="1.05"/>
+<rect x="443.0" y="444.0" width="29.0" height="58.0" fill="#42404a" stroke="#766576" stroke-width="1.05"/>
+<rect x="153.0" y="531.0" width="29.0" height="58.0" fill="#42404a" stroke="#766576" stroke-width="1.05"/>
+<rect x="95.0" y="647.0" width="58.0" height="29.0" fill="#42404a" stroke="#766576" stroke-width="1.05"/>
+<rect x="414.0" y="908.0" width="29.0" height="58.0" fill="#42404a" stroke="#766576" stroke-width="1.05"/>
+<rect x="385.0" y="154.0" width="58.0" height="29.0" fill="#42404a" stroke="#766576" stroke-width="1.05"/>
+<rect x="327.0" y="270.0" width="58.0" height="29.0" fill="#42404a" stroke="#766576" stroke-width="1.05"/>
+<rect x="443.0" y="270.0" width="29.0" height="29.0" fill="#42404a" stroke="#766576" stroke-width="1.05"/>
+<rect x="95.0" y="444.0" width="29.0" height="29.0" fill="#42404a" stroke="#766576" stroke-width="1.05"/>
+<rect x="211.0" y="328.0" width="29.0" height="58.0" fill="#42404a" stroke="#766576" stroke-width="1.05"/>
+<rect x="501.0" y="937.0" width="58.0" height="29.0" fill="#42404a" stroke="#766576" stroke-width="1.05"/>
+<rect x="327.0" y="328.0" width="58.0" height="29.0" fill="#42404a" stroke="#766576" stroke-width="1.05"/>
+<rect x="559.0" y="415.0" width="29.0" height="29.0" fill="#42404a" stroke="#766576" stroke-width="1.05"/>
+<rect x="646.0" y="502.0" width="29.0" height="29.0" fill="#42404a" stroke="#766576" stroke-width="1.05"/>
+<rect x="820.0" y="328.0" width="29.0" height="29.0" fill="#42404a" stroke="#766576" stroke-width="1.05"/>
+<rect x="617.0" y="241.0" width="58.0" height="58.0" fill="#42404a" stroke="#766576" stroke-width="1.05"/>
+<rect x="820.0" y="444.0" width="87.0" height="58.0" fill="#42404a" stroke="#766576" stroke-width="1.05"/>
+<rect x="762.0" y="473.0" width="29.0" height="29.0" fill="#42404a" stroke="#766576" stroke-width="1.05"/>
+<rect x="559.0" y="299.0" width="58.0" height="29.0" fill="#42404a" stroke="#766576" stroke-width="1.05"/>
+<rect x="762.0" y="705.0" width="58.0" height="87.0" fill="#42404a" stroke="#766576" stroke-width="1.05"/>
+<rect x="646.0" y="792.0" width="29.0" height="58.0" fill="#42404a" stroke="#766576" stroke-width="1.05"/>
+<rect x="704.0" y="705.0" width="29.0" height="29.0" fill="#42404a" stroke="#766576" stroke-width="1.05"/>
+<rect x="907.0" y="502.0" width="58.0" height="116.0" fill="#42404a" stroke="#766576" stroke-width="1.05"/>
+<rect x="559.0" y="154.0" width="58.0" height="58.0" fill="#42404a" stroke="#766576" stroke-width="1.05"/>
+<rect x="472.0" y="676.0" width="29.0" height="29.0" fill="#42404a" stroke="#766576" stroke-width="1.05"/>
+<rect x="385.0" y="589.0" width="29.0" height="29.0" fill="#42404a" stroke="#766576" stroke-width="1.05"/>
+<rect x="211.0" y="763.0" width="29.0" height="29.0" fill="#42404a" stroke="#766576" stroke-width="1.05"/>
+<rect x="385.0" y="821.0" width="58.0" height="58.0" fill="#42404a" stroke="#766576" stroke-width="1.05"/>
+<rect x="153.0" y="618.0" width="87.0" height="58.0" fill="#42404a" stroke="#766576" stroke-width="1.05"/>
+<rect x="269.0" y="618.0" width="29.0" height="29.0" fill="#42404a" stroke="#766576" stroke-width="1.05"/>
+<rect x="443.0" y="792.0" width="58.0" height="29.0" fill="#42404a" stroke="#766576" stroke-width="1.05"/>
+<rect x="240.0" y="328.0" width="58.0" height="87.0" fill="#42404a" stroke="#766576" stroke-width="1.05"/>
+<rect x="385.0" y="270.0" width="29.0" height="58.0" fill="#42404a" stroke="#766576" stroke-width="1.05"/>
+<rect x="327.0" y="386.0" width="29.0" height="29.0" fill="#42404a" stroke="#766576" stroke-width="1.05"/>
+<rect x="95.0" y="502.0" width="58.0" height="116.0" fill="#42404a" stroke="#766576" stroke-width="1.05"/>
+<rect x="443.0" y="908.0" width="58.0" height="58.0" fill="#42404a" stroke="#766576" stroke-width="1.05"/>
+<circle cx="327.0" cy="763.0" r="56" fill="none" stroke="#a27c64" stroke-width="1.2"/>
+<circle cx="327.0" cy="763.0" r="48" fill="none" stroke="#765044" stroke-width="1"/>
+<circle cx="327.0" cy="531.0" r="56" fill="none" stroke="#a27c64" stroke-width="1.2"/>
+<circle cx="327.0" cy="531.0" r="48" fill="none" stroke="#765044" stroke-width="1"/>
+<circle cx="559.0" cy="763.0" r="56" fill="none" stroke="#a27c64" stroke-width="1.2"/>
+<circle cx="559.0" cy="763.0" r="48" fill="none" stroke="#765044" stroke-width="1"/>
+<polyline points="327,531 327,763" stroke="#643449" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<polyline points="327,531 327,763" stroke="#b45362" stroke-width="3.3" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 7"/>
+<polyline points="559,763 327,763" stroke="#643449" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<polyline points="559,763 327,763" stroke="#b45362" stroke-width="3.3" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 7"/>
+<circle cx="733.0" cy="357.0" r="56" fill="none" stroke="#a27c64" stroke-width="1.2"/>
+<circle cx="733.0" cy="357.0" r="48" fill="none" stroke="#765044" stroke-width="1"/>
+<circle cx="733.0" cy="589.0" r="56" fill="none" stroke="#a27c64" stroke-width="1.2"/>
+<circle cx="733.0" cy="589.0" r="48" fill="none" stroke="#765044" stroke-width="1"/>
+<circle cx="501.0" cy="357.0" r="56" fill="none" stroke="#a27c64" stroke-width="1.2"/>
+<circle cx="501.0" cy="357.0" r="48" fill="none" stroke="#765044" stroke-width="1"/>
+<polyline points="733,589 733,357" stroke="#643449" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<polyline points="733,589 733,357" stroke="#b45362" stroke-width="3.3" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 7"/>
+<polyline points="501,357 733,357" stroke="#643449" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<polyline points="501,357 733,357" stroke="#b45362" stroke-width="3.3" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 7"/>
+<circle cx="823.625" cy="386.0" r="45" fill="url(#m)" stroke="none" stroke-width="1.5"/>
+<circle cx="707.625" cy="270.0" r="45" fill="url(#m)" stroke="none" stroke-width="1.5"/>
+<circle cx="602.5" cy="400.5" r="45" fill="url(#m)" stroke="none" stroke-width="1.5"/>
+<circle cx="689.5" cy="487.5" r="45" fill="url(#m)" stroke="none" stroke-width="1.5"/>
+<circle cx="794.625" cy="676.0" r="63" fill="url(#m)" stroke="none" stroke-width="1.5"/>
+<circle cx="573.5" cy="429.5" r="45" fill="url(#m)" stroke="none" stroke-width="1.5"/>
+<circle cx="660.5" cy="516.5" r="45" fill="url(#m)" stroke="none" stroke-width="1.5"/>
+<circle cx="834.5" cy="342.5" r="45" fill="url(#m)" stroke="none" stroke-width="1.5"/>
+<circle cx="646.0" cy="270.0" r="45" fill="url(#m)" stroke="none" stroke-width="1.5"/>
+<circle cx="870.75" cy="473.0" r="63" fill="url(#m)" stroke="none" stroke-width="1.5"/>
+<circle cx="776.5" cy="487.5" r="45" fill="url(#m)" stroke="none" stroke-width="1.5"/>
+<circle cx="573.5" cy="313.5" r="45" fill="url(#m)" stroke="none" stroke-width="1.5"/>
+<circle cx="602.5" cy="313.5" r="45" fill="url(#m)" stroke="none" stroke-width="1.5"/>
+<circle cx="787.375" cy="763.0" r="45" fill="url(#m)" stroke="none" stroke-width="1.5"/>
+<circle cx="776.5" cy="723.125" r="63" fill="url(#m)" stroke="none" stroke-width="1.5"/>
+<circle cx="805.5" cy="723.125" r="45" fill="url(#m)" stroke="none" stroke-width="1.5"/>
+<circle cx="660.5" cy="835.5" r="45" fill="url(#m)" stroke="none" stroke-width="1.5"/>
+<circle cx="660.5" cy="806.5" r="63" fill="url(#m)" stroke="none" stroke-width="1.5"/>
+<circle cx="718.5" cy="719.5" r="45" fill="url(#m)" stroke="none" stroke-width="1.5"/>
+<circle cx="939.625" cy="560.0" r="63" fill="url(#m)" stroke="none" stroke-width="1.5"/>
+<circle cx="932.375" cy="520.125" r="45" fill="url(#m)" stroke="none" stroke-width="1.5"/>
+<circle cx="946.875" cy="599.875" r="63" fill="url(#m)" stroke="none" stroke-width="1.5"/>
+<circle cx="588.0" cy="183.0" r="63" fill="url(#m)" stroke="none" stroke-width="1.5"/>
+<circle cx="236.375" cy="734.0" r="63" fill="url(#m)" stroke="none" stroke-width="1.5"/>
+<circle cx="352.375" cy="850.0" r="45" fill="url(#m)" stroke="none" stroke-width="1.5"/>
+<circle cx="457.5" cy="719.5" r="45" fill="url(#m)" stroke="none" stroke-width="1.5"/>
+<circle cx="370.5" cy="632.5" r="45" fill="url(#m)" stroke="none" stroke-width="1.5"/>
+<circle cx="265.375" cy="444.0" r="63" fill="url(#m)" stroke="none" stroke-width="1.5"/>
+<circle cx="486.5" cy="690.5" r="45" fill="url(#m)" stroke="none" stroke-width="1.5"/>
+<circle cx="399.5" cy="603.5" r="45" fill="url(#m)" stroke="none" stroke-width="1.5"/>
+<circle cx="225.5" cy="777.5" r="45" fill="url(#m)" stroke="none" stroke-width="1.5"/>
+<circle cx="414.0" cy="850.0" r="45" fill="url(#m)" stroke="none" stroke-width="1.5"/>
+<circle cx="189.25" cy="647.0" r="63" fill="url(#m)" stroke="none" stroke-width="1.5"/>
+<circle cx="283.5" cy="632.5" r="45" fill="url(#m)" stroke="none" stroke-width="1.5"/>
+<circle cx="486.5" cy="806.5" r="45" fill="url(#m)" stroke="none" stroke-width="1.5"/>
+<circle cx="457.5" cy="806.5" r="45" fill="url(#m)" stroke="none" stroke-width="1.5"/>
+<circle cx="272.625" cy="357.0" r="45" fill="url(#m)" stroke="none" stroke-width="1.5"/>
+<circle cx="283.5" cy="396.875" r="45" fill="url(#m)" stroke="none" stroke-width="1.5"/>
+<circle cx="254.5" cy="396.875" r="63" fill="url(#m)" stroke="none" stroke-width="1.5"/>
+<circle cx="399.5" cy="284.5" r="45" fill="url(#m)" stroke="none" stroke-width="1.5"/>
+<circle cx="399.5" cy="313.5" r="45" fill="url(#m)" stroke="none" stroke-width="1.5"/>
+<circle cx="341.5" cy="400.5" r="45" fill="url(#m)" stroke="none" stroke-width="1.5"/>
+<circle cx="120.375" cy="560.0" r="63" fill="url(#m)" stroke="none" stroke-width="1.5"/>
+<circle cx="127.625" cy="599.875" r="45" fill="url(#m)" stroke="none" stroke-width="1.5"/>
+<circle cx="113.125" cy="520.125" r="45" fill="url(#m)" stroke="none" stroke-width="1.5"/>
+<circle cx="472.0" cy="937.0" r="45" fill="url(#m)" stroke="none" stroke-width="1.5"/>
+<circle cx="878.0" cy="212.0" r="28" fill="#192128" stroke="#9ca4a5" stroke-width="1.4"/>
+<text x="878.0" y="217.0" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="13" fill="#eeeece" font-weight="650" letter-spacing="0">БАЗА</text>
+<circle cx="182.0" cy="908.0" r="28" fill="#192128" stroke="#9ca4a5" stroke-width="1.4"/>
+<text x="182.0" y="913.0" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="13" fill="#eeeece" font-weight="650" letter-spacing="0">БАЗА</text>
+<circle cx="182.0" cy="212.0" r="28" fill="#192128" stroke="#9ca4a5" stroke-width="1.4"/>
+<text x="182.0" y="217.0" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="13" fill="#eeeece" font-weight="650" letter-spacing="0">БАЗА</text>
+<circle cx="878.0" cy="908.0" r="28" fill="#192128" stroke="#9ca4a5" stroke-width="1.4"/>
+<text x="878.0" y="913.0" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="13" fill="#eeeece" font-weight="650" letter-spacing="0">БАЗА</text>
+<g class="cover">
+<path d="M562.625,465.75 L584.375,465.75" stroke="#77daca" stroke-width="16" stroke-opacity=".19" stroke-linecap="round"/>
+<path d="M562.625 465.75L584.375 465.75" stroke="#77daca" stroke-width="4.2"/>
+<path d="M624.25,527.375 L624.25,505.625" stroke="#77daca" stroke-width="16" stroke-opacity=".19" stroke-linecap="round"/>
+<path d="M624.25 527.375L624.25 505.625" stroke="#77daca" stroke-width="4.2"/>
+<path d="M642.375,324.375 L664.125,324.375" stroke="#77daca" stroke-width="16" stroke-opacity=".19" stroke-linecap="round"/>
+<path d="M642.375 324.375L664.125 324.375" stroke="#77daca" stroke-width="4.2"/>
+<path d="M805.5,523.75 L827.25,523.75" stroke="#77daca" stroke-width="16" stroke-opacity=".19" stroke-linecap="round"/>
+<path d="M805.5 523.75L827.25 523.75" stroke="#77daca" stroke-width="4.2"/>
+<path d="M870.75,422.25 L870.75,400.5" stroke="#77daca" stroke-width="16" stroke-opacity=".19" stroke-linecap="round"/>
+<path d="M870.75 422.25L870.75 400.5" stroke="#77daca" stroke-width="4.2"/>
+<path d="M671.375,212.0 L671.375,190.25" stroke="#77daca" stroke-width="16" stroke-opacity=".19" stroke-linecap="round"/>
+<path d="M671.375 212.0L671.375 190.25" stroke="#77daca" stroke-width="4.2"/>
+<path d="M693.125,679.625 L714.875,679.625" stroke="#77daca" stroke-width="16" stroke-opacity=".19" stroke-linecap="round"/>
+<path d="M693.125 679.625L714.875 679.625" stroke="#77daca" stroke-width="4.2"/>
+<path d="M841.75,697.75 L841.75,676.0" stroke="#77daca" stroke-width="16" stroke-opacity=".19" stroke-linecap="round"/>
+<path d="M841.75 697.75L841.75 676.0" stroke="#77daca" stroke-width="4.2"/>
+<path d="M881.625,628.875 L881.625,614.375" stroke="#77daca" stroke-width="16" stroke-opacity=".19" stroke-linecap="round"/>
+<path d="M881.625 628.875L881.625 614.375" stroke="#77daca" stroke-width="4.2"/>
+<path d="M533.625,226.5 L555.375,226.5" stroke="#77daca" stroke-width="16" stroke-opacity=".19" stroke-linecap="round"/>
+<path d="M533.625 226.5L555.375 226.5" stroke="#77daca" stroke-width="4.2"/>
+<path d="M377.75,407.75 L377.75,386.0" stroke="#77daca" stroke-width="16" stroke-opacity=".19" stroke-linecap="round"/>
+<path d="M377.75 407.75L377.75 386.0" stroke="#77daca" stroke-width="4.2"/>
+<path d="M620.625,781.125 L620.625,759.375" stroke="#77daca" stroke-width="16" stroke-opacity=".19" stroke-linecap="round"/>
+<path d="M620.625 781.125L620.625 759.375" stroke="#77daca" stroke-width="4.2"/>
+<path d="M635.125,755.75 L656.875,755.75" stroke="#77daca" stroke-width="16" stroke-opacity=".19" stroke-linecap="round"/>
+<path d="M635.125 755.75L656.875 755.75" stroke="#77daca" stroke-width="4.2"/>
+<path d="M475.625,654.25 L497.375,654.25" stroke="#77daca" stroke-width="16" stroke-opacity=".19" stroke-linecap="round"/>
+<path d="M475.625 654.25L497.375 654.25" stroke="#77daca" stroke-width="4.2"/>
+<path d="M435.75,614.375 L435.75,592.625" stroke="#77daca" stroke-width="16" stroke-opacity=".19" stroke-linecap="round"/>
+<path d="M435.75 614.375L435.75 592.625" stroke="#77daca" stroke-width="4.2"/>
+<path d="M395.875,795.625 L417.625,795.625" stroke="#77daca" stroke-width="16" stroke-opacity=".19" stroke-linecap="round"/>
+<path d="M395.875 795.625L417.625 795.625" stroke="#77daca" stroke-width="4.2"/>
+<path d="M232.75,596.25 L254.5,596.25" stroke="#77daca" stroke-width="16" stroke-opacity=".19" stroke-linecap="round"/>
+<path d="M232.75 596.25L254.5 596.25" stroke="#77daca" stroke-width="4.2"/>
+<path d="M189.25,719.5 L189.25,697.75" stroke="#77daca" stroke-width="16" stroke-opacity=".19" stroke-linecap="round"/>
+<path d="M189.25 719.5L189.25 697.75" stroke="#77daca" stroke-width="4.2"/>
+<path d="M388.625,929.75 L388.625,908.0" stroke="#77daca" stroke-width="16" stroke-opacity=".19" stroke-linecap="round"/>
+<path d="M388.625 929.75L388.625 908.0" stroke="#77daca" stroke-width="4.2"/>
+<path d="M345.125,440.375 L366.875,440.375" stroke="#77daca" stroke-width="16" stroke-opacity=".19" stroke-linecap="round"/>
+<path d="M345.125 440.375L366.875 440.375" stroke="#77daca" stroke-width="4.2"/>
+<path d="M218.25,444.0 L218.25,422.25" stroke="#77daca" stroke-width="16" stroke-opacity=".19" stroke-linecap="round"/>
+<path d="M218.25 444.0L218.25 422.25" stroke="#77daca" stroke-width="4.2"/>
+<path d="M178.375,505.625 L178.375,491.125" stroke="#77daca" stroke-width="16" stroke-opacity=".19" stroke-linecap="round"/>
+<path d="M178.375 505.625L178.375 491.125" stroke="#77daca" stroke-width="4.2"/>
+<path d="M504.625,893.5 L526.375,893.5" stroke="#77daca" stroke-width="16" stroke-opacity=".19" stroke-linecap="round"/>
+<path d="M504.625 893.5L526.375 893.5" stroke="#77daca" stroke-width="4.2"/>
+<path d="M682.25,734.0 L682.25,712.25" stroke="#77daca" stroke-width="16" stroke-opacity=".19" stroke-linecap="round"/>
+<path d="M682.25 734.0L682.25 712.25" stroke="#77daca" stroke-width="4.2"/>
+<path d="M439.375,360.625 L439.375,338.875" stroke="#77daca" stroke-width="16" stroke-opacity=".19" stroke-linecap="round"/>
+<path d="M439.375 360.625L439.375 338.875" stroke="#77daca" stroke-width="4.2"/>
+<path d="M403.125,364.25 L424.875,364.25" stroke="#77daca" stroke-width="16" stroke-opacity=".19" stroke-linecap="round"/>
+<path d="M403.125 364.25L424.875 364.25" stroke="#77daca" stroke-width="4.2"/>
+</g><g class="assault">
+<g class="sideN">
+<polyline points="841.75,248.25 653.25,436.75 530,560" stroke="#101117" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<polyline points="841.75,248.25 653.25,436.75 530,560" stroke="#f3c369" stroke-width="3.8" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 7"/>
+<polyline points="530,560 421.25,541.875 327,531 327,763" stroke="#101117" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<polyline points="530,560 421.25,541.875 327,531 327,763" stroke="#f3c369" stroke-width="3.8" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 7"/>
+<polyline points="530,560 548.125,668.75 559,763 327,763" stroke="#101117" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<polyline points="530,560 548.125,668.75 559,763 327,763" stroke="#f3c369" stroke-width="3.8" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 7"/>
+<path d="M-9,-7 L8,0 L-9,7 L-5,0Z" fill="#ffe5a0" transform="translate(627.875,462.125) rotate(135)"/>
+<path d="M-9,-7 L8,0 L-9,7 L-5,0Z" fill="#ffe5a0" transform="translate(432.125,545.5) rotate(189)"/>
+<path d="M-9,-7 L8,0 L-9,7 L-5,0Z" fill="#ffe5a0" transform="translate(544.5,657.875) rotate(81)"/>
+<path d="M-9,-7 L8,0 L-9,7 L-5,0Z" fill="#ffe5a0" transform="translate(327.0,672.375) rotate(90)"/>
+<path d="M-9,-7 L8,0 L-9,7 L-5,0Z" fill="#ffe5a0" transform="translate(417.625,763.0) rotate(180)"/>
+<circle cx="327.0" cy="531.0" r="24" fill="#31222b" stroke="#f4bd63" stroke-width="2.4"/>
+<circle cx="327.0" cy="531.0" r="19" fill="#f4bd63" stroke="none" stroke-width="1.5"/>
+<text x="327.0" y="539.0" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="24" fill="#201726" font-weight="700" letter-spacing="0">1</text>
+<circle cx="559.0" cy="763.0" r="24" fill="#31222b" stroke="#f4bd63" stroke-width="2.4"/>
+<circle cx="559.0" cy="763.0" r="19" fill="#f4bd63" stroke="none" stroke-width="1.5"/>
+<text x="559.0" y="771.0" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="24" fill="#201726" font-weight="700" letter-spacing="0">2</text>
+<circle cx="327.0" cy="763.0" r="24" fill="#31222b" stroke="#f4bd63" stroke-width="2.4"/>
+<circle cx="327.0" cy="763.0" r="19" fill="#f4bd63" stroke="none" stroke-width="1.5"/>
+<text x="327.0" y="771.0" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="24" fill="#201726" font-weight="700" letter-spacing="0">3</text>
+</g>
+<g class="sideP">
+<polyline points="218.25,871.75 406.75,683.25 530,560" stroke="#101117" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<polyline points="218.25,871.75 406.75,683.25 530,560" stroke="#f3c369" stroke-width="3.8" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 7"/>
+<polyline points="530,560 638.75,578.125 733,589 733,357" stroke="#101117" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<polyline points="530,560 638.75,578.125 733,589 733,357" stroke="#f3c369" stroke-width="3.8" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 7"/>
+<polyline points="530,560 511.875,451.25 501,357 733,357" stroke="#101117" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<polyline points="530,560 511.875,451.25 501,357 733,357" stroke="#f3c369" stroke-width="3.8" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 7"/>
+<path d="M-9,-7 L8,0 L-9,7 L-5,0Z" fill="#ffe5a0" transform="translate(432.125,657.875) rotate(-45)"/>
+<path d="M-9,-7 L8,0 L-9,7 L-5,0Z" fill="#ffe5a0" transform="translate(627.875,574.5) rotate(9)"/>
+<path d="M-9,-7 L8,0 L-9,7 L-5,0Z" fill="#ffe5a0" transform="translate(515.5,462.125) rotate(-99)"/>
+<path d="M-9,-7 L8,0 L-9,7 L-5,0Z" fill="#ffe5a0" transform="translate(733.0,447.625) rotate(-90)"/>
+<path d="M-9,-7 L8,0 L-9,7 L-5,0Z" fill="#ffe5a0" transform="translate(642.375,357.0) rotate(0)"/>
+<circle cx="733.0" cy="589.0" r="24" fill="#31222b" stroke="#f4bd63" stroke-width="2.4"/>
+<circle cx="733.0" cy="589.0" r="19" fill="#f4bd63" stroke="none" stroke-width="1.5"/>
+<text x="733.0" y="597.0" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="24" fill="#201726" font-weight="700" letter-spacing="0">1</text>
+<circle cx="501.0" cy="357.0" r="24" fill="#31222b" stroke="#f4bd63" stroke-width="2.4"/>
+<circle cx="501.0" cy="357.0" r="19" fill="#f4bd63" stroke="none" stroke-width="1.5"/>
+<text x="501.0" y="365.0" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="24" fill="#201726" font-weight="700" letter-spacing="0">2</text>
+<circle cx="733.0" cy="357.0" r="24" fill="#31222b" stroke="#f4bd63" stroke-width="2.4"/>
+<circle cx="733.0" cy="357.0" r="19" fill="#f4bd63" stroke="none" stroke-width="1.5"/>
+<text x="733.0" y="365.0" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="24" fill="#201726" font-weight="700" letter-spacing="0">3</text>
+</g>
+</g>
+<circle cx="725.75" cy="175.75" r="7" fill="#16252c" stroke="#d2d7d4" stroke-width="2"/>
+<circle cx="725.75" cy="175.75" r="2" fill="#d2d7d4" stroke="none" stroke-width="1.5"/>
+<circle cx="921.5" cy="364.25" r="7" fill="#16252c" stroke="#d2d7d4" stroke-width="2"/>
+<circle cx="921.5" cy="364.25" r="2" fill="#d2d7d4" stroke="none" stroke-width="1.5"/>
+<circle cx="334.25" cy="944.25" r="7" fill="#16252c" stroke="#d2d7d4" stroke-width="2"/>
+<circle cx="334.25" cy="944.25" r="2" fill="#d2d7d4" stroke="none" stroke-width="1.5"/>
+<circle cx="138.5" cy="755.75" r="7" fill="#16252c" stroke="#d2d7d4" stroke-width="2"/>
+<circle cx="138.5" cy="755.75" r="2" fill="#d2d7d4" stroke="none" stroke-width="1.5"/>
+<circle cx="334.25" cy="175.75" r="7" fill="#16252c" stroke="#d2d7d4" stroke-width="2"/>
+<circle cx="334.25" cy="175.75" r="2" fill="#d2d7d4" stroke="none" stroke-width="1.5"/>
+<circle cx="138.5" cy="364.25" r="7" fill="#16252c" stroke="#d2d7d4" stroke-width="2"/>
+<circle cx="138.5" cy="364.25" r="2" fill="#d2d7d4" stroke="none" stroke-width="1.5"/>
+<circle cx="725.75" cy="944.25" r="7" fill="#16252c" stroke="#d2d7d4" stroke-width="2"/>
+<circle cx="725.75" cy="944.25" r="2" fill="#d2d7d4" stroke="none" stroke-width="1.5"/>
+<circle cx="921.5" cy="755.75" r="7" fill="#16252c" stroke="#d2d7d4" stroke-width="2"/>
+<circle cx="921.5" cy="755.75" r="2" fill="#d2d7d4" stroke="none" stroke-width="1.5"/>
+<circle cx="660.5" cy="433.125" r="7" fill="#16252c" stroke="#d2d7d4" stroke-width="2"/>
+<circle cx="660.5" cy="433.125" r="2" fill="#d2d7d4" stroke="none" stroke-width="1.5"/>
+<circle cx="399.5" cy="686.875" r="7" fill="#16252c" stroke="#d2d7d4" stroke-width="2"/>
+<circle cx="399.5" cy="686.875" r="2" fill="#d2d7d4" stroke="none" stroke-width="1.5"/>
+<circle cx="660.5" cy="668.75" r="7" fill="#16252c" stroke="#d2d7d4" stroke-width="2"/>
+<circle cx="660.5" cy="668.75" r="2" fill="#d2d7d4" stroke="none" stroke-width="1.5"/>
+<circle cx="399.5" cy="451.25" r="7" fill="#16252c" stroke="#d2d7d4" stroke-width="2"/>
+<circle cx="399.5" cy="451.25" r="2" fill="#d2d7d4" stroke="none" stroke-width="1.5"/>
+<circle cx="530.0" cy="560.0" r="7" fill="#16252c" stroke="#d2d7d4" stroke-width="2"/>
+<circle cx="530.0" cy="560.0" r="2" fill="#d2d7d4" stroke="none" stroke-width="1.5"/>
+<circle cx="530.0" cy="262.75" r="7" fill="#16252c" stroke="#d2d7d4" stroke-width="2"/>
+<circle cx="530.0" cy="262.75" r="2" fill="#d2d7d4" stroke="none" stroke-width="1.5"/>
+<circle cx="530.0" cy="857.25" r="7" fill="#16252c" stroke="#d2d7d4" stroke-width="2"/>
+<circle cx="530.0" cy="857.25" r="2" fill="#d2d7d4" stroke="none" stroke-width="1.5"/>
+<circle cx="240.0" cy="560.0" r="7" fill="#16252c" stroke="#d2d7d4" stroke-width="2"/>
+<circle cx="240.0" cy="560.0" r="2" fill="#d2d7d4" stroke="none" stroke-width="1.5"/>
+<circle cx="820.0" cy="560.0" r="7" fill="#16252c" stroke="#d2d7d4" stroke-width="2"/>
+<circle cx="820.0" cy="560.0" r="2" fill="#d2d7d4" stroke="none" stroke-width="1.5"/>
+<g class="colony">
+<g class="hive"><title>Тяжёлый улей · X 81 / Z 48 · высота 6.4 м</title>
+<g transform="translate(823.625,386.0) scale(0.91)">
+<circle cx="0" cy="0" r="13" fill="#231d28" stroke="#f3a286" stroke-width="1.45"/>
+<path stroke-width="1.85" d="M-8,-6 H8 V6 H-8 Z M-4,-2 V2 M0,-2 V2 M4,-2 V2" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#f3a286"/></g>
+</g>
+<g class="hive"><title>Реликтовый улей · X 49 / Z 80 · высота 7.9 м</title>
+<g transform="translate(707.625,270.0) scale(0.91)">
+<circle cx="0" cy="0" r="13" fill="#231d28" stroke="#f3a286" stroke-width="1.45"/>
+<path stroke-width="1.85" d="M-8,-2 L-4,6 H4 L8,-2 L0,-9 Z M-4,-2 H4 M0,-8 L0,6" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#f3a286"/></g>
+</g>
+<g class="hive"><title>Выводковый улей · X 20 / Z 44 · высота 4.8 м</title>
+<g transform="translate(602.5,400.5) scale(0.91)">
+<circle cx="0" cy="0" r="13" fill="#231d28" stroke="#dea2d9" stroke-width="1.45"/>
+<path stroke-width="1.85" d="M-8,-2 L-4,7 L0,-6 L4,7 L8,-2" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#dea2d9"/></g>
+</g>
+<g class="hive"><title>Улей воинов · X 44 / Z 20 · высота 4.8 м</title>
+<g transform="translate(689.5,487.5) scale(0.91)">
+<circle cx="0" cy="0" r="13" fill="#231d28" stroke="#dea2d9" stroke-width="1.45"/>
+<path stroke-width="1.85" d="M-9,4 L-5,-6 L0,0 L5,-6 L9,4 M-7,4 L0,9 L7,4" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#dea2d9"/></g>
+</g>
+<g class="hive"><title>Капиллярная башня · X 73 / Z -32 · высота 20.0 м</title>
+<g transform="translate(794.625,676.0) scale(1.15)">
+<circle cx="0" cy="0" r="13" fill="#231d28" stroke="#f3a286" stroke-width="1.45"/>
+<path stroke-width="1.85" d="M-6,9 L0,-10 L6,9 Z M-8,-2 L-5,3 M8,-2 L5,3" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#f3a286"/></g>
+</g>
+<g class="hive"><title>Логово генокрадов · X 12 / Z 36 · высота 3.7 м</title>
+<g transform="translate(573.5,429.5) scale(0.91)">
+<circle cx="0" cy="0" r="13" fill="#231d28" stroke="#dea2d9" stroke-width="1.45"/>
+<path stroke-width="1.85" d="M-9,0 Q0,-12 9,0 Q0,12 -9,0 M0,-3 V3" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#dea2d9"/></g>
+</g>
+<g class="hive"><title>Выводковый улей · X 36 / Z 12 · высота 4.8 м</title>
+<g transform="translate(660.5,516.5) scale(0.91)">
+<circle cx="0" cy="0" r="13" fill="#231d28" stroke="#dea2d9" stroke-width="1.45"/>
+<path stroke-width="1.85" d="M-8,-2 L-4,7 L0,-6 L4,7 L8,-2" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#dea2d9"/></g>
+</g>
+<g class="hive"><title>Выводковый улей · X 84 / Z 60 · высота 4.8 м</title>
+<g transform="translate(834.5,342.5) scale(0.91)">
+<circle cx="0" cy="0" r="13" fill="#231d28" stroke="#dea2d9" stroke-width="1.45"/>
+<path stroke-width="1.85" d="M-8,-2 L-4,7 L0,-6 L4,7 L8,-2" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#dea2d9"/></g>
+</g>
+<g class="hive"><title>Бассейн переработки · X 32 / Z 80 · высота 4.7 м</title>
+<g transform="translate(646.0,270.0) scale(0.91)">
+<circle cx="0" cy="0" r="13" fill="#231d28" stroke="#b9c68a" stroke-width="1.45"/>
+<path stroke-width="1.85" d="M-9,-3 Q0,-10 9,-3 Q0,4 -9,-3 M-9,2 Q0,11 9,2" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#b9c68a"/></g>
+</g>
+<g class="hive"><title>Главный улей · X 94 / Z 24 · высота 12.1 м</title>
+<g transform="translate(870.75,473.0) scale(1.15)">
+<circle cx="0" cy="0" r="13" fill="#231d28" stroke="#f3a286" stroke-width="1.45"/>
+<path stroke-width="1.85" d="M-9,7 L-10,-2 L-5,1 L0,-9 L5,1 L10,-2 L9,7 Z M-3,4 L0,-2 L3,4" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#f3a286"/></g>
+</g>
+<g class="hive"><title>Споровая труба · X 68 / Z 20 · высота 7.0 м</title>
+<g transform="translate(776.5,487.5) scale(0.91)">
+<circle cx="0" cy="0" r="13" fill="#231d28" stroke="#b9c68a" stroke-width="1.45"/>
+<path stroke-width="1.85" d="M-8,1 Q-7,-9 0,-9 Q7,-9 8,1 Z M0,1 V8 M-4,8 H4" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#b9c68a"/></g>
+</g>
+<g class="hive"><title>Улей воинов · X 12 / Z 68 · высота 4.8 м</title>
+<g transform="translate(573.5,313.5) scale(0.91)">
+<circle cx="0" cy="0" r="13" fill="#231d28" stroke="#dea2d9" stroke-width="1.45"/>
+<path stroke-width="1.85" d="M-9,4 L-5,-6 L0,0 L5,-6 L9,4 M-7,4 L0,9 L7,4" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#dea2d9"/></g>
+</g>
+<g class="hive"><title>Выводковый улей · X 20 / Z 68 · высота 4.8 м</title>
+<g transform="translate(602.5,313.5) scale(0.91)">
+<circle cx="0" cy="0" r="13" fill="#231d28" stroke="#dea2d9" stroke-width="1.45"/>
+<path stroke-width="1.85" d="M-8,-2 L-4,7 L0,-6 L4,7 L8,-2" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#dea2d9"/></g>
+</g>
+<g class="hive"><title>Бассейн переработки · X 71 / Z -56 · высота 4.7 м</title>
+<g transform="translate(787.375,763.0) scale(0.91)">
+<circle cx="0" cy="0" r="13" fill="#231d28" stroke="#b9c68a" stroke-width="1.45"/>
+<path stroke-width="1.85" d="M-9,-3 Q0,-10 9,-3 Q0,4 -9,-3 M-9,2 Q0,11 9,2" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#b9c68a"/></g>
+</g>
+<g class="hive"><title>Магмовое жерло · X 68 / Z -45 · высота 12.1 м</title>
+<g transform="translate(776.5,723.125) scale(1.15)">
+<circle cx="0" cy="0" r="13" fill="#231d28" stroke="#b9c68a" stroke-width="1.45"/>
+<path stroke-width="1.85" d="M-8,7 H8 M-6,3 L-3,-2 L-5,-7 M1,3 L4,-2 L2,-7" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#b9c68a"/></g>
+</g>
+<g class="hive"><title>Споровая труба · X 76 / Z -45 · высота 7.0 м</title>
+<g transform="translate(805.5,723.125) scale(0.91)">
+<circle cx="0" cy="0" r="13" fill="#231d28" stroke="#b9c68a" stroke-width="1.45"/>
+<path stroke-width="1.85" d="M-8,1 Q-7,-9 0,-9 Q7,-9 8,1 Z M0,1 V8 M-4,8 H4" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#b9c68a"/></g>
+</g>
+<g class="hive"><title>Логово генокрадов · X 36 / Z -76 · высота 3.7 м</title>
+<g transform="translate(660.5,835.5) scale(0.91)">
+<circle cx="0" cy="0" r="13" fill="#231d28" stroke="#dea2d9" stroke-width="1.45"/>
+<path stroke-width="1.85" d="M-9,0 Q0,-12 9,0 Q0,12 -9,0 M0,-3 V3" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#dea2d9"/></g>
+</g>
+<g class="hive"><title>Магмовое жерло · X 36 / Z -68 · высота 12.1 м</title>
+<g transform="translate(660.5,806.5) scale(1.15)">
+<circle cx="0" cy="0" r="13" fill="#231d28" stroke="#b9c68a" stroke-width="1.45"/>
+<path stroke-width="1.85" d="M-8,7 H8 M-6,3 L-3,-2 L-5,-7 M1,3 L4,-2 L2,-7" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#b9c68a"/></g>
+</g>
+<g class="hive"><title>Выводковый улей · X 52 / Z -44 · высота 4.8 м</title>
+<g transform="translate(718.5,719.5) scale(0.91)">
+<circle cx="0" cy="0" r="13" fill="#231d28" stroke="#dea2d9" stroke-width="1.45"/>
+<path stroke-width="1.85" d="M-8,-2 L-4,7 L0,-6 L4,7 L8,-2" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#dea2d9"/></g>
+</g>
+<g class="hive"><title>Капиллярная башня · X 113 / Z 0 · высота 20.0 м</title>
+<g transform="translate(939.625,560.0) scale(1.15)">
+<circle cx="0" cy="0" r="13" fill="#231d28" stroke="#f3a286" stroke-width="1.45"/>
+<path stroke-width="1.85" d="M-6,9 L0,-10 L6,9 Z M-8,-2 L-5,3 M8,-2 L5,3" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#f3a286"/></g>
+</g>
+<g class="hive"><title>Улей воинов · X 111 / Z 11 · высота 4.8 м</title>
+<g transform="translate(932.375,520.125) scale(0.91)">
+<circle cx="0" cy="0" r="13" fill="#231d28" stroke="#dea2d9" stroke-width="1.45"/>
+<path stroke-width="1.85" d="M-9,4 L-5,-6 L0,0 L5,-6 L9,4 M-7,4 L0,9 L7,4" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#dea2d9"/></g>
+</g>
+<g class="hive"><title>Магмовое жерло · X 115 / Z -11 · высота 12.1 м</title>
+<g transform="translate(946.875,599.875) scale(1.15)">
+<circle cx="0" cy="0" r="13" fill="#231d28" stroke="#b9c68a" stroke-width="1.45"/>
+<path stroke-width="1.85" d="M-8,7 H8 M-6,3 L-3,-2 L-5,-7 M1,3 L4,-2 L2,-7" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#b9c68a"/></g>
+</g>
+<g class="hive"><title>Элитный улей · X 16 / Z 104 · высота 9.3 м</title>
+<g transform="translate(588.0,183.0) scale(1.15)">
+<circle cx="0" cy="0" r="13" fill="#231d28" stroke="#f3a286" stroke-width="1.45"/>
+<path stroke-width="1.85" d="M-8,0 L0,-9 L8,0 L0,9 Z M-3,0 L0,-3 L3,0 L0,3 Z" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#f3a286"/></g>
+</g>
+<g class="hive"><title>Элитный улей · X -81 / Z -48 · высота 9.3 м</title>
+<g transform="translate(236.375,734.0) scale(1.15)">
+<circle cx="0" cy="0" r="13" fill="#231d28" stroke="#f3a286" stroke-width="1.45"/>
+<path stroke-width="1.85" d="M-8,0 L0,-9 L8,0 L0,9 Z M-3,0 L0,-3 L3,0 L0,3 Z" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#f3a286"/></g>
+</g>
+<g class="hive"><title>Тяжёлый улей · X -49 / Z -80 · высота 6.4 м</title>
+<g transform="translate(352.375,850.0) scale(0.91)">
+<circle cx="0" cy="0" r="13" fill="#231d28" stroke="#f3a286" stroke-width="1.45"/>
+<path stroke-width="1.85" d="M-8,-6 H8 V6 H-8 Z M-4,-2 V2 M0,-2 V2 M4,-2 V2" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#f3a286"/></g>
+</g>
+<g class="hive"><title>Улей воинов · X -20 / Z -44 · высота 4.8 м</title>
+<g transform="translate(457.5,719.5) scale(0.91)">
+<circle cx="0" cy="0" r="13" fill="#231d28" stroke="#dea2d9" stroke-width="1.45"/>
+<path stroke-width="1.85" d="M-9,4 L-5,-6 L0,0 L5,-6 L9,4 M-7,4 L0,9 L7,4" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#dea2d9"/></g>
+</g>
+<g class="hive"><title>Выводковый улей · X -44 / Z -20 · высота 4.8 м</title>
+<g transform="translate(370.5,632.5) scale(0.91)">
+<circle cx="0" cy="0" r="13" fill="#231d28" stroke="#dea2d9" stroke-width="1.45"/>
+<path stroke-width="1.85" d="M-8,-2 L-4,7 L0,-6 L4,7 L8,-2" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#dea2d9"/></g>
+</g>
+<g class="hive"><title>Капиллярная башня · X -73 / Z 32 · высота 20.0 м</title>
+<g transform="translate(265.375,444.0) scale(1.15)">
+<circle cx="0" cy="0" r="13" fill="#231d28" stroke="#f3a286" stroke-width="1.45"/>
+<path stroke-width="1.85" d="M-6,9 L0,-10 L6,9 Z M-8,-2 L-5,3 M8,-2 L5,3" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#f3a286"/></g>
+</g>
+<g class="hive"><title>Выводковый улей · X -12 / Z -36 · высота 4.8 м</title>
+<g transform="translate(486.5,690.5) scale(0.91)">
+<circle cx="0" cy="0" r="13" fill="#231d28" stroke="#dea2d9" stroke-width="1.45"/>
+<path stroke-width="1.85" d="M-8,-2 L-4,7 L0,-6 L4,7 L8,-2" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#dea2d9"/></g>
+</g>
+<g class="hive"><title>Логово генокрадов · X -36 / Z -12 · высота 3.7 м</title>
+<g transform="translate(399.5,603.5) scale(0.91)">
+<circle cx="0" cy="0" r="13" fill="#231d28" stroke="#dea2d9" stroke-width="1.45"/>
+<path stroke-width="1.85" d="M-9,0 Q0,-12 9,0 Q0,12 -9,0 M0,-3 V3" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#dea2d9"/></g>
+</g>
+<g class="hive"><title>Улей воинов · X -84 / Z -60 · высота 4.8 м</title>
+<g transform="translate(225.5,777.5) scale(0.91)">
+<circle cx="0" cy="0" r="13" fill="#231d28" stroke="#dea2d9" stroke-width="1.45"/>
+<path stroke-width="1.85" d="M-9,4 L-5,-6 L0,0 L5,-6 L9,4 M-7,4 L0,9 L7,4" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#dea2d9"/></g>
+</g>
+<g class="hive"><title>Бассейн переработки · X -32 / Z -80 · высота 4.7 м</title>
+<g transform="translate(414.0,850.0) scale(0.91)">
+<circle cx="0" cy="0" r="13" fill="#231d28" stroke="#b9c68a" stroke-width="1.45"/>
+<path stroke-width="1.85" d="M-9,-3 Q0,-10 9,-3 Q0,4 -9,-3 M-9,2 Q0,11 9,2" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#b9c68a"/></g>
+</g>
+<g class="hive"><title>Главный улей · X -94 / Z -24 · высота 12.1 м</title>
+<g transform="translate(189.25,647.0) scale(1.15)">
+<circle cx="0" cy="0" r="13" fill="#231d28" stroke="#f3a286" stroke-width="1.45"/>
+<path stroke-width="1.85" d="M-9,7 L-10,-2 L-5,1 L0,-9 L5,1 L10,-2 L9,7 Z M-3,4 L0,-2 L3,4" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#f3a286"/></g>
+</g>
+<g class="hive"><title>Выводковый улей · X -68 / Z -20 · высота 4.8 м</title>
+<g transform="translate(283.5,632.5) scale(0.91)">
+<circle cx="0" cy="0" r="13" fill="#231d28" stroke="#dea2d9" stroke-width="1.45"/>
+<path stroke-width="1.85" d="M-8,-2 L-4,7 L0,-6 L4,7 L8,-2" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#dea2d9"/></g>
+</g>
+<g class="hive"><title>Споровая труба · X -12 / Z -68 · высота 7.0 м</title>
+<g transform="translate(486.5,806.5) scale(0.91)">
+<circle cx="0" cy="0" r="13" fill="#231d28" stroke="#b9c68a" stroke-width="1.45"/>
+<path stroke-width="1.85" d="M-8,1 Q-7,-9 0,-9 Q7,-9 8,1 Z M0,1 V8 M-4,8 H4" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#b9c68a"/></g>
+</g>
+<g class="hive"><title>Улей воинов · X -20 / Z -68 · высота 4.8 м</title>
+<g transform="translate(457.5,806.5) scale(0.91)">
+<circle cx="0" cy="0" r="13" fill="#231d28" stroke="#dea2d9" stroke-width="1.45"/>
+<path stroke-width="1.85" d="M-9,4 L-5,-6 L0,0 L5,-6 L9,4 M-7,4 L0,9 L7,4" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#dea2d9"/></g>
+</g>
+<g class="hive"><title>Тяжёлый улей · X -71 / Z 56 · высота 6.4 м</title>
+<g transform="translate(272.625,357.0) scale(0.91)">
+<circle cx="0" cy="0" r="13" fill="#231d28" stroke="#f3a286" stroke-width="1.45"/>
+<path stroke-width="1.85" d="M-8,-6 H8 V6 H-8 Z M-4,-2 V2 M0,-2 V2 M4,-2 V2" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#f3a286"/></g>
+</g>
+<g class="hive"><title>Споровая труба · X -68 / Z 45 · высота 7.0 м</title>
+<g transform="translate(283.5,396.875) scale(0.91)">
+<circle cx="0" cy="0" r="13" fill="#231d28" stroke="#b9c68a" stroke-width="1.45"/>
+<path stroke-width="1.85" d="M-8,1 Q-7,-9 0,-9 Q7,-9 8,1 Z M0,1 V8 M-4,8 H4" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#b9c68a"/></g>
+</g>
+<g class="hive"><title>Магмовое жерло · X -76 / Z 45 · высота 12.1 м</title>
+<g transform="translate(254.5,396.875) scale(1.15)">
+<circle cx="0" cy="0" r="13" fill="#231d28" stroke="#b9c68a" stroke-width="1.45"/>
+<path stroke-width="1.85" d="M-8,7 H8 M-6,3 L-3,-2 L-5,-7 M1,3 L4,-2 L2,-7" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#b9c68a"/></g>
+</g>
+<g class="hive"><title>Выводковый улей · X -36 / Z 76 · высота 4.8 м</title>
+<g transform="translate(399.5,284.5) scale(0.91)">
+<circle cx="0" cy="0" r="13" fill="#231d28" stroke="#dea2d9" stroke-width="1.45"/>
+<path stroke-width="1.85" d="M-8,-2 L-4,7 L0,-6 L4,7 L8,-2" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#dea2d9"/></g>
+</g>
+<g class="hive"><title>Улей воинов · X -36 / Z 68 · высота 4.8 м</title>
+<g transform="translate(399.5,313.5) scale(0.91)">
+<circle cx="0" cy="0" r="13" fill="#231d28" stroke="#dea2d9" stroke-width="1.45"/>
+<path stroke-width="1.85" d="M-9,4 L-5,-6 L0,0 L5,-6 L9,4 M-7,4 L0,9 L7,4" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#dea2d9"/></g>
+</g>
+<g class="hive"><title>Логово генокрадов · X -52 / Z 44 · высота 3.7 м</title>
+<g transform="translate(341.5,400.5) scale(0.91)">
+<circle cx="0" cy="0" r="13" fill="#231d28" stroke="#dea2d9" stroke-width="1.45"/>
+<path stroke-width="1.85" d="M-9,0 Q0,-12 9,0 Q0,12 -9,0 M0,-3 V3" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#dea2d9"/></g>
+</g>
+<g class="hive"><title>Капиллярная башня · X -113 / Z 0 · высота 20.0 м</title>
+<g transform="translate(120.375,560.0) scale(1.15)">
+<circle cx="0" cy="0" r="13" fill="#231d28" stroke="#f3a286" stroke-width="1.45"/>
+<path stroke-width="1.85" d="M-6,9 L0,-10 L6,9 Z M-8,-2 L-5,3 M8,-2 L5,3" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#f3a286"/></g>
+</g>
+<g class="hive"><title>Логово генокрадов · X -111 / Z -11 · высота 3.7 м</title>
+<g transform="translate(127.625,599.875) scale(0.91)">
+<circle cx="0" cy="0" r="13" fill="#231d28" stroke="#dea2d9" stroke-width="1.45"/>
+<path stroke-width="1.85" d="M-9,0 Q0,-12 9,0 Q0,12 -9,0 M0,-3 V3" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#dea2d9"/></g>
+</g>
+<g class="hive"><title>Споровая труба · X -115 / Z 11 · высота 7.0 м</title>
+<g transform="translate(113.125,520.125) scale(0.91)">
+<circle cx="0" cy="0" r="13" fill="#231d28" stroke="#b9c68a" stroke-width="1.45"/>
+<path stroke-width="1.85" d="M-8,1 Q-7,-9 0,-9 Q7,-9 8,1 Z M0,1 V8 M-4,8 H4" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#b9c68a"/></g>
+</g>
+<g class="hive"><title>Реликтовый улей · X -16 / Z -104 · высота 7.9 м</title>
+<g transform="translate(472.0,937.0) scale(0.91)">
+<circle cx="0" cy="0" r="13" fill="#231d28" stroke="#f3a286" stroke-width="1.45"/>
+<path stroke-width="1.85" d="M-8,-2 L-4,6 H4 L8,-2 L0,-9 Z M-4,-2 H4 M0,-8 L0,6" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#f3a286"/></g>
+</g>
+</g></g>
+<text x="1044" y="133" text-anchor="start" font-family="Georgia,sans-serif" font-size="46" fill="#e6dcc4" font-weight="400" letter-spacing="0">46</text>
+<text x="1044" y="159" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="13" fill="#abb3af" font-weight="600" letter-spacing="1.8">ПОСТРОЕК</text>
+<text x="1222" y="133" text-anchor="start" font-family="Georgia,sans-serif" font-size="46" fill="#e6dcc4" font-weight="400" letter-spacing="0">26</text>
+<text x="1222" y="159" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="13" fill="#abb3af" font-weight="600" letter-spacing="1.8">УКРЫТИЙ</text>
+<text x="1380" y="133" text-anchor="start" font-family="Georgia,sans-serif" font-size="46" fill="#e6dcc4" font-weight="400" letter-spacing="0">17</text>
+<text x="1380" y="159" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="13" fill="#abb3af" font-weight="600" letter-spacing="1.8">ТОЧЕК</text>
+<path d="M1044 185L1515 185" stroke="#454444" stroke-width="1"/>
+<text x="1044" y="222" text-anchor="start" font-family="Georgia,sans-serif" font-size="26" fill="#e6dcc4" font-weight="500" letter-spacing="0">Цели штурма</text>
+<circle cx="1057" cy="256" r="12" fill="#f4bd63" stroke="none" stroke-width="1.5"/>
+<text x="1057" y="261" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="15" fill="#201726" font-weight="700" letter-spacing="0">1</text>
+<text x="1084" y="261" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="18" fill="#e6dcc4" font-weight="400" letter-spacing="0">Первый синаптический узел</text>
+<circle cx="1057" cy="293" r="12" fill="#f4bd63" stroke="none" stroke-width="1.5"/>
+<text x="1057" y="298" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="15" fill="#201726" font-weight="700" letter-spacing="0">2</text>
+<text x="1084" y="298" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="18" fill="#e6dcc4" font-weight="400" letter-spacing="0">Второй синаптический узел</text>
+<circle cx="1057" cy="330" r="12" fill="#f4bd63" stroke="none" stroke-width="1.5"/>
+<text x="1057" y="335" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="15" fill="#201726" font-weight="700" letter-spacing="0">3</text>
+<text x="1084" y="335" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="18" fill="#e6dcc4" font-weight="400" letter-spacing="0">Гнездо матки</text>
+<text x="1044" y="378" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="17" fill="#abb3af" font-weight="400" letter-spacing="0">Узлы можно уничтожить в любом порядке.</text>
+<text x="1044" y="403" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="17" fill="#abb3af" font-weight="400" letter-spacing="0">Затем откроется доступ к гнезду.</text>
+<path d="M1044 429L1515 429" stroke="#454444" stroke-width="1"/>
+<text x="1044" y="467" text-anchor="start" font-family="Georgia,sans-serif" font-size="26" fill="#e6dcc4" font-weight="500" letter-spacing="0">Строения колонии</text>
+<text x="1515" y="464" text-anchor="end" font-family="Segoe UI,sans-serif" font-size="12" fill="#abb3af" font-weight="650" letter-spacing="1">КОЛИЧЕСТВО</text>
+<g transform="translate(1058,503) scale(0.91)">
+<circle cx="0" cy="0" r="13" fill="#231d28" stroke="#f3a286" stroke-width="1.45"/>
+<path stroke-width="1.85" d="M-9,7 L-10,-2 L-5,1 L0,-9 L5,1 L10,-2 L9,7 Z M-3,4 L0,-2 L3,4" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#f3a286"/></g>
+<text x="1084" y="509" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="17" fill="#e6dcc4" font-weight="400" letter-spacing="0">Главный улей</text>
+<text x="1510" y="509" text-anchor="end" font-family="Consolas,sans-serif" font-size="17" fill="#abb3af" font-weight="500" letter-spacing="0">2</text>
+<g transform="translate(1058,537) scale(0.91)">
+<circle cx="0" cy="0" r="13" fill="#231d28" stroke="#f3a286" stroke-width="1.45"/>
+<path stroke-width="1.85" d="M-6,9 L0,-10 L6,9 Z M-8,-2 L-5,3 M8,-2 L5,3" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#f3a286"/></g>
+<text x="1084" y="543" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="17" fill="#e6dcc4" font-weight="400" letter-spacing="0">Капиллярная башня</text>
+<text x="1510" y="543" text-anchor="end" font-family="Consolas,sans-serif" font-size="17" fill="#abb3af" font-weight="500" letter-spacing="0">4</text>
+<g transform="translate(1058,571) scale(0.91)">
+<circle cx="0" cy="0" r="13" fill="#231d28" stroke="#dea2d9" stroke-width="1.45"/>
+<path stroke-width="1.85" d="M-9,4 L-5,-6 L0,0 L5,-6 L9,4 M-7,4 L0,9 L7,4" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#dea2d9"/></g>
+<text x="1084" y="577" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="17" fill="#e6dcc4" font-weight="400" letter-spacing="0">Улей воинов</text>
+<text x="1510" y="577" text-anchor="end" font-family="Consolas,sans-serif" font-size="17" fill="#abb3af" font-weight="500" letter-spacing="0">7</text>
+<g transform="translate(1058,605) scale(0.91)">
+<circle cx="0" cy="0" r="13" fill="#231d28" stroke="#f3a286" stroke-width="1.45"/>
+<path stroke-width="1.85" d="M-8,0 L0,-9 L8,0 L0,9 Z M-3,0 L0,-3 L3,0 L0,3 Z" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#f3a286"/></g>
+<text x="1084" y="611" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="17" fill="#e6dcc4" font-weight="400" letter-spacing="0">Элитный улей</text>
+<text x="1510" y="611" text-anchor="end" font-family="Consolas,sans-serif" font-size="17" fill="#abb3af" font-weight="500" letter-spacing="0">2</text>
+<g transform="translate(1058,639) scale(0.91)">
+<circle cx="0" cy="0" r="13" fill="#231d28" stroke="#f3a286" stroke-width="1.45"/>
+<path stroke-width="1.85" d="M-8,-2 L-4,6 H4 L8,-2 L0,-9 Z M-4,-2 H4 M0,-8 L0,6" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#f3a286"/></g>
+<text x="1084" y="645" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="17" fill="#e6dcc4" font-weight="400" letter-spacing="0">Реликтовый улей</text>
+<text x="1510" y="645" text-anchor="end" font-family="Consolas,sans-serif" font-size="17" fill="#abb3af" font-weight="500" letter-spacing="0">2</text>
+<g transform="translate(1058,673) scale(0.91)">
+<circle cx="0" cy="0" r="13" fill="#231d28" stroke="#dea2d9" stroke-width="1.45"/>
+<path stroke-width="1.85" d="M-8,-2 L-4,7 L0,-6 L4,7 L8,-2" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#dea2d9"/></g>
+<text x="1084" y="679" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="17" fill="#e6dcc4" font-weight="400" letter-spacing="0">Выводковый улей</text>
+<text x="1510" y="679" text-anchor="end" font-family="Consolas,sans-serif" font-size="17" fill="#abb3af" font-weight="500" letter-spacing="0">9</text>
+<g transform="translate(1058,707) scale(0.91)">
+<circle cx="0" cy="0" r="13" fill="#231d28" stroke="#f3a286" stroke-width="1.45"/>
+<path stroke-width="1.85" d="M-8,-6 H8 V6 H-8 Z M-4,-2 V2 M0,-2 V2 M4,-2 V2" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#f3a286"/></g>
+<text x="1084" y="713" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="17" fill="#e6dcc4" font-weight="400" letter-spacing="0">Тяжёлый улей</text>
+<text x="1510" y="713" text-anchor="end" font-family="Consolas,sans-serif" font-size="17" fill="#abb3af" font-weight="500" letter-spacing="0">3</text>
+<g transform="translate(1058,741) scale(0.91)">
+<circle cx="0" cy="0" r="13" fill="#231d28" stroke="#dea2d9" stroke-width="1.45"/>
+<path stroke-width="1.85" d="M-9,0 Q0,-12 9,0 Q0,12 -9,0 M0,-3 V3" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#dea2d9"/></g>
+<text x="1084" y="747" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="17" fill="#e6dcc4" font-weight="400" letter-spacing="0">Логово генокрадов</text>
+<text x="1510" y="747" text-anchor="end" font-family="Consolas,sans-serif" font-size="17" fill="#abb3af" font-weight="500" letter-spacing="0">5</text>
+<g transform="translate(1058,775) scale(0.91)">
+<circle cx="0" cy="0" r="13" fill="#231d28" stroke="#b9c68a" stroke-width="1.45"/>
+<path stroke-width="1.85" d="M-8,7 H8 M-6,3 L-3,-2 L-5,-7 M1,3 L4,-2 L2,-7" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#b9c68a"/></g>
+<text x="1084" y="781" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="17" fill="#e6dcc4" font-weight="400" letter-spacing="0">Магмовое жерло</text>
+<text x="1510" y="781" text-anchor="end" font-family="Consolas,sans-serif" font-size="17" fill="#abb3af" font-weight="500" letter-spacing="0">4</text>
+<g transform="translate(1058,809) scale(0.91)">
+<circle cx="0" cy="0" r="13" fill="#231d28" stroke="#b9c68a" stroke-width="1.45"/>
+<path stroke-width="1.85" d="M-8,1 Q-7,-9 0,-9 Q7,-9 8,1 Z M0,1 V8 M-4,8 H4" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#b9c68a"/></g>
+<text x="1084" y="815" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="17" fill="#e6dcc4" font-weight="400" letter-spacing="0">Споровая труба</text>
+<text x="1510" y="815" text-anchor="end" font-family="Consolas,sans-serif" font-size="17" fill="#abb3af" font-weight="500" letter-spacing="0">5</text>
+<g transform="translate(1058,843) scale(0.91)">
+<circle cx="0" cy="0" r="13" fill="#231d28" stroke="#b9c68a" stroke-width="1.45"/>
+<path stroke-width="1.85" d="M-9,-3 Q0,-10 9,-3 Q0,4 -9,-3 M-9,2 Q0,11 9,2" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#b9c68a"/></g>
+<text x="1084" y="849" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="17" fill="#e6dcc4" font-weight="400" letter-spacing="0">Бассейн переработки</text>
+<text x="1510" y="849" text-anchor="end" font-family="Consolas,sans-serif" font-size="17" fill="#abb3af" font-weight="500" letter-spacing="0">3</text>
+<path d="M1044 877L1515 877" stroke="#454444" stroke-width="1"/>
+<path d="M1046 903L1072 903" stroke="#77daca" stroke-width="4.2"/>
+<text x="1084" y="909" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="17" fill="#e6dcc4" font-weight="400" letter-spacing="0">Новые огневые позиции с укрытием</text>
+<circle cx="1058" cy="937" r="6" fill="#16252c" stroke="#d2d7d4" stroke-width="2"/>
+<text x="1084" y="943" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="17" fill="#e6dcc4" font-weight="400" letter-spacing="0">Контрольные точки и реликвии</text>
+<rect x="1049" y="962" width="20" height="17" fill="#42404a" stroke="#766576"/>
+<text x="1084" y="977" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="17" fill="#e6dcc4" font-weight="400" letter-spacing="0">Непроходимые участки</text>
+<path d="M1046,1005H1073" stroke="#f3c369" stroke-width="3.8" stroke-dasharray="7 4"/>
+<text x="1084" y="1011" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="17" fill="#e6dcc4" font-weight="400" letter-spacing="0">Путь к целям через центральный двор</text>
+<text x="66" y="1075" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="15" fill="#abb3af" font-weight="400" letter-spacing="0">Масштаб сетки — 16 м. Позиции строений проверены по собранной карте.</text>
+<text x="1515" y="1075" text-anchor="end" font-family="Segoe UI,sans-serif" font-size="15" fill="#abb3af" font-weight="400" letter-spacing="0">Карта размещения без игровых эффектов</text>
+</svg>

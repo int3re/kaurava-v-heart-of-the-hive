@@ -48,7 +48,8 @@ function K5Brood_Tick()
     local squads = Player_GetSquads(h)
     for i = 1, SGroup_CountSpawned(squads) do
         local sq = SGroup_GetSpawnedSquadAt(squads,i)
-        if state.units[Squad_GetBlueprintName(sq)] and not Squad_IsAttached(sq)
+        local bp=Squad_GetBlueprintName(sq)
+        if state.units[string.gsub(bp,"^k5_","")] and not Squad_IsAttached(sq)
            and Player_GetID(Squad_GetPlayerOwner(sq)) == state.hostId
            and not SGroup_ContainsSquad(seen,sq) then
             SGroup_Add(seen,sq)

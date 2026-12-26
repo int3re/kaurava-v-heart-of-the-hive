@@ -11,17 +11,33 @@ end
 function K5Masts_Cue(i)
     table.insert(K5Masts.queue,i)
 end
+function K5Masts_Current(i)
+    local s=K5Masts
+    if i==3 then return s.gunLive and s.live==2 end
+    if i==5 then return s.live==1 end
+    if i==7 then return s.gunLive end
+    if i==16 then return s.live~=0 end
+    return true
+end
 function K5Masts_Radio()
     local s=K5Masts
+    -- The attack prompt has no audio. Clear it immediately if the player
+    -- already finished the objective, without interrupting spoken lines.
+    if s.caption=="$18145336" and s.live==0 then s.radioAt=s.t end
     if s.t<s.radioAt then return end
     if s.caption then
         pcall(W40k_HideSystemMessage,s.caption)
         s.caption=nil
     end
-    if table.getn(s.queue)==0 then return end
-    local i=table.remove(s.queue,1)
-    if i==3 and (not s.gunLive or s.live~=2) then return end
-    if i==7 and not s.gunLive then return end
+    local i=nil
+    while table.getn(s.queue)>0 do
+        local cue=table.remove(s.queue,1)
+        if K5Masts_Current(cue) then
+            i=cue
+            break
+        end
+    end
+    if not i then return end
     s.caption="$"..(18145320+i)
     s.radioAt=s.t+6
     pcall(W40k_ShowSystemMessage,s.caption)
@@ -67,6 +83,18 @@ function K5Masts_Objective()
         Objective_SubAdd({title_id=18145332+post.n,short_desc_id=18145331,help_tip_id=18145332},18145330)
     end
 end
+-- The relay reuses the Guard Tactica art. Like that structure it is
+-- optional. Register it with the rule loaded by the current module, never
+-- replace Annihilate or resolve a battle from this side objective.
+function K5Masts_Optional()
+    local skip=_Annihilate and _Annihilate.g_annihilate_exceptions
+    if type(skip)~="table" then return false end
+    for _,bp in ipairs(skip) do
+        if bp=="k5_guard_relay" then return true end
+    end
+    table.insert(skip,"k5_guard_relay")
+    return true
+end
 function K5Masts_Setup()
     local s=K5Masts
     -- The stock save persists ownership, not the fate of an individual ambulance.
@@ -75,6 +103,13 @@ function K5Masts_Setup()
     print("K5Masts city fallen "..tostring(s.fallen))
     K5Masts_Cue(s.fallen and 0 or 1)
     K5Masts_Cue(2)
+    if not K5Masts_Optional() then
+        print("K5Masts no annihilation list, relay objective skipped")
+        s.noNetwork=true
+        s.live=0
+        return
+    end
+    print("K5Masts optional relays")
     K5Masts_Post(-78,-6,1)
     K5Masts_Post(-6,-52,2)
     s.live=table.getn(s.posts)
@@ -207,6 +242,13 @@ function K5Masts_Update()
     if s.t<4 then return end
     if s.t==4 then K5Masts_Setup() end
     K5Masts_Fire()
+    -- A load may recreate the independent win-condition table after this
+    -- rule. Retry on the next step, then at the normal two-second cadence.
+    -- Never store the engine table, or append duplicate exceptions.
+    if (s.live or 0)>0 and (s.relayRetry or (s.t>4 and math.mod(s.t,2)==0)) then
+        s.relayRetry=nil
+        K5Masts_Optional()
+    end
     K5Masts_Radio()
 end
 function K5Masts_Step()

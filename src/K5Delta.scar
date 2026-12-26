@@ -116,8 +116,8 @@ function K5D_Basin()
         K5D_Cue(4)
         K5D_Cue(5)
         print("K5Delta sump open")
-        pcall(K5D_Raise,s.swarm,"tyranids_squad_hormagaunt","sg_k5_west_pipe",-80,0,4,-56,9)
-        pcall(K5D_Raise,s.swarm,"tyranids_squad_hormagaunt","sg_k5_east_pipe",80,0,4,56,-9)
+        pcall(K5D_Raise,s.swarm,"k5_tyranids_squad_hormagaunt","sg_k5_west_pipe",-80,0,4,-56,9)
+        pcall(K5D_Raise,s.swarm,"k5_tyranids_squad_hormagaunt","sg_k5_east_pipe",80,0,4,56,-9)
         K5D_Signal(-80,0)
         K5D_Signal(80,0)
     end
@@ -152,7 +152,7 @@ function K5D_Fields()
     s.used[K5D_Nursery(s.sign)]=true
     print("K5Delta nursery "..id)
     K5D_Check(s.objective+id+2)
-    pcall(K5D_Raise,s.swarm,"tyranids_squad_gargoyle","sg_k5_glass_"..id,9*s.sign,z,3,-8*s.sign,74*s.sign)
+    pcall(K5D_Raise,s.swarm,"k5_tyranids_squad_gargoyle","sg_k5_glass_"..id,9*s.sign,z,3,-8*s.sign,74*s.sign)
     if s.used[K5D_Nursery(-s.sign)] then
         s.complete=true
         K5D_Check(s.objective)

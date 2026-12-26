@@ -81,7 +81,7 @@ function verifyDelta(test)
         assert(s.hold==10 and not s.complete)
         own[1].x=0
         step(10)
-        assert(s.complete and counts.tyranids_squad_hormagaunt==2 and not s.prompt)
+        assert(s.complete and counts.k5_tyranids_squad_hormagaunt==2 and not s.prompt)
         K5D_Cue(14) -- stale status behind the recorded radio
         K5D_Cue(12)
     else
@@ -94,12 +94,12 @@ function verifyDelta(test)
         end
         own[1].z=sign*96
         step(1)
-        assert(s.used[K5D_Nursery(sign)] and counts.tyranids_squad_gargoyle==1)
+        assert(s.used[K5D_Nursery(sign)] and counts.k5_tyranids_squad_gargoyle==1)
         step(10)
         assert(s.sign==-sign and not s.complete)
         own[1].z=-sign*96
         step(1)
-        assert(s.complete and counts.tyranids_squad_gargoyle==2)
+        assert(s.complete and counts.k5_tyranids_squad_gargoyle==2)
     end
     for i=1,90 do if tick then tick() end end
     assert(not tick and s.done and objectives[s.objective] and objectives[s.objective+3] and objectives[s.objective+4])

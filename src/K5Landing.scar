@@ -1,20 +1,27 @@
 -- Compiled into K5Brood.scar by native.py. Indices come from the campaign's final order.
 K5Landing = K5Landing or { tried=false, sent=false, routes={
-    {from=@K5_Ruins@, to=@Jalaganda_Lowlands@, unit="tyranids_squad_termagant"},
-    {from=@K5_Wastes@, to=@Morholt_Range@, unit="tyranids_squad_gargoyle"}
+    {from=@K5_Ruins@, to=@Jalaganda_Lowlands@, unit="k5_tyranids_squad_termagant"},
+    {from=@K5_Wastes@, to=@Morholt_Range@, unit="k5_tyranids_squad_gargoyle"}
 } }
 
 function K5Landing_Route()
-    if not MetaMap_IsAttackingTerritoryIndexValid() or
-       MetaMap_GetAttackerRaceName() ~= "tyranids_race" or
-       MetaMap_GetPlayerRaceName() ~= "tyranids_race" then return nil end
-    local from = MetaMap_GetAttackingTerritoryIndex()
-    local to = MetaMap_GetDefendingTerritoryIndex()
-    -- Accept only the complete matching edge, with the same base at both ends.
-    for i=1,table.getn(K5Landing.routes) do
-        local r=K5Landing.routes[i]
-        if (from==r.from and to==r.to) or (from==r.from+1 and to==r.to+1) then
-            return r.unit
+    if MetaMap_GetAttackerRaceName() ~= "tyranids_race" or
+       MetaMap_GetPlayerRaceName() ~= "tyranids_race" or MetaMap_IsCoop() then return nil end
+    local to=MetaMap_GetDefendingTerritoryIndex()
+    local valid=MetaMap_IsAttackingTerritoryIndexValid()
+    -- On real gate jumps DE reports no origin (0xffffffff). In this
+    -- case supply the destination while its matching K5 gate is ours.
+    -- Never query the invalid index, guess an adjacent index or grant a
+    -- free brood on an explicit attack from an unrelated territory.
+    for _,r in ipairs(K5Landing.routes) do
+        if valid==true then
+            local from=MetaMap_GetAttackingTerritoryIndex()
+            if (from==r.from and to==r.to) or (from==r.from+1 and to==r.to+1) then return r.unit end
+        elseif valid==false and to==r.to then
+            local race=MetaMap_GetAttackerRaceIndex()
+            if type(race)=="number" and race>=0 and race<11 and
+               MetaMap_GetTerritoryOwnerRaceIndex(r.from)==race and
+               MetaMap_GetTerritoryOwnerRaceIndex(r.to)~=race then return r.unit end
         end
     end
     return nil
@@ -31,7 +38,7 @@ function K5Landing_Try()
            Player_GetRaceName(player)=="tyranids_race" then
             local pos=Player_GetStartPosition(player)
             if pos then
-                local squad=Squad_Create(unit,player,pos,0)
+                local squad=Squad_Create(unit,player,pos,3)
                 if squad then
                     Squad_Spawn(squad,pos)
                     K5Landing.sent=true

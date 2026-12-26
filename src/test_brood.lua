@@ -162,7 +162,7 @@ function Rule_AddOneShot(fn,delay)
 end
 function Player_GetStartPosition(p) assert(p==host) return {x=10,z=20} end
 function Squad_Create(unit,p,where,n)
-  assert(not created and p==host and n==0 and where.x==10 and where.z==20)
+  assert(not created and p==host and n==3 and where.x==10 and where.z==20)
   created=unit
   return add('test')
 end
@@ -172,9 +172,18 @@ function Squad_Spawn(squad,pos)
   spawned=created
 end
 function landing(from,to,case,expected)
-  function MetaMap_GetAttackingTerritoryIndex() return from end
+  local missing=case=='invalid' or case=='gate' or case=='lost_gate' or case=='at_home' or case=='elsewhere' or case=='forgot' or case=='broken_index'
+  local lost=false
+  function MetaMap_GetAttackingTerritoryIndex() assert(not missing) return from end
+  function MetaMap_GetAttackerRaceIndex() if case=='broken_index' then return nil end return 10 end
+  function MetaMap_GetTerritoryOwnerRaceIndex(index)
+    if case=='invalid' then error('no owner information') end
+    if index==from and case~='lost_gate' and not lost then return 10 end
+    if index==to and case=='at_home' then return 10 end
+    return 3
+  end
   function MetaMap_GetDefendingTerritoryIndex() return to end
-  function MetaMap_IsAttackingTerritoryIndexValid() return case~='invalid' end
+  function MetaMap_IsAttackingTerritoryIndexValid() return not missing end
   function MetaMap_GetAttackerRaceName()
     if case=='outside' then error('outside') end
     if case=='defence' then return 'guard_race' end
@@ -184,13 +193,14 @@ function landing(from,to,case,expected)
     if case=='other' then return 'tau_race' end
     return 'tyranids_race'
   end
-  paired=false
+  paired=case=='cooperative'
   guest.cpu=true
   if case=='ai' then host.cpu=true end
   if case=='no_position' then function Player_GetStartPosition(p) return nil end end
   init()
   initLanding()
   initLanding()
+  if case=='forgot' then lost=true end
   if scheduled then scheduled() scheduled() end
   assert(created==expected and spawned==expected,case)
   assert(K5Landing.sent==(expected~=nil))

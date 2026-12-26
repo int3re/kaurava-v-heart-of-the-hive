@@ -29,6 +29,16 @@ function K5R_City(s)
 end
 function K5R_Relays(s)
     K5R_Pair(s)
+    -- On older saves the side objective may already be finished. Only
+    -- surviving relays can block capitulation if Annihilate reloads later.
+    if (s.live or 0)>0 then s.relayRetry=not K5Masts_Optional() end
+    -- A caption can outlive a mast while its recorded line finishes. After
+    -- loading there is no corresponding audio to finish or replay.
+    if s.caption and not K5Masts_Current((tonumber(string.sub(s.caption,2)) or 0)-18145320) then
+        pcall(W40k_HideSystemMessage,s.caption)
+        s.caption=nil
+        s.radioAt=s.t
+    end
     for i,post in ipairs(s.posts) do
         if post.name then post.eg=EGroup_FromName(post.name) end
         local key="sg_k5_trench"..i

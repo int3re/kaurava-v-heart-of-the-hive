@@ -1,6 +1,6 @@
-"""Squads issued by the Heart of the Hive mission have separate cap-free SBPs.
+"""The Heart of the Hive and the campaign honour guard use separate cap-free SBPs.
 
-The normal build menus and campaign rewards still reference the original SBPs.
+The normal build menus and provincial garrisons retain their original SBPs.
 Nothing about their costs, reinforcement, tech or their entity BPs is changed.
 """
 import os
@@ -14,7 +14,8 @@ from battle_gear12 import _read, _table, _string, TYPE
 from sga import SGA
 
 ROOT = Path("attrib/sbps/races")
-TYPES = ("carnifex", "ravener", "hive_guard")
+TYPES = ("carnifex", "ravener", "hive_guard", "genestealer", "warrior", "lictor",
+         "termagant", "hormagaunt", "gargoyle", "zoanthropes")
 MODS = Path(os.environ["APPDATA"]) / "Relic Entertainment/Dawn of War/Mods"
 CAP = 0x0F0E2BE3
 SUPPORT, INFANTRY = 0x0688D643, 0x4FA5F61A
@@ -105,5 +106,5 @@ def check(data):
         for sub in ("ingame", "ingame_disabled"):
             path = "art/ui/" + sub + "/" + icon + ".tga"
             assert (art / path).is_file() or any(path in ar.files for ar in archives), path
-    assert len(verified) == 30
-    print("SIEGE PASS - 30 cap-free mission squads, 60 icon references, all other fields identical")
+    assert len(verified) == 37
+    print("SIEGE PASS - 37 cap-free mission squads, 74 icon references, all other fields identical")

@@ -51,7 +51,7 @@ def _squads(data):
         raw = clone.read_bytes()
         assert all(raw[p:p+4] == bytes(4) for p in siege._caps(raw)), clone
         targets[original.stem] = clone.stem
-    assert len(targets) == 30
+    assert len(targets) == 37
     return targets
 
 

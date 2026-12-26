@@ -1,8 +1,8 @@
 """Soulstorm campaign reserves. Restore two missing markers and audit purchases.
 
 The local DXP3 archive supplies both maps. Only the two repeat-attack versions
-in the staged mod get an extra marker. The garrison, honour guard and normal
-troops all share SBPs. They require no duplicate research or SCAR grants.
+in the staged mod get an extra marker. The garrison and trained troops share SBPs.
+The honour guard has dedicated SBPs with the same EBP and the same upgrades.
 """
 from collections import Counter
 from math import hypot
@@ -142,7 +142,7 @@ def _areas(data, race):
     from qa_native import lua, seq, settings
     main = lua(data / SP / "kaurava.map")
     costs = dict(race.BonusSquadCosts)
-    assert costs == {SQUAD+n: 125+i*50 for i,n in enumerate(HONOUR)}
+    assert costs == {prefix+SQUAD+n: 125+i*50 for prefix in ("", "k5_") for i,n in enumerate(HONOUR)}
     points = set()
     for group in (race.ReinforcementSquads, race.DeepStrikeSquads, race.ReinforcementStructures):
         for row in seq(group):
@@ -180,8 +180,8 @@ def _areas(data, race):
                 assert points <= markers.keys(), (key, points - markers.keys())
                 missions[key] = territory
     assert len(main.Territories) == 36 and len(missions) == 54 and FIXES.keys() <= missions.keys()
-    assert sum(awarded.values()) == 26 and awarded.keys() == costs.keys()
-    assert campaign_scripts == 9 and fallback >= 7
+    assert sum(awarded.values()) == 26 and awarded.keys() == {"k5_"+SQUAD+n for n in HONOUR}
+    assert campaign_scripts == 9 and fallback == 27
     print("RESERVES PASS - 36 territories, 54 scenario variants, 26 rewards, 9 guard types,",
           "4 garrison and 4 deep strike types,", campaign_scripts, "stock scripted gear calls,",
           fallback, "K5 gear fallbacks")
@@ -253,7 +253,7 @@ def _gear(data, race):
     script = (data / "scar/winconditions/K5Brood.scar").read_text("ascii")
     ids = re.findall(r'"(\w+)"', re.search(r"K5Gear\s*=\s*K5Gear\s+or\s*\{.*?research=\{(.*?)\}", script, re.S)[1])
     assert ["tyranids_"+name+"_research" for name in ids] == [r.Research for r in purchases]
-    print("RESERVE GEAR PASS - 10 shared SBP/EBP pairs, unchanged loadouts and reinforcement,",
+    print("RESERVE GEAR PASS - 10 original SBP/EBP pairs, unchanged loadouts and reinforcement,",
           len(research), "research files,", len(matched), "campaign IDs,",
           sum(bool(v) for v in matched.values()), "affect reserve types")
     return matched

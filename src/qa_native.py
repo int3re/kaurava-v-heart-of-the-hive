@@ -196,7 +196,7 @@ def check_scar():
     for f in set(re.findall(r'\b([A-Z]\w+_\w+)\b',scar)):
         if f=='SCMD_Move':
             assert re.search(rb'\bSCMD_Move\b',gfx.a.read('scar/command.scar'))
-        elif f in ('STANCE_StandGround','STANCE_CeaseFire','OS_Complete','RS_Complete'):
+        elif f in ('STANCE_StandGround','STANCE_CeaseFire','OS_Complete','RS_Complete','MAT_Player','MUT_Addition'):
             assert f in doc or f.encode() in gfx.a.read('scar/tutorial/tutorial.scar'),f
         else:assert f.startswith('K5') or ('name="'+f+'"') in doc,f
     assert 'PortPlay' not in scar and 'K5PortLoadTest' not in scar
@@ -206,6 +206,19 @@ def check_scar():
         vm.execute((root/'test_port.lua').read_bytes())
         vm.execute(scar)
         vm.globals().testPort(case)
+    vm=fresh()
+    vm.execute((root/'test_escort15.lua').read_bytes())
+    vm.execute(scar)
+    assert vm.globals().verifyEscort()==15
+    print('ESCORT PASS - 15 cases for legacy honour guard, expiry and paid units')
+    for annihilate in [gfx.a.read('scar/winconditions/annihilate.scar'),
+                       (mods/'Tyranids/Tyranids/Data/scar/winconditions/annihilate.scar').read_bytes()]:
+        vm=fresh()
+        vm.execute((root/'test_masts15.lua').read_bytes())
+        vm.execute(annihilate)
+        vm.execute(scar)
+        assert vm.globals().verifyMasts()==24
+    print('MASTS PASS - 24 cases with each of 2 installed victory rules')
     for case in ('capital','defence','pool','spores','city','relays','gear','bad','idle'):
         vm=fresh()
         vm.execute((root/'test_restore.lua').read_bytes())
@@ -233,13 +246,13 @@ def check_scar():
         except LuaError:continue
         raise AssertionError('Undetected mutation '+before)
     for a,b,unit in [(34,3,'termagant'),(35,23,'gargoyle')]:
-        for case in ('ok','onebased','invalid','defence','other','outside','ai','no_position','reverse','unrelated'):
+        for case in ('ok','onebased','invalid','defence','other','outside','ai','no_position','reverse','unrelated','gate','lost_gate','at_home','elsewhere','forgot','broken_index','cooperative'):
             vm=fresh()
             vm.execute((root/'test_brood.lua').read_bytes())
             vm.execute(scar)
-            f,t=(a+1,b+1) if case=='onebased' else (b,a) if case=='reverse' else (11,b) if case=='unrelated' else (a,b)
-            vm.globals().landing(f,t,case,'tyranids_squad_'+unit if case in ('ok','onebased') else None)
-    print('ROUTE MOCK PASS - 20 conditions, duplicate callbacks do not repeat deployments')
+            f,t=(a+1,b+1) if case=='onebased' else (b,a) if case=='reverse' else (11,b) if case=='unrelated' else (a,16) if case=='elsewhere' else (a,b)
+            vm.globals().landing(f,t,case,'k5_tyranids_squad_'+unit if case in ('ok','onebased','gate') else None)
+    print('ROUTE MOCK PASS - 34 conditions, duplicate callbacks do not repeat deployments')
     print('MOCK SCAR PASS - 18 scenarios, 2 x 19 simulated transfers, 6 deliberate regressions detected')
 def check_movie():
     m=base/'Mod/Movies'
@@ -248,7 +261,7 @@ def check_movie():
     assert race.IntroMovie=='k5_intro'
     defence=(sp/'races/tyranids_race.race').read_text('latin1').split('AIStartingStructuresDefending =',1)[1].split('AIStartingSquadsAttacking =',1)[0]
     assert 'tyranids_spore_chimney' not in defence and 'tyranids_squad_gargoyle' in defence
-    current=(base/'k5-build.txt').read_text('ascii').strip() in ('0.9 preview','0.10 preview','0.11 preview','0.12 preview','0.13 preview','0.14 preview','0.15 preview','0.15.1 preview','0.15.2 preview')
+    current=(base/'k5-build.txt').read_text('ascii').strip() in ('0.9 preview','0.10 preview','0.11 preview','0.12 preview','0.13 preview','0.14 preview','0.15 preview','0.15.1 preview','0.15.2 preview','0.15.3 preview')
     cues=dispatches.subtitles if current else dispatches.legacy07
     duration=151.4 if current else 98
     media=root/'assets'/('K5-Port' if current else 'K5-Chronicle')

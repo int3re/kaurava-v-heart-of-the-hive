@@ -33,14 +33,14 @@ def edit(s,k,v):
     if not n:raise ValueError(k)
     return s
 if base.exists() and not (base/'k5-build.txt').exists(): raise FileExistsError(base)
-write(base/'k5-build.txt','0.15.2 preview\n')
+write(base/'k5-build.txt','0.15.3 preview\n')
 write(base/'KauravaNative.module','''[global]
 UIName = Kaurava V - Heart of the Hive
 Description = Soulstorm - The invasion of Kaurava V by Hive Fleet Moloch
 DllName = DXP3Mod
 Playable = 1
 ModFolder = Mod
-ModVersion = 0.15.2
+ModVersion = 0.15.3
 TextureFE =
 TextureIcon =
 RuntimeMode = 3
@@ -62,7 +62,7 @@ import delta13
 delta13.install(texts,dispatches)
 import hive14,organisms14,victory14
 hive14.install(texts,dispatches)
-import relay12
+import relay12,damage15
 relay12.install(texts)
 texts[315]='Рой удержал провинцию.'
 texts.update({
@@ -167,8 +167,13 @@ for i,name in enumerate(re.findall(r'"([^"]+)"',re.search(r'(?s)Territories\s*=\
     for origin,target in [('Jalaganda_Lowlands','K5_Ruins'),('Morholt_Range','K5_Wastes')]:
         if name==origin:
             s=insert(s,'NeighborTerritories','"'+target+'"')
-            s=insert(s,'SkirmishWinConditions','"K5Brood"')
     if 'Stronghold = true' not in s and 'VictoryBonusSquads' in s:
+        if 'SkirmishWinConditions' in s:
+            s=insert(s,'SkirmishWinConditions','"K5Brood"')
+        else:
+            defaults=re.search(r'(?s)DefaultSkirmishWinConditions\s*=\s*\{(.*?)\}',main)[1]
+            assert re.findall(r'"([^"]+)"',defaults)==['Annihilate','GameTimer']
+            s+='\nSkirmishWinConditions = { "Annihilate", "GameTimer", "K5Brood" }\n'
         s=insert(s,'VictoryBonusSquads','{ Race = "tyranids_race", Blueprint = "tyranids_squad_'+reward[i%len(reward)]+'", Count = 1 }')
     if s!=get(name.lower()+'.ter'):write(sp/(name.lower()+'.ter'),s)
 victory14.install(sp,get,write)
@@ -185,6 +190,8 @@ for lang in ('Russian','English'):
     localized.update(organisms14.strings(lang))
     localized.update(victory14.strings(lang))
     localized.update(progression13.strings(lang))
+    localized.update(damage15.strings(lang))
+    localized.update(relay12.strings(lang))
     # Match the in-place 0.7 upgrade by appending the new caption block after gameplay strings.
     l.write_text(''.join(f'{i}\t{v}\n' for i,v in sorted(localized.items(),key=lambda row:(18145260<=row[0]<18145260+len(dispatches.subtitles),row[0]))),'utf16',newline='\r\n')
 print('OK',len(set(refs)),'blueprints',len(territories),'new territories')
@@ -200,8 +207,9 @@ port=Path(__file__).with_name('K5Port.scar').read_text('ascii').replace('@K5_Rui
 masts=Path(__file__).with_name('K5Masts.scar').read_text('ascii')
 masts=re.sub(r'@(\w+)@',lambda m:str(keys.index(m[1])),masts)
 battleGear=Path(__file__).with_name('K5Gear.scar').read_text('ascii')
+escort=Path(__file__).with_name('K5Escort.scar').read_text('ascii')
 restore=Path(__file__).with_name('K5Restore.scar').read_text('ascii')
-write(data/'scar/winconditions/K5Brood.scar','\n'.join([scar,evac,port,masts,battleGear,landing,delta13.script(keys),hive14.script(keys),restore]))
+write(data/'scar/winconditions/K5Brood.scar','\n'.join([scar,evac,port,masts,battleGear,escort,landing,delta13.script(keys),hive14.script(keys),restore]))
 import selection
 selection.build(data)
 
@@ -238,6 +246,8 @@ living15.build(data)
 troops15.build(data)
 air15.build(data)
 reserves15.build(data)
+import honour15
+honour15.build(data)
 movies=base/'Mod/Movies'
 # The campaign resolves names in Movies. W40k_PlayMovie resolves DOWMissions/NIS.
 clip='movie = "k5_intro.webm"\naudio = "speech/nis/k5_intro"\nmaintainAspect = '

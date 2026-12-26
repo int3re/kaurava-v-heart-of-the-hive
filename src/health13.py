@@ -9,6 +9,7 @@ import math
 import struct
 
 import battle_gear12 as gear
+import damage15
 import gearwide12
 import gfx
 from selection import push, tag, u
@@ -97,7 +98,7 @@ def _when(test, body):
     return test + b"\x12\x9d\x02\0" + u(len(body)) + body
 
 
-def _callbacks(movie, ranges):
+def _callbacks(movie, ranges, damage=None):
     _, hp_reg, names = _STATS[movie]
     field = _THIS + b"".join(push(n) + _GET for n in names) + push("text")
     raw = _THIS + push(_RAW)
@@ -117,12 +118,16 @@ def _callbacks(movie, ranges):
     stats = raw + _reg(hp_reg) + _SET + correct
     new_race = race + _reg(3) + push("tyranids_race") + b"\x49" + _SET
     icon = new_race + _when(raw + _GET, field + raw + _GET + _SET + correct)
+    if damage is not None:
+        damage_stats, damage_icon = damage15.callbacks(movie, names[:2], race + _GET, damage)
+        stats += damage_stats
+        icon += damage_icon
     return {_STATS[movie][0]: stats, _RACE_PARAM: icon}
 
 
-def _edit_actions(actions, movie, ranges):
+def _edit_actions(actions, movie, ranges, damage=None):
     edits = []
-    for parameter, addition in _callbacks(movie, ranges).items():
+    for parameter, addition in _callbacks(movie, ranges, damage).items():
         assert actions.count(parameter) == 1
         length_at = actions.index(parameter) + len(parameter)
         length, = struct.unpack_from("<H", actions, length_at)
@@ -146,18 +151,19 @@ def _labels(raw):
     return raw[:4]+struct.pack("<I",len(raw)-8)+raw[8:]
 
 
-def _patch(source, movie, ranges):
+def _patch(source, movie, ranges, damage):
     if movie=="wargear":
         source=_labels(source)
+    source = damage15.captions(source, movie)
     def callbacks(raw):
         root, = [r for r in gfx.tags(raw, 21) if r[1] == 12 and _RACE_PARAM in r[2]]
         return root
     start, kind, current, body = callbacks(source)
     original = callbacks(gfx.get(movie))[2]
-    patched = _edit_actions(original, movie, ranges)
+    patched = _edit_actions(original, movie, ranges, damage)
     if current == patched:
         return source
-    if current != original:
+    if current != original and current != _edit_actions(original, movie, ranges):
         raise ValueError(f"Unexpected {movie} callbacks")
     new = source[:start] + tag(kind, patched) + source[body+len(current):]
     return new[:4] + struct.pack("<I", len(new)-8) + new[8:]
@@ -165,16 +171,18 @@ def _patch(source, movie, ranges):
 
 def build(data):
     ranges = _ranges(data)
+    damage = damage15.profile(data)
     for movie in _STATS:
         path = data / gearwide12.DIRECTORY / (movie + ".gfx")
-        path.write_bytes(_patch(path.read_bytes(), movie, ranges))
+        path.write_bytes(_patch(path.read_bytes(), movie, ranges, damage))
 
 
 def check(data):
     ranges = _ranges(data)
+    damage = damage15.profile(data)
     offset = gearwide12._offset(data)
     for movie, sides in gearwide12.MOVIES.items():
-        source = _patch(gfx.get(movie), movie, ranges)
+        source = _patch(gfx.get(movie), movie, ranges, damage)
         built = (data / gearwide12.DIRECTORY / (movie + ".gfx")).read_bytes()
         # Still check all original geometry, buttons, masks and movies.
         gearwide12._check_movie(source, built, offset, sides)

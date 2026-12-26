@@ -10,6 +10,7 @@ sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parent
 SOURCES = frozenset("""K5Brood.scar
 K5Delta.scar
+K5Escort.scar
 K5Evac.scar
 K5Gear.scar
 K5Hive.scar
@@ -31,6 +32,7 @@ cinema/mix15.py
 cinema/stage8.py
 cinema/stage9.py
 colony15.py
+damage15.py
 delta13.py
 dispatches.py
 districts10.py
@@ -40,6 +42,7 @@ gfx.py
 health13.py
 hive14.py
 hiveqa14.py
+honour15.py
 hud7.lua
 hud7.py
 icons12.py
@@ -73,15 +76,18 @@ terrain13.py
 terrain14.py
 terrain15.py
 test_brood.lua
+test_damage15.py
 test_delta13.lua
+test_escort15.lua
 test_health13.py
 test_hive14.lua
+test_masts15.lua
 test_port.lua
 test_restore.lua
 troops15.py
 victory14.py
 world3d.py""".split())
-BATTLE = ("K5Brood", "K5Evac", "K5Port", "K5Masts", "K5Gear", "K5Landing")
+BATTLE = ("K5Brood", "K5Evac", "K5Port", "K5Masts", "K5Gear", "K5Escort", "K5Landing")
 # Stub indices only. The private builder reads the actual territory order.
 ROUTES = {3: "Jalaganda_Lowlands", 23: "Morholt_Range", 31: "K5_Hive",
           32: "K5_Pool", 33: "K5_Spores", 34: "K5_Ruins", 35: "K5_Wastes"}
@@ -191,6 +197,13 @@ def check_lua():
     delta = delta13.script(KEYS)
     hive = hive14.script(KEYS)
     combined = "\n".join([*(scenario(stem) for stem in BATTLE), delta, hive, scenario("K5Restore")])
+    for script, method, count in (("test_escort15.lua", "verifyEscort", 15),
+                                  ("test_masts15.lua", "verifyMasts", 24)):
+        lua = vm(script)
+        lua.execute("print=function() end")
+        lua.execute(combined)
+        require(lua.globals()[method]()==count, "Unexpected test count for " + script)
+        print(method + " PASS |", count, "simulated cases")
     for case in ("capital", "defence", "pool", "spores", "city", "relays", "gear", "bad", "idle"):
         lua = vm("test_restore.lua")
         lua.execute(combined)
@@ -222,13 +235,14 @@ def check_lua():
     print("OWNERSHIP PASS | 18 simulation cases only, no multiplayer session")
     for a, b, unit in [(34, 3, "termagant"), (35, 23, "gargoyle")]:
         for case in ("ok", "onebased", "invalid", "defence", "other", "outside",
-                     "ai", "no_position", "reverse", "unrelated"):
+                     "ai", "no_position", "reverse", "unrelated", "gate", "lost_gate",
+                     "at_home", "elsewhere", "forgot", "broken_index", "cooperative"):
             lua = vm("test_brood.lua")
             lua.execute(combined)
-            route = {"onebased": (a+1, b+1), "reverse": (b, a), "unrelated": (11, b)}
-            expected = "tyranids_squad_"+unit if case in ("ok", "onebased") else None
+            route = {"onebased": (a+1, b+1), "reverse": (b, a), "unrelated": (11, b), "elsewhere": (a, 16)}
+            expected = "k5_tyranids_squad_"+unit if case in ("ok", "onebased", "gate") else None
             lua.globals().landing(*route.get(case, (a, b)), case, expected)
-    print("ROUTES PASS | 20 simulated cases")
+    print("ROUTES PASS | 34 simulated cases")
 
 
 if __name__ == "__main__":

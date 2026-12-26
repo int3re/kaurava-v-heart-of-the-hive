@@ -1,0 +1,69 @@
+-- Kaurava V. Only runs as a special rule of a K5 campaign battle.
+-- This rule cannot open a network session. It requires two distinct human
+-- players provided by the game and an affirmative MetaMap co-op flag.
+import("ScarUtil.scar")
+
+K5Brood = { active = false, started = false, handled = {}, giveNext = true }
+K5Brood.units = {
+    tyranids_squad_termagant = true, tyranids_squad_hormagaunt = true,
+    tyranids_squad_genestealer = true, tyranids_squad_warrior = true,
+    tyranids_squad_ravener = true, tyranids_squad_lictor = true,
+    tyranids_squad_zoanthropes = true, tyranids_squad_carnifex = true,
+    tyranids_squad_gargoyle = true
+}
+
+function K5Brood_Tick()
+    local state = K5Brood
+    if not state.active then return end
+    local h, g = state.host, state.guest
+    if not Player_IsAlive(h) or not Player_IsAlive(g) or not Player_IsAllied(h,g)
+       or Cpu_IsCpuPlayer(h) or Cpu_IsCpuPlayer(g) then
+        state.active = false
+        Rule_Remove(K5Brood_Tick)
+        return
+    end
+    -- Snapshot first: changing an owner removes the squad from the source group.
+    local todo = {}
+    local squads = Player_GetSquads(h)
+    for i = 1, SGroup_CountSpawned(squads) do
+        local sq = SGroup_GetSpawnedSquadAt(squads,i)
+        if not state.handled[sq] and state.units[Squad_GetBlueprintName(sq)] and
+           not Squad_IsAttached(sq) and Squad_GetPlayerOwner(sq) == h then
+            state.handled[sq] = true
+            if state.giveNext then table.insert(todo,sq) end
+            state.giveNext = not state.giveNext
+        end
+    end
+    for i = 1, table.getn(todo) do
+        Squad_SetPlayerOwner(todo[i],g)
+    end
+end
+
+function K5Brood_Init()
+    local state = K5Brood
+    if state.started then return end
+    state.started = true
+    if type(MetaMap_IsCoop) ~= "function" then
+        print("K5Brood: no campaign co-op query")
+        return
+    end
+    if type(pcall) ~= "function" then return end
+    local ok, paired = pcall(MetaMap_IsCoop)
+    if not ok or not paired then
+        print("K5Brood: solo campaign, normal ownership")
+        return
+    end
+    local humans = {}
+    for i = 0, World_GetPlayerCount()-1 do
+        local player = World_GetPlayerAt(i)
+        if not Cpu_IsCpuPlayer(player) then table.insert(humans,player) end
+    end
+    if table.getn(humans) ~= 2 then return end
+    local h,g = humans[1],humans[2]
+    if h == g or not Player_IsAllied(h,g) or
+       Player_GetRaceName(h) ~= "tyranids_race" or Player_GetRaceName(g) ~= "tyranids_race" then return end
+    state.host, state.guest, state.active = h, g, true
+    Rule_AddInterval(K5Brood_Tick,1)
+    print("K5Brood: paired Tyranid campaign players")
+end
+Scar_AddInit(K5Brood_Init)

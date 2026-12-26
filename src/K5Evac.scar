@@ -1,0 +1,123 @@
+-- The hospital detail has a separate group: it never counts as a line defender.
+-- A speech failure must not stop SCAR or affect the outcome.
+K5Voices={
+    ["$18145310"]="watch", ["$18145311"]="hold", ["$18145312"]="load",
+    ["$18145313"]="cover", ["$18145314"]="last", ["$18145316"]="away",
+    ["$18145317"]="lost"
+}
+function K5Radio(id)
+    local key=K5Voices[id]
+    if not key or type(Sound_Play)~="function" then return end
+    local ok,handle=pcall(Sound_Play,"speech/nis/k5_port_"..key)
+    print("K5Radio "..key.." "..tostring(ok).." "..tostring(handle))
+end
+
+function K5Evac_Start()
+    local s=K5Port
+    local u=K5Port_Deploy("guard_squad_guardsmen",3,-84,-39,"sg_k5_medical",-81,-38,true)
+    if not u then return end
+    s.evac={party=u,stage="waiting"}
+    SGroup_SetAvgHealth(u.name,.55)
+end
+
+function K5Evac_Unlock()
+    local e=K5Port.evac
+    if e and e.party.locked then
+        e.party.locked=false
+        pcall(Cpu_UnlockSGroup,K5Port.guard,e.party.sg)
+    end
+end
+
+function K5Evac_Inside(e)
+    -- K5 uses one reserved Chimera at the aid post.
+    if SGroup_CountDeSpawned(e.party.sg)>0 then return true end
+    if not K5Port_Alive(e.party) then return false end
+    if not e.carrier then
+        e.carrier=EGroup_Create("eg_k5_ambulance")
+        local all=Player_GetEntities(K5Port.guard)
+        for i=1,EGroup_CountSpawned(all) do
+            local car=EGroup_GetSpawnedEntityAt(all,i)
+            if Entity_GetBlueprintName(car)=="guard_chimera" then
+                local p=Entity_GetPosition(car)
+                if (p.x+80)^2+(p.z+39)^2<24*24 then EGroup_Add(e.carrier,car) end
+            end
+        end
+    end
+    return EGroup_CountSpawned(e.carrier)>0 and SGroup_IsInHold(e.party.name,"eg_k5_ambulance",true)
+end
+
+function K5Evac_End(e,reason)
+    local s=K5Port
+    e.stage=reason
+    e.done=true
+    print("K5Evac "..reason.." at "..s.clock)
+    if reason=="through" then
+        K5Port_Signal("$18145316",-80,-68)
+        -- Evacuees disembark in the rear. The empty vehicle helps defend the base.
+        Cmd_EmptyTransport(e.car.name,K5Port_Pos(-101,-76))
+        e.exit=s.clock+5
+    else
+        if reason=="destroyed" then K5Port_Signal("$18145317",-80,-49)
+        else K5Port_Signal("$18145318",-80,-43) end
+        if K5Port_Alive(e.party) then K5Port_Order(e.party,-114,-77,false) end
+        if e.car and K5Port_Alive(e.car) then K5Port_Order(e.car,-78,-71,false) end
+        K5Evac_Unlock()
+    end
+    s.lastCall=s.clock+6
+end
+
+function K5Evac_Update()
+    local s=K5Port
+    local e=s.evac
+    if not e or not e.car then return end
+    if e.done then
+        if e.exit and s.clock>=e.exit and K5Port_Alive(e.party) then
+            local p=SGroup_GetPosition(e.party.sg)
+            if p.x< -109 and p.z< -64 then
+                K5Evac_Unlock()
+                SGroup_DeSpawn(e.party.name)
+                e.exit=nil
+                print("K5Evac aid team off map at "..s.clock)
+            elseif not e.sent then
+                e.sent=true
+                K5Port_Order(e.party,-116,-78,false)
+            end
+        end
+        return
+    end
+    if not K5Port_Alive(e.car) then K5Evac_End(e,"destroyed") return end
+    local p=SGroup_GetPosition(e.car.sg)
+    if s.clock>e.deadline then K5Evac_End(e,"cut off") return end
+    if e.stage=="waiting" and (p.x+80)^2+(p.z+39)^2<12*12 then
+        if not K5Port_Alive(e.party) then K5Evac_End(e,"cut off") return end
+        e.stage="loading"
+        e.asked=s.clock
+        print("K5Evac boarding "..s.clock)
+        Cmd_EnterTransport(e.party.name,e.car.name)
+        K5Port_Signal("$18145312",-80,-39)
+    elseif e.stage=="loading" then
+        if K5Evac_Inside(e) then
+            e.stage="aboard"
+            print("K5Evac aboard "..s.clock)
+            if s.phase>=4 then K5Port_Order(e.car,-80,-77,false) end
+        elseif s.clock==e.asked+6 and K5Port_Alive(e.party) then
+            Cmd_EnterTransport(e.party.name,e.car.name)
+        elseif s.clock>=e.asked+15 then K5Evac_End(e,"cut off") end
+    elseif e.stage=="aboard" and s.phase>=4 then
+        if p.z< -65 and math.abs(p.x+80)<17 then
+            if K5Evac_Inside(e) then K5Evac_End(e,"through")
+            else K5Evac_End(e,"cut off") end
+        end
+    end
+end
+function K5Evac_Step()
+    local s=K5Port
+    if not s.evac then return end
+    local ok,err=pcall(K5Evac_Update)
+    if not ok then
+        print("K5Evac stopped "..tostring(err))
+        K5Evac_Unlock()
+        s.evac=nil
+        if s.column and s.phase>=4 then K5Port_Order(s.column,-78,-70,false) end
+    end
+end

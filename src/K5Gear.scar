@@ -1,0 +1,72 @@
+-- Ask the campaign for the purchased set. No simulated purchases, upgrades,
+-- player resources, or squad spawns. One pass, after the engine's initial army.
+K5Gear = {
+    scheduled=false, checked=false,
+    research={
+        "hivetyrant_carapace","hivetyrant_adrenal","hivetyrant_implant",
+        "hivetyrant_warp_field","hivetyrant_toxic_miasma","hivetyrant_wings",
+        "warrior_adrenal_glands","warrior_ext_carapace","warrior_leaping",
+        "hormagaunt_adrenal_glands"
+    }
+}
+
+function K5Gear_States(p)
+    local count=0
+    local flags=""
+    for i=1,table.getn(K5Gear.research) do
+        local blueprint="tyranids_"..K5Gear.research[i].."_research"
+        local state=Player_GetResearchState(p,blueprint)
+        if state==RS_Complete then
+            flags=flags.."1"
+            count=count+1
+        else
+            flags=flags.."0"
+        end
+    end
+    return count,flags
+end
+
+function K5Gear_Report(p)
+    local learned,before=K5Gear_States(p)
+    -- Some campaign missions apply gear before SCAR. Never apply it twice.
+    if learned==0 and type(MetaMap_UpdatePlayerWargear)=="function" then
+        MetaMap_UpdatePlayerWargear(p)
+    end
+    local count,after=K5Gear_States(p)
+    print("K5Gear research "..before.." -> "..after.." count "..count)
+    local squads=Player_GetSquads(p)
+    for i=1,SGroup_CountSpawned(squads) do
+        local unit=SGroup_GetSpawnedSquadAt(squads,i)
+        if Squad_GetBlueprintName(unit)=="tyranids_squad_hive_tyrant_hg_dxp3" then
+            print("K5Gear commander hp_max "..Squad_GetHealthMax(unit))
+        end
+    end
+end
+
+function K5Gear_Check()
+    if K5Gear.checked then return end
+    K5Gear.checked=true
+    local ok,err=pcall(K5Gear_Report,K5Gear.player)
+    if not ok then print("K5Gear check skipped "..tostring(err)) end
+end
+
+function K5Gear_Start()
+    if MetaMap_GetPlayerRaceName()~="tyranids_race" or MetaMap_IsCoop() then return end
+    for i=0,World_GetPlayerCount()-1 do
+        local p=World_GetPlayerAt(i)
+        if not Cpu_IsCpuPlayer(p) and Player_GetRaceName(p)=="tyranids_race" then
+            K5Gear.player=p
+            K5Gear.scheduled=true
+            Rule_AddOneShot(K5Gear_Check,1)
+            return
+        end
+    end
+end
+
+function K5Gear_Init()
+    if K5Gear.scheduled or type(pcall)~="function" or RS_Complete==nil then return end
+    if type(MetaMap_GetPlayerRaceName)~="function" or type(Player_GetResearchState)~="function" then return end
+    local ok,err=pcall(K5Gear_Start)
+    if not ok then print("K5Gear init skipped "..tostring(err)) end
+end
+Scar_AddInit(K5Gear_Init)

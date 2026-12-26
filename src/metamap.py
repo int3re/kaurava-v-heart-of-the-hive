@@ -1,0 +1,150 @@
+"""Add five territory buttons and expand the AVM1 territory index lookups in the installed map."""
+import math,struct
+from gfx import get,tags
+from selection import u,tag,place,push,mat,block,bound,num,packbits
+from world3d import ids,C,R,front,norm,add,mul,eye,cross,unit,left,up
+order=['K5_Hive','K5_Pool','K5_Spores','K5_Ruins','K5_Wastes']
+def I(d):return int.from_bytes(d[:2],'little')
+def project_raw(w):
+    fwd=unit((-.0415,-.6088,-.7923))
+    right=unit(cross((0,1,0),fwd))
+    up=cross(fwd,right)
+    d=add(w,mul(eye,-1))
+    dot=lambda a:sum(x*y for x,y in zip(a,d))
+    f=384/math.tan(.89884454/2)/dot(fwd)
+    return (512+f*dot(right),384-f*dot(up))
+def project(w):
+    return tuple(map(round,project_raw(w)))
+def limb(t):
+    # Project the camera's tangent circle, not a screen-aligned disc.
+    # This preserves the subtle perspective tilt on the edge of the map.
+    radius=R/math.dist(C,eye)
+    normal=add(mul(left,-math.cos(t)),mul(up,math.sin(t)))
+    ray=add(mul(front,radius),mul(normal,math.sqrt(1-radius**2)))
+    return project_raw(add(C,mul(ray,R)))
+def point(j,t,z):
+    return project(add(C,mul(norm(j,t,z),R)))
+def wedge(i,j,color):
+    points=[point(j,0,q/20) for q in range(30)]
+    points+=[point(j,q/16,1.45) for q in range(1,17)]
+    points+=[point(j,1,q/20) for q in reversed(range(29))]
+    x,y=points[0]
+    bits='000101'+num(16,5)+num(x*20,16)+num(y*20,16)+'1'
+    for xx,yy in points[1:]:
+        if (xx,yy)==(x,y):continue
+        bits+='11'+num(14,4)+'1'+num((xx-x)*20,16)+num((yy-y)*20,16)
+        x,y=xx,yy
+    return tag(32,u(i)+bound(1024,768)+b'\1\0'+bytes.fromhex(color)+b'\x00\x10'+packbits(bits+'000000'))
+def contour(i,j):
+    # DefineShape3, one open line per shared frontier. Keep the polygon independent for hit testing.
+    points=[point(j,0,q/20) for q in range(30)]
+    x,y=points[0]
+    bits='001001'+num(16,5)+num(x*20,16)+num(y*20,16)+'1'
+    for xx,yy in points[1:]:
+        if (xx,yy)==(x,y):continue
+        bits+='11'+num(14,4)+'1'+num((xx-x)*20,16)+num((yy-y)*20,16)
+        x,y=xx,yy
+    return tag(32,u(i)+bound(1024,768)+bytes([0,1])+u(19)+bytes.fromhex('ffc592cb')+bytes([1])+packbits(bits+'000000'))
+def hotspot(j,name):
+    i=600+j*4
+    shape=contour(i+3,j)+wedge(i,j,'f6d79e60')+wedge(i+1,j,'ffe1a485')
+    record=b''.join(bytes([flags])+u(ch)+u(dp)+mat()+b'\x04' for flags,ch,dp in [(10,i,1),(4,i+1,2),(7,i+3,3)])+b'\0'
+    cmds=b''
+    for flag,ev,sound in [(8,'Clicked','click'),(1,'RollOver','over'),(2,'RollOut','')]:
+        def fs(cmd,arg):
+            d=b'FSCommand:'+cmd.encode()+b'\0'+arg.encode()+b'\0'
+            return b'\x83'+u(len(d))+d
+        body=fs('Button'+ev,name)
+        if sound:body+=fs('PlaySound','MetaMap/FE_MMSFX_territory_'+sound)
+        code=push('_root')+b'\x1c'+push('TerritorySelectionEnabled')+b'\x4e\x12\x9d\x02\x00'+u(len(body))+body+b'\0'
+        cmds+=u(len(code)+4 if sound else 0)+u(flag)+code
+    # Keep both the visible frontier and its hover area on the same timeline
+    # as the stock commanders. On the root timeline these stayed on screen
+    # while the planets were still moving into place.
+    return shape+tag(34,u(i+2)+b'\0'+u(len(record)+2)+record+cmds),place(i+2,66+j,0,0,name)
+def lookups(d):
+    # Prepend independent short return paths. No change to the stock switch branch offsets.
+    pool=d[5:3+I(d[1:])].split(b'\0')
+    prefix={b'GetCommanderIcon':'commander_icon_',b'GetAttackArrow':'attack_arrow_',b'GetAIArrow':'ai_arrow_',b'GetTerritoryStrengthIcon':'TS_'}
+    replacements=[]
+    for func,pre in prefix.items():
+        p=d.index(b'\x96\x02\x00\x08'+bytes([pool.index(func)])+b'\x8e')+5
+        a=p+3+I(d[p+1:])
+        assert b'_territoryIndex\0' in d[p:a] and d[a:a+5]==b'\x96\x02\x00\x04\x02'
+        ext=b''
+        for index,name in enumerate(order,31):
+            body=b'\x96\x02\x00\x04\x01'+push('UIOverlay')+b'\x4e'+push('Fill')+b'\x4e'
+            if pre=='attack_arrow_':body+=push('attackarrows')+b'\x4e'
+            body+=push(pre+name.lower())+b'\x4e\x3e'
+            ext+=b'\x96\x02\x00\x04\x02'+push(index)+b'\x49\x12\x9d\x02\x00'+u(len(body))+body
+        replacements.append((a,ext))
+    # GetRaceStronghold uses the race id (unlike the territory lookup above).
+    # Index five is the stock neutral entry. The tenth playable race is 10.
+    p=d.index(b'\x96\x02\x00\x08'+bytes([pool.index(b'GetRaceStronghold')])+b'\x8e')+5
+    a=p+3+I(d[p+1:])
+    assert b'_index\0' in d[p:a] and d[a:a+5]==b'\x96\x02\x00\x04\x02'
+    body=b'\x96\x02\x00\x04\x01'+push('UIOverlay')+b'\x4e'+push('Fill')+b'\x4e'
+    body+=push('stronghold_tyranids')+b'\x4e\x3e'
+    replacements.append((a,b'\x96\x02\x00\x04\x02'+push(10)+b'\x49\x12\x9d\x02\x00'+u(len(body))+body))
+    for a,ext in sorted(replacements,reverse=True):
+        d=d[:a-2]+u(I(d[a-2:])+len(ext))+ext+d[a:]
+    return d
+def patch():
+    import routes7
+    b=get('metamap')
+    assert b[:4]==b'GFX\x08'
+    movie=b[:21]
+    old={(k,I(d)):d for _,k,d,_ in tags(b,21) if k in (1001,2,39)}
+    pos=[point(j,.5,.68) for j in range(5)]
+    print('K5 projection',project(C),pos)
+    attached=False
+    for i,k,d,p in tags(b,21):
+        if k==12 and b'GetCommanderIcon\0' in d:d=lookups(d)
+        if k==37 and d.endswith(b'$3211060\0'):
+            assert I(d[14:])==700
+            d=d[:14]+u(570)+d[16:]  # all four states of the End Turn label
+        if k==39 and I(d)==141:
+            defs,d=routes7.patch(d,dict(zip(ids,pos)))
+            movie+=defs
+        if k==39 and I(d)==201:
+            # The fixed crest and moving army now have separate symbols.
+            movie+=routes7.hive(old)
+            at=next(q for q,key,_,_ in tags(d,4) if key==0)
+            ext=tag(12,b'\x07\x00')+tag(43,b'commander_icon_tyranids_race\0')+place(633,1,0,0,'Icon')+tag(1,b'')
+            d=d[:2]+u(I(d[2:])+1)+d[4:at]+ext+d[at:]
+            # New slots start blank until the engine assigns a commander to them.
+            blank=tag(12,b'\x07\x00')+tag(1,b'')
+            movie+=tag(39,u(634)+u(I(d[2:])+1)+blank+d[4:])
+        if k==39 and I(d) in (203,208):
+            off=next(q for q,key,_,_ in tags(d,4) if key==1)
+            ext=b''
+            if I(d)==208:
+                # UIOverlay.Fill is at the stage origin. Depths 66..70 lie
+                # between the map furniture and the pulsing route graphic.
+                occupied={I(rec[1:]) for _,t,rec,_ in tags(d,4) if t==26}
+                occupied.update(I(rec[2:]) for _,t,rec,_ in tags(d,4) if t==70)
+                assert not occupied.intersection([*range(65,72),98]) and not attached
+                defs,item=routes7.surface(dict(zip(ids,pos)),limb)
+                movie+=defs
+                ext+=item
+                for j,name in enumerate(ids):
+                    defs,item=hotspot(j,next(t for t in order if t.lower()==name))
+                    movie+=defs
+                    ext+=item
+                attached=True
+            for j,name in enumerate(ids):
+                x,y=pos[j]
+                if name=='k5_hive':
+                    # The stock stronghold and the commander's pointer sit side by side.
+                    x,y=191,219
+                if I(d)==203:ext+=place(202,80+j,x-15,y-26,'attack_arrow_'+name)
+                else:
+                    ext+=place(634,360+j,x-16,y-13,'commander_icon_'+name)
+                    ext+=place(204,366+j,x,y,'ai_arrow_'+name)
+                    ext+=place(207,372+j,x+5,y+7,'TS_'+name)
+            d=d[:off]+ext+d[off:]
+        movie+=tag(k,d) if k not in [0,1] else u(k<<6)
+    assert attached
+    return movie[:4]+struct.pack('<I',len(movie))+movie[8:]
+def build(data):
+    (data/'art/ui/swf/metamap.gfx').write_bytes(patch())

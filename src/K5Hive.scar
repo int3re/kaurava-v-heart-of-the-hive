@@ -1,0 +1,378 @@
+-- Single-player capital only. The stock Annihilate rule records the battle.
+K5Hive={territory=@K5_Hive@,tick=0,nodes={},broods={},column={},squads=0}
+K5HiveAssault={
+    guard_race={{"guard_squad_kasrkin",6},{"guard_squad_ogryns",4},{"guard_squad_lemanruss",1}},
+    space_marine_race={{"space_marine_squad_tactical",6},{"space_marine_squad_assault",5},{"space_marine_squad_dreadnought",1}},
+    chaos_marine_race={{"chaos_marine_squad",6},{"chaos_squad_raptor",5},{"chaos_squad_defiler",1}},
+    eldar_race={{"eldar_squad_dark_reapers",4},{"eldar_squad_banshees",5},{"eldar_squad_wraithlord_advance_sp",1}},
+    dark_eldar_race={{"dark_eldar_squad_warrior",6},{"dark_eldar_squad_scourge",4},{"dark_eldar_squad_raider",1}},
+    ork_race={{"ork_squad_shoota_boy",8},{"ork_squad_nob",5},{"ork_squad_killa_kan",1}},
+    tau_race={{"tau_fire_warrior_squad",5},{"tau_kroot_carnivore_squad",6},{"tau_hammerhead_gunship_squad",1}},
+    sisters_race={{"sisters_squad_battle_sister",6},{"sisters_squad_celestian",5},{"sisters_squad_immolator_tank",1}},
+    necron_race={{"necron_basic_warrior_squad",6},{"necron_immortal_squad",4},{"necron_heavy_destroyer_squad",1}}
+}
+function K5H_Pos(x,z,y)
+    local s=K5Hive.sign
+    return World_Pos(x*s,y or 20,z*s)
+end
+function K5H_Say(i)
+    local s=K5Hive
+    if s.caption then pcall(W40k_HideSystemMessage,s.caption) end
+    s.caption=nil
+    if not i then return end
+    s.caption="$"..(18145000+i)
+    s.hide=s.tick+55
+    pcall(W40k_ShowSystemMessage,s.caption)
+    if i>=420 and type(Sound_Play)=="function" then
+        local clips={"echo","pulse","last","wake","fall","hold"}
+        if s.sound then pcall(Sound_Stop,s.sound) end
+        local ok,h=pcall(Sound_Play,"speech/nis/k5_hive_"..clips[i-419])
+        s.sound=ok and h
+        print("K5Hive line "..i.." "..tostring(ok).." "..tostring(h))
+    end
+end
+function K5H_Shield(on)
+    local s=K5Hive
+    if s.shield==on then return end
+    EGroup_SetHealthInvulnerable(s.nest.name,on)
+    s.shield=on
+    print("K5Hive shield "..tostring(on))
+end
+function K5H_Build(key,bp,x,z,y)
+    local s=K5Hive
+    local name="eg_k5_"..key
+    local eg=EGroup_Create(name)
+    local p=K5H_Pos(x,z,y)
+    Entity_CreateBuildingPositionForce(s.swarm,name,bp,p,1)
+    if EGroup_CountSpawned(eg)~=1 then error("placement "..key) end
+    if not s.defend then pcall(Cpu_LockEGroup,s.swarm,eg) end
+    return {name=name,eg=eg,x=p.x,z=p.z,pos=p,live=true}
+end
+function K5H_Squad(player,x,z,bp,count)
+    local s=K5Hive
+    local p=K5H_Pos(x,z)
+    local unit=Squad_Create("k5_"..bp,player,p,count)
+    if not unit then return end
+    Squad_Spawn(unit,p)
+    s.squads=s.squads+1
+    local name="sg_k5_siege"..s.squads
+    local g=SGroup_Create(name)
+    SGroup_Add(g,unit)
+    if SGroup_CountSpawned(g)==0 then return end
+    local entry={name=name,g=g,owner=player}
+    if Cpu_IsCpuPlayer(player) then
+        Cpu_LockSGroup(player,g)
+        entry.locked=true
+    end
+    print("K5Hive deploy "..bp)
+    return entry
+end
+function K5H_Release(q)
+    if q and q.locked then
+        pcall(Cpu_UnlockSGroup,q.owner,q.g)
+        q.locked=false
+    end
+end
+function K5H_Spawn(player,x,z,bp,count,list)
+    local ok,q=pcall(K5H_Squad,player,x,z,bp,count)
+    if not ok or not q then print("K5Hive squad skipped "..bp.." "..tostring(q)) return end
+    table.insert(list,q)
+    return q
+end
+function K5H_CinematicEnd()
+    local s=K5Hive
+    if not s.film then return end
+    local opening=s.film=="entry"
+    local waking=s.film=="wake"
+    s.film=nil
+    pcall(W40k_Letterbox,false,0)
+    pcall(Camera_DefaultView)
+    local pos=s.nest.pos
+    if opening then pos=s.home end
+    pcall(Camera_SetTarget,pos)
+    if waking and s.shield then K5H_Shield(false) end
+    print("K5Hive camera restored")
+end
+function K5H_Cinematic(name,frames,line)
+    local s=K5Hive
+    K5H_CinematicEnd()
+    s.film=name
+    s.start=s.tick
+    s.finish=s.tick+frames
+    if not W40k_IsLetterboxed() then
+        W40k_Letterbox(true,0)
+    end
+    print("K5Hive film "..name)
+    K5H_Say(line)
+end
+function K5H_Lens(x,y,z,d,a,b)
+    if K5Hive.sign<0 then a=math.mod(a+3.14159,6.28318) end
+    Camera_SetTarget(K5H_Pos(x,z,y))
+    Camera_SetOrbit(a)
+    Camera_SetDistance(d)
+    Camera_SetDeclination(b)
+end
+function K5H_Camera()
+    local s=K5Hive
+    local t=s.tick-s.start
+    local skip=t>5 and Misc_DetectKeyboardInput()
+    if s.tick>=s.finish or skip then
+        K5H_CinematicEnd()
+        if skip then
+            if s.sound then pcall(Sound_Stop,s.sound) s.sound=nil end
+            K5H_Say(nil)
+        end
+        return
+    end
+    if s.film=="entry" then
+        if t<53 then
+            K5H_Lens(44+t*.19,25,48+t*.12,63-t*.29,.73+t*.002,.44)
+        elseif t<79 then
+            if t==53 then K5H_Say(421) end
+            K5H_Lens(56,27,-8,44-(t-53)*.19,2.52+(t-53)*.005,.34)
+        else
+            K5H_Lens(-8,27,56,48-(t-79)*.22,5.37+(t-79)*.005,.40)
+        end
+    elseif s.film=="wake" then
+        K5H_Lens(49,25,49,49-t*.19,.98+t*.006,.43)
+    else
+        K5H_Lens(56,24,56,40+t*.43,.78+t*.003,.6+t*.004)
+    end
+end
+function K5H_Objectives()
+    local s=K5Hive
+    local id=s.objective
+    Objective_Add({title_id=id,short_desc_id=id+1,help_tip_id=id+2},true)
+    if not s.defend then
+        for i,node in ipairs(s.nodes) do
+            Objective_SubAdd({title_id=id+2+i,short_desc_id=id+1,help_tip_id=id+2},id)
+            pcall(Objective_PingPosition,id,node.pos,true,"default")
+        end
+    else
+        pcall(Objective_PingPosition,id,s.nest.pos,true,"default")
+    end
+end
+function K5H_Mark(o)
+    if o.live then pcall(Ping_Position,o.pos,false,"default") end
+end
+function K5H_BeginBattle()
+    local s=K5Hive
+    s.playing=true
+    s.nextOrders=s.tick+95
+    pcall(K5H_Objectives)
+    K5H_Say(s.defend and 418 or 417)
+    for _,node in ipairs(s.nodes) do K5H_Mark(node) end
+    for i,unit in ipairs(K5HiveAssault[s.race]) do
+        local q=K5H_Spawn(s.attacker,-73+(i-2)*9,-73-(i-2)*9,unit[1],unit[2],s.column)
+        if q then q.flank=1+math.mod(i-1,2) end
+    end
+    print("K5Hive assault "..s.race.." strength "..table.getn(s.column))
+end
+function K5H_Open()
+    local s=K5Hive
+    s.nodes[1]=K5H_Build("east","k5_synapse_node",56,-8,20)
+    s.nodes[2]=K5H_Build("west","k5_synapse_node",-8,56,20)
+    s.nest=K5H_Build("nest","k5_queen_nest",56,56,22)
+    K5H_Shield(true)
+    pcall(K5HiveFX,s.sign,true,true,true)
+    for _,o in ipairs({s.nodes[1],s.nodes[2],s.nest}) do
+        pcall(FOW_RevealArea,o.x,o.z,30,16)
+    end
+    s.left=2
+    K5H_Cinematic("entry",106,420)
+end
+function K5H_Guard(x,z,bp,count)
+    local s=K5Hive
+    local q=K5H_Spawn(s.swarm,x,z,"tyranids_squad_"..bp,count,s.broods)
+    if q and q.locked then
+        pcall(Cmd_SetStance,q.name,STANCE_StandGround)
+        q.untilTick=s.tick+350
+    end
+end
+function K5H_Awaken()
+    local s=K5Hive
+    -- Hold the last layer until the camera gives orders back to the player.
+    if not s.defend then
+        pcall(Objective_SetState,s.objective,OS_Complete)
+        s.objective=18145405
+        pcall(Objective_Add,{title_id=18145405,short_desc_id=18145406,help_tip_id=18145407},true)
+        pcall(Objective_PingPosition,18145405,s.nest.pos,true,"default")
+    end
+    K5H_Mark(s.nest)
+    pcall(FOW_RevealArea,s.nest.x,s.nest.z,29,8)
+    K5H_Guard(45,55,"carnifex",1)
+    K5H_Guard(55,45,"hive_guard",2)
+    s.alert=true
+    K5H_Cinematic("wake",39,423)
+end
+function K5H_Losses()
+    local s=K5Hive
+    -- Health invulnerability may not intercept a player's Delete command.
+    -- A vanished protected object can never count as a successful assault.
+    if s.shield and EGroup_CountSpawned(s.nest.eg)==0 then
+        local n=s.nest
+        s.shield=false
+        Entity_CreateBuildingPositionForce(s.swarm,n.name,"k5_queen_nest",n.pos,1)
+        if EGroup_CountSpawned(n.eg)~=1 then error("protected nest lost") end
+        K5H_Shield(true)
+        print("K5Hive protected nest restored")
+    end
+    local before=s.left
+    for i,n in ipairs(s.nodes) do
+        if n.live and EGroup_CountSpawned(n.eg)==0 then
+            n.live=false
+            s.left=s.left-1
+            if not s.defend then pcall(Objective_SetState,18145402+i,OS_Complete) end
+            print("K5Hive down "..i.." remaining "..s.left)
+        end
+    end
+    if before~=s.left then
+        pcall(K5HiveFX,s.sign,s.nodes[1].live,s.nodes[2].live,true)
+        if s.left==1 then
+            local first=s.nodes[1].live
+            K5H_Mark(first and s.nodes[1] or s.nodes[2])
+            K5H_Guard(first and 56 or 4,first and 4 or 56,"ravener",3)
+            K5H_Say(422)
+        else
+            K5H_Awaken()
+        end
+        s.nextOrders=s.tick
+    end
+    if not s.shield and s.left==0 and s.nest.live and EGroup_CountSpawned(s.nest.eg)==0 then
+        s.nest.live=false
+        pcall(K5HiveFX,s.sign,false,false,false)
+        if not s.defend then pcall(Objective_SetState,18145405,OS_Complete) end
+        print("K5Hive nest destroyed")
+        pcall(FOW_RevealArea,s.nest.x,s.nest.z,28,8)
+        K5H_Cinematic("fall",53,424)
+    end
+end
+function K5H_Orders()
+    local s=K5Hive
+    for _,q in ipairs(s.broods) do
+        if q.locked and s.tick>=q.untilTick then K5H_Release(q) end
+    end
+    if not s.defend or s.tick<s.nextOrders then return end
+    local alive=0
+    for _,q in ipairs(s.column) do
+        if SGroup_CountSpawned(q.g)>0 then
+            alive=alive+1
+            local goal=s.nodes[q.flank]
+            if not goal.live then goal=s.nodes[3-q.flank] end
+            if not goal.live then goal=s.nest end
+            local pos=SGroup_GetPosition(q.g)
+            if (pos.x-goal.x)^2+(pos.z-goal.z)^2<32^2 then
+                Cmd_AttackEGroup(q.name,goal.name)
+            else
+                Cmd_AttackMovePos(q.name,goal.pos)
+            end
+        else
+            K5H_Release(q)
+        end
+    end
+    s.nextOrders=s.tick+100
+    if alive==0 and not s.held and not s.caption and table.getn(s.column)>0 then
+        s.held=true
+        K5H_Say(425)
+        s.hint=s.tick+55
+        print("K5Hive first assault repelled")
+    end
+end
+function K5H_Stop()
+    local s=K5Hive
+    if s.done then return end
+    s.done=true
+    K5H_CinematicEnd()
+    if s.shield then pcall(K5H_Shield,false) end
+    K5H_Say(nil)
+    if s.sound then pcall(Sound_Stop,s.sound) s.sound=nil end
+    for _,q in ipairs(s.column) do K5H_Release(q) end
+    for _,q in ipairs(s.broods) do K5H_Release(q) end
+    if not s.defend then
+        for _,n in ipairs(s.nodes) do pcall(Cpu_UnlockEGroup,s.swarm,n.eg) end
+        if s.nest then pcall(Cpu_UnlockEGroup,s.swarm,s.nest.eg) end
+    end
+    pcall(K5HiveFX,s.sign,false,false,false)
+    Rule_Remove(K5H_Step)
+end
+function K5H_Update()
+    local s=K5Hive
+    s.tick=s.tick+1
+    if World_IsGameOver() or not Player_IsAlive(s.swarm) or not Player_IsAlive(s.attacker) then K5H_Stop() return end
+    if s.tick<16 then return end
+    if s.tick==16 then K5H_Open() end
+    if s.caption and s.tick>=s.hide then K5H_Say(nil) end
+    if s.film then
+        K5H_Camera()
+        if s.film then return end
+    end
+    if not s.nest.live and s.left==0 and not s.shield then
+        K5H_Stop()
+        -- Exactly the same elimination operation as stock Annihilate, and only
+        -- after the objective dies. Campaign ownership is always engine-owned.
+        print("K5Hive citadel lost")
+        for _,p in ipairs(s.bases) do if Player_IsAlive(p) then Player_Kill(p) end end
+        return
+    end
+    if not s.playing then K5H_BeginBattle() end
+    if s.alert and not s.caption then
+        s.alert=false
+        K5H_Say(s.defend and 415 or 416)
+    elseif s.hint and s.tick>=s.hint and not s.caption then
+        s.hint=nil
+        K5H_Say(419)
+    end
+    if math.mod(s.tick,5)==0 then
+        K5H_Losses()
+        if s.film then return end
+        K5H_Orders()
+        if math.mod(s.tick,350)==0 then
+            for _,n in ipairs(s.nodes) do K5H_Mark(n) end
+            if s.left==0 then K5H_Mark(s.nest) end
+        end
+    end
+end
+function K5H_Step()
+    if K5Hive.done then return end
+    local ok,err=pcall(K5H_Update)
+    if not ok then
+        print("K5Hive stopped "..tostring(err))
+        K5H_Stop()
+    end
+end
+function K5H_Start()
+    local s=K5Hive
+    if s.started or MetaMap_GetDefendingTerritoryIndex()~=s.territory or MetaMap_IsCoop() then return end
+    if MetaMap_GetDefenderRaceName()~="tyranids_race" then return end
+    s.race=MetaMap_GetAttackerRaceName()
+    if not K5HiveAssault[s.race] then return end
+    s.defend=MetaMap_GetPlayerRaceName()=="tyranids_race"
+    if not s.defend and MetaMap_GetPlayerRaceName()~=s.race then return end
+    s.bases={}
+    for i=0,World_GetPlayerCount()-1 do
+        local p=World_GetPlayerAt(i)
+        local home=Player_GetStartPosition(p)
+        local cpu=Cpu_IsCpuPlayer(p)
+        local race=Player_GetRaceName(p)
+        print("K5Hive slot "..i.." "..race.." cpu "..tostring(cpu).." at "..home.x.." "..home.z)
+        if race=="tyranids_race" then
+            table.insert(s.bases,p)
+            if cpu~=s.defend and home.x*home.z>0 then
+                s.swarm=p
+                s.sign=home.x>0 and 1 or -1
+            end
+        elseif race==s.race and cpu==s.defend then s.attacker=p end
+    end
+    if not s.swarm or not s.attacker or Player_IsAllied(s.swarm,s.attacker) then return end
+    s.home=Player_GetStartPosition(s.defend and s.swarm or s.attacker)
+    s.objective=s.defend and 18145410 or 18145400
+    s.started=true
+    Rule_AddInterval(K5H_Step,.1)
+    print("K5Hive active "..s.territory.." defend "..tostring(s.defend).." sign "..s.sign)
+end
+function K5Hive_Init()
+    if type(MetaMap_GetDefendingTerritoryIndex)~="function" or type(pcall)~="function" then return end
+    local ok,err=pcall(K5H_Start)
+    if not ok then print("K5Hive skipped "..tostring(err)) end
+end
+Scar_AddInit(K5Hive_Init)

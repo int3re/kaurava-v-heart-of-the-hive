@@ -1,0 +1,269 @@
+"""Build the native Soulstorm mod from the installed DE data and a separate Tyranids dependency."""
+from pathlib import Path
+import os
+if not all(os.environ.get(key) for key in ('GAME', 'APPDATA', 'K5_OUTPUT')):
+    raise SystemExit('Private build paths required. See docs/SOURCE.md or run check_source.py.')
+import sys,os,re,shutil
+from biomorphs import slots
+from story import story, fates
+import dispatches
+from sga import SGA
+game=Path(os.environ['GAME'])
+mods=Path(os.environ['APPDATA'])/'Relic Entertainment/Dawn of War/Mods'
+base=Path(os.environ['K5_OUTPUT']).resolve()
+if base.exists() or base.is_relative_to(mods.resolve()) or base.is_relative_to(game.resolve()):
+    raise SystemExit('Choose a new private K5_OUTPUT outside the game and installed mods.')
+if not all(Path(__file__).with_name(k).exists() for k in ('assets','race-ru.txt','combat-ru.txt')):
+    raise SystemExit('Missing private data. See docs/SOURCE.md or run check_source.py.')
+data=base/'Mod/Data'
+sp=data/'scenarios/sp'
+nid='tyranids_race'
+source=SGA(game/'DXP3/DXP3Data.sga')
+def get(key):
+    return source.read('scenarios/sp/'+key).decode('latin1').replace('\r','')
+def write(f,s):
+    f.parent.mkdir(parents=True,exist_ok=True)
+    f.write_text(s,'latin1',newline='\r\n')
+def insert(s,field,item):
+    a=re.search(r'(?m)^'+field+r'\s*=\s*\{',s)
+    if not a: raise ValueError(field)
+    return s[:a.end()]+'\n    '+item+',\n'+s[a.end():]
+def edit(s,k,v):
+    s,n=re.subn(r'(?m)^(\s*'+k+r'\s*=\s*)"[^"\n]*"',lambda m:m[1]+'"'+v+'"',s)
+    if not n:raise ValueError(k)
+    return s
+if base.exists() and not (base/'k5-build.txt').exists(): raise FileExistsError(base)
+write(base/'k5-build.txt','0.15 preview\n')
+write(base/'KauravaNative.module','''[global]
+UIName = Kaurava V - Heart of the Hive
+Description = Soulstorm - The invasion of Kaurava V by Hive Fleet Moloch
+DllName = DXP3Mod
+Playable = 1
+ModFolder = Mod
+ModVersion = 0.15
+TextureFE =
+TextureIcon =
+RuntimeMode = 3
+UseLegacyCampaignList = 0
+DataFolder.1 = Data
+RequiredMod.1 = Tyranids
+RequiredMod.2 = objective_points_SS
+RequiredMod.3 = FreeUI
+RequiredMod.4 = Tyranids_Art
+RequiredMod.5 = DXP3
+RequiredMod.6 = DXP2
+RequiredMod.7 = WXP
+RequiredMod.8 = W40k
+''')
+texts={0:'Тираниды',1:'Флот-улей «Молох»',2:'Сердце улья',3:'Бассейн биомассы',4:'Споровые поля',5:'Мёртвый город',6:'Заражённые пустоши',7:'Каурава V',8:'Споры осели на поверхности пятого мира. Рой пробивается к порталам на другие планеты.',9:'Рой захватил провинцию.',10:'Рой отступил. Синаптическая связь ослабла.',11:'Разрушение синаптических узлов остановило вторжение.',12:'Мутация флота-улья'}
+gear=[('hivetyrant_carapace','Хитиновый панцирь'),('hivetyrant_adrenal','Адреналиновые железы'),('hivetyrant_implant','Имплант-атака'),('hivetyrant_warp_field','Варп-поле'),('hivetyrant_toxic_miasma','Ядовитые миазмы'),('hivetyrant_wings','Крылья'),('warrior_adrenal_glands','Ярость воинов'),('warrior_ext_carapace','Защита воинов'),('warrior_leaping','Бросок воинов'),('hormagaunt_adrenal_glands','Адреналин гормогантов')]
+story(texts)
+import delta13
+delta13.install(texts,dispatches)
+import hive14,organisms14,victory14
+hive14.install(texts,dispatches)
+import relay12
+relay12.install(texts)
+texts[315]='Рой удержал провинцию.'
+texts.update({
+  310:'Врата, это Дозор. На площади рой! У нас раненые!',
+  311:'Дозор, держите перекрёсток!',
+  312:'Вижу «Химеру»! Грузим раненых!',
+  313:'Всем постам! Отход к вратам! Прикройте транспорт!',
+  314:'Всем, кто остался, держаться до конца!',
+  316:'Врата, машина прошла! Закрывайте!',
+  317:'Врата… Машина горит. Мы остались одни.',
+  318:'Эвакуация сорвана. Гвардия отступает к воротам.'
+})
+def loc(i):return '$'+str(18145000+i)
+t=get('races/tau_race.race')
+t='IntroMovie="k5_intro"\n'+dispatches.timings(loc)+'OutroMovie=""\nOutroMovieText={}\nNuggetMovie="k5_standard"\n'+t[t.index('ForceName ='):]
+unit='Art/EBPs/Races/Tyranids/Troops/k5titan_fe'
+for k,v in dict(ForceName=loc(1),TeamColourForceName='Hive Fleet Moloch',TeamColour='Moloch',
+    CommanderName='tyranids_squad_hive_tyrant_hg_dxp3',ArmyModel=unit,
+    CommanderScreenModel='Art/UI/3D_Models/K5_Wargear',WargearScreenModel='Art/UI/3D_Models/K5_Wargear',
+    RaceImage='Race_K5',CommanderScreenBackgroundImage='Art/UI/RaceImages/Race_K5',
+    WargearScreenBackgroundImage='Art/UI/Wargear/K5_Brood',ImageVictory='K5Victory',ImageDefeat='K5Defeat',
+    Model='K5_Frontend',CommanderScreenAction='idle',WargearScreenAction='idle',
+    TextVictoryAttacking=loc(9),TextVictoryDefending=loc(315),TextDefeatAttacking=loc(10),TextDefeatDefending=loc(10)).items():
+    t=edit(t,k,v)
+t=re.sub(r'TerritoryColour\s*=\s*\{[^}]*\}', 'TerritoryColour = { 181, 57, 48 }',t)
+t=insert(t,'VictoryScreen' ,'TextDescription_tau_race = "'+loc(11)+'"')
+for i,victim in enumerate(fates):
+    t=edit(t,'TextDescription_'+victim,loc(150+i))
+t=t.replace('$3002000',loc(129))
+for i in range(10): t=t.replace('$'+str(3003000+i),loc(130+i))
+rep={'plasma_generator':'digest_pool','barracks':'gaunt_hive','research_building':'warrior_hive','kroot_nest':'xeno_hive','missile_turret_sp':'capillary_tower','vehicle_building':'carnifex_hive','shrine_of_montka':'carnifex_hive','shrine_of_kauyon':'relic_hive','builder_squad':'squad_woth','fire_warrior_squad':'squad_termagant','drone_squad':'squad_gargoyle','kroot_carnivore_squad':'squad_hormagaunt','broadside_battlesuit_squad':'squad_warrior','crisis_suit_squad':'squad_ravener','skyray_squad':'squad_zoanthropes','stealth_team_squad':'squad_genestealer','pathfinder_squad':'squad_lictor','hammerhead_gunship_squad':'squad_carnifex','commander_squad_advance_sp':'squad_hive_tyrant_hg_dxp3'}
+reward=['termagant','hormagaunt','genestealer','warrior','ravener','lictor','zoanthropes','carnifex','gargoyle']
+costs='\n'.join('    tyranids_squad_'+q+' = '+str(125+50*i)+',' for i,q in enumerate(reward))
+t=t[:t.index('BonusSquadCosts =')]+'BonusSquadCosts = {\n'+costs+'\n}\n'+t[t.index('ReinforcementStructures ='):]
+for old,new in rep.items():t=t.replace('"tau_'+old+'"','"tyranids_'+new+'"')
+items=''
+for j,(key,name) in enumerate(gear):
+    texts[j+20]=name
+    clause,on,_=slots.get(j,('<none>','<none>',None))
+    items+=f'''  {{ Research="tyranids_{key}_research", WeaponName=nil, WeaponNameDefault=nil,
+    ClauseKey="{clause}", ClauseValueOn="{on}", ClauseValueDefault="<none>",
+    Name="{loc(j+20)}", Icon={44+j}, Description="{loc(50+j)}", Specification="{loc(60+j)}", AIVictoriesRequired={j+1} }},
+'''
+t=t[:t.index('WarGear =')]+'WarGear = {\n'+items+'}\n'+t[t.index('Promotions ='):]
+bp={f.stem.lower() for f in (mods/'Tyranids/Tyranids/Data/attrib').rglob('*.rgd')}
+refs=re.findall(r'(?:Blueprint|CommanderName|Research)\s*=\s*"([^"]+)"',t)
+assert not set(refs)-bp, set(refs)-bp
+# Retain the squad mapping for the Tau drone slots. A spore chimney needs a
+# resource anchor and aborts the engine when created at an ordinary marker.
+defence=t.split('AIStartingStructuresDefending =',1)[1].split('AIStartingSquadsAttacking =',1)[0]
+assert 'tyranids_spore_chimney' not in defence and 'tyranids_squad_gargoyle' in defence
+import progression13
+t=progression13.configure(t)
+write(sp/'races/tyranids_race.race',t)
+main=get('kaurava.map')
+main=insert(main,'Races','"tyranids_race"')
+main=main.replace('"Kaurava_IV"','"Kaurava_IV",\n  "Kaurava_V"')
+import invasion9
+territories=[
+ ('K5_Hive',nid,['K5_Pool','K5_Spores','K5_Ruins','K5_Wastes']),
+ ('K5_Pool','guard_race',['K5_Hive','K5_Ruins','K5_Wastes']),
+ ('K5_Spores','guard_race',['K5_Hive','K5_Ruins','K5_Wastes']),
+ ('K5_Ruins','guard_race',['K5_Hive','K5_Pool','K5_Spores','Jalaganda_Lowlands']),
+ ('K5_Wastes','guard_race',['K5_Hive','K5_Pool','K5_Spores','Morholt_Range'])]
+main=main.replace('"Lacunae",','"Lacunae",\n'+''.join('    "'+q[0]+'",\n' for q in territories))
+write(sp/'kaurava.map',main)
+write(sp/'kaurava.mmcamp','MapFile = "Kaurava"\nAISettingsFile = "Settings"\n')
+import province7
+bonuses=province7.compile_areas(get,t)
+bonuses[0]='\n'.join(line for line in bonuses[0].splitlines() if '"tyranids_race"' not in line)
+for j,(name,owner,links) in enumerate(territories):
+    mission=invasion9.build(source,data,j)
+    text=f'''Model = "{name}"
+Planet = "Kaurava_V"
+Name = "{loc(j+2)}"
+Description = "{loc(100+j)}"
+TerrainDescription = "{loc(110+j)}"
+History = {{ {dispatches.journal(j,loc)} }}
+TerrainType = "$2851402"
+MissionFileAttacking = "{mission}"
+MissionFileAttackingConquered = "{mission}"
+MissionFileDefending = "{mission}"
+SkirmishWinConditions = {{ "Annihilate", "GameTimer", "K5Brood" }}
+CinematicIntro = "cinematic"
+ZoomOutDuration = 1
+ArmyModelScaleZoomedIn = 0.75
+ArmyModelScaleZoomedOut = 1.5
+NeighborTerritories = {{ {', '.join('"'+l+'"' for l in links)} }}
+VictoryBonusSquads = {bonuses[j]}
+Stronghold = {str(j==0).lower()}
+WarpGate = {str(j>=3).lower()}
+ScriptedMission = false
+PlanetaryRequisition = {100 if not j else 25}
+StartingMilitaryStrength = {10 if not j else (3 if j==3 else (1 if j in (1,2) else 2))}
+OwnerPrimary = "{owner}"
+OwnerSecondary = "{owner}"
+StartingResourceBonus = 0.0
+'''
+    write(sp/(name.lower()+'.ter'),text)
+for i,name in enumerate(re.findall(r'"([^"]+)"',re.search(r'(?s)Territories\s*=\s*\{(.*?)--\[\[',get('kaurava.map'))[1])):
+    s=get(name.lower()+'.ter')
+    for origin,target in [('Jalaganda_Lowlands','K5_Ruins'),('Morholt_Range','K5_Wastes')]:
+        if name==origin:
+            s=insert(s,'NeighborTerritories','"'+target+'"')
+            s=insert(s,'SkirmishWinConditions','"K5Brood"')
+    if 'Stronghold = true' not in s and 'VictoryBonusSquads' in s:
+        s=insert(s,'VictoryBonusSquads','{ Race = "tyranids_race", Blueprint = "tyranids_squad_'+reward[i%len(reward)]+'", Count = 1 }')
+    if s!=get(name.lower()+'.ter'):write(sp/(name.lower()+'.ter'),s)
+victory14.install(sp,get,write)
+from russian import translated
+ru=translated(mods/'Tyranids/Tyranids/Locale/Russian/Tyranids.ucs')
+import locale7
+private=locale7.override(mods,data,ru)
+print('Russian gameplay strings',len(ru))
+for lang in ('Russian','English'):
+    l=base/'Mod/Locale'/lang/'K5.ucs'
+    l.parent.mkdir(parents=True,exist_ok=True)
+    localized={18145000+i:v for i,v in texts.items()}
+    localized.update(private[lang])
+    localized.update(organisms14.strings(lang))
+    localized.update(victory14.strings(lang))
+    localized.update(progression13.strings(lang))
+    # Match the in-place 0.7 upgrade by appending the new caption block after gameplay strings.
+    l.write_text(''.join(f'{i}\t{v}\n' for i,v in sorted(localized.items(),key=lambda row:(18145260<=row[0]<18145260+len(dispatches.subtitles),row[0]))),'utf16',newline='\r\n')
+print('OK',len(set(refs)),'blueprints',len(territories),'new territories')
+
+# Derive route IDs from the final map, including the stock territorial order.
+keys=re.findall(r'"([^"]+)"',re.search(r'(?s)Territories\s*=\s*\{(.*?)--\[\[',main)[1])
+assert keys[-5:]==[t[0] for t in territories]
+landing=Path(__file__).with_name('K5Landing.scar').read_text('ascii')
+landing=re.sub(r'@(\w+)@',lambda m:str(keys.index(m[1])),landing)
+scar=Path(__file__).with_name('K5Brood.scar').read_text('ascii')
+evac=Path(__file__).with_name('K5Evac.scar').read_text('ascii')
+port=Path(__file__).with_name('K5Port.scar').read_text('ascii').replace('@K5_Ruins@',str(keys.index('K5_Ruins')))
+masts=Path(__file__).with_name('K5Masts.scar').read_text('ascii')
+masts=re.sub(r'@(\w+)@',lambda m:str(keys.index(m[1])),masts)
+battleGear=Path(__file__).with_name('K5Gear.scar').read_text('ascii')
+write(data/'scar/winconditions/K5Brood.scar','\n'.join([scar,evac,port,masts,battleGear,landing,delta13.script(keys),hive14.script(keys)]))
+import selection
+selection.build(data)
+
+
+import world3d
+world3d.build(data)
+
+import metamap,artwork
+metamap.build(data)
+artwork.build(data,mods,gear)
+import icons12,loading12,gearwide12,battle_gear12
+icons12.build(data,gear)
+loading12.build(data)
+import hud7
+hud7.build(mods,data)
+gearwide12.build(data)
+import carapace7
+carapace7.build(mods,data)
+battle_gear12.build(data)
+import health13
+health13.build(data)
+relay12.build(source,data)
+organisms14.build(data)
+import siege_units14
+siege_units14.build(data)
+import siege_research15, remesh15, living15, troops15, air15, reserves15
+# Existing saves can still name the older generic prop.
+(data/'attrib/ebps/environment/k5/relichive.rgd').write_bytes(invasion9.fern(source,'relichive'))
+siege_research15.build(data)
+remesh15.build(data)
+living15.build(data)
+troops15.build(data)
+air15.build(data)
+reserves15.build(data)
+movies=base/'Mod/Movies'
+# The campaign resolves names in Movies. W40k_PlayMovie resolves DOWMissions/NIS.
+clip='movie = "k5_intro.webm"\naudio = "speech/nis/k5_intro"\nmaintainAspect = '
+write(movies/'k5_intro.lua',clip+'true\n')
+write(movies/'DOWMissions/NIS/k5_intro.lua',clip+'false\n')
+assets=Path(__file__).with_name('assets')
+shutil.copyfile(assets/'K5-Port.webm',movies/'k5_intro.webm')
+sound=data/'sound/speech/nis'
+sound.mkdir(parents=True,exist_ok=True)
+delta13.audio(sound)
+hive14.audio(sound)
+write(sound/'k5_intro.rat','version = 9\npriority = 99\nvolume = 0.800000\n')
+shutil.copyfile(assets/'K5-Port.fda',sound/'k5_intro.fda')
+write(data/'scar/winconditions/K5Brood_local.lua','''Localization = {
+ exclusive = false, victory_condition = false, always_on = false,
+ title = "$18145070", description = "$18145071", win_message = "", lose_message = ""
+}
+''')
+
+
+write(movies/'k5_standard.lua','movie = "k5_standard.webm"\nmaintainAspect = false\n')
+shutil.copyfile(Path(__file__).with_name('assets')/'k5_standard.webm',movies/'k5_standard.webm')
+
+for key in ('watch','hold','load','cover','away','lost','last'):
+    name='k5_port_'+key
+    shutil.copyfile(assets/'port11'/(name+'.fda'),sound/(name+'.fda'))
+    write(sound/(name+'.rat'),'version = 9\npriority = 99\nvolume = 0.840000\n')
+
+for key in ('fallen','waiting','cover','fire','trench','single','dark','stop','gun','last'):
+    name='k5_masts_'+key
+    shutil.copyfile(assets/'wastes12'/(name+'.fda'),sound/(name+'.fda'))
+    write(sound/(name+'.rat'),'version = 9\npriority = 99\nvolume = 0.840000\n')

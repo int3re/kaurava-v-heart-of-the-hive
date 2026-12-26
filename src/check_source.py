@@ -1,0 +1,234 @@
+"""Offline checks for the public Kaurava V preview. No game files required."""
+from pathlib import Path
+import argparse
+import ast
+import re
+import sys
+import xml.etree.ElementTree as ET
+
+sys.dont_write_bytecode = True
+ROOT = Path(__file__).resolve().parent
+SOURCES = frozenset("""K5Brood.scar
+K5Delta.scar
+K5Evac.scar
+K5Gear.scar
+K5Hive.scar
+K5Landing.scar
+K5Masts.scar
+K5Port.scar
+air15.py
+artwork.py
+audit_geometry15.py
+battle_gear12.py
+biomorphs.py
+carapace7.py
+check_source.py
+chunks.py
+cinema/__init__.py
+cinema/mix13.py
+cinema/mix15.py
+cinema/stage8.py
+cinema/stage9.py
+colony15.py
+delta13.py
+dispatches.py
+districts10.py
+gearwide12.py
+gfx.py
+health13.py
+hive14.py
+hiveqa14.py
+hud7.lua
+hud7.py
+icons12.py
+invasion9.py
+living15.py
+loading12.py
+locale7.py
+metamap.py
+native.py
+organisms14.py
+port10.py
+pose15.py
+preview15.py
+progression13.py
+province7.py
+qa7.py
+qa_native.py
+relay12.py
+remesh15.py
+reserves15.py
+routes7.py
+russian.py
+selection.py
+sga.py
+siege_research15.py
+siege_units14.py
+story.py
+surface9.py
+terrain12.py
+terrain13.py
+terrain14.py
+terrain15.py
+test_brood.lua
+test_delta13.lua
+test_health13.py
+test_hive14.lua
+test_port.lua
+troops15.py
+victory14.py
+world3d.py""".split())
+BATTLE = ("K5Brood", "K5Evac", "K5Port", "K5Masts", "K5Gear", "K5Landing")
+# Stub indices only. The private builder reads the actual territory order.
+ROUTES = {3: "Jalaganda_Lowlands", 23: "Morholt_Range", 31: "K5_Hive",
+          32: "K5_Pool", 33: "K5_Spores", 34: "K5_Ruins", 35: "K5_Wastes"}
+KEYS = [ROUTES.get(i, "") for i in range(36)]
+
+
+def read(name):
+    return (ROOT / name).read_text(encoding="utf-8")
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def table(filename, name):
+    tree = ast.parse(read(filename))
+    assignment, = [a for a in tree.body if isinstance(a, ast.Assign)
+                   and isinstance(a.targets[0], ast.Name) and a.targets[0].id == name]
+    return ast.literal_eval(assignment.value)
+
+
+def scenario(stem):
+    return re.sub(r"@(\w+)@", lambda m: str(KEYS.index(m[1])), read(stem + ".scar"))
+
+
+def check_source():
+    current = set()
+    for path in ROOT.rglob("*"):
+        require(not path.is_symlink(), "Unexpected symbolic link in src")
+        if path.is_file() and "__pycache__" not in path.parts:
+            current.add(path.relative_to(ROOT).as_posix())
+    require(current == SOURCES, "Unexpected or missing files in src. Compare against SOURCES.")
+    # No game code is executed during the standard-library checks.
+    for name in sorted(SOURCES):
+        text = read(name)
+        require("\x00" not in text, "Unexpected binary in " + name)
+        if name.endswith(".py"):
+            compile(text, name, "exec", dont_inherit=True)
+            external = {"numpy", "lupa", "bpy", "mathutils"}
+            for node in ast.walk(ast.parse(text)):
+                if isinstance(node, ast.Import):
+                    modules = [alias.name for alias in node.names]
+                elif isinstance(node, ast.ImportFrom):
+                    modules = [node.module]
+                else:
+                    continue
+                for mod in modules:
+                    if mod.split(".")[0] in sys.stdlib_module_names | external:
+                        continue
+                    require(mod.replace(".", "/") + ".py" in SOURCES,
+                            "Missing local module in " + name + ": " + mod)
+        if name.endswith(".scar"):
+            text = scenario(name[:-5])
+            require(not re.search(r"@\w+@", text), "Unbound territory in " + name)
+            require("World_SetTeamWin" not in text and "World_SetGameOver" not in text,
+                    "Unexpected override of stock victory logic in " + name)
+    require("MetaMap_IsCoop" in read("K5Brood.scar"), "Missing game-provided co-op guard")
+    require("Scar_AddInit(K5Hive_Init)" in read("K5Hive.scar"), "Missing capital initializer")
+    require(len(table("cinema/mix13.py", "lines")) == 12, "Invalid delta dialogue list")
+    require(len(table("cinema/mix15.py", "lines")) == 6, "Invalid hive dialogue list")
+    print("SOURCE PASS |", len(SOURCES), "text files, Python syntax, SCAR placeholders and radio cues")
+
+
+def check_layout():
+    colony = table("terrain15.py", "COLONY")
+    heights = table("terrain15.py", "HEIGHT")
+    require(len(colony) == 23 and len({row[0] for row in colony}) == 23, "Invalid site layout")
+    require(len(heights) == 11 and min(heights.values()) > 0, "Invalid structure types")
+    models, placements = set(), set()
+    for side in (-1, 1):
+        for _, positive, negative, x, z, angle in colony:
+            model = positive if side > 0 else negative
+            models.add(model)
+            require(abs(x) < 128 and abs(z) < 128, "Out-of-bounds site")
+            require((x*side, z*side) not in placements, "Overlapping site anchors")
+            placements.add((x*side, z*side))
+            for gx, gz in ((56, -8), (-8, 56), (56, 56)):
+                require((x-gx)**2+(z-gz)**2 > 8**2, "Occupied objective anchor")
+    require(models == set(heights), "Undeclared or unused model type")
+    poster = ROOT.parent / "docs" / "images" / "citadel.svg"
+    if poster.is_file():
+        groups = ET.parse(poster).findall(".//{*}g[@class='hive']")
+        plotted = set()
+        for g in groups:
+            match = re.search(r"X (-?\d+) / Z (-?\d+)", g.findtext("{*}title", ""))
+            require(match, "Missing map coordinates")
+            plotted.add(tuple(map(int, match.groups())))
+        require(plotted == placements and len(groups) == 46, "Map does not match the layout")
+    print("LAYOUT PASS |", len(placements), "sites,", len(models), "types, both orientations")
+
+
+def check_lua():
+    # Additional dependency only. Isolated Lua 5.1 states use our own test doubles.
+    from lupa.lua51 import LuaRuntime
+    import delta13
+    import hive14
+    import hiveqa14
+
+    def vm(*tests):
+        lua = LuaRuntime(encoding="ascii", register_eval=False, register_builtins=False)
+        lua.execute("io=nil os=nil package=nil debug=nil require=nil loadfile=nil dofile=nil python=nil")
+        for test in tests:
+            lua.execute(read(test).encode("ascii"), name="@" + test)
+        return lua
+
+    delta = delta13.script(KEYS)
+    hive = hive14.script(KEYS)
+    combined = "\n".join([*(scenario(stem) for stem in BATTLE), delta, hive])
+    for case in hiveqa14.CASES:
+        hiveqa14._play(hive, case)
+    print("SIEGE PASS |", len(hiveqa14.CASES), "simulated cases")
+    for case in ("pool", "fields", "reverse", "other", "coop", "owner", "ended"):
+        lua = vm("test_delta13.lua")
+        lua.execute(delta)
+        lua.globals().verifyDelta(case)
+    print("DELTA PASS | 7 simulated cases")
+    for case in ("normal", "loss", "wiped", "defeat", "reverse", "wastes", "allied",
+                 "orks", "blocked", "lost", "audio"):
+        lua = vm("test_brood.lua", "test_port.lua")
+        lua.execute(combined)
+        lua.globals().testPort(case)
+    print("PORT PASS | 11 simulated cases")
+    for case in ("no_query", "outside", "solo", "no_pcall", "solo_cpu", "three",
+                 "enemy", "other_race", "dead", "pair"):
+        lua = vm("test_brood.lua")
+        lua.execute(combined)
+        require(lua.globals().exercise(case) == (19 if case == "pair" else 0),
+                "Unexpected mock ownership change")
+    print("OWNERSHIP PASS | 10 simulation cases only, no multiplayer session")
+    for a, b, unit in [(34, 3, "termagant"), (35, 23, "gargoyle")]:
+        for case in ("ok", "onebased", "invalid", "defence", "other", "outside",
+                     "ai", "no_position", "reverse", "unrelated"):
+            lua = vm("test_brood.lua")
+            lua.execute(combined)
+            route = {"onebased": (a+1, b+1), "reverse": (b, a), "unrelated": (11, b)}
+            expected = "tyranids_squad_"+unit if case in ("ok", "onebased") else None
+            lua.globals().landing(*route.get(case, (a, b)), case, expected)
+    print("ROUTES PASS | 20 simulated cases")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--lua", action="store_true", help="run Lua fixtures with numpy and lupa.lua51")
+    args = parser.parse_args()
+    require(__debug__, "Run without Python optimization (-O)")
+    check_source()
+    check_layout()
+    if args.lua:
+        try:
+            check_lua()
+        except ImportError as exc:
+            raise SystemExit("Install compatible numpy and lupa.lua51 first. See docs/SOURCE.md.") from None

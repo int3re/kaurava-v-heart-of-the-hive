@@ -1,0 +1,207 @@
+-- Optional objectives on Kaurava V. Vanilla Annihilate is the only win condition.
+K5Delta={pool=@K5_Pool@,fields=@K5_Spores@,t=0,queue={},free=0,sign=1,used={},hold=0}
+K5DeltaClips={"gate","sump","post","cut","spill","rear","glass","seed","wind","burst","run","final"}
+function K5D_Pos(x,z)
+    local p=Player_GetStartPosition(K5Delta.swarm)
+    p.x=x p.z=z p.y=20
+    if K5Delta.basin then p.y=8.5 end
+    return p
+end
+function K5D_Cue(n)
+    table.insert(K5Delta.queue,n)
+end
+function K5D_Radio()
+    local s=K5Delta
+    if s.t<s.free then return end
+    if s.caption then
+        pcall(W40k_HideSystemMessage,s.caption)
+        s.caption=nil
+    end
+    if table.getn(s.queue)==0 then return end
+    local i=table.remove(s.queue,1)
+    s.caption="$"..(18145360+i)
+    s.free=s.t+6
+    pcall(W40k_ShowSystemMessage,s.caption)
+    if K5DeltaClips[i+1] and type(Sound_Play)=="function" then
+        local ok,h=pcall(Sound_Play,"speech/nis/k5_delta_"..K5DeltaClips[i+1])
+        print("K5Delta radio "..i.." "..tostring(ok).." "..tostring(h))
+    end
+end
+function K5D_Signal(x,z)
+    local p=K5D_Pos(x,z)
+    if type(FOW_RevealArea)=="function" then pcall(FOW_RevealArea,x,z,12,10) end
+    pcall(Ping_Position,p,false,"default")
+end
+function K5D_Present(pl,x,z,r)
+    local group=Player_GetSquads(pl)
+    for i=1,SGroup_CountSpawned(group) do
+        local unit=SGroup_GetSpawnedSquadAt(group,i)
+        if Squad_GetBlueprintName(unit)~="tyranids_squad_woth" then
+            local q=Squad_GetPosition(unit)
+            if (q.x-x)^2+(q.z-z)^2<=r*r then return true end
+        end
+    end
+    return false
+end
+function K5D_Raise(pl,bp,key,x,z,n,tx,tz)
+    local p=K5D_Pos(x,z)
+    local sq=Squad_Create(bp,pl,p,n)
+    if not sq then return end
+    Squad_Spawn(sq,p)
+    local group=SGroup_Create(key)
+    SGroup_Add(group,sq)
+    print("K5Delta squad "..key.." "..SGroup_CountSpawned(group))
+    if SGroup_CountSpawned(group)>0 then
+        pcall(Cmd_AttackMovePos,key,K5D_Pos(tx,tz))
+    end
+end
+function K5D_Objective()
+    local s=K5Delta
+    local id=s.objective
+    Objective_Add({title_id=id,short_desc_id=id+1,help_tip_id=id+2},false)
+    for i=1,2 do
+        Objective_SubAdd({title_id=id+2+i,short_desc_id=id+1,help_tip_id=id+2},id)
+    end
+end
+function K5D_Check(id)
+    pcall(Objective_SetState,id,OS_Complete)
+end
+function K5D_Basin()
+    local s=K5Delta
+    if s.complete then return end
+    local own=K5D_Present(s.swarm,0,0,16)
+    local free=own and not K5D_Present(s.guard,0,0,14)
+    if not free then
+        if s.hold>0 and not s.breakCalled then
+            s.breakCalled=true
+            K5D_Cue(3)
+            K5D_Cue(14)
+            print("K5Delta interrupted "..s.hold)
+        end
+        return
+    end
+    if s.hold==0 then
+        K5D_Cue(2)
+        print("K5Delta sump contested")
+        pcall(K5D_Raise,s.guard,"guard_squad_guardsmen","sg_k5_pumps",-36,-31,4,0,0)
+    end
+    s.hold=s.hold+1
+    if s.hold==10 then
+        K5D_Check(s.objective+3)
+        K5D_Cue(13)
+        print("K5Delta sump half")
+    elseif s.hold>=20 then
+        s.complete=true
+        K5D_Check(s.objective+4)
+        K5D_Check(s.objective)
+        K5D_Cue(4)
+        K5D_Cue(5)
+        print("K5Delta sump open")
+        pcall(K5D_Raise,s.swarm,"tyranids_squad_hormagaunt","sg_k5_west_pipe",-80,0,4,-56,9)
+        pcall(K5D_Raise,s.swarm,"tyranids_squad_hormagaunt","sg_k5_east_pipe",80,0,4,56,-9)
+        K5D_Signal(-80,0)
+        K5D_Signal(80,0)
+    end
+end
+function K5D_Wind(sign)
+    local s=K5Delta
+    s.sign=sign
+    s.switch=s.t+45
+    pcall(K5TerrainFX,false,sign)
+    K5D_Signal(0,96*sign)
+    print("K5Delta wind "..sign)
+    if sign<0 and not s.called then
+        K5D_Cue(8)
+        s.called=true
+    end
+    if sign==1 then K5D_Cue(15) else K5D_Cue(16) end
+end
+function K5D_Fields()
+    local s=K5Delta
+    if s.complete then return end
+    if s.t>=s.switch and not s.used[-s.sign] then K5D_Wind(-s.sign) end
+    if s.used[s.sign] then return end
+    local z=96*s.sign
+    if not K5D_Present(s.swarm,0,z,18) then return end
+    local id=1
+    if s.sign<0 then id=2 end
+    s.used[s.sign]=true
+    print("K5Delta nursery "..id)
+    K5D_Check(s.objective+id+2)
+    pcall(K5D_Raise,s.swarm,"tyranids_squad_gargoyle","sg_k5_glass_"..id,9*s.sign,z,3,-8*s.sign,74*s.sign)
+    if s.used[-s.sign] then
+        s.complete=true
+        K5D_Check(s.objective)
+        K5D_Cue(10)
+        K5D_Cue(11)
+        print("K5Delta nursery complete")
+    else
+        K5D_Cue(9)
+        s.switch=math.min(s.switch,s.t+6)
+    end
+end
+function K5D_End()
+    local s=K5Delta
+    if s.done then return end
+    s.done=true
+    if s.caption then pcall(W40k_HideSystemMessage,s.caption) end
+    Rule_Remove(K5D_Step)
+end
+function K5D_Update()
+    local s=K5Delta
+    s.t=s.t+1
+    if not Player_IsAlive(s.swarm) or not Player_IsAlive(s.guard) then K5D_End() return end
+    if s.t<4 then return end
+    if s.t==4 then
+        local ok,err=pcall(K5D_Objective)
+        if not ok then print("K5Delta objective failed "..tostring(err)) end
+        if s.basin then
+            K5D_Signal(0,0)
+            pcall(K5TerrainFX,true,1)
+            K5D_Cue(0)
+            K5D_Cue(1)
+            K5D_Cue(12)
+        else
+            K5D_Cue(6)
+            K5D_Cue(7)
+            K5D_Wind(1)
+        end
+    end
+    if s.basin then K5D_Basin() else K5D_Fields() end
+    K5D_Radio()
+    if s.complete and not s.caption and table.getn(s.queue)==0 then K5D_End() end
+end
+function K5D_Step()
+    local ok,err=pcall(K5D_Update)
+    if not ok then
+        print("K5Delta stopped "..tostring(err))
+        K5D_End()
+    end
+end
+function K5D_Start()
+    local s=K5Delta
+    local k=MetaMap_GetDefendingTerritoryIndex()
+    if s.started or (k~=s.pool and k~=s.fields) or MetaMap_IsCoop() then return end
+    if MetaMap_GetAttackerRaceName()~="tyranids_race" or MetaMap_GetPlayerRaceName()~="tyranids_race" or MetaMap_GetDefenderRaceName()~="guard_race" then return end
+    for i=0,World_GetPlayerCount()-1 do
+        local p=World_GetPlayerAt(i)
+        if Player_GetRaceName(p)=="guard_race" and Cpu_IsCpuPlayer(p) then
+            local home=Player_GetStartPosition(p)
+            if home.x<0 and home.z<0 then s.guard=p end
+        elseif Player_GetRaceName(p)=="tyranids_race" and not Cpu_IsCpuPlayer(p) then
+            s.swarm=p
+        end
+    end
+    if not s.swarm or not s.guard or Player_IsAllied(s.swarm,s.guard) then return end
+    s.started=true
+    s.basin=k==s.pool
+    if s.basin then s.objective=18145380 else s.objective=18145385 end
+    Rule_AddInterval(K5D_Step,1)
+    print("K5Delta active "..k)
+end
+function K5D_Init()
+    if type(MetaMap_GetDefendingTerritoryIndex)~="function" or type(pcall)~="function" then return end
+    local ok,err=pcall(K5D_Start)
+    if not ok then print("K5Delta skipped "..tostring(err)) end
+end
+Scar_AddInit(K5D_Init)

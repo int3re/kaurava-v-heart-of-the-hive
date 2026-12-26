@@ -27,12 +27,22 @@ def install(texts,dispatches):
         410:'Защитите гнездо матки',411:'Уничтожьте базу штурмующих до гибели матки.',
         412:'Пока жив хотя бы один синаптический узел, гнездо неуязвимо. После потери второго к вам присоединятся стражи. Потеря гнезда означает поражение.',
         413:'Сдержите удар у грузовой клети',414:'Сдержите удар у компрессорной',
-        415:'Стражи проснулись. Остановите прорыв к гнезду!',
-        416:'Гнездо открыто. Уничтожьте его, пока стражи не сомкнули кольцо!',
-        417:'Штурмовой отряд прибыл. Цели на обоих флангах отмечены на карте.',
-        418:'Штурмовые отряды идут к подъёмникам. Отбейте удар и разрушьте базу врага.',
-        419:'Штурмовые отряды разбиты. Уничтожьте вражескую базу.'})
-    texts.update({420+i:line for i,(_,_,line) in enumerate(lines)})
+        415:'Стражи вышли. Удержите гнездо!',
+        416:'Щит снят. Уничтожьте гнездо матки!',
+        417:'Отряды на месте. Разрушьте оба узла.',
+        418:'Враг у шахты. Защитите оба узла!',
+        419:'Атака отбита. Разрушьте базу врага.'})
+    # The DE system-message panel clips both edges of long lines, even in
+    # letterbox mode. Keep one audio ID, switch subtitle at a measured pause.
+    breaks={420:'А ведь',421:'По ним',424:'я слышу',425:'Кто-нибудь'}
+    for idx,(_,_,line) in enumerate(lines,420):
+        if idx in breaks:
+            prefix,word,suffix=line.partition(' '+breaks[idx])
+            assert word and prefix+' '+word.lstrip()+suffix==line
+            texts[idx]=prefix
+            texts[idx+6]=word.lstrip()+suffix
+        else:texts[idx]=line
+    assert all(len(texts[key])<=38 for key in range(415,432) if key in texts)
 
 def script(keys):
     return terrain14.SCAR.replace('@K5_VENTS@',air15.script())+'\n'+(here/'K5Hive.scar').read_text('ascii').replace('@K5_Hive@',str(keys.index('K5_Hive')))

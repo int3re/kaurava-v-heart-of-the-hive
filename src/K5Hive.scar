@@ -15,15 +15,27 @@ function K5H_Pos(x,z,y)
     local s=K5Hive.sign
     return World_Pos(x*s,y or 20,z*s)
 end
-function K5H_Say(i)
+function K5H_Subtitle(i)
     local s=K5Hive
     if s.caption then pcall(W40k_HideSystemMessage,s.caption) end
     s.caption=nil
     if not i then return end
     s.caption="$"..(18145000+i)
-    s.hide=s.tick+55
     pcall(W40k_ShowSystemMessage,s.caption)
-    if i>=420 and type(Sound_Play)=="function" then
+end
+-- Camera rule advances in 1/8 s increments in DE. Keep the spoken line
+-- running while swapping caption pages. A skip or new cue cancels the tail.
+K5H_Breaks={[420]=24,[421]=14,[424]=22,[425]=18}
+function K5H_Say(i)
+    local s=K5Hive
+    s.page=nil
+    K5H_Subtitle(i)
+    if not i then return end
+    s.hide=s.tick+55
+    if K5H_Breaks[i] then
+        s.page={at=s.tick+K5H_Breaks[i],id=i+6}
+    end
+    if i>=420 and i<=425 and type(Sound_Play)=="function" then
         local clips={"echo","pulse","last","wake","fall","hold"}
         if s.sound then pcall(Sound_Stop,s.sound) end
         local ok,h=pcall(Sound_Play,"speech/nis/k5_hive_"..clips[i-419])
@@ -302,6 +314,10 @@ function K5H_Update()
     if s.tick<16 then return end
     if s.tick==16 then K5H_Open() end
     if s.caption and s.tick>=s.hide then K5H_Say(nil) end
+    if s.page and s.tick>=s.page.at then
+        K5H_Subtitle(s.page.id)
+        s.page=nil
+    end
     if s.film then
         K5H_Camera()
         if s.film then return end

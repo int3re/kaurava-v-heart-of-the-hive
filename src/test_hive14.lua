@@ -181,7 +181,7 @@ end
 local function cleanup(n)
     local s=K5Hive
     assert(s.done and not step and added==1 and removed==1,"rule lifecycle")
-    assert(not s.shield and not s.film and not letterbox and not caption,"stale HUD or shield")
+    assert(not s.shield and not s.film and not letterbox and not caption and not s.page,"stale HUD or shield")
     assert(not buildings.eg_k5_nest or not buildings.eg_k5_nest.shield,"nest still invulnerable")
     assert(not next(effects) and not next(locks),"leaked effect or CPU lock")
     assert(not next(playing),"narration still playing after stop")
@@ -236,11 +236,16 @@ function verifyHive(case)
     if mode=="ended_intro" then ended=true advance(17) return cleanup(0) end
     skipping=mode=="skip"
     if not skipping then
+        local original=s.sound
+        advance(39) assert(caption=="$18145420")
+        advance(40) assert(caption=="$18145426" and s.sound==original)
         advance(69) assert(caption=="$18145421" and not next(groups))
+        local second=s.sound
+        advance(83) assert(caption=="$18145427" and s.sound==second)
     end
     advance(skipping and 22 or 122)
     assert(s.playing and not letterbox and restores==1 and target==(defending and swarm.home or enemy.home))
-    if skipping then assert(not voices.pulse and not next(playing)) end
+    if skipping then assert(not voices.pulse and not next(playing) and not messages["$18145426"] and not s.page) end
     if mode=="missing_squad" or mode=="nil_squad" then
         assert(#s.column==2 and s.column[2].g.unit.bp=="k5_guard_squad_lemanruss")
         ended=true advance(123) return cleanup(0)
@@ -269,7 +274,7 @@ function verifyHive(case)
     if mode=="held" then
         for _,q in ipairs(s.column) do q.g.unit.alive=false end
         advance(450)
-        assert(s.held and voices.hold==1 and messages["$18145419"]==1 and not s.done and not next(kills))
+        assert(s.held and voices.hold==1 and messages["$18145431"]==1 and messages["$18145419"]==1 and not s.done and not next(kills))
         ended=true advance(451) return cleanup(0)
     end
     if defending then
@@ -312,6 +317,10 @@ function verifyHive(case)
     assert(s.film=="fall" and letterbox and not next(effects) and not next(kills))
     if not defending and mode~="objective_error" then assert(completed[18145405]) end
     if mode=="ended_fall" then ended=true advance(716) return cleanup(0) end
+    if not skipping then
+        local last=s.sound
+        advance(737) assert(caption=="$18145430" and s.sound==last)
+    end
     advance(skipping and 721 or 768)
     assert(restores==3 and not enemy.dead)
     if mode~="audio_error" and mode~="silent" then

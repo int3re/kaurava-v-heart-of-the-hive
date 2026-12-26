@@ -4,7 +4,7 @@
 
 **0.15 preview** · Одиночная кампания *Soulstorm* для *Warhammer 40,000: Dawn of War – Definitive Edition*
 
-[Карта штурма](docs/map.html) · [Галерея Blender](docs/gallery.md) · [Как проверить код](docs/SOURCE.md) · [Ограничения](docs/QA-0.15.md) · [Исходный код](src/) · [English](#english)
+[Карта штурма](docs/map.html) · [Галерея Blender](docs/gallery.md) · [Как проверить код](docs/SOURCE.md) · [Протокол испытаний](docs/QA-0.15.md) · [История версий](docs/CHANGELOG.md) · [Исходный код](src/) · [English](#english)
 
 Из пустой шахты № 9 доносятся четыре удара. Так ночная смена просила поднять клеть. Мастер спускается за людьми, хотя последний горняк уже расписался в журнале на выходе.
 

@@ -1,0 +1,11 @@
+[global]
+TextureFE =
+TextureIcon =
+RuntimeMode = 3
+UIName = Tyranid Mod - Art
+Description = The Tyranid Mod for Soulstorm. Art content.
+DllName = DXP3Mod
+Playable = 0
+ModFolder = Tyranids_Art
+ModVersion = 0.5
+DataFolder.1 = Data

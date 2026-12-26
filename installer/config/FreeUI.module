@@ -1,0 +1,11 @@
+[global]
+TextureFE =
+TextureIcon =
+RuntimeMode = 3
+UIName = FreeUI
+Description = Custom UIs for everyone!
+DllName = DXP3Mod
+Playable = 0
+ModFolder = FreeUI
+ModVersion = 2.78
+DataFolder.1 = Data

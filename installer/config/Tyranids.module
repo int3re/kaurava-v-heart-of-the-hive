@@ -1,0 +1,18 @@
+[global]
+TextureFE =
+TextureIcon =
+RuntimeMode = 3
+UIName = Tyranid Mod
+Description = The Tyranid Mod for Soulstorm.
+DllName = DXP3Mod
+Playable = 0
+ModFolder = Tyranids
+ModVersion = 0.5
+DataFolder.1 = Data
+RequiredMod.1 = objective_points_ss
+RequiredMod.2 = FreeUI
+RequiredMod.3 = Tyranids_Art
+RequiredMod.4 = DXP3
+RequiredMod.5 = DXP2
+RequiredMod.6 = WXP
+RequiredMod.7 = W40k

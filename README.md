@@ -2,9 +2,9 @@
 
 # Каурава V · Сердце улья
 
-**0.15 preview** · Одиночная кампания *Soulstorm* для *Warhammer 40,000: Dawn of War – Definitive Edition*
+**0.15.1 preview** · Одиночная кампания *Soulstorm* для *Warhammer 40,000: Dawn of War – Definitive Edition*
 
-[Карта штурма](docs/map.html) · [Галерея Blender](docs/gallery.md) · [Как проверить код](docs/SOURCE.md) · [Протокол испытаний](docs/QA-0.15.md) · [История версий](docs/CHANGELOG.md) · [Исходный код](src/) · [English](#english)
+[Карта штурма](docs/map.html) · [Галерея Blender](docs/gallery.md) · [Как проверить код](docs/SOURCE.md) · [Сохранения и награды](docs/QA-0.15.1.md) · [Штурм](docs/QA-0.15.md) · [История версий](docs/CHANGELOG.md) · [Исходный код](src/) · [English](#english)
 
 Из пустой шахты № 9 доносятся четыре удара. Так ночная смена просила поднять клеть. Мастер спускается за людьми, хотя последний горняк уже расписался в журнале на выходе.
 
@@ -35,9 +35,15 @@
 
 **[Интерактивная карта](docs/map.html)** работает без сети. Сохраните файл `map.html` через **Download raw file** на GitHub и откройте его в браузере. Внутри можно сменить направление атаки, приблизить сектор и выделить любой из 11 типов построек. Нажмите на значок, чтобы увидеть высоту и координаты.
 
+## Первое очко снаряжения
+
+Захватите Бассейн. В меню «Командир» можно выбрать крылья для Тирана, а в меню «Армия» нанять Воинов за 275 влияния. За число захваченных провинций очки снаряжения выдаются на первом, втором и четвёртом захватах.
+
+> В [версии 0.15.1](docs/QA-0.15.1.md) исправлен вылет при сохранении боя. Если запись в 0.15 оборвалась, загрузите более раннее сохранение со стратегической карты.
+
 ## Что входит в репозиторий
 
-Здесь собраны [исходники проекта](src/), карта и иллюстрации. **Версия 0.15 — предварительная.** Готового установщика и кооперативного режима в этом репозитории нет. Что проверено и что ещё предстоит проверить в игре, перечислено в [отчёте по версии 0.15](docs/QA-0.15.md).
+Здесь собраны [исходники проекта](src/), карта и иллюстрации. **Это предварительная версия 0.15.1.** Готового установщика и кооперативного режима в этом репозитории нет. Что проверено и что ещё предстоит проверить в игре, перечислено в [отчёте по версии 0.15.1](docs/QA-0.15.1.md).
 
 Для игры нужна собственная установка **Dawn of War – Definitive Edition** с *Soulstorm* и совместимые модули `Tyranids`, `Tyranids_Art`, `FreeUI` и `objective_points_SS`. Они предоставляются отдельно. Штатные модули `DXP3`, `DXP2`, `WXP` и `W40k` берутся из игры. Unification для этого проекта не требуется.
 
@@ -47,7 +53,7 @@
 
 **Kaurava V — Heart of the Hive** is a fan-made single-player campaign project for *Dawn of War – Definitive Edition: Soulstorm*. Begin in a mining district overrun by Hive Fleet Moloch and face the Imperial Guard across four neighbouring provinces.
 
-This **0.15 source preview** includes a [Blender gallery](docs/gallery.md) and a [self-contained tactical map](docs/map.html). Download the raw HTML file and open it locally to explore both attack directions. The project requires your own game and compatible copies of `Tyranids`, `Tyranids_Art`, `FreeUI` and `objective_points_SS`. No installer or playable co-op is included. Run `python -B src/check_source.py` from the project root for offline checks.
+This **0.15.1 source preview** includes a [Blender gallery](docs/gallery.md) and a [self-contained tactical map](docs/map.html). Download the raw HTML file and open it locally to explore both attack directions. The project requires your own game and compatible copies of `Tyranids`, `Tyranids_Art`, `FreeUI` and `objective_points_SS`. Version 0.15.1 fixes a crash when saving during a battle. If a save was interrupted in 0.15, resume from an earlier strategic save. No installer or playable co-op is included. Run `python -B src/check_source.py` from the project root for offline checks.
 
 ---
 

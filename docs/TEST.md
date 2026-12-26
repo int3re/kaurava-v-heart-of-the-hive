@@ -1,8 +1,10 @@
 [К проекту](../README.md) · [Протокол версии](QA-0.16.0.md) · [История версий](CHANGELOG.md)
 
-# Как передать кампанию на закрытый тест
+# Установка и проверка кампании
 
-Передайте один файл **Kaurava-V-Heart-of-the-Hive-0.16.0-preview.1-Win64.zip** по личной ссылке. Тестеру не нужен доступ к репозиторию. В автоматически созданных GitHub архивах Source code находится код проекта. Игровая сборка подготовлена отдельно для владельца.
+[Скачать мод для Windows x64 (ZIP, 381 МБ)](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.16.0-preview.1/Kaurava-V-Heart-of-the-Hive-0.16.0-preview.1-Win64.zip) · [Контрольная сумма](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.16.0-preview.1/Kaurava-V-Heart-of-the-Hive-0.16.0-preview.1-Win64.zip.sha256)
+
+Чтобы поделиться модом, отправьте другу прямую ссылку выше. Вход в GitHub не требуется. Выбирайте файл **Kaurava-V-Heart-of-the-Hive-0.16.0-preview.1-Win64.zip**. Автоматические архивы GitHub с пометкой Source code содержат только исходники.
 
 | Содержимое | Назначение |
 | --- | --- |

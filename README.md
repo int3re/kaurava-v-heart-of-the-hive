@@ -2,9 +2,29 @@
 
 # Каурава V · Сердце улья
 
-**0.16.0 preview** · Одиночная кампания *Soulstorm* для *Warhammer 40,000: Dawn of War – Definitive Edition*
+**0.16.0 preview.1** · Одиночная кампания *Soulstorm* для *Warhammer 40,000: Dawn of War – Definitive Edition*
 
-[Что проверено в 0.16](docs/QA-0.16.0.md) · [Как передать мод](docs/TEST.md) · [Карта штурма](docs/map.html) · [Галерея Blender](docs/gallery.md) · [Как проверить код](docs/SOURCE.md) · [Элита и звёздные врата](docs/QA-0.15.3.md) · [Гарнизон и два маршрута](docs/QA-0.15.2.md) · [Сохранения и награды](docs/QA-0.15.1.md) · [Штурм](docs/QA-0.15.md) · [История версий](docs/CHANGELOG.md) · [Исходный код](src/) · [English](#english)
+[![Скачать мод для Windows x64 · ZIP · 381 МБ](docs/images/download.svg)](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.16.0-preview.1/Kaurava-V-Heart-of-the-Hive-0.16.0-preview.1-Win64.zip)
+
+[Прямая ссылка на ZIP](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.16.0-preview.1/Kaurava-V-Heart-of-the-Hive-0.16.0-preview.1-Win64.zip) · [SHA-256](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.16.0-preview.1/Kaurava-V-Heart-of-the-Hive-0.16.0-preview.1-Win64.zip.sha256) · [Релиз и изменения](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/tag/v0.16.0-preview.1) · [English](#english)
+
+## Как установить
+
+Потребуются Steam-версия **Dawn of War — Definitive Edition**, Windows x64 и 2 ГБ свободного места на диске профиля. При чистой установке загрузится ещё около 101 МБ. Установщик сам подготовит зависимости. Unification и отдельный менеджер модов не требуются.
+
+1. Один раз запустите игру из Steam и закройте её.
+2. Скачайте ZIP кнопкой выше. Распакуйте **все четыре файла** в одну папку, например `D:\K5`.
+3. Откройте **`K5-Setup.exe`** и нажмите **«Установить»**. Если игра не найдена, укажите папку с `W40k.exe`. Дождитесь проверки 690 файлов.
+4. Запустите игру через Steam. Откройте **Моды → Kaurava V - Heart of the Hive**. При запросе подтвердите перезапуск.
+5. Выберите **Кампания → Soulstorm → Новая кампания → Тираниды → Начать**. Сохраняйтесь в новом слоте.
+
+> Установщик пока без цифровой подписи. При предупреждении Windows остановитесь и [сверьте SHA-256](docs/TEST.md#контрольная-сумма). Оставьте защиту Windows включённой.
+
+В этой версии доступно одиночное прохождение. Кооператив в разработке. Если заметите ошибку, откройте `START.html` из архива и сохраните отчёт.
+
+[Установка и отключение мода](docs/TEST.md) · [Проверки в игре](docs/QA-0.16.0.md) · [Карта штурма](docs/map.html) · [Галерея](docs/gallery.md) · [История версий](docs/CHANGELOG.md)
+
+## Как начинается кампания
 
 Из пустой шахты № 9 доносятся четыре удара. Так ночная смена просила поднять клеть. Мастер спускается за людьми, хотя последний горняк уже расписался в журнале на выходе.
 
@@ -66,7 +86,7 @@
 
 ## Что входит в репозиторий
 
-Здесь собраны [исходники проекта](src/), карта и иллюстрации. **Версия 0.16.0 проходит закрытый одиночный тест.** В [отдельном ZIP](docs/TEST.md) собраны установщик и кампания. В репозитории доступны [исходники установщика](installer/), в том числе проверка и обратимое отключение мода. Что проверено и что ещё предстоит проверить в игре, перечислено в [отчёте по версии 0.16.0](docs/QA-0.16.0.md). Отдельно можно изучить [прототип распределения отрядов](native/README-RU.md).
+В репозитории доступны [код кампании](src/), [установщик](installer/), [инструкции для разработчиков](docs/SOURCE.md) и [прототип распределения отрядов](native/README-RU.md). Предыдущие испытания описаны в отчётах о [штурме улья](docs/QA-0.15.md), [сохранениях](docs/QA-0.15.1.md), [гарнизоне](docs/QA-0.15.2.md) и [высадке через врата](docs/QA-0.15.3.md).
 
 Для игры нужна собственная установка **Dawn of War – Definitive Edition** с *Soulstorm* и модули `Tyranids`, `Tyranids_Art` и `FreeUI`. Кнопка «Установить» загружает недостающие зависимости. Существующий совместимый комплект с Objective Points можно оставить. Штатные модули `DXP3`, `DXP2`, `WXP` и `W40k` берутся из игры. Unification для этого проекта не требуется.
 
@@ -76,7 +96,13 @@
 
 **Kaurava V — Heart of the Hive** is a fan-made single-player campaign project for *Dawn of War – Definitive Edition: Soulstorm*. Begin in a mining district overrun by Hive Fleet Moloch and face the Imperial Guard across four neighbouring provinces.
 
-This **0.16.0 source preview** includes a [Blender gallery](docs/gallery.md) and a [self-contained tactical map](docs/map.html). Download the raw HTML file and open it locally to explore both attack directions. The project requires your own game and compatible copies of `Tyranids`, `Tyranids_Art` and `FreeUI`. This build passed launch and tactical save/load checks in all nine stock strongholds. A full campaign clear and online play remain unverified. Version 0.15.3 separates honour guard from normal training costs, restores arrivals at both gates and lets the swarm bypass relay towers in the Wastes. Version 0.15.1 fixes a crash when saving during a battle. If a save was interrupted in 0.15, resume from an earlier strategic save. The test ZIP is distributed privately. The repository includes the [installer source](installer/). Two-player campaign entry is still under development. Run `python -B src/check_source.py` from the project root for offline checks.
+**[Download the Windows x64 installer and campaign (ZIP, 381 MB)](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.16.0-preview.1/Kaurava-V-Heart-of-the-Hive-0.16.0-preview.1-Win64.zip)** · [SHA-256](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.16.0-preview.1/Kaurava-V-Heart-of-the-Hive-0.16.0-preview.1-Win64.zip.sha256)
+
+1. Launch the Steam version of Definitive Edition once, then close it. Allow 2 GB of free space on the Windows profile drive.
+2. Extract all four files together. Open `K5-Setup.exe` and choose **Установить** (Install). A fresh install downloads about 101 MB of dependencies. The installer is unsigned. If Windows warns you, stop and verify the checksum. Keep Windows protection enabled.
+3. Launch the game, choose **Mods → Kaurava V - Heart of the Hive** and restart if prompted. Start a new **Soulstorm** campaign as the Tyranids.
+
+This preview supports single-player only. All nine strongholds passed launch and tactical save/load checks. A full campaign clear is still unverified. Explore the [Blender gallery](docs/gallery.md) or download the [tactical map](docs/map.html) and open it locally.
 
 ---
 

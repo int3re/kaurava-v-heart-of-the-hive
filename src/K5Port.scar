@@ -1,5 +1,5 @@
 -- The Eastern Breakwater. No overrides to win conditions or campaign state.
-K5Port = { territory=@K5_Ruins@, phase=0, clock=0, groups={}, scheduled=false, finished=false }
+K5Port = K5Port or { territory=@K5_Ruins@, phase=0, clock=0, groups={}, scheduled=false, finished=false }
 
 function K5Port_Pos(x,z)
     local pos=Player_GetStartPosition(K5Port.guard)
@@ -191,7 +191,8 @@ function K5Port_Update()
     s.fallback=s.clock
     local targets={{-84,-54},{-76,-55},{-82,-66},{-78,-70}}
     for i=1,table.getn(s.groups) do
-        if s.groups[i]~=s.column then
+        -- Loading a battle may rebuild the two references as separate tables.
+        if not s.column or s.groups[i].name~=s.column.name then
             K5Port_Order(s.groups[i],targets[i][1],targets[i][2],false)
         elseif not s.evac or s.evac.stage=="aboard" or s.evac.done then
             K5Port_Order(s.column,-80,-77,false)
@@ -219,9 +220,9 @@ function K5Port_Start()
         local p=World_GetPlayerAt(i)
         if Cpu_IsCpuPlayer(p) and Player_GetRaceName(p)=="guard_race" then
             local home=Player_GetStartPosition(p)
-            if home.x<0 and home.z<0 then s.guard=p end
+            if home.x<0 and home.z<0 then s.guard=p s.guardSlot=i end
         elseif not Cpu_IsCpuPlayer(p) and Player_GetRaceName(p)=="tyranids_race" then
-            if not s.swarm then s.swarm=p end
+            if not s.swarm then s.swarm=p s.swarmSlot=i end
         end
     end
     if not s.guard or not s.swarm or Player_IsAllied(s.swarm,s.guard) then return end

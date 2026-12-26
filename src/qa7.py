@@ -56,7 +56,7 @@ def check7():
     rgds=list((data/'attrib').rglob('*.rgd'))
     scenery={f for f in rgds if f.parent==data/'attrib/ebps/environment/k5'}
     assert len(rgds)-len(scenery)==241
-    if (base/'k5-build.txt').read_text('ascii').strip() in ('0.9 preview','0.10 preview','0.11 preview','0.12 preview','0.13 preview','0.14 preview','0.15 preview'):
+    if (base/'k5-build.txt').read_text('ascii').strip() in ('0.9 preview','0.10 preview','0.11 preview','0.12 preview','0.13 preview','0.14 preview','0.15 preview','0.15.1 preview'):
         import invasion9
         assert {f.stem for f in scenery}=={model for bio in invasion9.biomes for model in bio[-1]}|{'relichive'}
     for f in rgds:

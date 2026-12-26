@@ -1,0 +1,96 @@
+-- Save only simple slot numbers and stable group names as our lookup keys.
+-- DE may deserialize simplayer fields as null handles inside nested tables.
+-- The engine restores the rules, clocks, unit rosters and objectives itself.
+-- Never run the mission opener or play dialogue a second time here.
+function K5R_Player(i,race)
+    if type(i)~="number" or i<0 or i>=World_GetPlayerCount() then error("missing player slot") end
+    local p=World_GetPlayerAt(i)
+    if Player_GetRaceName(p)~=race then error("different army in slot "..i) end
+    return p
+end
+function K5R_Pair(s)
+    s.swarm=K5R_Player(s.swarmSlot,"tyranids_race")
+    s.guard=K5R_Player(s.guardSlot,"guard_race")
+    if Player_IsAllied(s.swarm,s.guard) then error("unexpected alliance") end
+end
+function K5R_City(s)
+    K5R_Pair(s)
+    for _,u in ipairs(s.groups) do
+        u.sg=SGroup_FromName(u.name)
+        if u.name=="sg_k5_column" then s.column=u end
+    end
+    local e=s.evac
+    if e then
+        e.party.sg=SGroup_FromName(e.party.name)
+        e.car=s.column
+        e.carrier=nil
+        if EGroup_Exists("eg_k5_ambulance") then e.carrier=EGroup_FromName("eg_k5_ambulance") end
+    end
+end
+function K5R_Relays(s)
+    K5R_Pair(s)
+    for i,post in ipairs(s.posts) do
+        if post.name then post.eg=EGroup_FromName(post.name) end
+        local key="sg_k5_trench"..i
+        if SGroup_Exists(key) then post.team=SGroup_FromName(key) end
+    end
+    if SGroup_Exists("sg_k5_battery") then s.gun=SGroup_FromName("sg_k5_battery") end
+end
+function K5R_Capital(s)
+    s.swarm=K5R_Player(s.swarmSlot,"tyranids_race")
+    s.attacker=K5R_Player(s.attackerSlot,s.race)
+    if Player_IsAllied(s.swarm,s.attacker) then error("unexpected alliance") end
+    s.bases={}
+    for i,slot in ipairs(s.baseSlots) do
+        s.bases[i]=K5R_Player(slot,"tyranids_race")
+    end
+    s.home=Player_GetStartPosition(s.defend and s.swarm or s.attacker)
+    -- Audio IDs are transient. A previously valid ID could belong to new audio.
+    s.sound=nil
+    for _,q in ipairs(s.broods) do
+        q.g=SGroup_FromName(q.name)
+        q.owner=s.swarm
+    end
+    for _,q in ipairs(s.column) do
+        q.g=SGroup_FromName(q.name)
+        q.owner=s.attacker
+    end
+    for _,n in ipairs(s.nodes) do
+        n.eg=EGroup_FromName(n.name)
+        n.pos=World_Pos(n.x,20,n.z)
+    end
+    if s.nest then
+        s.nest.eg=EGroup_FromName(s.nest.name)
+        s.nest.pos=World_Pos(s.nest.x,22,s.nest.z)
+        if s.shield then EGroup_SetHealthInvulnerable(s.nest.name,true) end
+    end
+end
+function K5R_Reconnect()
+    local s=nil
+    if K5Gear.scheduled and not K5Gear.checked then
+        K5Gear.player=K5R_Player(K5Gear.slot,"tyranids_race")
+    end
+    if K5Delta.started and not K5Delta.done then
+        s=K5Delta
+        K5R_Pair(s)
+    elseif K5Port.scheduled and not K5Port.finished then
+        s=K5Port
+        K5R_City(s)
+    elseif K5Masts.registered and not K5Masts.done then
+        s=K5Masts
+        K5R_Relays(s)
+    elseif K5Hive.started and not K5Hive.done then
+        s=K5Hive
+        K5R_Capital(s)
+    end
+    if s and s.caption then
+        pcall(W40k_HideSystemMessage,s.caption)
+        pcall(W40k_ShowSystemMessage,s.caption)
+    end
+    if s then print("K5Resume restored "..tostring(s.t or s.clock or s.tick)) end
+end
+function K5R_OnLoad()
+    local ok,err=pcall(K5R_Reconnect)
+    if not ok then print("K5Resume failed "..tostring(err)) end
+end
+if type(Scar_AddLoad)=="function" then Scar_AddLoad(K5R_OnLoad) end

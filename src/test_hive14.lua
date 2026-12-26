@@ -290,7 +290,7 @@ function verifyHive(case)
     advance(325)
     if mode~="both" then
         assert(s.left==1 and n.shield and #s.broods==1 and s.broods[1].g.unit.bp=="k5_tyranids_squad_ravener")
-        assert(count(effects)==(mode=="no_fx" and 0 or 8+#K5Vents[sign][sign==1 and 2 or 1]+#K5Vents[sign][3]) and caption=="$18145422")
+        assert(count(effects)==(mode=="no_fx" and 0 or 8+#K5_GetVents()[sign][sign==1 and 2 or 1]+#K5_GetVents()[sign][3]) and caption=="$18145422")
         if mode=="ended_first" then ended=true advance(326) return cleanup(0) end
         if defending then
             for _,q in ipairs(s.column) do assert(orders[q.name]==b.pos or orders[q.name]==b.name) end
@@ -299,7 +299,7 @@ function verifyHive(case)
         b.alive=false advance(335)
     end
     assert(s.left==0 and n.shield and s.film=="wake" and not next(kills))
-    assert(count(effects)==(mode=="no_fx" and 0 or 4+#K5Vents[sign][3]))
+    assert(count(effects)==(mode=="no_fx" and 0 or 4+#K5_GetVents()[sign][3]))
     assert(#s.broods==(mode=="both" and 2 or 3))
     assert(s.broods[#s.broods-1].g.unit.bp=="k5_tyranids_squad_carnifex")
     assert(s.broods[#s.broods].g.unit.bp=="k5_tyranids_squad_hive_guard")

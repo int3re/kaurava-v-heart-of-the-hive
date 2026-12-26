@@ -404,11 +404,16 @@ def radar(mini):
 # Pulse groups are indexed by objective, allowing the mission to extinguish
 # one strand after its synapse dies without restarting the other effects.
 SCAR = """
-K5PulseGroups={{},{},{}}
-K5PulseSign=0
-K5Vents=@K5_VENTS@
+K5PulseGroups=K5PulseGroups or {{},{},{}}
+K5PulseSign=K5PulseSign or 0
+-- Do not put this signed coordinate table in the Lua save state.
+-- DE serializes every global, including the capital when playing other maps.
+function K5_GetVents()
+    return @K5_VENTS@
+end
 function K5HiveFX(sign, first, second, heart)
     if type(World_FXEventLooping)~="function" or type(World_Pos)~="function" then return end
+    local ventsForSide=K5_GetVents()[sign]
     local living={first~=false,second~=false,heart~=false}
     local points={
         {{56,21,-8},{56,21,6},{56,21,22},{56,22,38}},
@@ -426,7 +431,7 @@ function K5HiveFX(sign, first, second, heart)
         if living[i] and table.getn(group)==0 then
             local event="data:Art/Events/k5/nerve"
             if i==3 then event="data:Art/Events/k5/brood" end
-            local vents=K5Vents[sign][i]
+            local vents=ventsForSide[i]
             for k=1,table.getn(vents) do
                 local p=vents[k]
                 local ok,id=pcall(World_FXEventLooping,"data:Art/Events/k5/"..p[1],World_Pos(p[2],p[3],p[4]))

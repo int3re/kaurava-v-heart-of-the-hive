@@ -34,7 +34,7 @@ def check(data):
     """Validate the actual staged SCAR, including the terrain effect handler."""
     data = Path(data)
     shipped = (data / "scar/winconditions/K5Brood.scar").read_text("ascii")
-    start = "K5PulseGroups={{},{},{}}"
+    start = "K5PulseGroups=K5PulseGroups or {{},{},{}}"
     assert shipped.count(start) == shipped.count("Scar_AddInit(K5Hive_Init)") == 1
     script = shipped[shipped.index(start):]
     assert not any(token in script for token in ("verifyHive", "@K5_", "K5Probe",

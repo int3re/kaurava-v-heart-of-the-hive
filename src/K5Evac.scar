@@ -1,12 +1,14 @@
 -- The hospital detail has a separate group: it never counts as a line defender.
 -- A speech failure must not stop SCAR or affect the outcome.
-K5Voices={
-    ["$18145310"]="watch", ["$18145311"]="hold", ["$18145312"]="load",
-    ["$18145313"]="cover", ["$18145314"]="last", ["$18145316"]="away",
-    ["$18145317"]="lost"
-}
+-- DE emits unquoted field names for saved global tables. Keep localized
+-- string keys local so the saved SCAR chunk remains valid Lua on reload.
 function K5Radio(id)
-    local key=K5Voices[id]
+    local cues={
+        ["$18145310"]="watch", ["$18145311"]="hold", ["$18145312"]="load",
+        ["$18145313"]="cover", ["$18145314"]="last", ["$18145316"]="away",
+        ["$18145317"]="lost"
+    }
+    local key=cues[id]
     if not key or type(Sound_Play)~="function" then return end
     local ok,handle=pcall(Sound_Play,"speech/nis/k5_port_"..key)
     print("K5Radio "..key.." "..tostring(ok).." "..tostring(handle))

@@ -206,6 +206,14 @@ def check_scar():
         vm.execute((root/'test_port.lua').read_bytes())
         vm.execute(scar)
         vm.globals().testPort(case)
+    for case in ('capital','defence','pool','spores','city','relays','gear','bad','idle'):
+        vm=fresh()
+        vm.execute((root/'test_restore.lua').read_bytes())
+        vm.execute(scar)
+        vm.globals().primeRestore(case)
+        vm.execute(scar)
+        assert vm.globals().verifyRestore(case),case
+    print('RELOAD PASS - 9 scenarios, saved mission state and player/group lookup')
     print('PORT MOCK PASS - 11 scenarios, orbital marker ignored, one relief column, survivors only, AI released')
     def exercise(code,case):
         vm=fresh()
@@ -235,7 +243,7 @@ def check_movie():
     assert race.IntroMovie=='k5_intro'
     defence=(sp/'races/tyranids_race.race').read_text('latin1').split('AIStartingStructuresDefending =',1)[1].split('AIStartingSquadsAttacking =',1)[0]
     assert 'tyranids_spore_chimney' not in defence and 'tyranids_squad_gargoyle' in defence
-    current=(base/'k5-build.txt').read_text('ascii').strip() in ('0.9 preview','0.10 preview','0.11 preview','0.12 preview','0.13 preview','0.14 preview','0.15 preview')
+    current=(base/'k5-build.txt').read_text('ascii').strip() in ('0.9 preview','0.10 preview','0.11 preview','0.12 preview','0.13 preview','0.14 preview','0.15 preview','0.15.1 preview')
     cues=dispatches.subtitles if current else dispatches.legacy07
     duration=151.4 if current else 98
     media=root/'assets'/('K5-Port' if current else 'K5-Chronicle')

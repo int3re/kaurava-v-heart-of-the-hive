@@ -1,5 +1,5 @@
 -- Optional objectives on Kaurava V. Vanilla Annihilate is the only win condition.
-K5Delta={pool=@K5_Pool@,fields=@K5_Spores@,t=0,queue={},free=0,sign=1,used={},hold=0}
+K5Delta=K5Delta or {pool=@K5_Pool@,fields=@K5_Spores@,t=0,queue={},free=0,sign=1,used={},hold=0}
 K5DeltaClips={"gate","sump","post","cut","spill","rear","glass","seed","wind","burst","run","final"}
 function K5D_Pos(x,z)
     local p=Player_GetStartPosition(K5Delta.swarm)
@@ -10,15 +10,33 @@ end
 function K5D_Cue(n)
     table.insert(K5Delta.queue,n)
 end
+-- A radio clip can outlive an instruction queued behind it. Drop only
+-- obsolete text prompts. Spoken lines are still played once in story order.
+function K5D_Current(i)
+    local s=K5Delta
+    if not i or i<12 then return true end
+    if s.complete then return false end
+    if i==12 then return s.hold==0 end
+    if i==13 then return not s.paused and s.hold>=10 and s.hold<20 end
+    if i==14 then return s.paused end
+    if i==15 then return s.sign==1 and not s.used.near end
+    if i==16 then return s.sign==-1 and not s.used.far end
+    return true
+end
 function K5D_Radio()
     local s=K5Delta
-    if s.t<s.free then return end
+    if s.t<s.free and K5D_Current(s.prompt) then return end
+    s.prompt=nil
     if s.caption then
         pcall(W40k_HideSystemMessage,s.caption)
         s.caption=nil
     end
+    while table.getn(s.queue)>0 and not K5D_Current(s.queue[1]) do
+        table.remove(s.queue,1)
+    end
     if table.getn(s.queue)==0 then return end
     local i=table.remove(s.queue,1)
+    if i>=12 then s.prompt=i end
     s.caption="$"..(18145360+i)
     s.free=s.t+6
     pcall(W40k_ShowSystemMessage,s.caption)
@@ -71,6 +89,7 @@ function K5D_Basin()
     if s.complete then return end
     local own=K5D_Present(s.swarm,0,0,16)
     local free=own and not K5D_Present(s.guard,0,0,14)
+    s.paused=not free and s.hold>0
     if not free then
         if s.hold>0 and not s.breakCalled then
             s.breakCalled=true
@@ -116,20 +135,25 @@ function K5D_Wind(sign)
     end
     if sign==1 then K5D_Cue(15) else K5D_Cue(16) end
 end
+-- Both wind directions must remain valid in an engine-written save.
+function K5D_Nursery(sign)
+    if sign==1 then return "near" end
+    return "far"
+end
 function K5D_Fields()
     local s=K5Delta
     if s.complete then return end
-    if s.t>=s.switch and not s.used[-s.sign] then K5D_Wind(-s.sign) end
-    if s.used[s.sign] then return end
+    if s.t>=s.switch and not s.used[K5D_Nursery(-s.sign)] then K5D_Wind(-s.sign) end
+    if s.used[K5D_Nursery(s.sign)] then return end
     local z=96*s.sign
     if not K5D_Present(s.swarm,0,z,18) then return end
     local id=1
     if s.sign<0 then id=2 end
-    s.used[s.sign]=true
+    s.used[K5D_Nursery(s.sign)]=true
     print("K5Delta nursery "..id)
     K5D_Check(s.objective+id+2)
     pcall(K5D_Raise,s.swarm,"tyranids_squad_gargoyle","sg_k5_glass_"..id,9*s.sign,z,3,-8*s.sign,74*s.sign)
-    if s.used[-s.sign] then
+    if s.used[K5D_Nursery(-s.sign)] then
         s.complete=true
         K5D_Check(s.objective)
         K5D_Cue(10)
@@ -187,9 +211,9 @@ function K5D_Start()
         local p=World_GetPlayerAt(i)
         if Player_GetRaceName(p)=="guard_race" and Cpu_IsCpuPlayer(p) then
             local home=Player_GetStartPosition(p)
-            if home.x<0 and home.z<0 then s.guard=p end
+            if home.x<0 and home.z<0 then s.guard=p s.guardSlot=i end
         elseif Player_GetRaceName(p)=="tyranids_race" and not Cpu_IsCpuPlayer(p) then
-            s.swarm=p
+            s.swarm=p s.swarmSlot=i
         end
     end
     if not s.swarm or not s.guard or Player_IsAllied(s.swarm,s.guard) then return end

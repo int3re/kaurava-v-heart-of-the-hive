@@ -1,5 +1,5 @@
 -- Secondary objective only. The stock Annihilate rule owns the territory result.
-K5Masts={territory=@K5_Wastes@,city=@K5_Ruins@,t=0,queue={},posts={},radioAt=0,nextSalvo=32}
+K5Masts=K5Masts or {territory=@K5_Wastes@,city=@K5_Ruins@,t=0,queue={},posts={},radioAt=0,nextSalvo=32}
 K5MastsClips={"fallen","waiting","cover","fire","trench","single","dark","stop","gun","last"}
 
 function K5Masts_Pos(x,z)
@@ -225,9 +225,9 @@ function K5Masts_Start()
         local p=World_GetPlayerAt(i)
         if Player_GetRaceName(p)=="guard_race" and Cpu_IsCpuPlayer(p) then
             local home=Player_GetStartPosition(p)
-            if home.x<0 and home.z<0 then s.guard=p end
+            if home.x<0 and home.z<0 then s.guard=p s.guardSlot=i end
         elseif Player_GetRaceName(p)=="tyranids_race" and not Cpu_IsCpuPlayer(p) then
-            s.swarm=p
+            s.swarm=p s.swarmSlot=i
         end
     end
     if not s.swarm or not s.guard or Player_IsAllied(s.swarm,s.guard) then return end

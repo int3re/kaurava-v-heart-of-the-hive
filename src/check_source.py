@@ -1,4 +1,4 @@
-"""Offline checks for the public Kaurava V preview. No game files required."""
+"""Offline checks for the Kaurava V preview. No game files required."""
 from pathlib import Path
 import argparse
 import ast
@@ -16,6 +16,7 @@ K5Hive.scar
 K5Landing.scar
 K5Masts.scar
 K5Port.scar
+K5Restore.scar
 air15.py
 artwork.py
 audit_geometry15.py
@@ -75,6 +76,7 @@ test_delta13.lua
 test_health13.py
 test_hive14.lua
 test_port.lua
+test_restore.lua
 troops15.py
 victory14.py
 world3d.py""".split())
@@ -187,7 +189,14 @@ def check_lua():
 
     delta = delta13.script(KEYS)
     hive = hive14.script(KEYS)
-    combined = "\n".join([*(scenario(stem) for stem in BATTLE), delta, hive])
+    combined = "\n".join([*(scenario(stem) for stem in BATTLE), delta, hive, scenario("K5Restore")])
+    for case in ("capital", "defence", "pool", "spores", "city", "relays", "gear", "bad", "idle"):
+        lua = vm("test_restore.lua")
+        lua.execute(combined)
+        lua.globals().primeRestore(case)
+        lua.execute(combined)
+        require(lua.globals().verifyRestore(case), "Failed to restore " + case)
+    print("RELOAD PASS | 9 simulated cases")
     for case in hiveqa14.CASES:
         hiveqa14._play(hive, case)
     print("SIEGE PASS |", len(hiveqa14.CASES), "simulated cases")

@@ -3,7 +3,7 @@
 -- players provided by the game and an affirmative MetaMap co-op flag.
 import("ScarUtil.scar")
 
-K5Brood = { active = false, started = false, handled = {}, giveNext = true }
+K5Brood = K5Brood or { active = false, started = false, handled = {}, giveNext = true }
 K5Brood.units = {
     tyranids_squad_termagant = true, tyranids_squad_hormagaunt = true,
     tyranids_squad_genestealer = true, tyranids_squad_warrior = true,

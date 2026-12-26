@@ -1,6 +1,6 @@
 -- Ask the campaign for the purchased set. No simulated purchases, upgrades,
 -- player resources, or squad spawns. One pass, after the engine's initial army.
-K5Gear = {
+K5Gear = K5Gear or {
     scheduled=false, checked=false,
     research={
         "hivetyrant_carapace","hivetyrant_adrenal","hivetyrant_implant",
@@ -56,6 +56,7 @@ function K5Gear_Start()
         local p=World_GetPlayerAt(i)
         if not Cpu_IsCpuPlayer(p) and Player_GetRaceName(p)=="tyranids_race" then
             K5Gear.player=p
+            K5Gear.slot=i
             K5Gear.scheduled=true
             Rule_AddOneShot(K5Gear_Check,1)
             return

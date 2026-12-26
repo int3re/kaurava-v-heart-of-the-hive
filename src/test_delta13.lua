@@ -21,8 +21,15 @@ function Objective_Add(t,e) assert(e==false) end
 function Objective_SubAdd(t,id) assert(id==K5Delta.objective) end
 OS_Complete=1
 function Objective_SetState(id,state) assert(state==1 and not objectives[id]) objectives[id]=true end
-function W40k_ShowSystemMessage(msg) end
-function W40k_HideSystemMessage(msg) end
+local shown=nil
+function W40k_ShowSystemMessage(msg)
+    assert(not shown,"overlapping caption")
+    shown=msg
+end
+function W40k_HideSystemMessage(msg)
+    assert(shown==msg)
+    shown=nil
+end
 function Ping_Position() end
 function Player_GetSquads(p) return p end
 function SGroup_CountSpawned(g) return table.getn(g) end
@@ -46,7 +53,14 @@ function verifyDelta(test)
     K5D_Init()
     if test=="other" or test=="coop" or test=="owner" then assert(not tick) return end
     local function step(n)
-        for i=1,n do assert(tick) tick() end
+        for i=1,n do
+            assert(tick)
+            tick()
+            if s.prompt then
+                assert(K5D_Current(s.prompt))
+                assert(shown=="$"..(18145360+s.prompt))
+            end
+        end
     end
     own[1]={kind="tyranids_squad_woth",x=0,z=0}
     step(8)
@@ -67,18 +81,20 @@ function verifyDelta(test)
         assert(s.hold==10 and not s.complete)
         own[1].x=0
         step(10)
-        assert(s.complete and counts.tyranids_squad_hormagaunt==2)
+        assert(s.complete and counts.tyranids_squad_hormagaunt==2 and not s.prompt)
+        K5D_Cue(14) -- stale status behind the recorded radio
+        K5D_Cue(12)
     else
         local sign=1
         if test=="reverse" then
             own[1].z=-96
             step(40)
-            assert(s.sign==1 and not s.used[-1])
+            assert(s.sign==1 and not s.used.far)
             sign=-1
         end
         own[1].z=sign*96
         step(1)
-        assert(s.used[sign] and counts.tyranids_squad_gargoyle==1)
+        assert(s.used[K5D_Nursery(sign)] and counts.tyranids_squad_gargoyle==1)
         step(10)
         assert(s.sign==-sign and not s.complete)
         own[1].z=-sign*96

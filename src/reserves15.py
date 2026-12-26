@@ -251,7 +251,7 @@ def _gear(data, race):
     assert matched["tyranids_warrior_leaping_research"] == {"warrior"}
     assert matched["tyranids_hormagaunt_adrenal_glands_research"] == {"hormagaunt", "termagant"}
     script = (data / "scar/winconditions/K5Brood.scar").read_text("ascii")
-    ids = re.findall(r'"(\w+)"', re.search(r"K5Gear\s*=\s*\{.*?research=\{(.*?)\}", script, re.S)[1])
+    ids = re.findall(r'"(\w+)"', re.search(r"K5Gear\s*=\s*K5Gear\s+or\s*\{.*?research=\{(.*?)\}", script, re.S)[1])
     assert ["tyranids_"+name+"_research" for name in ids] == [r.Research for r in purchases]
     print("RESERVE GEAR PASS - 10 shared SBP/EBP pairs, unchanged loadouts and reinforcement,",
           len(research), "research files,", len(matched), "campaign IDs,",

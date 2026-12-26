@@ -85,7 +85,7 @@ def check(data):
     vm=LuaRuntime()
     scar=(data/'scar/winconditions/K5Brood.scar').read_text('ascii')
     assert script() in scar
-    vm.execute(scar[scar.index('K5PulseGroups={{},{},{}}'):].split('K5Hive=')[0].split('K5Hive =')[0])
+    vm.execute(scar[scar.index('K5PulseGroups=K5PulseGroups or {{},{},{}}'):].split('K5Hive=')[0].split('K5Hive =')[0])
     for name,tex in [('bile','vapour'),('fruit','pollen'),('cinder','ember')]:
         assert (data/'art/events/k5'/(name+'.events')).read_bytes()==payload(name)
         code=(data/'art/fx/k5'/(name+'.lua')).read_bytes()

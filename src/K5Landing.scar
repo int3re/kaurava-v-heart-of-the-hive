@@ -1,5 +1,5 @@
 -- Compiled into K5Brood.scar by native.py. Indices come from the campaign's final order.
-K5Landing = { tried=false, sent=false, routes={
+K5Landing = K5Landing or { tried=false, sent=false, routes={
     {from=@K5_Ruins@, to=@Jalaganda_Lowlands@, unit="tyranids_squad_termagant"},
     {from=@K5_Wastes@, to=@Morholt_Range@, unit="tyranids_squad_gargoyle"}
 } }

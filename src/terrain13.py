@@ -150,7 +150,7 @@ def water_colour(b):
 # SCAR is appended by the mission builder. A wind change replaces the six
 # emitters instead of stacking them. Cosmetics never decide capture or victory.
 SCAR = """
-K5TerrainHandles={}
+K5TerrainHandles=K5TerrainHandles or {}
 function K5TerrainFX(isPool, wind)
     if type(World_FXEventLooping)~="function" or type(World_Pos)~="function" then return end
     if table.getn(K5TerrainHandles)>0 and type(World_FXEventDestroy)~="function" then return end

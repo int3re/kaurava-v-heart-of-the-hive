@@ -37,6 +37,11 @@ def test(executable, rounds, corpus=None, build=None, maps=None):
         for name, blob in [('first.cmp', first),('second.cmp',second),
                            ('city.sav',battle(34)),('masts.sav',battle(35))]:
             (folder/name).write_bytes(bytes.fromhex(blob))
+        menu = subprocess.run([executable,'menu',build,folder],capture_output=True,
+                              text=True,timeout=20,creationflags=FLAGS)
+        if menu.returncode or not menu.stdout.startswith('MENU OK launchers=3 guards=6 '):
+            raise RuntimeError('Campaign frontend failed: '+menu.stderr)
+        print(menu.stdout.strip(),flush=True)
         if maps:
             terrain = subprocess.run([executable,'terrain',build,folder,maps],capture_output=True,
                                      text=True,timeout=30,creationflags=FLAGS)

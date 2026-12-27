@@ -45,6 +45,7 @@ public:
     }
     Leader* leader() { return host.get(); }
     Partner* partner() { return guest.get(); }
+    bool connected() const { return enabled; }
     bool ready() const { return enabled && (host?host->ready():guest && guest->ready()); }
 
     // One explicit UI action for one selected friend. Never broadcast.

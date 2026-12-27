@@ -1,4 +1,6 @@
-#include "steam19.hpp"
+#include "movie21.hpp"
+
+template class vc::party21::Front<>;
 
 // Compile the actual Valve interface specialisation independently of test doubles.
 namespace vc::session19 {

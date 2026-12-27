@@ -4,7 +4,7 @@
 #define NOMINMAX
 #include <winsock2.h>
 #include <ws2tcpip.h>
-#include "steam19.hpp"
+#include "movie21.hpp"
 #ifdef K5_WITH_LUA
 #include "battle20.hpp"
 extern "C" {
@@ -118,6 +118,15 @@ struct Friends {
     Peer remote;
     Socket& socket;
     bool allow=true;
+    int GetFriendCount(int flags) const { return (flags==k_EFriendFlagImmediate && allow)?1:0; }
+    CSteamID GetFriendByIndex(int i,int flags) const {
+        check(i==0 && GetFriendCount(flags)==1,"wrong list");
+        return CSteamID(remote);
+    }
+    EPersonaState GetFriendPersonaState(CSteamID) const { return k_EPersonaStateOnline; }
+    const char* GetFriendPersonaName(CSteamID who) const {
+        return who.ConvertToUint64()==remote?"Север":"";
+    }
     EFriendRelationship GetFriendRelationship(CSteamID who) const {
         return allow && who.ConvertToUint64()==remote?k_EFriendRelationshipFriend:k_EFriendRelationshipNone;
     }
@@ -183,6 +192,7 @@ struct Messages {
     }
 };
 using Endpoint=SteamEndpoint<Messages,Friends,Message>;
+#include "test_front21.hpp"
 
 void pumpOne(Endpoint& link,Messages& net,std::vector<Move>& events) {
     net.armed=true;
@@ -234,7 +244,20 @@ void host(const Str& build,const std::filesystem::path& fixtures,int rounds) {
     auto next=readFile(fixtures/"second.cmp");
     auto masts=readFile(fixtures/"masts.sav");
     check(!ep.inviteFriend(other,100,build,map),"unexpected friend");
-    check(ep.inviteFriend(b,100,build,map),"invitation failed");
+    Services services{true,true,true,true,[](Bytes name){return name=="ContinueCampaign";},[]{return 100; }};
+    Front<Endpoint,Friends> ui(ep,friends,user(101),build,services);
+    Screen21 frontScreen,mapScreen;
+    vc::party21::Movie start(Surface::Main,frontScreen.binding()), globe(Surface::Map,mapScreen.binding());
+    check(start.bind(ui.view()) && ui.command(Surface::Main,"K5Party","ContinueCampaign",1)
+          && start.paint(ui.view()),"continue failed");
+    frontScreen.one("Mode");
+    check(ui.command(Surface::Main,"K5Party","Host",2) && start.paint(ui.view()) && start.detach() &&
+          ui.mapLoaded(map,"tyranids_race") && globe.bind(ui.view()) &&
+          mapScreen.fields.at("_root.K5Roster.Title.text")=="Север","invalid friend");
+    frontScreen.one(""); mapScreen.one("Roster");
+    check(ui.command(Surface::Map,"K5Party","Invite",3) && globe.paint(ui.view()) &&
+          ui.view().page==Page::Waiting && ui.blocksTurns(),"invitation failed");
+    mapScreen.one("Waiting");
     check(!ep.inviteFriend(b,101,build,map),"second guest");
     SteamNetworkingMessagesSessionRequest_t request{};
     request.m_identityRemote=identity(other);
@@ -249,6 +272,9 @@ void host(const Str& build,const std::filesystem::path& fixtures,int rounds) {
     pipe.sender=other; tick(); pipe.sender=b;
     check(!ep.ready() && pipe.maps==0,"map disclosure");
     paired(ep,pipe,moves);
+    ui.update(9);
+    check(globe.paint(ui.view()) && ui.view().page==Page::Linked && ui.controlsMap(),"host approval");
+    mapScreen.one("Linked");
     auto summary=[&]{ return leader.view().serial; };
     auto serial=summary();
     pipe.buffered="START"; tick();
@@ -314,10 +340,15 @@ void host(const Str& build,const std::filesystem::path& fixtures,int rounds) {
     uint64_t before=leader.view().applied;
     auto obsolete="TRY20 2001 "+encode(Order{100,leader.view().connection,leader.view().revision,leader.view().fingerprint,
                             1,5,4,leader.view().rows.at(5).epoch,2,goal(4,4)});
-    ep.disconnected();
+    ui.connectionLost();
+    check(globe.paint(ui.view()) && ui.blocksTurns(),"must not advance while waiting");
+    mapScreen.one("Lost");
     pipe.socket.acceptLocal(listener);
-    check(ep.retry(),"host retry");
+    check(ui.command(Surface::Map,"K5Party","Retry",88),"host retry");
     paired(ep,pipe,moves);
+    ui.update(99);
+    check(globe.paint(ui.view()) && ui.controlsMap(),"host approval after retry");
+    mapScreen.one("Linked");
     pipe.buffered=obsolete; tick();
     sample(true);
     check(leader.view().applied==before && leader.view().starts==1,"replayed after reconnect");
@@ -352,7 +383,7 @@ void host(const Str& build,const std::filesystem::path& fixtures,int rounds) {
     check(world.battle.release(),"masts release");
     world.run("Test20_Check",35,rounds);
 #endif
-    check(pipe.socket.get()=="done","guest completion");
+    check(pipe.socket.get()=="done" && globe.detach(),"guest completion");
     std::cout<<"HOST OK starts=2 moves="<<moves.size()<<" maps="<<pipe.maps
              <<" largestState="<<pipe.maxCompact<<" connection="<<leader.view().connection<<std::endl;
     ep.leave();
@@ -371,11 +402,22 @@ void guest(const Str& build,unsigned short port,int rounds) {
     check(!ep.acceptedInvite(event,build),"wrong host");
     event.m_steamIDFriend=user(101);
     check(!ep.acceptedInvite(event,Str(64,'f')),"wrong content");
-    check(ep.acceptedInvite(event,build),"acceptance");
+    Services services{true,true,true,true,[](Bytes){return false;},[]{return 100; }};
+    Front<Endpoint,Friends> ui(ep,friends,user(202),build,services);
+    Screen21 screen;
+    vc::party21::Movie join(Surface::Main,screen.binding());
+    check(join.bind(ui.view()) && !ui.acceptedInvite(Surface::Map,event,1) && ui.acceptedInvite(Surface::Main,event,2) &&
+          !ui.acceptedInvite(Surface::Main,event,3) && join.paint(ui.view()) &&
+          ui.view().page==Page::Joining,"acceptance");
+    screen.one("Joining");
     auto& p=*ep.partner();
     std::vector<Move> moves;
     auto tick=[&]{ pumpOne(ep,pipe,moves); };
     paired(ep,pipe,moves);
+    ui.update(5);
+    check(join.paint(ui.view()) && ui.view().page==Page::Linked && !ui.controlsMap() &&
+          !ui.blocksTurns(),"guest authority");
+    screen.one("Linked");
     check(p.view().phase==Phase::Map && mapOnly(p.view().raw).target==34,"wrong strategy");
     tick();
     check(p.view().phase==Phase::Fight && p.view().rows.size()==5 && !p.view().rows.count(90),
@@ -407,11 +449,16 @@ void guest(const Str& build,unsigned short port,int rounds) {
     }
     Str previous=p.view().line(p.parties(),true);
     pipe.socket.put("reconnect");
-    ep.disconnected();
-    check(!ep.order(5,4,4),"order offline");
+    ui.connectionLost();
+    check(join.paint(ui.view()) && ui.view().page==Page::Lost && !ep.order(5,4,4),"order offline");
+    screen.one("Lost");
     pipe.socket.dial(port);
-    check(ep.retry(),"retry");
+    check(ui.command(Surface::Main,"K5Party","Retry",88),"retry");
     paired(ep,pipe,moves);
+    ui.update(99);
+    check(join.paint(ui.view()) && ui.view().page==Page::Linked &&
+          !ui.controlsMap(),"guest approval after retry");
+    screen.one("Linked");
     pipe.buffered=previous; tick();
     check(p.view().connection==2 && p.view().starts==1,"wrong generation");
     rejected([&]{p.receive(a,oldSample);});
@@ -422,6 +469,10 @@ void guest(const Str& build,unsigned short port,int rounds) {
     check(p.view().rows.at(5).sequence==2,"lost progress");
     tick(); check(p.army().empty() && p.view().phase==Phase::AwaitingGame && !ep.order(1,1,1),"unconfirmed map");
     paired(ep,pipe,moves);
+    ui.update(5);
+    check(join.paint(ui.view()) && ui.view().page==Page::Linked && !ui.controlsMap() &&
+          !ui.blocksTurns(),"guest authority");
+    screen.one("Linked");
     check(p.view().phase==Phase::Map && mapOnly(p.view().raw).target==35 &&
           p.view().connection==3 && p.view().rows.empty(),"wrong second territory");
     tick();
@@ -429,6 +480,7 @@ void guest(const Str& build,unsigned short port,int rounds) {
     tick();
     check(ep.order(1,0,254),"second fight"); tick();
     check(p.view().starts==2 && p.view().rows.at(1).sequence==1 && moves.empty(),"client state diverged");
+    check(join.detach(),"guest movie return");
     pipe.socket.put("done");
     std::cout<<"GUEST OK starts=2 connection=3 last=1"<<std::endl;
     ep.leave();
@@ -607,6 +659,7 @@ int main(int argc,char** argv) {
             return 0;
         }
 #endif
+        if(mode=="menu" && argc==4) { menuTest(build,std::filesystem::u8path(argv[3])); return 0; }
         if(mode=="soak" && argc==4) { soak(build,std::filesystem::u8path(argv[3])); return 0; }
         check(argc==5,"arguments");
         int rounds=std::stoi(argv[4]);

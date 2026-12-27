@@ -1,5 +1,4 @@
 """Local UI delta for the retail Scaleform movie. All new button geometry is generated."""
-from gfx import get,tags
 import struct
 def u(v):return struct.pack('<H',v)
 def packbits(s):
@@ -40,6 +39,7 @@ def select_frame(frame):
 
 def brood(original):
     """Reuse the retail template incl. its hover mask, rollover, tooltip and selected glow."""
+    from gfx import tags
     file=b'k5portrait'
     result=tag(1001,u(203)+original[1001,132][2:8]+bytes([len(file)])+file)
     for k,i in [(2,133),(22,134),(34,135),(22,136),(39,137),(39,138),(39,139),(39,140)]:
@@ -73,6 +73,7 @@ def brood(original):
     return result
 
 def patch():
+    from gfx import get,tags
     b=get('raceselection')
     assert b[:4]==b'GFX\x08'
     pieces=list(tags(b,21))

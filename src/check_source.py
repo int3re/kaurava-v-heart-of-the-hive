@@ -28,6 +28,7 @@ apex18.py
 artwork.py
 audit_geometry15.py
 audit_models182.py
+audit_necrons182.py
 base17.py
 battle_gear12.py
 biomorphs.py

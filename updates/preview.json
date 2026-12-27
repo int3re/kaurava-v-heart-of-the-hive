@@ -2,7 +2,7 @@
  "release": {
   "channel": "int3re/kaurava-v-heart-of-the-hive",
   "schema": 1,
-  "marker": "0.18.1 preview",
+  "marker": "0.18.2 preview",
   "sources": {
    "0.16.0 preview": [
     "0.16.0 preview",
@@ -23,21 +23,26 @@
     "0.18.0-preview.1",
     "3011201a2fe43d935e200c61d1dc1274c131d123db03901b274a9acc94e307d8",
     "5d34047529781c8317cef08363ed507d3b2d5a40ced9d9818cc6a3f000975eb3"
+   ],
+   "0.18.1 preview": [
+    "0.18.1-preview.1",
+    "4aefb3abae474c909ed1036841d6bcbc3e8557dd1afa51c9393417342bc9cda1",
+    "da99b26661b2a1336cc7cfb58b0eb9de687749a7595532ce42bf4006b35dde87"
    ]
   },
   "index": {
-   "bytes": 368150645,
+   "bytes": 368193212,
    "files": [
     {
      "file": "k5-build.txt",
-     "item": "744cbf037fc2c6f747c7be7577902137793a4cbbdbaf3d6f1c4fa7072fc1c045",
-     "sha": "744cbf037fc2c6f747c7be7577902137793a4cbbdbaf3d6f1c4fa7072fc1c045",
+     "item": "edec0eb13f21c51dd75681e664ecaedc8ddd1a7ae8f42090bbb1e4785140f1ad",
+     "sha": "edec0eb13f21c51dd75681e664ecaedc8ddd1a7ae8f42090bbb1e4785140f1ad",
      "size": 16
     },
     {
      "file": "KauravaNative.module",
-     "item": "7d63549d091de866fbcc5d777d0f61bb3c93958f45322ae7a3dfbc45bf073643",
-     "sha": "7d63549d091de866fbcc5d777d0f61bb3c93958f45322ae7a3dfbc45bf073643",
+     "item": "7b80bc7532446c8c80097d533cf0df73c1d6d3b6cca7a6c25308946e4a507eaf",
+     "sha": "7b80bc7532446c8c80097d533cf0df73c1d6d3b6cca7a6c25308946e4a507eaf",
      "size": 455
     },
     {
@@ -1337,9 +1342,9 @@
     },
     {
      "file": "Mod/Data/art/ui/3d_models/k5_hive.whm",
-     "item": "41762d47405fcc228c6bf667fb25f1f9058846ac04cc162ff8aa65f219dc4fe4",
-     "sha": "41762d47405fcc228c6bf667fb25f1f9058846ac04cc162ff8aa65f219dc4fe4",
-     "size": 47590
+     "item": "04cadcb180b457db8354d6a7269cd67c5f4b4d2ab89581ced3f22d958b346d20",
+     "sha": "04cadcb180b457db8354d6a7269cd67c5f4b4d2ab89581ced3f22d958b346d20",
+     "size": 57894
     },
     {
      "file": "Mod/Data/art/ui/3d_models/k5_pool.whe",
@@ -1349,9 +1354,9 @@
     },
     {
      "file": "Mod/Data/art/ui/3d_models/k5_pool.whm",
-     "item": "a80347e6554bcfd8434a2c4b97958e5ac8c21198290cb7bef6b970b6a0298035",
-     "sha": "a80347e6554bcfd8434a2c4b97958e5ac8c21198290cb7bef6b970b6a0298035",
-     "size": 47590
+     "item": "5ce688f3b39bfe3aecb154872477ebb6a6e512fc2d5886ec1e84ce6e6f49a08b",
+     "sha": "5ce688f3b39bfe3aecb154872477ebb6a6e512fc2d5886ec1e84ce6e6f49a08b",
+     "size": 57894
     },
     {
      "file": "Mod/Data/art/ui/3d_models/k5_ruins.whe",
@@ -1361,9 +1366,9 @@
     },
     {
      "file": "Mod/Data/art/ui/3d_models/k5_ruins.whm",
-     "item": "bc6dbc24d9d70bbdb4be532f5f6fb0c40be2ab47fe5a2b3f503a7d7ead0a49d4",
-     "sha": "bc6dbc24d9d70bbdb4be532f5f6fb0c40be2ab47fe5a2b3f503a7d7ead0a49d4",
-     "size": 47601
+     "item": "8569258a7adf5896d8e111b9e8a50b040c2279c83c6af95863bec949e27fbc62",
+     "sha": "8569258a7adf5896d8e111b9e8a50b040c2279c83c6af95863bec949e27fbc62",
+     "size": 57905
     },
     {
      "file": "Mod/Data/art/ui/3d_models/k5_spores.whe",
@@ -1373,9 +1378,9 @@
     },
     {
      "file": "Mod/Data/art/ui/3d_models/k5_spores.whm",
-     "item": "a35d4920d065e63f274fe6d9ecd63294359a32dd5dab2cb997a37a741b1e0e78",
-     "sha": "a35d4920d065e63f274fe6d9ecd63294359a32dd5dab2cb997a37a741b1e0e78",
-     "size": 47612
+     "item": "592eb1f85bb60146fd2ef178dcdad0fae214037440082e3bbbaf7bd1fd8bcd56",
+     "sha": "592eb1f85bb60146fd2ef178dcdad0fae214037440082e3bbbaf7bd1fd8bcd56",
+     "size": 57916
     },
     {
      "file": "Mod/Data/art/ui/3d_models/k5_wargear.whe",
@@ -1407,9 +1412,9 @@
     },
     {
      "file": "Mod/Data/art/ui/3d_models/k5_wastes.whm",
-     "item": "51ef5d1aa6ca1590505f7c65775e1260526e721c96eaf6e1f89389dced754679",
-     "sha": "51ef5d1aa6ca1590505f7c65775e1260526e721c96eaf6e1f89389dced754679",
-     "size": 47612
+     "item": "432a4bf48f30612dfa0154e67eda562ba0a1a6102c6e8a5c1e3057c33bc113e4",
+     "sha": "432a4bf48f30612dfa0154e67eda562ba0a1a6102c6e8a5c1e3057c33bc113e4",
+     "size": 57916
     },
     {
      "file": "Mod/Data/art/ui/3d_models/kaurava_v.whe",
@@ -2035,9 +2040,9 @@
       "art/ui/swf/metamap.gfx",
       "23d621034be10b409945fa6db91150546fd34b0e762a966ef4434cfe03c41d32"
      ],
-     "item": "c406228ed33afea52c19d8f1fea5cbe7c7f3033ef20b82e040b21a1b20190614",
-     "sha": "08695dac68aa0553eaf6e4701eea754b9f481bbfd1162264e409f6652d9200c3",
-     "size": 230681
+     "item": "a3a83077d29e2e5ce73514df1c88203320bff0b87fc56f8709929cd4393eab64",
+     "sha": "00610bf311aa34daadca4ca985d423da85e25b70da792732ea39dacf9287855e",
+     "size": 232716
     },
     {
      "file": "Mod/Data/art/ui/swf/raceselection.gfx",
@@ -6498,18 +6503,18 @@
    ],
    "format": 1,
    "name": "KauravaNative",
-   "payload": "b8680591ce32443421dc7de963dc2921e7613b9e170eee7716f299835931a860",
-   "version": "0.18.1-preview.1"
+   "payload": "aba4d68b5dac921ca354f0b3b909646460b869084c4b9a00896d1838017229bc",
+   "version": "0.18.2-preview.1"
   },
-  "index_sha": "4aefb3abae474c909ed1036841d6bcbc3e8557dd1afa51c9393417342bc9cda1",
-  "title": "Панцирь Тирана",
+  "index_sha": "3815b99231ac7a0b056992a2ded7b09b9074a4eda7e3164f006ef68e7d96e0b5",
+  "title": "Каурава V · Вход на стратегическую карту",
   "notes": [
-   "Новые когти, хвост и пластины из серого хитина",
-   "Четыре мутации меняют облик и силу командира",
-   "Живые постройки заражают землю и лечат раненых"
+   "Планета входит сверху слева по отдельной траектории.",
+   "Границы пяти провинций скрыты во время пролёта и появляются вместе с дорогами.",
+   "Офлайн-проверка обеих камер пройдена. Нужна проверка переходов в игре."
   ],
-  "size": 383512063,
-  "sha256": "e0b7e634aaabbcfe8fb078230ab33832d333dd4f4f8849d872de7d1d9ab35b36"
+  "size": 383554991,
+  "sha256": "59533dbae4227b21873c3056634aba28895b06e28ddef68bcf838b1292486f2f"
  },
- "signature": "8e810b013316564dfeea55bb26b6680a5dc954872ddf9cae147eb0199aed093b4239319cc81c8849222db15a3a620b2243c2bc73044c324ca14d8c01963d660d"
+ "signature": "80996f83b6718dc97674a1411c50cbb8181f48dac079432f1cd1408d89db0345ea33eb4cd2d0f9e16354268154d2c3be47dec1d4de0f6b04078399b407d90b0a"
 }

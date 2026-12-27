@@ -2,11 +2,11 @@
 
 # Каурава V · Сердце улья
 
-**0.18.1 preview.1 · Панцирь Тирана** · Одиночная кампания *Soulstorm* для *Warhammer 40,000: Dawn of War – Definitive Edition*
+**0.18.2 preview.1 · Стратегическая карта** · Одиночная кампания *Soulstorm* для *Warhammer 40,000: Dawn of War – Definitive Edition*
 
-[![Скачать приложение для Windows x64, EXE, 49 МБ](docs/images/app.svg)](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.1/Kaurava-V.exe) [![Скачать архив мода для Windows x64, ZIP, 384 МБ](docs/images/download.svg)](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.1-preview.1/Kaurava-V-Heart-of-the-Hive-0.18.1-preview.1-Win64.zip)
+[![Скачать приложение для Windows x64, EXE, 49 МБ](docs/images/app.svg)](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.1/Kaurava-V.exe) [![Скачать архив мода для Windows x64, ZIP, 384 МБ](docs/images/download.svg)](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.2-preview.1/Kaurava-V-Heart-of-the-Hive-0.18.2-preview.1-Win64.zip)
 
-[Приложение 1.1 с автообновлением](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.1/Kaurava-V.exe) · [SHA-256 приложения](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.1/Kaurava-V.exe.sha256) · [Установочный ZIP](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.1-preview.1/Kaurava-V-Heart-of-the-Hive-0.18.1-preview.1-Win64.zip) · [SHA-256 архива](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.1-preview.1/Kaurava-V-Heart-of-the-Hive-0.18.1-preview.1-Win64.zip.sha256) · [Релиз](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/tag/v0.18.1-preview.1) · [English](#english)
+[Приложение 1.1 с автообновлением](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.1/Kaurava-V.exe) · [SHA-256 приложения](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.1/Kaurava-V.exe.sha256) · [Установочный ZIP](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.2-preview.1/Kaurava-V-Heart-of-the-Hive-0.18.2-preview.1-Win64.zip) · [SHA-256 архива](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.2-preview.1/Kaurava-V-Heart-of-the-Hive-0.18.2-preview.1-Win64.zip.sha256) · [Релиз](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/tag/v0.18.2-preview.1) · [English](#english)
 
 ## Как запустить
 
@@ -25,7 +25,7 @@
 
 В [приложении 1.1](docs/TEST.md#совместимость-сборок) можно сверить версии игры, кампании и подключённых модулей на двух компьютерах. [Сетевой прототип 0.20](native/CONTROL20-RU.md) проверяет разделение армии, приказы и передачу здоровья отрядов вне игры. **Кооператив из меню кампании пока недоступен.** Если заметите ошибку, откройте `START.html` из архива и сохраните отчёт.
 
-[Установка и отключение мода](docs/TEST.md) · [Проверки 0.18.1](docs/QA-0.18.1.md) · [Приложение и код](updater/README.md) · [Карта штурма](docs/map.html) · [Галерея](docs/gallery.md) · [История версий](docs/CHANGELOG.md)
+[Установка и отключение мода](docs/TEST.md) · [Проверки 0.18.2](docs/QA-0.18.2.md) · [Приложение и код](updater/README.md) · [Карта штурма](docs/map.html) · [Галерея](docs/gallery.md) · [История версий](docs/CHANGELOG.md)
 
 ## Как начинается кампания
 
@@ -89,7 +89,9 @@
 
 ## Что входит в репозиторий
 
-Опубликована **[0.18.1 · Панцирь Тирана](docs/QA-0.18.1.md)**. У Тирана появился серый слоистый хитин. В [просмотрщике](docs/QA-0.18.1.md) можно сравнить модели и примерить десять биоморфов на своих локальных файлах.
+В **[0.18.2 · Стратегическая карта](docs/QA-0.18.2.md)** Каурава V появляется сверху слева по отдельной траектории. Границы пяти областей перенесены в слой дорог. Пересечения проверены по данным обеих камер. Проверка в игре ещё нужна.
+
+В **[0.18.1 · Панцирь Тирана](docs/QA-0.18.1.md)** у Тирана появился серый слоистый хитин. В [просмотрщике](docs/QA-0.18.1.md) можно сравнить модели и примерить десять биоморфов на своих локальных файлах.
 
 В репозитории доступны [код кампании](src/), [установщик](installer/), [инструкции для разработчиков](docs/SOURCE.md) и [прототип распределения отрядов](native/README-RU.md). Предыдущие испытания описаны в отчётах о [штурме улья](docs/QA-0.15.md), [сохранениях](docs/QA-0.15.1.md), [гарнизоне](docs/QA-0.15.2.md) и [высадке через врата](docs/QA-0.15.3.md).
 
@@ -101,7 +103,7 @@
 
 **Kaurava V — Heart of the Hive** is a fan-made single-player campaign project for *Dawn of War – Definitive Edition: Soulstorm*. Begin in a mining district overrun by Hive Fleet Moloch and face the Imperial Guard across four neighbouring provinces.
 
-[Download the Windows updater](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.1/Kaurava-V.exe) · **[Download the Windows x64 installer and campaign (ZIP, 384 MB)](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.1-preview.1/Kaurava-V-Heart-of-the-Hive-0.18.1-preview.1-Win64.zip)** · [SHA-256](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.1-preview.1/Kaurava-V-Heart-of-the-Hive-0.18.1-preview.1-Win64.zip.sha256)
+[Download the Windows updater](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.1/Kaurava-V.exe) · **[Download the Windows x64 installer and campaign (ZIP, 384 MB)](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.2-preview.1/Kaurava-V-Heart-of-the-Hive-0.18.2-preview.1-Win64.zip)** · [SHA-256](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.2-preview.1/Kaurava-V-Heart-of-the-Hive-0.18.2-preview.1-Win64.zip.sha256)
 
 1. Launch the Steam version of Definitive Edition once, then close it. Allow 2 GB of free space on the Windows profile drive.
 2. Extract all four files together. Open `K5-Setup.exe` and choose **Установить** (Install). A fresh install downloads about 101 MB of dependencies. The installer is unsigned. If Windows warns you, stop and verify the checksum. Keep Windows protection enabled.

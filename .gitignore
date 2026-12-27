@@ -169,6 +169,24 @@
 !/src/cinema/stage8.py
 !/src/cinema/stage9.py
 
+!/updater/
+/updater/*
+!/updater/channel.py
+!/updater/publish.py
+!/updater/build.py
+!/updater/keytool.py
+!/updater/dashboard.py
+!/updater/test_channel.py
+!/updater/README.md
+!/updater/NOTICE.txt
+!/updater/LGPL-3.0-only.txt
+!/updater/GPL-3.0-only.txt
+!/updates/
+/updates/*
+!/updates/preview.json
+!/docs/images/dashboard.png
+!/docs/images/app.svg
+
 # Never publish local build or test inputs.
 .env*
 *.local.*

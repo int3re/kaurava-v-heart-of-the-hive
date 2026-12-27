@@ -1,0 +1,13 @@
+Kaurava V desktop updater
+
+Qt 6 and Qt for Python (PySide6, Shiboken) are used as shared libraries
+under LGPL v3. Copyright The Qt Company Ltd and other contributors.
+The accompanying LGPL and GPL texts apply to these components.
+You can modify or replace these libraries and debug those modifications.
+Rebuild instructions and the application code are provided at
+https://github.com/int3re/kaurava-v-heart-of-the-hive/tree/main/updater
+Qt sources: https://download.qt.io/official_releases/qt/
+Qt for Python sources: https://code.qt.io/cgit/pyside/pyside-setup.git/
+Qt third-party notices: https://doc.qt.io/qtforpython-6/licenses.html
+Python: https://www.python.org/psf/license/
+cryptography: https://github.com/pyca/cryptography

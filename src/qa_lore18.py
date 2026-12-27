@@ -46,8 +46,11 @@ def check(ref,candidate,*,gear=False):
                 checks+=1
     assert (clips,checks)==(105,32)
     print("RIG PASS - 3 skeletons, 105 existing clips including visibility, 32 combinations")
-    if not gear:
-        return
+    if gear:
+        check_gear(ref,candidate)
+
+
+def check_gear(ref,candidate):
     if not os.environ.get("GAME"):
         raise ValueError("Set GAME to the root of your Dawn of War Definitive Edition installation")
     import evolution18 as evo

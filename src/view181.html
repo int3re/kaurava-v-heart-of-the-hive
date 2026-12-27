@@ -1,0 +1,193 @@
+<!doctype html><html lang="ru"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тиран Улья · Каурава V</title>
+<style>
+:root{color-scheme:dark}aside{scrollbar-color:#64483e #1c191c;scrollbar-width:thin}input[type=checkbox]{appearance:none;display:grid;place-items:center;background:#17161a;border:1px solid #736459;border-radius:3px}input[type=checkbox]:checked{background:#e8bc78;border-color:#ffc06d}input[type=checkbox]:checked:after{content:"";width:4px;height:9px;border-right:2px solid #4b271c;border-bottom:2px solid #4b271c;transform:translateY(-1px) rotate(45deg)}
+*{box-sizing:border-box}body{margin:0;background:#111014;color:#eae0ce;font:15px/1.35 "Segoe UI",sans-serif}button,input{font:inherit;cursor:pointer;accent-color:#e4b46e}button{border:1px solid #494043;background:#201e22;color:#e9dfd4;padding:9px 13px;border-radius:4px}button:hover{background:#393035;border-color:#967454}button:focus-visible,input:focus-visible{outline:2px solid #ffca7a;outline-offset:2px}button[aria-pressed=true]{color:#ffda99;background:#432822;border-color:#bc8750}header,.row,.foot,nav{display:flex;align-items:center;gap:10px}header,.foot,.row{justify-content:space-between}header{height:65px;border-bottom:1px solid #473538;background:#17151a;padding:0 3vw;font:600 13px/1.2 "Segoe UI";letter-spacing:.16em;color:#d7b688}header svg{height:39px;width:39px;margin-right:12px;vertical-align:middle}header small{font-weight:500;letter-spacing:.12em;color:#b9adb1}main{display:grid;grid-template-columns:1fr clamp(314px,24vw,365px);height:calc(100dvh - 65px);min-height:640px}#stage{position:relative;overflow:hidden;background:radial-gradient(ellipse at 49% 49%,#493539 1%,#271c23 46%,#120f14 80%)}#stage:before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 62%,#21171be6 77%,#100e12 99%);pointer-events:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}canvas:active{cursor:grabbing}.title{position:absolute;top:3.3%;left:4%;pointer-events:none;text-shadow:0 1px 5px #0e090f}h1{font:normal clamp(30px,3.8vw,60px)/1.2 Georgia,serif;margin:3px 0}.gold,h3{font-size:11px;font-weight:600;letter-spacing:.17em;text-transform:uppercase;color:#daa874}h3{margin:0 0 10px}#views{position:absolute;top:4%;right:4%}nav{gap:5px}#views button{font-size:13px;background-color:#1b161bd9;padding:7px 10px}#shadow{position:absolute;left:23%;width:54%;height:12%;top:75%;background:radial-gradient(closest-side,#070509ce,transparent);pointer-events:none}.bar{position:absolute;bottom:3%;left:4%;right:4%}input[type=range]{width:100%;min-width:50px;height:7px}output{color:#d1beb1;min-width:88px;font-variant-numeric:tabular-nums;text-align:right}.hint{pointer-events:none;text-align:center;font-size:13px;letter-spacing:.02em;color:#b6a8a4;margin-bottom:15px;text-shadow:0 1px 5px #000}.foot button{min-width:83px;padding:7px}.foot{gap:15px}#slow{min-width:52px;font-size:13px}#stage{isolation:isolate}#stage:after{position:absolute;content:"";inset:auto 0 0;height:12%;pointer-events:none;background:linear-gradient(transparent,#100d12b8 73%)}.bar{z-index:2}aside{background:linear-gradient(115deg,#231f23,#161518);padding:clamp(17px,2.1vw,34px);border-left:1px solid #514045;overflow:auto}aside nav button{flex:1;padding:8px 4px}aside section+section{border-top:1px solid #473a3d;margin-top:22px;padding-top:21px}aside label{display:flex;gap:10px;align-items:center;cursor:pointer;min-height:33px;color:#ddd4cb}aside label:hover,aside label:has(input:checked){color:#ffd39e}aside input{margin:0;width:16px;height:16px}aside p{font-size:13px;color:#c3b4b1;margin:15px 0 0}#gear{margin-bottom:13px}.row button{font-size:13px;padding:7px 9px}.row h3{margin:0}#bad{position:absolute;inset:37% 10% auto;text-align:center;background:#21191e;padding:24px;border:1px solid #67483d}#count{font-size:13px;color:#e0bb81;letter-spacing:.06em}
+@media(max-width:950px){#views{top:14%;left:4%;right:auto}#views button{font-size:12px}.hint{font-size:12px}}@media(max-width:725px){main{display:block;height:auto}#stage{height:73dvh;min-height:450px}aside{border-left:0;border-top:1px solid #41373c}#gear{display:grid;grid-template-columns:1fr 1fr;gap:4px}aside label{font-size:13px}header{font-size:11px;height:56px}header svg{width:26px;margin-right:5px}header small{font-size:9px;letter-spacing:.05em}#views{top:18%}.hint{display:none}.foot{gap:7px}output{font-size:12px;min-width:65px}}@media(max-height:810px){aside label{min-height:27px}aside p{margin:11px 0 0}aside section+section{padding-top:14px;margin-top:16px}aside{padding:18px}}
+</style>
+<header><div><svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M22 2L38 14 33 32 22 42 11 32 6 14Z M22 7Q5 21 22 36 39 21 22 7Z M9 15Q1 23 16 34M35 15Q43 23 28 34"/><path fill="currentColor" d="M22 14L25 22 22 29 19 22Z"/></svg>КАУРАВА V</div><small>СЕРДЦЕ УЛЬЯ &nbsp; / &nbsp; 0.18.1</small></header>
+<main><div id="stage"><div id="shadow"></div><canvas aria-label="Объёмная модель Тирана Улья. Для поворота перетащите модель или используйте стрелки" tabindex="0"></canvas>
+<div class="title"><div class="gold">Флот-улей «Молох»</div><h1>Тиран Улья</h1></div>
+<nav id="views" aria-label="Камера"><button>Общий вид</button><button>Профиль</button><button>Панцирь</button></nav>
+<div class="bar"><div class="hint">Потяните, чтобы повернуть · Колесо мыши меняет масштаб</div><div class="foot"><button id="pause">Пауза</button><button id="slow" aria-pressed="false" title="Замедлить анимацию вдвое">× 0,5</button><input id="time" type="range" min="0" max="1000" value="150" aria-label="Момент анимации"><output id="clock"></output></div></div>
+<div hidden id="bad">Для просмотра модели откройте файл в браузере с поддержкой WebGL 2 и аппаратным ускорением.</div>
+</div>
+<aside>
+<section><h3>Сравнить версии</h3><nav id="builds"><button>0.18.0</button><button>0.18.1</button></nav></section>
+<section><h3>Анимация</h3><nav id="acts"><button>Покой</button><button>Шаг</button><button>Удар</button></nav></section>
+<section><div class="row"><h3>Биоморфы</h3><span id="count"></span></div>
+<div id="gear"></div><div class="row"><button id="reset">Снять всё</button><button id="all">Выбрать всё</button></div>
+<p>Примерка не меняет кампанию. Освещение в игре может отличаться.</p></section>
+</aside></main>
+<script>
+"use strict";
+const $=q=>document.querySelector(q),data=/*K5DATA*/null,canvas=$('canvas'),gl=canvas.getContext('webgl2',{alpha:true,antialias:true});
+try{init()}catch(e){$('#bad').hidden=false;console.error(e)}
+function init(){
+if(!gl)throw Error('WebGL2');
+const V=`#version 300 es
+precision highp float;
+layout(location=0) in vec3 point;
+layout(location=1) in vec3 normal;
+layout(location=2) in vec2 uv;
+layout(location=3) in vec4 bones;
+layout(location=4) in vec4 weights;
+uniform highp sampler2D skin;
+uniform vec3 pivot;
+uniform vec4 turn;
+uniform vec2 size;
+uniform float time;
+out vec3 N;
+out vec3 pos;
+out vec2 st;
+vec4 row(int b, int i){
+ int x=3*b+i,y=int(time);
+ return mix(texelFetch(skin,ivec2(x,y),0),texelFetch(skin,ivec2(x,y+1),0),fract(time));
+}
+vec3 view(vec3 v){
+ vec3 p=vec3(turn.x*v.x+turn.y*v.z,v.y,-turn.y*v.x+turn.x*v.z);
+ return vec3(p.x,turn.z*p.y-turn.w*p.z,turn.w*p.y+turn.z*p.z);
+}
+void main(){
+ vec4 p=vec4(point,1.),q=vec4(normal,0.);
+ vec4 a=vec4(0.),b=a,c=a;
+ for(int k=0;k<4;k++){
+    if(weights[k]>0.){
+      int j=int(bones[k]);
+      a+=weights[k]*row(j,0);b+=weights[k]*row(j,1);c+=weights[k]*row(j,2);
+    }
+ }
+ pos=vec3(dot(a,p),dot(b,p),dot(c,p));
+ vec3 v=view(pos-pivot);
+ N=view(vec3(dot(a,q),dot(b,q),dot(c,q)));
+ st=uv;
+ gl_Position=vec4(v.xy*size,-v.z*.036,1.);
+}`;
+const F=`#version 300 es
+precision highp float;
+uniform sampler2D pigment;
+in vec3 N;
+in vec3 pos;
+in vec2 st;
+out vec4 color;
+void main(){
+ vec3 n=normalize(N);
+ vec3 light=normalize(vec3(-.6,.86,.54)),eye=vec3(0,0,1);
+ vec3 alb=texture(pigment,st).rgb;
+ float k=clamp(dot(n,light)*.75+.25,0.,1.);
+ float fill=max(dot(n,normalize(vec3(.75,.22,.52))),0.);
+ float back=max(dot(n,normalize(vec3(.28,.65,-.67))),0.);
+ float rim=pow(1.-abs(n.z),2.);
+ float spec=pow(max(0.,dot(n,normalize(light+eye))),39.);
+ vec3 lit=alb*(vec3(.39,.34,.36)+k*vec3(.88,.81,.76)+fill*vec3(.33,.37,.45));
+ lit+=vec3(.93,.68,.48)*(.65*back*rim+.25*pow(back,4.)+.18*spec);
+ lit+=vec3(.4,.6,.87)*rim*fill*.34;
+ lit*=.70+.30*smoothstep(-.1,.6,pos.y);
+ color=vec4(lit,1.);
+}`;
+const prog=gl.createProgram();
+for(const [kind,text] of [[gl.VERTEX_SHADER,V],[gl.FRAGMENT_SHADER,F]]){
+ const sh=gl.createShader(kind);gl.shaderSource(sh,text);gl.compileShader(sh);
+ if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));
+ gl.attachShader(prog,sh)
+}
+gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));
+gl.useProgram(prog);gl.enable(gl.DEPTH_TEST);
+const loc=name=>gl.getUniformLocation(prog,name),T=gl.TEXTURE_2D;
+gl.uniform1i(loc("skin"),1);gl.uniform1i(loc("pigment"),0);
+const bytes=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0));
+function decode(n,str){
+ const buf=bytes(str),rgb=new Uint8Array(n*n*4);
+ const c=v=>[(v>>11)*255/31,((v>>5)&63)*255/63,(v&31)*255/31];
+ for(let i=0;i<buf.length;i+=16){
+    let A=c(buf[i+8]+256*buf[i+9]),B=c(buf[i+10]+256*buf[i+11]);
+    for(let y=0;y<4;y++)for(let x=0;x<4;x++){
+      const j=4*((4*Math.floor(i/(4*n))+y)*n+(i/4)%n+x);
+      let t=[0,1,1/3,2/3][(buf[i+12+y]>>(2*x))&3];
+      for(let k=0;k<3;k++)rgb[j+k]=Math.round(A[k]*(1-t)+B[k]*t);
+      rgb[j+3]=255;
+    }
+ }
+ return rgb
+}
+function tex(n,h,fmt,typ,buf){
+ let img=gl.createTexture();gl.bindTexture(T,img);
+ gl.texImage2D(T,0,fmt,n,h,0,gl.RGBA,typ,buf);
+ gl.texParameteri(T,gl.TEXTURE_MAG_FILTER,typ===gl.FLOAT?gl.NEAREST:gl.LINEAR);
+ gl.texParameteri(T,gl.TEXTURE_MIN_FILTER,typ===gl.FLOAT?gl.NEAREST:gl.LINEAR_MIPMAP_LINEAR);
+ if(typ!==gl.FLOAT)gl.generateMipmap(T);
+ return img
+}
+const maps=data.textures.map(([n,s])=>tex(n,n,gl.RGBA,gl.UNSIGNED_BYTE,decode(n,s)));
+const actions=data.clips.map(([sec,frames,b])=>({sec,frames,img:tex(data.bones*3,frames+1,gl.RGBA32F,gl.FLOAT,new Float32Array(bytes(b).buffer))}));
+function gpu(type,s){
+ let b=gl.createBuffer();gl.bindBuffer(type,b);gl.bufferData(type,bytes(s),gl.STATIC_DRAW);return b
+}
+const models=data.models.map(groups=>groups.map(([slot,pts,mats])=>{
+ const vao=gl.createVertexArray();gl.bindVertexArray(vao);gpu(gl.ARRAY_BUFFER,pts);
+ [3,3,2,4,4].forEach((size,i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,size,gl.FLOAT,false,64,[0,12,24,32,48][i])});
+ return {slot,vao,mats:mats.map(([id,s])=>[maps[id],gpu(gl.ELEMENT_ARRAY_BUFFER,s),bytes(s).length/2])}
+}));
+let version=1,act=0,mode=0,mask=0,yaw=.44,pitch=.225,zoom=1,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,time=.15;
+const input=$('#time');
+function tabs(id,index,run){
+ const list=[...document.querySelectorAll('#'+id+' button')];
+ const set=i=>list.forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+ list.forEach((b,i)=>b.onclick=()=>{set(i);run(i)});set(index);return set
+}
+tabs("builds",1,i=>version=i);
+tabs("acts",0,i=>{act=i;time=.08});
+const setView=tabs("views",0,i=>{mode=i;[yaw,pitch]=[[.44,.225],[1.44,.14],[.51,1.05]][i];zoom=1});
+let names=['Хитиновый панцирь','Адреналиновые железы','Имплант-атака','Варп-поле','Ядовитые миазмы','Крылья','Ярость воинов','Защита воинов','Бросок воинов','Адреналин гормогантов'];
+const flags=names.map((s,i)=>{let l=document.createElement("label"),b=document.createElement("input");b.type="checkbox";b.onchange=update;l.append(b,document.createTextNode(s));$('#gear').append(l);return b});
+function update(){mask=0;flags.forEach((b,i)=>{if(b.checked)mask|=1<<i});$('#count').textContent=flags.filter(b=>b.checked).length+" / 10"}
+update();
+for(const id of ['all','reset'])$('#'+id).onclick=()=>{flags.forEach(b=>b.checked=id==='all');update()};
+function play(b){playing=b;$('#pause').textContent=b?'Пауза':'Играть'}
+let slow=false;$('#slow').onclick=()=>{$('#slow').setAttribute('aria-pressed',slow=!slow)};
+play(playing);$('#pause').onclick=()=>play(!playing);
+input.oninput=()=>{play(false);time=+input.value/1000};
+let drag;
+canvas.onpointerdown=e=>{drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)};
+function turn(x,y){yaw+=x;pitch=Math.max(-.45,Math.min(1.48,pitch+y));setView(-1)}
+canvas.onpointermove=e=>{if(drag){turn((e.clientX-drag[0])*.009,(e.clientY-drag[1])*.007);drag=[e.clientX,e.clientY]}};
+canvas.onpointerup=canvas.onlostpointercapture=canvas.onpointercancel=()=>drag=null;
+const scale=x=>zoom=Math.min(2.2,Math.max(.55,zoom*x));
+canvas.onwheel=e=>{e.preventDefault();scale(Math.exp(-.001*e.deltaY))};
+canvas.onkeydown=e=>{let cmd={ArrowUp:()=>turn(0,.1),ArrowDown:()=>turn(0,-.1),ArrowLeft:()=>turn(-.1,0),ArrowRight:()=>turn(.1,0),'+':()=>scale(1.1),'-':()=>scale(.91),' ':()=>play(!playing)}[e.key];if(cmd){e.preventDefault();cmd()}};
+let prev=0,last="";
+function draw(now){
+ if(prev&&now-prev<30){requestAnimationFrame(draw);return}
+ let delta=Math.min(.075,(now-prev)/1000);prev=now;
+ let curr=actions[act];
+ if(playing)time=(time+delta*(slow ? .5 : 1)/curr.sec)%1;
+ input.value=Math.round(time*1000);
+ $('#clock').textContent=(time*curr.sec).toFixed(1)+' / '+curr.sec.toFixed(1)+' с';
+ let w=canvas.clientWidth,h=canvas.clientHeight,ratio=Math.min(1.6,devicePixelRatio);
+ let key=[version,act,mode,time,mask,w,h,ratio,yaw,pitch,zoom].join(',');
+ if(last===key){requestAnimationFrame(draw);return}last=key;
+ if(canvas.width!==Math.round(w*ratio)||canvas.height!==Math.round(h*ratio)){
+ canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);gl.viewport(0,0,canvas.width,canvas.height)}
+ gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ gl.activeTexture(gl.TEXTURE1);gl.bindTexture(T,curr.img);gl.activeTexture(gl.TEXTURE0);
+ gl.uniform1f(loc("time"),Math.min(time,.99999)*curr.frames);
+ gl.uniform4f(loc("turn"),Math.cos(yaw),Math.sin(yaw),Math.cos(pitch),Math.sin(pitch));
+ let wing=mask&32,detail=mode===2;
+ let height=detail?5.45:wing?14:act===2?10.65:9.65;
+ let width=detail?7.7:wing?18:act===2?14.1:mode===1?12:10;
+ let view=Math.max(height,width*h/w)/zoom;
+ gl.uniform2f(loc('size'),2*h/(w*view),2/view);
+ gl.uniform3f(loc('pivot'),-.118,detail?4.7:wing?4.2:3.12,detail?-.45:mode===1?-2.4:wing?-1.5:-.72);
+ $('#shadow').style.opacity=detail?'0':'1';$('.hint').style.visibility=detail||zoom>1.17?'hidden':'visible';
+ for(let g of models[version])if(!g.slot||(mask&g.slot)){
+ gl.bindVertexArray(g.vao);
+ for(const [color,idx,n] of g.mats){gl.bindTexture(T,color);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,idx);gl.drawElements(gl.TRIANGLES,n,gl.UNSIGNED_SHORT,0)}
+ }
+ if(gl.getError()!==gl.NO_ERROR)throw Error("GPU");
+ requestAnimationFrame(draw)
+}
+draw(0)
+}
+</script></html>

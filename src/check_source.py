@@ -32,6 +32,7 @@ battle_gear12.py
 biomorphs.py
 carapace7.py
 check_source.py
+chitin18.py
 choice17.py
 chunks.py
 cinema/__init__.py
@@ -81,6 +82,7 @@ progression13.py
 province7.py
 qa7.py
 qa_base17.py
+qa_chitin18.py
 qa_contacts17.py
 qa_delta17.py
 qa_ecology18.py
@@ -137,6 +139,8 @@ test_restore.lua
 test_retinue17.py
 troops15.py
 victory14.py
+view181.html
+view181.py
 world3d.py""".split())
 BATTLE = ("K5Brood", "K5Evac", "K5Port", "K5Masts", "K5Gear", "K5Escort", "K5Landing")
 # Stub indices only. The private builder reads the actual territory order.

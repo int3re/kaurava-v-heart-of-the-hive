@@ -68,6 +68,7 @@
 !/src/biomorphs.py
 !/src/carapace7.py
 !/src/check_source.py
+!/src/chitin18.py
 !/src/choice17.py
 !/src/chunks.py
 !/src/colony15.py
@@ -111,6 +112,7 @@
 !/src/province7.py
 !/src/qa7.py
 !/src/qa_base17.py
+!/src/qa_chitin18.py
 !/src/qa_contacts17.py
 !/src/qa_delta17.py
 !/src/qa_ecology18.py
@@ -153,10 +155,12 @@
 !/src/test_retinue17.py
 !/src/troops15.py
 !/src/victory14.py
+!/src/view181.py
 !/src/world3d.py
 !/src/K5*.scar
 !/src/test_*.lua
 !/src/hud7.lua
+!/src/view181.html
 !/src/cinema/
 /src/cinema/*
 !/src/cinema/__init__.py

@@ -202,6 +202,9 @@
 !/updater/
 /updater/*
 !/updater/channel.py
+!/updater/launcher.py
+!/updater/publish_launcher.py
+!/updater/test_launcher.py
 !/updater/compat19.py
 !/updater/test_compat19.py
 !/updater/model_view.py
@@ -223,6 +226,7 @@
 !/updates/
 /updates/*
 !/updates/preview.json
+!/updates/launcher.json
 !/docs/images/dashboard.png
 !/docs/images/app.svg
 

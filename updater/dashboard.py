@@ -4,6 +4,7 @@ from pathlib import Path
 import sys
 import time
 from urllib.error import URLError
+from concurrent.futures import ThreadPoolExecutor
 
 from PySide6.QtCore import Qt, QPointF, QRectF, QThread, Signal, QTimer, QUrl, QSettings, QLockFile
 from PySide6.QtGui import (QFontDatabase, QColor, QDesktopServices, QFont, QFontMetrics, QIcon, QPainter,
@@ -11,6 +12,7 @@ from PySide6.QtGui import (QFontDatabase, QColor, QDesktopServices, QFont, QFont
 from PySide6.QtWidgets import QApplication, QWidget, QPushButton, QMessageBox, QFileDialog
 
 import channel as c
+import launcher
 import compat19 as compatibility
 import model_view
 
@@ -142,6 +144,9 @@ class Job(QThread):
         super().__init__(owner)
         self.mode = action
         self.profile, self.game = owner.profile, owner.game
+        self.client, self.client_raw = owner.client, owner.client_raw
+        self.minimized = owner.isMinimized() or not owner.isActiveWindow()
+        self.client_error = ''
         self.data, self.marker = owner.release, owner.marker
         self.race = owner.models.races.currentData() if action == 'models' else None
         path = owner.settings.value('sources','')
@@ -151,7 +156,16 @@ class Job(QThread):
     def run(self):
         try:
             if self.mode == 'check':
-                self.result = c.check()
+                self.client = self.client_raw = None
+                with ThreadPoolExecutor(max_workers=1) as pool:
+                    check = pool.submit(launcher.check)
+                    try:
+                        self.result = c.check()
+                    finally:
+                        try:
+                            self.client, self.client_raw = check.result()
+                        except Exception as err:
+                            self.client_error = 'Не удалось проверить обновление лаунчера.\n' + str(err)
             elif self.mode == 'models':
                 self.result = model_view.inspect(self.game, self.profile, self.race)
             elif self.mode == 'parity':
@@ -166,8 +180,11 @@ class Job(QThread):
                     except RuntimeError as err:
                         self.deferred = 'Перед изменениями' in str(err)
                         raise
-                self.result = c.run(self.data, self.mode, self.game, self.profile,
-                                    self.marker, self.progress.emit, stop=guard, extra=self.extra)
+                if self.mode == 'launcher':
+                    self.result = launcher.install(self.client_raw, self.progress.emit, guard, self.minimized)
+                else:
+                    self.result = c.run(self.data, self.mode, self.game, self.profile,
+                                        self.marker, self.progress.emit, stop=guard, extra=self.extra)
         except (URLError, TimeoutError, ConnectionError) as err:
             self.error = 'Нет связи с GitHub. Проверьте подключение и повторите попытку.\n' + str(err)
         except Exception as err:
@@ -175,7 +192,7 @@ class Job(QThread):
 
 
 class Dashboard(QWidget):
-    def __init__(self, settings, profile, preview=False):
+    def __init__(self, settings, profile, preview=False, *, resuming=False):
         super().__init__()
         self.settings = settings
         self.profile = profile
@@ -193,7 +210,9 @@ class Dashboard(QWidget):
         self.pct = -1
         self.job = None
         self.online = False
-        self.waiting = False
+        self.waiting = self.client_waiting = False
+        self.client = self.client_raw = None
+        self.client_error = ''
         self.started = 0.
         self.details = False
         self.comparing = False
@@ -212,8 +231,10 @@ class Dashboard(QWidget):
         self.gear = Control(self, 755, 7, 124, 32, 'Настройки', self.toggle_details)
         Control(self, 901, 3, 43, 39, '−', self.showMinimized, 'glyph', 'Свернуть')
         Control(self, 947, 3, 48, 39, '×', self.close, 'glyph', 'Закрыть')
-        self.auto = Control(self, 629, 458, 324, 32, 'Автообновление', self.toggle_auto, 'switch',
-                            'При открытии и каждые 30 минут. Установка только после выхода из игры.')
+        self.upgrade = Control(self, 801, 421, 155, 33, 'Обновить', self.upgrade_now, 'box',
+                               'Обновить лаунчер и перезапустить его')
+        self.auto = Control(self, 629, 461, 324, 32, 'Автообновление', self.toggle_auto, 'switch',
+                            'Лаунчер и кампания. При запуске и каждые 30 минут после выхода из игры.')
         self.auto.setCheckable(True)
         self.auto.setChecked(settings.value('auto', True, type=bool))
         self.refresh = Control(self, 627, 507, 161, 41, 'Обновления', self.check_now, 'box', 'Проверить обновления')
@@ -230,10 +251,20 @@ class Dashboard(QWidget):
         self.retry = QTimer(self)
         self.retry.timeout.connect(self.retry_install)
         self.sync()
-        if not preview:
-            self.timer.start(30*60*1000)
-            self.retry.start(20*1000)
-            QTimer.singleShot(100, self.check_now)
+        if not preview and not resuming:
+            self.schedule()
+
+    def schedule(self):
+        self.timer.start(30*60*1000)
+        self.retry.start(20*1000)
+        QTimer.singleShot(100, self.check_now)
+
+    def has_upgrade(self):
+        return bool(self.client and self.client.newer and self.client_raw)
+
+    def upgrade_now(self):
+        if self.has_upgrade() and not self.job:
+            self.start('launcher')
 
     def sync(self):
         try:
@@ -260,6 +291,12 @@ class Dashboard(QWidget):
         self.verify.setEnabled(active and self.status in ('current','update'))
         self.refresh.setEnabled(active)
         self.auto.setEnabled(active or self.job.mode == 'check')
+        offer = self.has_upgrade() and not self.client_waiting and not (
+            self.job and self.job.mode == 'launcher')
+        self.upgrade.setVisible(offer and not self.comparing and not self.inspecting)
+        self.upgrade.setEnabled(active)
+        if offer:
+            self.upgrade.setText('Обновить до ' + self.client.version)
         self.compare.setText('Назад' if self.comparing else 'Совместимость')
         self.scan.setEnabled(active and self.status in ('current', 'update') and bool(self.game))
         self.share.setEnabled(active and bool(self.comparison))
@@ -280,10 +317,11 @@ class Dashboard(QWidget):
         self.cache.setEnabled(active)
         self.gear.setText('Назад' if self.details else 'Настройки')
         self.info.setVisible(bool(self.error))
+        self.info.setEnabled(active)
         self.update()
 
     def check_now(self):
-        if not self.job and not self.confirming:
+        if not self.job and not self.confirming and not QApplication.activeModalWidget():
             self.start('check')
 
     def verify_now(self):
@@ -298,7 +336,9 @@ class Dashboard(QWidget):
         if action in ('install','normalize','undo'):
             self.models.clear()
             self.inspecting = False
-        self.notice = {'models':'Читаем списки доступных моделей', 'parity':'Проверяем локальные файлы', 'normalize':'Проверяем конфигурацию',
+        if action == 'launcher':
+            self.settings.sync()
+        self.notice = {'launcher':'Проверяем обновление лаунчера', 'models':'Читаем списки доступных моделей', 'parity':'Проверяем локальные файлы', 'normalize':'Проверяем конфигурацию',
                        'undo':'Проверяем резервную копию', 'check':'Проверяем выпуски на GitHub', 'verify':'Сверяем файлы',
                        'install':'Проверяем, закрыта ли игра'}[action]
         self.error, self.pct = '', -1
@@ -321,6 +361,27 @@ class Dashboard(QWidget):
             self.online = not job.error
             if self.online:
                 self.release = job.result
+            self.client, self.client_raw = job.client, job.client_raw
+            self.client_error = job.client_error
+            self.error = job.error or self.client_error
+            self.client_waiting = self.auto.isChecked() and self.has_upgrade() and launcher.FROZEN
+            self.waiting = False
+            if not self.auto.isChecked() and self.has_upgrade():
+                self.notice = 'Доступен лаунчер ' + self.client.version + '. Нажмите «Обновить» рядом с его версией.'
+            elif not self.error and self.auto.isChecked() and self.client_waiting:
+                self.notice = 'Лаунчер перезапустится после проверки.'
+        if job.mode == 'launcher':
+            if not job.error and job.result:
+                self.timer.stop()
+                self.retry.stop()
+                job.deleteLater()
+                self.close()
+                return
+            self.client_waiting = job.deferred and self.auto.isChecked()
+            if job.deferred:
+                self.error = ''
+                self.notice = ('Игра запущена. Лаунчер обновится после выхода.' if self.client_waiting
+                               else 'Закройте игру и повторите обновление лаунчера.')
         if job.mode == 'install':
             self.waiting = job.deferred and self.auto.isChecked() and bool(job.marker)
             if job.deferred:
@@ -344,18 +405,23 @@ class Dashboard(QWidget):
             self.details = True
         job.deleteLater()
         self.sync()
-        if job.mode == 'check' and self.online:
-            self.waiting = self.auto.isChecked() and self.status == 'update'
+        if job.mode == 'check':
+            self.waiting = bool(self.online and self.auto.isChecked() and self.status == 'update')
+            self.sync()
             self.retry_install()
 
     def retry_install(self):
-        if self.waiting and not self.confirming and not self.job and self.auto.isChecked() and self.game and self.online:
-            if self.status == 'update' and time.monotonic() > self.started + 45:
-                self.start('install')
+        if (self.job or self.confirming or not self.auto.isChecked() or QApplication.activeModalWidget()
+                or (self.started and time.monotonic() < self.started + 45)):
+            return
+        if self.client_waiting and self.has_upgrade():
+            self.start('launcher')
+        elif self.waiting and self.game and self.online and self.status == 'update':
+            self.start('install')
 
     def toggle_auto(self):
         self.settings.setValue('auto', self.auto.isChecked())
-        self.waiting = False
+        self.waiting = self.client_waiting = False
         self.notice = 'Автообновление отключено.'
         if self.auto.isChecked():
             self.check_now()
@@ -583,15 +649,29 @@ class Dashboard(QWidget):
                     gem(p,57,y+12,3,'#d47654')
                     text(p,73,y,508,24,body,note_size,'#ded4c8')
             if not self.comparing:
-                text(p,630,385,327,24,'УСТАНОВЛЕНО',12,GOLD,True,2)
+                text(p,630,386,102,31,'Кампания',15,MUTED)
+                text(p,630,422,102,31,'Лаунчер',15,MUTED)
+                line(p,630,419,952,419,'#3f322b')
+                text(p,730,422,70,31,launcher.VERSION,17,COLOR,True)
+                if self.upgrade.isHidden():
+                    label, tint = ('Актуально',GREEN) if self.client else ('Локально',MUTED)
+                    if self.job and self.job.mode in ('check','launcher'):
+                        label, tint = ('Проверка' if self.job.mode=='check' else 'Обновление'),GOLD
+                    elif self.client_waiting:
+                        label, tint = 'Ждём выхода',GOLD
+                    elif self.client_error:
+                        label, tint = 'Нет проверки',RED
+                    width = QFontMetrics(font(13,True)).horizontalAdvance(label)
+                    gem(p,939-width,437,4,tint)
+                    text(p,800,422,153,31,label,13,tint,True,align=RIGHT)
             number = self.marker.split(' ')[0].split('-')[0] if self.marker else '—'
             if self.status == 'unknown':
                 number = 'Другая'
             if not self.comparing:
-                text(p,629,412,147,40,number,25,COLOR,False,.2,'Georgia')
+                text(p,730,386,98,31,number,17,COLOR,True)
             badge, shade = {'new':('Нет мода',MUTED),'current':('Актуально',GREEN),
                             'update':('Доступно ' + version,GOLD),'unknown':('Сверьте версию',RED)}[self.status]
-            if self.job:
+            if self.job and self.job.mode != 'launcher':
                 badge,shade='Проверка' if self.job.mode != 'install' else 'Установка',GOLD
             elif self.waiting:
                 badge,shade = 'Ждём выхода',GOLD
@@ -599,8 +679,8 @@ class Dashboard(QWidget):
                 badge,shade='Локально',MUTED
             n = QFontMetrics(font(13,True)).horizontalAdvance(badge)
             if not self.comparing:
-                gem(p,939-n,433,4,shade)
-                text(p,748,412,205,40,badge,13,shade,True,align=RIGHT)
+                gem(p,939-n,401,4,shade)
+                text(p,816,386,137,31,badge,13,shade,True,align=RIGHT)
             p.fillRect(0,566,1000,54,C('#100e0e'))
             line(p,1,566,999,566)
             if self.pct >= 0:
@@ -614,13 +694,13 @@ class Dashboard(QWidget):
             elif self.waiting:
                 msg, ink = 'Ожидаем выхода из игры.',GOLD
             elif self.auto.isChecked():
-                msg, ink = 'Проверка при запуске и каждые 30 минут. Обновление только при закрытой игре.', MUTED
+                msg, ink = 'Лаунчер и кампания обновляются при закрытой игре. Проверка каждые 30 минут.', MUTED
             else:
                 msg, ink = 'Автоматическая установка отключена. Проверка выпусков работает, пока открыто окно.', MUTED
             gem(p,54,592,4,ink)
             text(p,70,568,750,48,msg,13,ink)
             if not self.error:
-                text(p,832,568,119,48,'K5   /   1.3',12,'#a18b74',True,1.8,align=RIGHT)
+                text(p,832,568,119,48,'K5   /   ' + launcher.VERSION,12,'#a18b74',True,1.8,align=RIGHT)
             p.setPen(QPen(C('#805c43'),1))
             p.setBrush(Qt.BrushStyle.NoBrush)
             p.drawRect(QRectF(.5,.5,999,619))
@@ -656,15 +736,28 @@ def main():
         folder = Path(sys.argv[2]).absolute().parent
     folder.mkdir(exist_ok=True,parents=True)
     lock = QLockFile(str(folder/'dashboard.lock'))
-    if not preview and not lock.tryLock(0):
+    resuming = sys.argv[1:2] == ['--after-update']
+    if not preview and not resuming and not lock.tryLock(0):
         QMessageBox.information(None,'Kaurava V','Приложение уже открыто. Проверьте панель задач.')
         return 0
     settings = QSettings(str(folder/'options.ini'), QSettings.Format.IniFormat)
     root = Path(os.environ['APPDATA']).resolve()
     profile = c.api.guard(root / c.api.PROFILE,root)
-    window = Dashboard(settings,profile,preview)
+    window = Dashboard(settings,profile,preview,resuming=resuming)
+    if resuming:
+        if (window.art.isNull() or window.emblem.isNull() or window.grab().isNull()
+                or not launcher.confirm_start(sys.argv[1:]) or not lock.tryLock(30000)):
+            return 1
+        window.schedule()
+        window.notice = 'Лаунчер обновлён до ' + launcher.VERSION + '.'
+        if sys.argv[-1]=='min':
+            window.showMinimized()
+        else:
+            window.show()
+        return app.exec()
     if preview:
         window.online = True
+        window.client = launcher.Release(launcher.VERSION, 0, '')
         if sys.argv[1] == '--preview-models':
             window.open_models()
         if sys.argv[1] == '--preview-compat':

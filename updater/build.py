@@ -14,7 +14,9 @@ out = args.out.resolve()
 here = Path(__file__).resolve().parent
 repo = here.parent
 installer = repo / 'installer'
-flags = ['--onefile', '--windowed', '--name', 'Kaurava-V', '--noconfirm',
+# Extract bytecode into the one-file runtime directory. A PYZ archive
+# would reopen the old path for late imports during an in-place update.
+flags = ['--onefile', '--windowed', '--debug=noarchive', '--name', 'Kaurava-V', '--noconfirm',
          '--log-level', 'WARN', '--paths', str(installer), '--paths', str(repo/'native'), '--paths', str(repo/'src'), '--noupx',
          '--icon', str(args.icon.resolve()), '--distpath', str(out),
          '--specpath', str(out / 'spec'), '--workpath', str(out / 'obj')]

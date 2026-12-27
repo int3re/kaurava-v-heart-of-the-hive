@@ -1,0 +1,139 @@
+#pragma once
+#include "session19.hpp"
+#include <steam/steam_api.h>
+
+// Bridge for a future game-side adapter. The game owns the Steamworks
+// lifecycle and dispatches callbacks. No Steam client initialization here.
+namespace vc::session19 {
+static_assert(MaxPacket<=k_cbMaxSteamNetworkingSocketsMessageSizeSend);
+
+inline SteamNetworkingIdentity identity(Peer id) {
+    SteamNetworkingIdentity peer{};
+    peer.SetSteamID64(id);
+    return peer;
+}
+template<class Friends>
+inline bool isFriend(Friends& friends,Peer id) {
+    CSteamID peer(id);
+    return peer.IsValid() && peer.BIndividualAccount() &&
+           friends.GetFriendRelationship(peer)==k_EFriendRelationshipFriend;
+}
+
+template<class Messages = ISteamNetworkingMessages, class Friends = ISteamFriends,
+         class Message = SteamNetworkingMessage_t>
+class SteamEndpoint {
+    Messages& net;
+    Friends& friends;
+    Peer local,remote;
+    SteamNetworkingIdentity target;
+    std::unique_ptr<Leader> host;
+    std::unique_ptr<Partner> guest;
+    bool enabled=false;
+    bool send(const Str& packet) {
+        if(!enabled || packet.empty() || packet.size()>MaxPacket) return false;
+        return net.SendMessageToUser(target,packet.data(),static_cast<uint32>(packet.size()),
+                    k_nSteamNetworkingSend_Reliable,Channel)==k_EResultOK;
+    }
+    void reset() {
+        host.reset(); guest.reset(); enabled=false; remote=0; target.Clear();
+    }
+    struct Release { void operator()(Message* m) const { m->Release(); } };
+public:
+    SteamEndpoint(Messages& n,Friends& f,CSteamID me)
+        :net(n),friends(f),local(me.ConvertToUint64()),remote(0),target{} {
+        expect(me.IsValid() && me.BIndividualAccount(),"own Steam identity required");
+    }
+    Leader* leader() { return host.get(); }
+    Partner* partner() { return guest.get(); }
+    bool ready() const { return enabled && (host?host->ready():guest && guest->ready()); }
+
+    // One explicit UI action for one selected friend. Never broadcast.
+    // The game supplies a new nonzero session identifier on every new campaign.
+    bool inviteFriend(Peer who,uint64_t session,const Str& build,Bytes map) {
+        if(host || guest || local==who || !isFriend(friends,who)) return false;
+        Link l{session,local,who,build,"tyranids_race"};
+        auto engine=std::make_unique<Leader>(l,map);
+        Str code=invite(l);
+        if(code.size()>=k_cchMaxRichPresenceValueLength ||
+           !friends.InviteUserToGame(CSteamID(who),code.c_str())) return false;
+        remote=who; target=identity(remote);
+        host=std::move(engine); enabled=true;
+        return true;
+    }
+    // Called only for an accepted in-game Steam invite. Do not interpret
+    // raw command-line arguments as approval and do not consume other invites.
+    bool acceptedInvite(const GameRichPresenceJoinRequested_t& event,const Str& build) {
+        Peer id=event.m_steamIDFriend.ConvertToUint64();
+        if(host || guest || id==local || !isFriend(friends,id)) return false;
+        const char* text=event.m_rgchConnect;
+        const auto limit=text+sizeof(event.m_rgchConnect);
+        auto end=std::find(text,limit,'\0');
+        if(end==limit) return false;
+        try {
+            auto l=accepted(id,local,build,Str(text,end));
+            guest=std::make_unique<Partner>(l);
+        } catch(const std::invalid_argument&) { return false; }
+        remote=id; target=identity(remote); enabled=true;
+        if(send(guest->join())) return true;
+        reset();
+        return false;
+    }
+    bool request(const SteamNetworkingMessagesSessionRequest_t& event) {
+        const auto& who=event.m_identityRemote;
+        return enabled && who.GetSteamID64()==remote && isFriend(friends,remote)
+               && net.AcceptSessionWithUser(who);
+    }
+    void failed(const SteamNetworkingMessagesSessionFailed_t& event) {
+        if(!enabled || event.m_info.m_identityRemote.GetSteamID64()!=remote) return;
+        disconnected();
+    }
+    void disconnected() {
+        if(!enabled) return;
+        if(host) host->lost(remote,host->view().connection);
+        if(guest) guest->lost();
+        enabled=false;
+        net.CloseChannelWithUser(target,Channel);
+    }
+    bool retry() {
+        if(enabled || !remote || !isFriend(friends,remote)) return false;
+        enabled=true;
+        if(host || send(guest->join())) return true;
+        enabled=false;
+        return false;
+    }
+    void leave() { disconnected(); reset(); }
+    // Call once after committed local engine changes. No per-frame map transfer.
+    bool publish() { return enabled && host && send(host->publish()); }
+    bool order(uint32_t squad,uint32_t x,uint32_t z) {
+        if(!ready() || !guest) return false;
+        try { return send(guest->move(squad,x,z)); }
+        catch(const std::invalid_argument&) { return false; }
+    }
+    // Each accepted guest command is handed to the game thread exactly once.
+    // The sink must enqueue synchronously, without re-entering this object.
+    template<class Sink> bool tick(Sink&& onMove) {
+        if(!enabled) return false;
+        if(!isFriend(friends,remote)) { leave(); return false; }
+        for(int i=0;i<32;++i) {
+            Message* message=nullptr;
+            int n=net.ReceiveMessagesOnChannel(Channel,&message,1);
+            if(!n) return true;
+            if(n!=1 || !message) return false;
+            std::unique_ptr<Message,Release> release(message);
+            const auto from=message->m_identityPeer.GetSteamID64();
+            if(from!=remote || message->m_nChannel!=Channel || !message->m_pData ||
+               message->m_cbSize<=0 || size_t(message->m_cbSize)>(host?320u:MaxPacket)) continue;
+            Str wire(static_cast<const char*>(message->m_pData),size_t(message->m_cbSize));
+            Str answer;
+            std::optional<Move> move;
+            try {
+                answer=host?host->receive(from,wire,move):guest->receive(from,wire);
+            } catch(const std::invalid_argument&) { continue; }
+            if(move) onMove(*move);
+            if(!answer.empty() && !send(answer)) return false;
+        }
+        return true;
+    }
+};
+using SteamLink = SteamEndpoint<>;
+} // namespace vc::session19

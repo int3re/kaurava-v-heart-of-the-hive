@@ -45,6 +45,13 @@
 !/native/HOST17-RU.md
 !/native/host17.hpp
 !/native/peer17.cpp
+!/native/session19.hpp
+!/native/steam19.hpp
+!/native/steam19.cpp
+!/native/check-network19.ps1
+!/native/test-network19.py
+!/native/loop19.cpp
+!/native/NETWORK19-RU.md
 !/docs/
 /docs/*
 !/docs/*.md
@@ -172,6 +179,9 @@
 !/updater/
 /updater/*
 !/updater/channel.py
+!/updater/compat19.py
+!/updater/test_compat19.py
+!/docs/images/compatibility.png
 !/updater/publish.py
 !/updater/build.py
 !/updater/keytool.py

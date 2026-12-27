@@ -112,7 +112,7 @@ struct Snapshot {
     uint64_t starts=0,applied=0;
     Str raw;
     std::map<uint32_t,Row> rows;
-    Str line(const Link& link,bool invite) const {
+    Str line(const Link& link,bool invite,bool includeMap=true) const {
         std::ostringstream s;
         s<<(invite?"INV17":"STATE17")<<' '<<link.session<<' '<<link.host<<' '<<link.guest
          <<" 1 "<<link.faction<<' '<<link.build<<' '<<connection<<' '<<revision<<' '<<fingerprint
@@ -121,7 +121,7 @@ struct Snapshot {
             const auto& r=item.second;
             s<<' '<<r.id<<' '<<r.owner<<' '<<r.epoch<<' '<<r.sequence<<' '<<r.goal<<' '<<unsigned(r.active);
         }
-        s<<' '<<hex(raw);
+        if(includeMap) s<<' '<<hex(raw);
         return s.str();
     }
     static Snapshot parse(const Str& line,const Link& link,bool invite) {
@@ -178,6 +178,8 @@ public:
         s.fingerprint=map.digest;
         s.raw=std::move(data);
     }
+    const Snapshot& view() const { return s; }
+    bool paired() const { return connected; }
     Str state() const { return s.line(link,!connected); }
     bool confirm(Peer from,const Receipt& r) {
         if(connected || from!=link.guest || r.role!=1 || r.session!=link.session ||
@@ -286,6 +288,8 @@ public:
         link.validate(); expect(floor>0,"missing connection generation");
     }
     void expectMap(Bytes bytes) { expected=mapOnly(bytes).digest; }
+    const Snapshot& view() const { return s; }
+    bool paired() const { return live; }
     Str state() const { return bound?s.line(link,!live):"UNBOUND"; }
     Str receive(Peer from,const Str& wire) {
         expect(from==link.host,"not from host");

@@ -2,7 +2,7 @@
 
 # Установка и проверка кампании
 
-[Скачать Kaurava-V.exe](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.1-preview.1/Kaurava-V.exe) · [SHA-256 приложения](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.1-preview.1/Kaurava-V.exe.sha256) · [Скачать ZIP](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.1-preview.1/Kaurava-V-Heart-of-the-Hive-0.18.1-preview.1-Win64.zip) · [SHA-256 архива](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.1-preview.1/Kaurava-V-Heart-of-the-Hive-0.18.1-preview.1-Win64.zip.sha256)
+[Скачать Kaurava-V.exe](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.1/Kaurava-V.exe) · [SHA-256 приложения](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.1/Kaurava-V.exe.sha256) · [Скачать ZIP](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.1-preview.1/Kaurava-V-Heart-of-the-Hive-0.18.1-preview.1-Win64.zip) · [SHA-256 архива](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.1-preview.1/Kaurava-V-Heart-of-the-Hive-0.18.1-preview.1-Win64.zip.sha256)
 
 Для обычной установки отправьте другу ссылку на **Kaurava-V.exe**. Вход в GitHub не требуется. Автоматические архивы GitHub с пометкой Source code содержат только исходники.
 
@@ -14,6 +14,19 @@
 4. Если включено автообновление, приложение при открытии и каждые полчаса проверяет подписанный канал GitHub. Оно обновляет известные предыдущие версии после выхода из игры. Изменённые вручную файлы могут остановить обновление. Прежняя версия сохраняется в **Настройки → Резервные копии**. Проверка файлов доступна без повторной установки.
 
 Автообновление работает только при открытом окне. Его можно свернуть. Первый запуск установки всегда ручной. Игра и Steam запускаются только по кнопке. Обновляется кампания, новую версию самого приложения скачивают отдельно. При закрытом окне или во время игры установка не начинается. Не запускайте игру вручную в момент замены файлов.
+
+## Совместимость сборок
+
+Если установлено приложение 1.0, закройте его и запустите [версию 1.1](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.1/Kaurava-V.exe). Переустанавливать кампанию не требуется. Встроенное автообновление заменяет только файлы кампании.
+
+1. На обоих компьютерах выберите **Совместимость → Сверить сборку**. Приложение локально читает файлы и показывает короткий код. Большие игровые архивы читаются с диска, поэтому расчёт может занять минуту.
+2. Если коды разные, сравните строки **Игра**, **Кампания**, **Tyranids**, **Tyranids Art**, **FreeUI** и **Objective Points**. «Скопировать код» помещает в буфер полный код сборки. В нём нет пути Windows, имени профиля или данных аккаунта. Совпадение кода охватывает [проверяемый набор файлов](../native/HOST17-RU.md).
+3. Если старая установка использует **Objective Points**, а чистая обходится без него, у старой сборки есть кнопка **Как в чистой установке**. Сначала закройте игру. Перед подтверждением учтите, что изменение затронет все сборки, использующие общий Tyranid Mod. Для одиночной игры можно оставить всё как есть.
+4. После подтверждения сохраняется исходная копия `KauravaV-Backups/ObjectivePoints-v1/Tyranids.module` рядом с Mods. Приложение переключает список зависимостей в Tyranids.module и повторяет проверку. Папка Objective Points остаётся на месте. Чтобы восстановить схему, нажмите **Сверить сборку → Вернуть Objective Points**. Если какая-либо зависимость изменена вручную, замена может быть отклонена.
+
+![Пример проверки чистой установки](images/compatibility.png)
+
+Код служит для сверки файлов. Это не код приглашения. Играть в кампанию вдвоём из меню пока нельзя. [Состояние сетевой разработки](../native/NETWORK19-RU.md).
 
 ## Если ModDB вернул 403
 
@@ -34,7 +47,7 @@
 
 ## Контрольная сумма
 
-Для приложения выполните `Get-FileHash -Algorithm SHA256 -LiteralPath .\Kaurava-V.exe`. Для версии 1.0 ожидается `8C6793704B46C990AD92BE47FBC0DB5806D76DE4C8F089ED2B718C2E90ADAB0B`.
+Для приложения выполните `Get-FileHash -Algorithm SHA256 -LiteralPath .\Kaurava-V.exe`. Для приложения 1.1 ожидается `2D50400A37E59B784CEFA737E35919F71EE54621B8ADF622085725D80A96BEAC`.
 
 Архив содержит **383 512 063 байт**. Чтобы проверить полученный файл, выполните в папке загрузки команду PowerShell.
 

@@ -279,7 +279,7 @@ void host(const Str& build,const std::filesystem::path& fixtures,int rounds) {
         ui.update(++stamp);
         check(globe.paint(ui.view()) && ep.publish(),"publish");
     };
-    pipe.buffered="JOIN23 "+invite(leader.parties());
+    pipe.buffered="JOIN24 "+invite(leader.parties());
     pipe.sender=other; tick(); pipe.sender=b;
     check(!ep.ready() && pipe.maps==0,"map disclosure");
     tick(); tick();
@@ -335,30 +335,33 @@ void host(const Str& build,const std::filesystem::path& fixtures,int rounds) {
 #else
     pipe.submit=[](const Move&){ return true; };
 #endif
-    check(!ep.publishArmy({{4,1,1,2,500,700}}) && !ep.publishArmy({{5,1,1,2,711,700}}) &&
-          !ep.publishArmy({{5,1,1,2,300,700},{5,2,1,1,100,200}}),"illegal observations");
-    auto sample=[&](bool wounded) {
+    check(!ep.publishArmy({{{4,1,1,2,500,700}},{},{}}) &&
+          !ep.publishArmy({{{5,1,1,2,711,700}},{},{}}) &&
+          !ep.publishArmy({{{5,1,1,2,300,700},{5,2,1,1,100,200}},{},{}}) &&
+          !ep.publishArmy({{},{},{1,0}}),"illegal observations");
+    auto sample=[&](int stage) {
 #ifdef K5_WITH_LUA
-        if(wounded) world.run("Test20_Hit");
-        auto readings=world.battle.sample();
-        auto flags=world.battle.points();
-        check(readings && readings->size()==4 && flags && flags->size()==5 &&
-              ep.publishArmy(*readings,*flags),"army sample");
+        world.run("Test24_Stage",stage);
+        auto scene=world.battle.sample();
+        check(scene && scene->units.size()==4 && scene->points.size()==5 &&
+              ep.publishArmy(*scene),"army sample");
 #else
-        Army units={{1,4,127,127,1000,1000},{2,1,127,127,1000,1000},{3,3,127,127,1000,1000},
-                    {5,4,127,127,1000,1000}};
-        if(wounded) units.back()={5,4,191,64,542,1000};
-        Points23 flags={{139,64,2,1,0},{127,127,1,moves.size()>size_t(rounds)+2?1u:0u,0},
-                        {142,146,1,3,1},{147,168,1,2,0},{191,191,3,3,0}};
-        check(ep.publishArmy(units,flags),"army sample");
+        Scene24 scene{{{1,4,127,127,1000,1000},{2,1,127,127,1000,1000},{3,3,127,127,1000,1000},
+                       {5,4,127,127,1260,1260}},
+                      {{139,64,2,1,0},{127,127,1,stage==4?1u:0u,0},
+                       {142,146,1,3,1},{147,168,1,2,0},{191,191,3,3,0}},{5000,5000}};
+        if(stage==2) { scene.units.back()={5,4,191,64,542,1260}; scene.tyrant.hp=4001; }
+        if(stage==3) { scene.units.back()={5,4,191,64,1802,2520}; scene.tyrant={5201,6500}; }
+        if(stage==4) { scene.units.back()={5,4,191,64,1260,1260}; scene.tyrant={}; }
+        check(ep.publishArmy(scene),"army sample");
 #endif
     };
-    sample(false);
+    sample(1);
     // Drop a state reply. Two deliveries of the same order must emit one event.
     pipe.drop=true;
     tick(); tick();
     check(moves.size()==1 && moves[0].action==Action::AttackMove && moves[0].squad==5 && moves[0].x==123 && moves[0].z==77,"duplicate move");
-    sample(true);
+    sample(2);
     pipe.delay=1;
     for(int i=0;i<rounds;++i) {
         tick();
@@ -380,7 +383,7 @@ void host(const Str& build,const std::filesystem::path& fixtures,int rounds) {
           "must not advance strategy from battle");
     mapScreen.one("Linked");
     pipe.buffered=obsolete; tick();
-    sample(true);
+    sample(3);
     check(leader.view().applied==before && leader.view().starts==1,"replayed after reconnect");
     tick();
     check(moves.back().sequence==2 && moves.back().action==Action::Stop && moves.back().squad==5,"continued sequence");
@@ -405,7 +408,7 @@ void host(const Str& build,const std::filesystem::path& fixtures,int rounds) {
 #ifdef K5_WITH_LUA
     world.run("Test23_Captured");
 #endif
-    sample(true);
+    sample(4);
     check(!leader.prepare(summary(),next) && leader.finish() && !save.begin(leader),"finish"); publish();
 #ifdef K5_WITH_LUA
     check(!world.battle.refresh() && world.battle.release(),"city release");
@@ -420,13 +423,19 @@ void host(const Str& build,const std::filesystem::path& fixtures,int rounds) {
     saveTest22(leader,fixtures);
     mapScreen.one("Linked");
 #ifdef K5_WITH_LUA
-    world.run("Test20_Setup",35);
+    world.run("Test24_Empty");
     check(ep.ready() && world.battle.begin(masts,4,128,96),"masts");
 #else
     check(ep.ready() && leader.begin(masts,4,{}),"masts");
 #endif
     check(leader.view().rows.empty(),"unexpected free squads");
     publish();
+#ifdef K5_WITH_LUA
+    auto empty=world.battle.sample();
+    check(empty && empty->units.empty() && ep.publishArmy(*empty),"missing solitary Tyrant");
+#else
+    check(ep.publishArmy({{},{},{4600,6500}}),"commander only");
+#endif
 #ifdef K5_WITH_LUA
     world.run("Test20_Reinforce");
     check(world.battle.refresh(),"recruit");
@@ -494,32 +503,42 @@ void guest(const Str& build,unsigned short port,int rounds) {
     tick();
     check(p.view().rows.at(5).sequence==0 && p.takeRefusal()==5 && !p.takeRefusal(),"rejected order advanced");
     tick();
-    check(p.sampleNumber()==1 && p.army().size()==4 && p.army().back().hp==1000 &&
+    check(p.sampleNumber()==1 && p.army().size()==4 && p.army().back().hp==1260 &&
+          p.army().back().maximum==1260 && p.tyrant().hp==5000 && p.tyrant().maximum==5000 &&
           p.army().back().kind==4 && p.army()[1].kind==1,"first reading");
     check(p.points().size()==5 && p.canCapture(3,127,127) && p.canCapture(3,191,191) &&
           !p.canCapture(2,127,127) && !p.canCapture(4,127,127) && !p.canCapture(1,128,127),
           "wrong flag or controller");
     for(auto marker:p.points()) if(!marker.available())
         check(!ep.order(3,marker.x,marker.z,Action::Capture),"locked point sent");
-    auto oldSample=armyFrame(p.view(),100,1,p.army(),p.points());
+    auto oldSample=armyFrame(p.view(),100,1,p.army(),p.points(),p.tyrant());
     rejected([&]{p.receive(a,oldSample);});
     rejected([&]{p.receive(a,armyFrame(p.view(),100,2,p.army())+" 5");});
     rejected([&]{p.receive(other,armyFrame(p.view(),100,2,p.army()));});
-    auto batch=armyFrame(p.view(),100,2,p.army(),p.points());
+    auto batch=armyFrame(p.view(),100,2,p.army(),p.points(),{321,400});
+    const auto header=batch.find(" 321 400 ");
+    check(header!=Str::npos,"missing health header");
+    for(auto fields:{"0 1","1 0","100 99","1 100000001","-1 900","01 10","9 nan"}) {
+        auto corrupted=batch;
+        corrupted.replace(header+1,7,fields);
+        rejected([&]{ p.receive(a,corrupted); });
+    }
+    rejected([&]{ p.receive(a,"ARMY23"+batch.substr(6)); });
     rejected([&]{ p.receive(a,batch.substr(0,batch.size()-2)); });
     auto stub=armyFrame(p.view(),100,2,p.army());
     stub.pop_back();
     for(auto corrupt:{"2 2 3 1 0 0 2 3 1 0 0","257","1 0 0 0 1 0","1 255 3 2 0 0",
                       "1 0 0 4 2 1","1 0 0 1 4 0","1 0 0 1 1 2"})
         rejected([&]{p.receive(a,stub+corrupt);});
-    check(p.sampleNumber()==1 && p.points().size()==5 && p.canCapture(3,127,127),"invalid reading committed");
+    check(p.sampleNumber()==1 && p.tyrant().hp==5000 && p.points().size()==5 && p.canCapture(3,127,127),"invalid reading committed");
     pipe.duplicate=true;
     check(ep.order(5,123,77,Action::AttackMove),"spawned squad");
     tick();
     check(p.view().rows.at(5).sequence==1,"lost ack");
     tick();
     check(p.sampleNumber()==2 && p.army().size()==4 && p.army().back().hp==542 &&
-          p.army().back().maximum==1000 && p.army().back().x==191 && p.army().back().z==64,"damage or position");
+          p.tyrant().hp==4001 && p.tyrant().maximum==5000 &&
+          p.army().back().maximum==1260 && p.army().back().x==191 && p.army().back().z==64,"damage or position");
     for(int i=0;i<rounds;++i) {
         check(ep.order(1,i%255,12),"march"); tick();
         check(p.view().rows.at(1).sequence==uint64_t(i+1),"unexpected confirmation");
@@ -538,9 +557,10 @@ void guest(const Str& build,unsigned short port,int rounds) {
     pipe.buffered=previous; tick();
     check(p.view().connection==3 && p.view().starts==1,"wrong generation");
     rejected([&]{p.receive(a,oldSample);});
-    check(p.army().empty() && p.points().empty() && p.sampleNumber()==0,"stale positions");
+    check(p.army().empty() && p.points().empty() && !p.tyrant().visible() && p.sampleNumber()==0,"stale positions");
     tick();
-    check(p.sampleNumber()==3 && p.army().size()==4 && p.army().back().hp==542,"resumed sample");
+    check(p.sampleNumber()==3 && p.army().size()==4 && p.army().back().hp==1802 &&
+          p.army().back().maximum==2520 && p.tyrant().hp==5201 && p.tyrant().maximum==6500,"resumed sample");
     check(ep.order(5,0,0,Action::Stop),"after resume"); tick();
     check(p.view().rows.at(5).sequence==2,"lost progress");
     check(ep.order(3,127,127,Action::Capture),"initial capture unavailable");
@@ -550,9 +570,10 @@ void guest(const Str& build,unsigned short port,int rounds) {
     check(ep.order(3,127,127,Action::Capture),"retry visible flag"); tick();
     check(p.view().rows.at(3).sequence==1 && p.points().at(1).owner==0,"receipt forced ownership");
     tick();
-    check(p.sampleNumber()==4 && p.points().at(1).owner==1 && !p.canCapture(3,127,127),
+    check(p.sampleNumber()==4 && !p.tyrant().visible() && p.army().back().hp==1260 &&
+          p.army().back().maximum==1260 && p.points().at(1).owner==1 && !p.canCapture(3,127,127),
           "missing observed ownership");
-    tick(); check(p.army().empty() && p.points().empty() && p.view().phase==Phase::AwaitingGame && !ep.order(1,1,1),"unconfirmed map");
+    tick(); check(p.army().empty() && p.points().empty() && !p.tyrant().visible() && p.view().phase==Phase::AwaitingGame && !ep.order(1,1,1),"unconfirmed map");
     tick();
     check(ui.view().page==Page::Joining && ep.connected() && ui.blocksTurns(),"guest confirmation");
     screen.one("Joining");
@@ -564,6 +585,10 @@ void guest(const Str& build,unsigned short port,int rounds) {
     tick();
     check(p.view().phase==Phase::Fight && p.view().rows.empty() && !ep.order(1,0,254),"empty deployment");
     tick();
+    check(p.sampleNumber()==5 && p.army().empty() && p.tyrant().hp==4600 && p.tyrant().maximum==6500 &&
+          !ep.order(0,0,254) && !ep.order(1,0,254),"commander granted control in empty army");
+    rejected([&]{p.receive(a,oldSample);});
+    tick();
     check(ep.order(1,0,254),"second fight"); tick();
     check(p.view().starts==2 && p.view().rows.at(1).sequence==1 && moves.empty(),"client state diverged");
     check(join.detach(),"guest movie return");
@@ -574,6 +599,7 @@ void guest(const Str& build,unsigned short port,int rounds) {
 
 #ifdef K5_WITH_LUA
 #include "test_points23.hpp"
+#include "test_vitality24.hpp"
 void terrainTest(const Str& build,const std::filesystem::path& fixtures,const std::filesystem::path& maps) {
     unsigned blocked=0,total=0;
     Layout23 points;
@@ -763,6 +789,10 @@ int main(int argc,char** argv) {
         Str mode=argv[1],build=argv[2];
         if(mode=="audit") { audit(build); return 0; }
 #ifdef K5_WITH_LUA
+        if(mode=="vitality" && argc==4) {
+            vitality24(build,std::filesystem::u8path(argv[3]));
+            return 0;
+        }
         if(mode=="terrain" && argc==5) {
             terrainTest(build,std::filesystem::u8path(argv[3]),std::filesystem::u8path(argv[4]));
             return 0;

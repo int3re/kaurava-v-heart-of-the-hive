@@ -70,10 +70,9 @@ struct Layout23 {
         const auto submit=world.battle.receiver();
         peer.receive(a,leader.publish());
         auto sample=[&]{
-            auto units=world.battle.sample();
-            auto points=world.battle.points();
-            check(units && units->size()==7 && points && points->size()==layout.size(),"incomplete map");
-            peer.receive(a,leader.observe(*units,*points));
+            auto scene=world.battle.sample();
+            check(scene && scene->units.size()==7 && scene->points.size()==layout.size(),"incomplete map");
+            peer.receive(a,leader.observe(*scene));
         };
         // A lictor can remove a hostile flag. Another unit has to claim it.
         const auto x=Marker::cell(layout.front().x), z=Marker::cell(layout.front().z);

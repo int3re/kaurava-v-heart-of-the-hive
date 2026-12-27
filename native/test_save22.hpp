@@ -62,7 +62,7 @@ void restart22(const Str& build,const std::filesystem::path& input,unsigned shor
               ui.command(Surface::Map,"K5Party","Invite",3),"resume dialog");
         check(ep.leader() && ep.leader()->parties().session==200,"previous campaign identity");
         auto obsolete=invite({100,a,b,build,"tyranids_race"});
-        pipe.buffered="JOIN23 "+obsolete;
+        pipe.buffered="JOIN24 "+obsolete;
         pipe.armed=true;
         ui.tick(4,[](const Move&){return false;});
         check(!pipe.armed && !ep.ready() && !pipe.maps && !pipe.outstanding,"old session resumed");

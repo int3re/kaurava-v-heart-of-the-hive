@@ -9,7 +9,7 @@ namespace vc::session19 {
 using namespace lab17;
 constexpr size_t MaxPacket = 448 * 1024;
 constexpr size_t MaxMap = 64 * 1024;
-constexpr int Channel = 0x4b3523;
+constexpr int Channel = 0x4b3524;
 
 inline void word(Str& dst, size_t n) {
     expect(n<=UINT32_MAX,"section length");
@@ -51,13 +51,13 @@ inline Str strategy(Bytes input) {
 // not an access token and never an executable command.
 inline Str invite(const Link& l) {
     l.validate();
-    return "+k5join23 "+std::to_string(l.session)+" "+std::to_string(l.host)+" "+
+    return "+k5join24 "+std::to_string(l.session)+" "+std::to_string(l.host)+" "+
            std::to_string(l.guest)+" "+l.build;
 }
 inline Link accepted(Peer authenticatedHost, Peer self, const Str& localBuild, const Str& text) {
     expect(text.size()<256,"invite too long");
     Fields f(text);
-    f.token("+k5join23");
+    f.token("+k5join24");
     Link l{f.wide(),f.wide(),f.wide(),f.word(),"tyranids_race"};
     f.end();
     expect(l.host==authenticatedHost && l.guest==self && l.build==localBuild &&
@@ -87,11 +87,17 @@ struct Reading {
     uint32_t id,kind,x,z,hp,maximum;
 };
 using Army=std::vector<Reading>;
+struct Vitality24 {
+    uint32_t hp=0,maximum=0;
+    bool visible() const { return maximum!=0; }
+    bool valid() const { return hp>0 && hp<=maximum && maximum<=100000000; }
+    bool header() const { return valid() || (!hp && !maximum); }
+};
 inline void validateReading(const Snapshot& s,const Reading& r,uint32_t previous) {
     auto it=s.rows.find(r.id);
     expect(r.id>previous && it!=s.rows.end() && it->second.active &&
            r.kind>=1 && r.kind<=17 && r.x<255 && r.z<255 &&
-           r.hp>0 && r.hp<=r.maximum && r.maximum<=100000000,"bad squad observation");
+           Vitality24{r.hp,r.maximum}.valid(),"bad squad observation");
 }
 // The ids represent a type, never a world handle. Points are sorted by
 // increasing grid cell. Owner: 0 neutral, 1 ours, 2 allied, 3 hostile.
@@ -101,6 +107,12 @@ struct Point23 {
     bool available() const { return !locked && (!owner || owner==3); }
 };
 using Points23=std::vector<Point23>;
+// The shared commander is observation-only. No grant, command target or position.
+struct Scene24 {
+    Army units;
+    Points23 points;
+    Vitality24 tyrant;
+};
 inline bool captureKind23(uint32_t kind) {
     return (kind>=1 && kind<=5) || kind==12;
 }
@@ -109,10 +121,12 @@ inline void validatePoint23(const Point23& p,const Point23* previous) {
     expect(p.x<255 && p.z<255 && p.kind>=1 && p.kind<=3 && p.owner<=3 && p.locked<=1 &&
            (!previous || previous->cell()<p.cell()),"invalid or ambiguous capture point");
 }
-inline Str armyFrame(const Snapshot& s,Peer session,uint64_t sample,const Army& units,const Points23& points={}) {
+inline Str armyFrame(const Snapshot& s,Peer session,uint64_t sample,const Army& units,const Points23& points={},Vitality24 tyrant={}) {
+    expect(tyrant.header(),"bad commander observation");
     expect(s.phase==Phase::Fight && units.size()<=s.rows.size() && sample,"no active army");
     std::ostringstream result;
-    result<<"ARMY23 "<<session<<' '<<s.connection<<' '<<s.revision<<' '<<s.fight<<' '<<sample<<' '<<units.size();
+    result<<"ARMY24 "<<session<<' '<<s.connection<<' '<<s.revision<<' '<<s.fight<<' '<<sample
+          <<' '<<tyrant.hp<<' '<<tyrant.maximum<<' '<<units.size();
     uint32_t previous=0;
     for(const auto& r:units) {
         validateReading(s,r,previous);
@@ -150,9 +164,9 @@ public:
     const Snapshot& view() const { return sim.view(); }
     const Link& parties() const { return link; }
     bool ready() const { return sim.paired(); }
-    Str observe(const Army& units,const Points23& points={}) {
+    Str observe(const Scene24& scene) {
         expect(ready() && sample<UINT64_MAX,"no current battle");
-        auto packet=armyFrame(view(),link.session,sample+1,units,points);
+        auto packet=armyFrame(view(),link.session,sample+1,scene.units,scene.points,scene.tyrant);
         expect(packet.size()<=MaxPacket,"army frame too large");
         ++sample;
         return packet;
@@ -167,7 +181,7 @@ public:
     // A missing receiver cannot acknowledge a battle order.
     Str receive(Peer sender,const Str& wire,const Submit& submit) {
         expect(sender==link.guest && wire.size()<=320,"unexpected guest");
-        if(wire=="JOIN23 "+invite(link)) return publish();
+        if(wire=="JOIN24 "+invite(link)) return publish();
         Fields f(wire);
         auto type=f.word();
         if(type=="ACK17") {
@@ -235,15 +249,18 @@ class Partner {
     std::optional<uint32_t> refused;
     Army units;
     Points23 targets;
+    Vitality24 commander;
     uint64_t sample=0;
-    void resetCommands() { pending.clear(); refused.reset(); units.clear(); targets.clear(); sample=0; }
+    void resetCommands() { pending.clear(); refused.reset(); units.clear(); targets.clear(); commander={}; sample=0; }
     void updateArmy(const Str& wire) {
         const auto& s=view();
         Fields f(wire);
-        f.token("ARMY23");
+        f.token("ARMY24");
         expect(s.phase==Phase::Fight && f.wide()==link.session && f.wide()==s.connection &&
                f.wide()==s.revision && f.wide()==s.fight,"old army frame");
         auto index=f.wide();
+        Vitality24 nextCommander{f.number(),f.number()};
+        expect(nextCommander.header(),"bad commander observation");
         auto count=f.number();
         expect(index>sample && count<=s.rows.size(),"stale or oversized army");
         Army next;
@@ -263,6 +280,7 @@ class Partner {
         f.end();
         units=std::move(next);
         targets=std::move(nextPoints);
+        commander=nextCommander;
         sample=index;
     }
 public:
@@ -271,6 +289,7 @@ public:
     bool ready() const { return sim && sim->paired(); }
     const Snapshot& view() const { expect(bool(sim),"no map"); return sim->view(); }
     const Army& army() const { return units; }
+    Vitality24 tyrant() const { return commander; }
     const Points23& points() const { return targets; }
     bool pointOrder(uint32_t id,uint32_t x,uint32_t z,Action action) const {
         if(action!=Action::Capture && action!=Action::Neutralize) return false;
@@ -293,7 +312,7 @@ public:
     std::optional<uint32_t> takeRefusal() {
         auto result=refused; refused.reset(); return result;
     }
-    Str join() const { return "JOIN23 "+invite(link); }
+    Str join() const { return "JOIN24 "+invite(link); }
     // Retain the last accepted generation across a reconnect.
     void lost() {
         if(sim) floor=view().connection+(ready()?1:0);
@@ -317,7 +336,7 @@ public:
             sim=std::move(fresh); resetCommands();
             return ack;
         }
-        if(ready() && wire.rfind("ARMY23 ",0)==0) {
+        if(ready() && wire.rfind("ARMY24 ",0)==0) {
             updateArmy(wire);
             return {};
         }

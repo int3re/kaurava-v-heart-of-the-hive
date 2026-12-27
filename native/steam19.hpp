@@ -105,9 +105,9 @@ public:
     void leave() { disconnected(); reset(); }
     // Call once after committed local engine changes. No per-frame map transfer.
     bool publish() { return enabled && host && send(host->publish()); }
-    bool publishArmy(const Army& units,const Points23& points={}) {
+    bool publishArmy(const Scene24& scene) {
         if(!enabled || !host) return false;
-        try { return send(host->observe(units,points)); }
+        try { return send(host->observe(scene)); }
         catch(const std::invalid_argument&) { return false; }
     }
     bool order(uint32_t squad,uint32_t x,uint32_t z,Action action=Action::Move) {

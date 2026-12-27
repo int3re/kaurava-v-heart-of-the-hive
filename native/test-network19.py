@@ -10,7 +10,7 @@ HERE = Path(__file__).resolve().parent
 FLAGS = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 
-def test(executable, rounds, corpus=None, build=None, maps=None, recorded=None):
+def test(executable, rounds, corpus=None, build=None, maps=None, recorded=None, data=None):
     if not 1 <= rounds <= 1000:
         raise ValueError("use 1..1000 rounds")
     if not build:
@@ -55,6 +55,15 @@ def test(executable, rounds, corpus=None, build=None, maps=None, recorded=None):
                     or 'CAPTURE OK sites=5 markers=85 flags=60 objectives=15 relics=10 retries=85' not in terrain.stdout):
                 raise RuntimeError('Terrain test failed: '+terrain.stderr)
             print(terrain.stdout.strip(),flush=True)
+        if data:
+            cases = runpy.run_path(str(HERE / 'test_vitality24.py'))['generate'](data)
+            (folder/'health24.txt').write_text(cases,encoding='ascii')
+            life = subprocess.run([executable,'vitality',build,folder],capture_output=True,
+                                  text=True,timeout=30,creationflags=FLAGS)
+            if (life.returncode or life.stdout.strip() !=
+                    "VITALITY OK sets=24 frames=48 squads=1488 commanders=48 rejoins=3 faults=13"):
+                raise RuntimeError("Host health simulation failed: "+life.stderr)
+            print(life.stdout.strip(),flush=True)
         trial = subprocess.run([executable,'soak',build,folder], capture_output=True,
                                text=True,timeout=60,creationflags=FLAGS)
         if trial.returncode or not trial.stdout.startswith("SOAK OK seed=20261227 attempts=4096 "):
@@ -130,5 +139,6 @@ if __name__ == '__main__':
     parser.add_argument('--build')
     parser.add_argument('--maps', type=Path)
     parser.add_argument('--recorded',type=Path,help='Optional local K5 .cmp with Tyranid territory 32')
+    parser.add_argument('--data',type=Path,help='Private staged KauravaNative/Mod/Data for 0.18.5 or later')
     args = parser.parse_args()
-    test(args.exe.resolve(),args.rounds,args.corpus,args.build,args.maps,args.recorded)
+    test(args.exe.resolve(),args.rounds,args.corpus,args.build,args.maps,args.recorded,args.data)

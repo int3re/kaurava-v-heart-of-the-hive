@@ -72,10 +72,31 @@ K5Control20_Types={
     k5_aux_tyranids_squad_genestealer=3, k5_aux_tyranids_squad_warrior=4
 }
 
+-- Query the local simulation once per reading. Do not recalculate difficulty
+-- or wargear here. A bad engine response cancels the read under lua_pcall,
+-- instead of reporting a death, a resurrection or a synthetic health value.
+function K5Control24_Life(s,sq)
+    if not sq or Squad_GetWorldOwner(sq)~=false or
+       Player_GetID(Squad_GetPlayerOwner(sq))~=s.owner then return end
+    local hp=Squad_GetHealth(sq)
+    if type(hp)~="number" or not (hp>=0 and hp<=100000000) then
+        error("invalid squad health")
+    end
+    if hp>0 then return hp end
+end
+
+function K5Control24_Health(sq,hp)
+    local maximum=Squad_GetHealthMax(sq)
+    if type(maximum)~="number" or not (maximum>0 and maximum<=100000000) then
+        error("invalid squad maximum")
+    end
+    -- Health can temporarily exceed the new maximum when a member dies.
+    return math.ceil(math.min(hp,maximum)),math.ceil(maximum)
+end
+
 function K5Control20_Owned(s,sq)
-    if not sq or Squad_GetWorldOwner(sq)~=false or Squad_GetHealth(sq)<=0 then return false end
-    return Player_GetID(Squad_GetPlayerOwner(sq))==s.owner and
-           K5Control20_Types[Squad_GetBlueprintName(sq)]~=nil
+    return sq and K5Control20_Types[Squad_GetBlueprintName(sq)]~=nil and
+           K5Control24_Life(s,sq)~=nil
 end
 
 function K5Control20_Eligible(s,sq)
@@ -146,10 +167,30 @@ function K5Control20_Cell(value,span)
     return math.max(0,math.min(254,math.floor(127.5+value*127/span)))
 end
 
+-- Passive header only. The campaign Tyrant never gets a group, id or orders.
+-- Do not infer death from an absence (for example during respawn).
+function K5Control24_Tyrant(s,p)
+    local army=Player_GetSquads(p)
+    local current,limit=0,0
+    for i=1,SGroup_CountSpawned(army) do
+        local sq=SGroup_GetSpawnedSquadAt(army,i)
+        if sq and Squad_GetBlueprintName(sq)=="tyranids_squad_hive_tyrant_hg_dxp3" then
+            local hp=K5Control24_Life(s,sq)
+            if hp then
+                if current~=0 then return 0,0 end
+                current,limit=K5Control24_Health(sq,hp)
+            end
+        end
+    end
+    return current,limit
+end
+
 function K5Control20_Sample(battle)
     local s=K5Control20
-    if not s.active or s.battle~=battle or not K5Control20_Player(s) then return end
-    local out={}
+    if not s.active or s.battle~=battle then return end
+    local p=K5Control20_Player(s)
+    if not p then return end
+    local out={K5Control24_Tyrant(s,p)}
     for id=1,s.last do
         local key=s.groups[id]
         if key then
@@ -157,18 +198,18 @@ function K5Control20_Sample(battle)
             local g=SGroup_FromName(key)
             if SGroup_Count(g)==1 and SGroup_CountSpawned(g)==1 then
                 local sq=SGroup_GetSpawnedSquadAt(g,1)
-                if K5Control20_Eligible(s,sq) then
-                    local kind=K5Control20_Types[Squad_GetBlueprintName(sq)]
+                local kind=sq and K5Control20_Types[Squad_GetBlueprintName(sq)]
+                local hp=kind and not Squad_IsAttached(sq) and K5Control24_Life(s,sq)
+                if hp then
                     local point=Squad_GetPosition(sq)
-                    local hp=Squad_GetHealth(sq)
-                    local maximum=Squad_GetHealthMax(sq)
-                    if kind and point and hp>0 and maximum>0 then
+                    if point then
+                        local current,maximum=K5Control24_Health(sq,hp)
                         table.insert(out,id)
                         table.insert(out,kind)
                         table.insert(out,K5Control20_Cell(point.x,s.x))
                         table.insert(out,K5Control20_Cell(point.z,s.z))
-                        table.insert(out,math.ceil(math.min(hp,maximum)))
-                        table.insert(out,math.ceil(maximum))
+                        table.insert(out,current)
+                        table.insert(out,maximum)
                     end
                 end
             end

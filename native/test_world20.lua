@@ -11,6 +11,9 @@ end
 function Test20_Setup(site)
     local army={actor("hive_tyrant"),actor("builder")}
     if site==34 then
+        army[1]=actor("hive_tyrant_hg_dxp3")
+        army[1].hp=5000
+        army[1].maximum=5000
         table.insert(army,actor("warrior"))
         table.insert(army,actor("termagant"))
         table.insert(army,actor("genestealer"))
@@ -46,8 +49,62 @@ function SGroup_GetSpawnedSquadAt(g,i) return {actor=assert(g[i])} end
 function Squad_GetBlueprintName(sq) return sq.actor.name end
 function Squad_IsAttached(sq) return sq.actor.attached or false end
 function Squad_GetHealth(sq) return sq.actor.hp or 1000 end
-function Squad_GetHealthMax(sq) return 1000 end
+function Squad_GetHealthMax(sq) return sq.actor.maximum or 1000 end
 function Squad_GetPosition(sq) return {x=sq.actor.x or 0,y=0,z=sq.actor.z or 0} end
+-- Numeric fixtures originate from private campaign files on the test host.
+-- This game double knows nothing about difficulty or wargear arithmetic.
+function Test24_Empty()
+    Test20_Setup(35)
+    local hero=world.army[1]
+    hero.name="tyranids_squad_hive_tyrant_hg_dxp3"
+    hero.hp,hero.maximum=4600,6500
+    return true
+end
+function Test24_Setup()
+    Test20_Setup(34)
+    local names={}
+    for name in pairs(K5Control20_Types) do table.insert(names,name) end
+    table.sort(names)
+    world.army={actor("hive_tyrant_hg_dxp3")}
+    for _,name in ipairs(names) do
+        table.insert(world.army,{name=name,owner=71})
+    end
+    return #world.army==32
+end
+function Test24_Unit(id,milli)
+    local unit=assert(world.army[id+1])
+    unit.maximum=milli/1000
+    unit.hp=unit.maximum
+    return true
+end
+function Test24_Wound()
+    for i,unit in ipairs(world.army) do
+        unit.hp=unit.maximum-(i-1)-0.25
+    end
+    return true
+end
+
+-- Force transient engine faults and make sure no partial frame escapes.
+function Test24_Fault(n)
+    local hero,first=world.army[1],world.army[2]
+    hero.hp,hero.maximum,hero.owner=1.5,5000,71
+    first.hp,first.maximum,first.owner=0.25,504,71
+    if n==1 then hero.hp=0/0
+    elseif n==2 then hero.maximum=math.huge
+    elseif n==3 then first.hp=math.huge
+    elseif n==4 then first.maximum=0
+    elseif n==5 then first.maximum="504"
+    elseif n==6 then hero.hp=0
+    elseif n==7 then hero.owner=69
+    elseif n==8 then table.insert(world.army,actor("hive_tyrant_hg_dxp3"))
+    elseif n==9 then table.remove(world.army)
+    elseif n==10 then hero.name="tyranids_squad_hive_tyrant"
+    elseif n==11 then hero.name="tyranids_squad_hive_tyrant_hg_dxp3"
+    elseif n==12 then first.hp=0
+    elseif n==13 then hero.owner=nil
+    elseif n~=0 then error("unknown fault") end
+    return true
+end
 function Test20_Shuffle()
     local a=world.army
     a[3],a[4],a[5],a[6]=a[6],a[5],a[3],a[4]
@@ -60,10 +117,24 @@ function Test20_Count(total)
     end
     return true
 end
-function Test20_Hit()
-    world.recruit.hp=541.25
-    world.recruit.x=63
-    world.recruit.z=-47
+-- Single source of health is the host. Simulate a wound, a change in maximum
+-- during disconnect, and loss of the commander after the capture.
+function Test24_Stage(stage)
+    local recruit=world.recruit
+    local hero=world.army[2]
+    assert(hero.name=="tyranids_squad_hive_tyrant_hg_dxp3")
+    if stage==1 then
+        recruit.hp,recruit.maximum=1260,1260
+    elseif stage==2 then
+        recruit.hp,recruit.x,recruit.z=541.25,63,-47
+        hero.hp=4000.75
+    elseif stage==3 then
+        recruit.hp,recruit.maximum=1801.25,2520
+        hero.hp,hero.maximum=5200.25,6500
+    elseif stage==4 then
+        recruit.hp,recruit.maximum=1300,1260
+        hero.hp=0
+    else error("unknown stage") end
     return true
 end
 function Squad_GetWorldOwner(sq) return sq.actor.owner==nil end
@@ -143,7 +214,7 @@ function Test20_Reject()
     assert(not K5Control20_Submit(1,1,2,1,0))
     assert(not K5Control20_Submit(1,1,5,0,0))
     local first=world.army[3]
-    first.owner=70 assert(not attempt() and #K5Control20_Sample(1)==18) first.owner=71
+    first.owner=70 assert(not attempt() and #K5Control20_Sample(1)==20) first.owner=71
     first.attached=true assert(not attempt()) first.attached=false
     world.dead=true assert(not attempt()) world.dead=false
     world.site=35 assert(not attempt()) world.site=34

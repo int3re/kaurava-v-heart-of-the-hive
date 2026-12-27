@@ -137,27 +137,35 @@ public:
         }
         return next;
     }
-    std::optional<Army> sample() {
+    // One observation on the host simulation thread. A rejected SCAR read
+    // must not clear a partner's last valid squad, commander or point data.
+    std::optional<Scene24> sample() {
         Stack frame(L);
         if(!live() || !call("K5Control20_Sample",{battle}) || !lua_istable(L,-1)) return {};
         const size_t count=lua_objlen(L,-1);
-        if(count%6 || count>4096*6) return {};
-        Army next;
+        if(count<2 || (count-2)%6 || count>2+4096*6) return {};
         int index=0;
+        auto number=[&](uint32_t& out) {
+            lua_rawgeti(L,-1,++index);
+            const auto n=lua_tonumber(L,-1);
+            if(lua_type(L,-1)!=LUA_TNUMBER || !(n>=0 && n<=UINT32_MAX) || n!=uint32_t(n)) return false;
+            out=uint32_t(n);
+            lua_pop(L,1);
+            return true;
+        };
+        Scene24 next;
+        if(!number(next.tyrant.hp) || !number(next.tyrant.maximum) || !next.tyrant.header()) return {};
         while(index<int(count)) {
-            uint32_t values[6];
-            for(auto& out:values) {
-                lua_rawgeti(L,-1,++index);
-                const auto n=lua_tonumber(L,-1);
-                if(lua_type(L,-1)!=LUA_TNUMBER || !(n>=0 && n<=UINT32_MAX) || n!=uint32_t(n)) return {};
-                out=uint32_t(n);
-                lua_pop(L,1);
-            }
-            Reading r{values[0],values[1],values[2],values[3],values[4],values[5]};
-            try { validateReading(host.view(),r,next.empty()?0:next.back().id); }
+            Reading r{};
+            if(!number(r.id) || !number(r.kind) || !number(r.x) || !number(r.z) ||
+               !number(r.hp) || !number(r.maximum)) return {};
+            try { validateReading(host.view(),r,next.units.empty()?0:next.units.back().id); }
             catch(const std::invalid_argument&) { return {}; }
-            next.push_back(r);
+            next.units.push_back(r);
         }
+        auto flags=points();
+        if(!flags) return {};
+        next.points=std::move(*flags);
         return next;
     }
     Submit receiver() { return [this](const Move& m){return submit(m);}; }

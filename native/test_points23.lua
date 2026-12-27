@@ -158,15 +158,15 @@ function Test23_Reject()
     assert(count==31 and eligible==15 and K5Control20_Bind(4,35,7,128,96))
     assert(#K5Control20_Roster(7)==count)
     local units=K5Control20_Sample(7)
-    assert(#units==count*6)
+    assert(#units==2+count*6 and units[1]==1000 and units[2]==1000)
     for i=1,count do
-        assert(units[i*6-4]==K5Control20_Types[scene.army[i+2].name])
-        assert(take(i)==K5Points23_CanCapture(units[i*6-4]))
+        assert(units[i*6-2]==K5Control20_Types[scene.army[i+2].name])
+        assert(take(i)==K5Points23_CanCapture(units[i*6-2]))
     end
     assert(#scene.captures==eligible)
     for i=1,count do
         assert(not K5Control20_Submit(7,i,4,127,127))
-        assert(K5Control20_Submit(7,i,4,191,191)==K5Points23_CanNeutralize(units[i*6-4]))
+        assert(K5Control20_Submit(7,i,4,191,191)==K5Points23_CanNeutralize(units[i*6-2]))
     end
     assert(#scene.captures==eligible+3)
     assert(K5Control20_Release(7) and not next(scene.egroups) and not next(scene.groups))

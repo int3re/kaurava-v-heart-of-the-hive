@@ -6,6 +6,7 @@ param(
     [string]$Corpus,
     [string]$LuaSource,
     [string]$MapDirectory,
+    [string]$StagedData,
     [string]$Recorded,
     [ValidatePattern('^[0-9a-f]{64}$')][string]$Build
 )
@@ -21,6 +22,10 @@ if($LuaSource){
 if($MapDirectory){
     if(!$LuaSource){throw 'Map checks need the Lua adapter'}
     $extra+=@('--maps',(Resolve-Path -LiteralPath $MapDirectory).Path)
+}
+if($StagedData){
+    if(!$LuaSource){throw 'Health checks need the Lua adapter'}
+    $extra+=@('--data',(Resolve-Path -LiteralPath $StagedData).Path)
 }
 if($Recorded){$extra+=@('--recorded',(Resolve-Path -LiteralPath $Recorded).Path)}
 if($Corpus){$extra+=@('--corpus',(Resolve-Path -LiteralPath $Corpus).Path)}

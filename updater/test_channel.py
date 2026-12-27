@@ -14,6 +14,17 @@ DATA = c.authenticate(RAW)
 
 
 class Tests(unittest.TestCase):
+    def test_player_downloads(self):
+        # A stale byte count or old release link makes a correct download
+        # look corrupt. Compare the instructions against the signed feed.
+        url = c.url(DATA['index']['version'])
+        guide = (c.ROOT / 'docs' / 'TEST.md').read_text('utf-8-sig')
+        for doc in (guide, (c.ROOT / 'README.md').read_text('utf-8-sig')):
+            self.assertIn(']('+url+')',doc)
+            self.assertIn(']('+url+'.sha256)',doc)
+        self.assertIn(format(DATA['size'], ',').replace(',', ' ')+' байт',guide)
+        self.assertIn(DATA['sha256'].upper(),guide.upper())
+
     def test_signature(self):
         for field in ('size', 'notes', 'sha256', 'sources','marker','index'):
             with self.subTest(field=field):

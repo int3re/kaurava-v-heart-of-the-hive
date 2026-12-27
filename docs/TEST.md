@@ -61,7 +61,7 @@
 
 Для приложения выполните `Get-FileHash -Algorithm SHA256 -LiteralPath .\Kaurava-V.exe`. Для приложения 1.3 ожидается `88FF5F53ECD362353E499ABA37C6D366B26D2009A07F3F232D5C835EFF958B9C`.
 
-Архив содержит **383 512 063 байт**. Чтобы проверить полученный файл, выполните в папке загрузки команду PowerShell.
+Архив содержит **383 555 195 байт**. Чтобы проверить полученный файл, выполните в папке загрузки команду PowerShell.
 
 ```powershell
 Get-FileHash -Algorithm SHA256 -LiteralPath .\Kaurava-V-Heart-of-the-Hive-0.18.3-preview.1-Win64.zip

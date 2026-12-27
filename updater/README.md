@@ -1,6 +1,6 @@
 # Kaurava V · Приложение для Windows
 
-Версия приложения 1.0. Канал кампании **preview**. [Скачать приложение](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.1-preview.1/Kaurava-V.exe) · [Инструкция для игроков](../docs/TEST.md)
+Версия приложения 1.1. Канал кампании **preview**. [Скачать приложение](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.1/Kaurava-V.exe) · [Инструкция для игроков](../docs/TEST.md)
 
 ## Как устроено обновление
 
@@ -11,6 +11,12 @@
 - До изменения папки проверяются игра и файлы исходной версии. В случае открытой игры автоматическое обновление ожидает её закрытия. Не запускайте игру вручную во время замены файлов. Старая версия переезжает в папку KauravaV-Backups. Само приложение по этому каналу не заменяется.
 - Автообновление загружает полный архив кампании. При несовместимом формате пакета или смене зависимостей нужно выпустить новый клиент. Для старого клиента канал должен оставаться совместимым либо отклоняться до установки.
 
+## Совместимость двух установок
+
+Кнопка проверки запускает [тот же расчёт](../native/campaign_build18.py), что и проверка протокола двух участников. Строка из 16 знаков служит для быстрого сравнения. Кнопка копирует полный код. Локальные пути и учётные записи в него не включаются. Компоненты, которые не охватывает проверка, перечислены в [описании прототипа](../native/HOST17-RU.md).
+
+[Смена режима](compat19.py) доступна только по явной команде после отдельного подтверждения. Проверяются точные контрольные суммы файла конфигурации, модулей Tyranids и Objective Points, резервной копии и итоговой папки. Приложение не удаляет модуль Objective Points. Подробности и ограничения описаны в [инструкции](../docs/TEST.md#совместимость-сборок).
+
 ## Сборка
 
 Проверено на Windows x64 с Python 3.14, PySide6-Essentials 6.12.1, cryptography 51.0.1 и PyInstaller 6.22.3. Из корня репозитория в отдельной виртуальной среде выполните следующие команды.
@@ -18,6 +24,7 @@
 ```powershell
 python -m pip install PySide6-Essentials==6.12.1 cryptography==51.0.1 pyinstaller==6.22.3
 python updater/test_channel.py
+python updater/test_compat19.py
 python updater/build.py <art-directory> <icon.ico> <output-directory>
 ```
 
@@ -33,6 +40,7 @@ python updater/build.py <art-directory> <icon.ico> <output-directory>
 ```powershell
 python updater/publish.py <build.json> <release.zip> "Заголовок" "Изменение 1" "Изменение 2" "Изменение 3"
 python updater/test_channel.py
+python updater/test_compat19.py
 ```
 
 [Уведомления о библиотеках](NOTICE.txt) · [LGPL v3](LGPL-3.0-only.txt) · [GPL v3](GPL-3.0-only.txt) · [Исходники Qt](https://download.qt.io/official_releases/qt/) · [Qt for Python](https://code.qt.io/cgit/pyside/pyside-setup.git/)

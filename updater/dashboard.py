@@ -11,6 +11,7 @@ from PySide6.QtGui import (QFontDatabase, QColor, QDesktopServices, QFont, QFont
 from PySide6.QtWidgets import QApplication, QWidget, QPushButton, QMessageBox, QFileDialog
 
 import channel as c
+import compat19 as compatibility
 
 HERE = Path(__file__).resolve().parent
 ART = HERE if getattr(sys, 'frozen', False) else Path(os.environ.get("KART", HERE))
@@ -142,6 +143,11 @@ class Job(QThread):
         try:
             if self.mode == 'check':
                 self.result = c.check()
+            elif self.mode == 'parity':
+                self.result = compatibility.inspect(self.game, self.profile, self.progress.emit)
+            elif self.mode in ('normalize','undo'):
+                compatibility.change(self.profile, self.mode, self.progress.emit)
+                self.result = compatibility.inspect(self.game, self.profile, self.progress.emit)
             else:
                 def guard():
                     try:
@@ -179,8 +185,15 @@ class Dashboard(QWidget):
         self.waiting = False
         self.started = 0.
         self.details = False
+        self.comparing = False
+        self.comparison = None
+        self.confirming = False
         self.preview = preview
         self.primary = Control(self, 50, 260, 260, 60, 'ИГРАТЬ', self.activate, 'main')
+        self.compare = Control(self, 467, 7, 160, 32, 'Совместимость', self.open_compare)
+        self.scan = Control(self, 624, 387, 165, 42, 'Сверить сборку', self.compare_now, 'box')
+        self.share = Control(self, 795, 387, 157, 42, 'Скопировать код', self.share_build, 'box')
+        self.switch = Control(self, 624, 488, 328, 47, 'Как в чистой установке', self.switch_profile, 'box')
         self.notes = Control(self, 634, 7, 116, 32, 'Релизы', self.open_notes)
         self.gear = Control(self, 755, 7, 124, 32, 'Настройки', self.toggle_details)
         Control(self, 901, 3, 43, 39, '−', self.showMinimized, 'glyph', 'Свернуть')
@@ -227,6 +240,17 @@ class Dashboard(QWidget):
         self.verify.setEnabled(active and self.status in ('current','update'))
         self.refresh.setEnabled(active)
         self.auto.setEnabled(active or self.job.mode == 'check')
+        self.compare.setText('Назад' if self.comparing else 'Совместимость')
+        self.scan.setEnabled(active and self.status in ('current', 'update') and bool(self.game))
+        self.share.setEnabled(active and bool(self.comparison))
+        self.switch.setEnabled(active and bool(self.comparison and self.comparison['action']))
+        self.switch.setText('Вернуть Objective Points' if self.comparison and self.comparison['action']=='undo'
+                            else 'Как в чистой установке')
+        self.switch.setVisible(self.comparing and self.switch.isEnabled())
+        self.share.setVisible(self.comparing)
+        self.scan.setVisible(self.comparing)
+        for control in (self.verify, self.refresh, self.auto):
+            control.setVisible(not self.comparing)
         self.browse.setEnabled(active)
         self.browse.setVisible(self.details)
         self.copies.setVisible(self.details)
@@ -239,7 +263,7 @@ class Dashboard(QWidget):
         self.update()
 
     def check_now(self):
-        if not self.job:
+        if not self.job and not self.confirming:
             self.start('check')
 
     def verify_now(self):
@@ -249,7 +273,10 @@ class Dashboard(QWidget):
     def start(self, action):
         if self.job or self.preview:
             return
-        self.notice = {'check':'Проверяем выпуски на GitHub', 'verify':'Сверяем файлы',
+        if action in ('install','normalize','undo','parity'):
+            self.comparison = None
+        self.notice = {'parity':'Проверяем локальные файлы', 'normalize':'Проверяем конфигурацию',
+                       'undo':'Проверяем резервную копию', 'check':'Проверяем выпуски на GitHub', 'verify':'Сверяем файлы',
                        'install':'Проверяем, закрыта ли игра'}[action]
         self.error, self.pct = '', -1
         self.job = Job(self, action)
@@ -281,7 +308,13 @@ class Dashboard(QWidget):
                 self.notice = 'Установка завершена. В игре откройте «Моды» и включите Kaurava V.'
         elif job.mode == 'verify' and not job.error:
             self.notice = 'Файлы кампании и все зависимости проверены.'
+        if job.mode in ('parity','normalize','undo') and not job.error:
+            self.comparison = job.result
+            self.notice = {'parity':'Сравните коды на двух компьютерах. Сетевой режим пока в разработке.',
+                           'normalize':'Применена схема чистой установки. Резервная копия сохранена.',
+                           'undo':'Подключение Objective Points восстановлено.'}[job.mode]
         if 'ModDB' in self.error:
+            self.comparing = False
             self.details = True
         job.deleteLater()
         self.sync()
@@ -290,7 +323,7 @@ class Dashboard(QWidget):
             self.retry_install()
 
     def retry_install(self):
-        if self.waiting and not self.job and self.auto.isChecked() and self.game and self.online:
+        if self.waiting and not self.confirming and not self.job and self.auto.isChecked() and self.game and self.online:
             if self.status == 'update' and time.monotonic() > self.started + 45:
                 self.start('install')
 
@@ -302,7 +335,46 @@ class Dashboard(QWidget):
             self.check_now()
         self.sync()
 
+    def open_compare(self):
+        self.details = False
+        self.comparing = not self.comparing
+        self.sync()
+
+    def compare_now(self):
+        self.start('parity')
+
+    def share_build(self):
+        if self.comparison:
+            QApplication.clipboard().setText(self.comparison['code'])
+            self.notice = 'Скопирован полный код сборки. В нём нет имён профилей и путей к файлам.'
+            self.update()
+
+    def switch_profile(self):
+        if self.job or not self.comparison or not self.comparison['action'] or self.preview:
+            return
+        action = self.comparison['action']
+        what = ('Отключить Objective Points в Tyranid Mod?' if action == 'normalize'
+                else 'Вернуть Objective Points из резервной копии?')
+        self.confirming = True
+        try:
+            dialog = QMessageBox(self)
+            dialog.setWindowTitle('Kaurava V   /   Совместимость')
+            dialog.setText(what)
+            dialog.setInformativeText(
+                'Изменится общий файл Tyranids.module. Это затронет все моды, использующие Tyranid Mod. '
+                'Папка Objective Points и сохранения останутся на месте. Исходная конфигурация '
+                'хранится в KauravaV-Backups. Закройте игру перед продолжением.')
+            ok = dialog.addButton('Применить', QMessageBox.ButtonRole.AcceptRole)
+            cancel = dialog.addButton('Отмена', QMessageBox.ButtonRole.RejectRole)
+            dialog.setDefaultButton(cancel)
+            dialog.exec()
+            if dialog.clickedButton() == ok:
+                self.start(action)
+        finally:
+            self.confirming = False
+
     def toggle_details(self):
+        self.comparing = False
         self.details = not self.details
         self.sync()
 
@@ -325,6 +397,7 @@ class Dashboard(QWidget):
         value = QFileDialog.getExistingDirectory(self,'Папка Definitive Edition с W40k.exe',str(self.game or ''))
         if value:
             if c.api.valid(Path(value)):
+                self.comparison = None
                 self.game = Path(value)
                 self.settings.setValue('game',value)
                 self.error = ''
@@ -366,6 +439,34 @@ class Dashboard(QWidget):
     def mousePressEvent(self, e):
         if e.button() == Qt.MouseButton.LeftButton and e.position().y() < 355:
             self.windowHandle().startSystemMove()
+
+    def paint_compare(self,p):
+        info = self.comparison
+        text(p,51,386,528,24,'СОВМЕСТИМОСТЬ   /   ДВА КОМПЬЮТЕРА',12,GOLD,True,2)
+        if not info:
+            text(p,50,418,520,39,'Сверка сборок',26,COLOR,False,.2,'Georgia')
+            text(p,51,469,528,25,'Нажмите «Сверить сборку» на обоих компьютерах.',15)
+            text(p,51,497,528,25,'Сравните коды игры, кампании и подключённых модулей.',15,MUTED)
+            text(p,51,525,528,23,'Проверка не меняет файлы и не отправляет их в сеть.',14,MUTED)
+            text(p,626,447,326,25,'Сетевая игра в разработке',16,GOLD,True)
+            text(p,626,479,326,23,'Код помогает найти разные версии',14,MUTED)
+            text(p,626,502,326,23,'игры и модов до подключения.',14,MUTED)
+            return
+        code = info['code'].upper()
+        text(p,50,412,527,40,'  '.join(code[i:i+4] for i in range(0,16,4)),26,COLOR,True,1,'Consolas')
+        for i, (name,key) in enumerate([('Игра','DE'), ('Кампания','KauravaNative'),
+                            ('Tyranids','Tyranids'),('Tyranids Art','Tyranids_Art'),
+                            ('FreeUI','FreeUI'),('Objective Points','objective_points_SS')]):
+            x=51+264*(i%2)
+            y=459+29*(i//2)
+            value=info['groups'].get(key,'')
+            text(p,x,y,139,23,name,14,MUTED)
+            text(p,x+141,y,108,23,value[:8].upper() if value else 'Выкл.',14,GOLD if value else MUTED,True,.4,'Consolas')
+        text(p,626,442,332,25,'Objective Points',15,COLOR,True)
+        text(p,796,442,155,25,'Включён' if info['old'] else 'Отключён',14,GOLD if info['old'] else GREEN,True,align=RIGHT)
+        if not info['action']:
+            label = 'Схема чистой установки' if info.get('known') and not info['old'] else 'Конфигурация доступна для чтения'
+            text(p,626,486,333,28,label,14,MUTED)
 
     def closeEvent(self, event):
         if self.job:
@@ -417,7 +518,9 @@ class Dashboard(QWidget):
                 gem(p,x,368,6,'#936d4b')
                 gem(p,x,368,3,'#f3d09d')
             line(p,599,390,599,544,'#543f32')
-            if self.details:
+            if self.comparing:
+                self.paint_compare(p)
+            elif self.details:
                 text(p,51,384,500,24,'НАСТРОЙКИ   /   STEAM',12,GOLD,True,2)
                 text(p,51,411,527,30,str(self.game or 'Папка игры не выбрана'),14)
                 text(p,51,448,252,23,'Скачать вручную с ModDB',14,GOLD,True)
@@ -429,11 +532,13 @@ class Dashboard(QWidget):
                     y = 459 + i*30
                     gem(p,57,y+12,3,'#d47654')
                     text(p,73,y,496,24,body,15,'#ded4c8')
-            text(p,630,385,327,24,'УСТАНОВЛЕНО',12,GOLD,True,2)
+            if not self.comparing:
+                text(p,630,385,327,24,'УСТАНОВЛЕНО',12,GOLD,True,2)
             number = self.marker.split(' ')[0].split('-')[0] if self.marker else '—'
             if self.status == 'unknown':
                 number = 'Другая'
-            text(p,629,412,147,40,number,25,COLOR,False,.2,'Georgia')
+            if not self.comparing:
+                text(p,629,412,147,40,number,25,COLOR,False,.2,'Georgia')
             badge, shade = {'new':('Нет мода',MUTED),'current':('Актуально',GREEN),
                             'update':('Доступно ' + version,GOLD),'unknown':('Сверьте версию',RED)}[self.status]
             if self.job:
@@ -443,8 +548,9 @@ class Dashboard(QWidget):
             elif not self.online and self.status == 'current':
                 badge,shade='Локально',MUTED
             n = QFontMetrics(font(13,True)).horizontalAdvance(badge)
-            gem(p,939-n,433,4,shade)
-            text(p,748,412,205,40,badge,13,shade,True,align=RIGHT)
+            if not self.comparing:
+                gem(p,939-n,433,4,shade)
+                text(p,748,412,205,40,badge,13,shade,True,align=RIGHT)
             p.fillRect(0,566,1000,54,C('#100e0e'))
             line(p,1,566,999,566)
             if self.pct >= 0:
@@ -464,7 +570,7 @@ class Dashboard(QWidget):
             gem(p,54,592,4,ink)
             text(p,70,568,750,48,msg,13,ink)
             if not self.error:
-                text(p,832,568,119,48,'K5   /   1.0',12,'#a18b74',True,1.8,align=RIGHT)
+                text(p,832,568,119,48,'K5   /   1.1',12,'#a18b74',True,1.8,align=RIGHT)
             p.setPen(QPen(C('#805c43'),1))
             p.setBrush(Qt.BrushStyle.NoBrush)
             p.drawRect(QRectF(.5,.5,999,619))
@@ -477,7 +583,7 @@ def main():
         data = c.check()
         c.run(data, 'verify', None, profile, c.installed(profile), lambda *args: None)
         return 0
-    preview = len(sys.argv) == 3 and sys.argv[1] == '--preview'
+    preview = len(sys.argv) == 3 and sys.argv[1] in ('--preview', '--preview-compat')
     if preview:
         os.environ['QT_QPA_PLATFORM'] = 'offscreen'
     if not preview and sys.platform == 'win32' and 'QT_SCALE_FACTOR' not in os.environ:
@@ -491,7 +597,7 @@ def main():
             os.environ['QT_SCALE_FACTOR'] = str(max(0.55, scale))
     app = QApplication(sys.argv[:1])
     if preview:
-        for name in ('segoeui', 'segoeuib', 'seguisym', 'georgia', 'georgiab'):
+        for name in ('segoeui', 'segoeuib', 'seguisym', 'georgia', 'georgiab', 'consola', 'consolab'):
             QFontDatabase.addApplicationFont(str(Path(os.environ['SystemRoot'])/'Fonts'/(name+'.ttf')))
     app.setStyle('Fusion')
     app.setStyleSheet('QToolTip { color:#ffebcb; background:#221a18; border:1px solid #996f4c; padding:6px; }')
@@ -509,6 +615,11 @@ def main():
     window = Dashboard(settings,profile,preview)
     if preview:
         window.online = True
+        if sys.argv[1] == '--preview-compat':
+            window.open_compare()
+            window.comparison = compatibility.inspect(window.game, profile, lambda *args: None)
+            window.notice = 'Сравните коды на двух компьютерах. Сетевой режим пока в разработке.'
+            window.sync()
         if not window.grab().save(sys.argv[2]):
             return 1
         return 0

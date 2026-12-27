@@ -1,6 +1,6 @@
 """Separate honour guard from squads trained at the hive.
 
-Use campaign-only squad blueprints with the stock unit, upgrades and price.
+Use campaign-only squad blueprints with the stock unit, upgrades and campaign price.
 Retain the original cost keys for existing campaign saves. The bonus table
 uses the new names only for awards that have yet to be earned.
 """
@@ -10,6 +10,7 @@ import shutil
 import struct
 from collections import Counter
 
+import balance185
 import reserves15 as reserve
 import siege_units14 as squad
 import siege_research15 as research
@@ -33,7 +34,7 @@ def build(data):
     path = data / RACE
     text = path.read_bytes().decode("latin1")
     anchor = "BonusSquadCosts = {\r\n"
-    prices = "".join(f"    {v} = {125+i*50},\r\n" for i,v in enumerate(NAMES.values()))
+    prices = "".join(f"    {v} = {balance185.COSTS[n]},\r\n" for n,v in zip(reserve.HONOUR, NAMES.values(), strict=True))
     if text.count(anchor)!=1 or "k5_tyranids_squad_" in text:
         raise ValueError("Rebuild the race from its original declaration")
     path.write_bytes(text.replace(anchor,anchor+prices,1).encode("latin1"))
@@ -54,8 +55,9 @@ def check(data):
     faction = lua(data / RACE)
     cost = dict(faction.BonusSquadCosts)
     assert len(cost) == 2*len(NAMES)
+    balanced = (data / balance185.TUNING).is_file()
     for index,(old,new) in enumerate(NAMES.items()):
-        assert cost[old] == cost[new] == 125+index*50
+        assert cost[old] == cost[new] == (balance185.COSTS[reserve.HONOUR[index]] if balanced else 125+index*50)
         for suffix in (".dds", "_large.dds"):
             assert (data / ICONS / (old+suffix)).read_bytes() == (data / ICONS / (new+suffix)).read_bytes()
         original = data / SBPS / (old+".rgd")

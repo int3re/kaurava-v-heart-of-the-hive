@@ -2,11 +2,11 @@
 
 # Каурава V · Сердце улья
 
-**0.18.4 preview.1 · Удар хвостом** · Одиночная кампания *Soulstorm* для *Warhammer 40,000: Dawn of War – Definitive Edition*
+**0.18.5 preview.1 · Баланс роя** · Одиночная кампания *Soulstorm* для *Warhammer 40,000: Dawn of War – Definitive Edition*
 
-[![Скачать приложение для Windows x64, EXE, 50 МБ](docs/images/app.svg)](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.4/Kaurava-V.exe) [![Скачать архив мода для Windows x64, ZIP, 384 МБ](docs/images/download.svg)](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.4-preview.1/Kaurava-V-Heart-of-the-Hive-0.18.4-preview.1-Win64.zip)
+[![Скачать приложение для Windows x64, EXE, 50 МБ](docs/images/app.svg)](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.4/Kaurava-V.exe) [![Скачать архив мода для Windows x64, ZIP, 384 МБ](docs/images/download.svg)](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.5-preview.1/Kaurava-V-Heart-of-the-Hive-0.18.5-preview.1-Win64.zip)
 
-[Лаунчер 1.4 с автообновлением](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.4/Kaurava-V.exe) · [SHA-256 приложения](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.4/Kaurava-V.exe.sha256) · [Установочный ZIP](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.4-preview.1/Kaurava-V-Heart-of-the-Hive-0.18.4-preview.1-Win64.zip) · [SHA-256 архива](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.4-preview.1/Kaurava-V-Heart-of-the-Hive-0.18.4-preview.1-Win64.zip.sha256) · [Релиз](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/tag/v0.18.4-preview.1) · [English](#english)
+[Лаунчер 1.4 с автообновлением](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.4/Kaurava-V.exe) · [SHA-256 приложения](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.4/Kaurava-V.exe.sha256) · [Установочный ZIP](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.5-preview.1/Kaurava-V-Heart-of-the-Hive-0.18.5-preview.1-Win64.zip) · [SHA-256 архива](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.5-preview.1/Kaurava-V-Heart-of-the-Hive-0.18.5-preview.1-Win64.zip.sha256) · [Релиз](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/tag/v0.18.5-preview.1) · [English](#english)
 
 ## Как запустить
 
@@ -29,7 +29,7 @@
 
 В [приложении 1.4](docs/TEST.md#совместимость-сборок) можно сверить версии игры, кампании и подключённых модулей на двух компьютерах. В [прототипе 0.23](native/CAPTURE23-RU.md) отряд напарника может получить приказ захватить видимую точку. Проверили 85 позиций на пяти картах. В [версии 0.22](native/SAVE22-RU.md) проверили первый ход и восстановление карты в двух новых процессах. [Меню](native/FRONT21-RU.md) и [управление отрядами](native/CONTROL20-RU.md) проходят испытания вне игры. **Кооператив из меню кампании пока недоступен.** Если заметите ошибку, откройте `START.html` из архива и сохраните отчёт.
 
-[Установка и отключение мода](docs/TEST.md) · [Проверки 0.18.4](docs/QA-0.18.4.md) · [Приложение и код](updater/README.md) · [Карта штурма](docs/map.html) · [Галерея](docs/gallery.md) · [История версий](docs/CHANGELOG.md)
+[Установка и отключение мода](docs/TEST.md) · [Проверки 0.18.5](docs/QA-0.18.5.md) · [Приложение и код](updater/README.md) · [Карта штурма](docs/map.html) · [Галерея](docs/gallery.md) · [История версий](docs/CHANGELOG.md)
 
 ## Как начинается кампания
 
@@ -56,12 +56,16 @@
 
 ## Что брать за влияние
 
+[Скачать планировщик покупок для 0.18.5](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.5-preview.1/balance.html) · [Исходный HTML](docs/balance.html)
+
+Откройте скачанный файл в браузере. Меняйте сложность, примеряйте панцирь Тирана и выбирайте порядок захватов. Расчёт работает без интернета.
+
 | Первая цель | Открывается после победы | Стоимость |
 | --- | --- | ---: |
-| Споровые поля | Термаганты | 125 |
-| Бассейн биомассы | Воины | 275 |
-| Мёртвый город | Генокрады | 225 |
-| Заражённые пустоши | Пожиратели недр | 325 |
+| Споровые поля | Термаганты | 225 |
+| Бассейн биомассы | Воины | 475 |
+| Мёртвый город | Генокрады | 275 |
+| Заражённые пустоши | Пожиратели недр | 350 |
 
 Эти отряды можно нанять в «Армии» и взять с собой. В «Подкреплении» покупают отряды и постройки для защиты выбранной территории. В версии 0.15.2 у всех четырёх построек и орбитального флота [новые карточки](docs/QA-0.15.2.md).
 
@@ -87,11 +91,13 @@
 
 ## Первое очко снаряжения
 
-Захватите Бассейн. В меню «Командир» можно выбрать крылья для Тирана, а в меню «Армия» нанять Воинов за 275 влияния. За число захваченных провинций очки снаряжения выдаются на первом, втором и четвёртом захватах.
+Захватите Бассейн. В меню «Командир» можно выбрать крылья для Тирана, а в меню «Армия» нанять Воинов за 475 влияния. За число захваченных провинций очки снаряжения выдаются на первом, втором и четвёртом захватах.
 
 > В [версии 0.15.1](docs/QA-0.15.1.md) исправлен вылет при сохранении боя. Если запись в 0.15 оборвалась, загрузите более раннее сохранение со стратегической карты.
 
 ## Что входит в репозиторий
+
+В **[0.18.5 · Баланс роя](docs/QA-0.18.5.md)** Тиран восстанавливает 2,5 ОЗ/с. На лёгкой сложности у него 5 000 ОЗ без панциря. Больше всего изменились тяжёлые существа и стоимость элитной гвардии. Первые четыре отряда вместе стоят 1 325 влияния. Проверка баланса в игре ещё предстоит.
 
 В **[0.18.4 · Удар хвостом](docs/QA-0.18.4.md)** Тиран Улья подхватывает пехотинца хвостом, бьёт о землю и отбрасывает. В меню Тиран начинает с устойчивой стойки. В Споровых полях пыльца стала мельче, а её края мягче. Проверка в игре ещё предстоит.
 
@@ -111,7 +117,9 @@
 
 **Kaurava V — Heart of the Hive** is a fan-made single-player campaign project for *Dawn of War – Definitive Edition: Soulstorm*. Begin in a mining district overrun by Hive Fleet Moloch and face the Imperial Guard across four neighbouring provinces.
 
-[Download the Windows updater](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.4/Kaurava-V.exe) · **[Download the Windows x64 installer and campaign (ZIP, 384 MB)](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.4-preview.1/Kaurava-V-Heart-of-the-Hive-0.18.4-preview.1-Win64.zip)** · [SHA-256](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.4-preview.1/Kaurava-V-Heart-of-the-Hive-0.18.4-preview.1-Win64.zip.sha256)
+[Download the Windows updater](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.4/Kaurava-V.exe) · **[Download the Windows x64 installer and campaign (ZIP, 384 MB)](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.5-preview.1/Kaurava-V-Heart-of-the-Hive-0.18.5-preview.1-Win64.zip)** · [SHA-256](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.5-preview.1/Kaurava-V-Heart-of-the-Hive-0.18.5-preview.1-Win64.zip.sha256)
+
+This preview reduces the campaign Tyrant's health and regeneration, adjusts the swarm's health bonuses on Easy and Normal, and revises Honour Guard prices. The Hard difficulty table, weapons and squad sizes are unchanged. In-game verification is pending.
 
 Launcher 1.4 can update itself and the campaign. If you have 1.0–1.3, close it and run the [new launcher](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.4/Kaurava-V.exe) once from a writable folder. Keep automatic updates enabled to receive future releases. The launcher waits until the game is closed and restarts itself. The standalone ZIP remains available.
 

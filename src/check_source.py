@@ -30,6 +30,7 @@ audit_geometry15.py
 audit_models182.py
 audit_necrons182.py
 base17.py
+balance185.py
 battle_gear12.py
 biomorphs.py
 carapace7.py
@@ -85,6 +86,7 @@ progression13.py
 province7.py
 qa7.py
 qa_base17.py
+qa_balance185.py
 qa_chitin18.py
 qa_contacts17.py
 qa_delta17.py

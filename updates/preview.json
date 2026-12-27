@@ -2,7 +2,7 @@
  "release": {
   "channel": "int3re/kaurava-v-heart-of-the-hive",
   "schema": 1,
-  "marker": "0.18.4 preview",
+  "marker": "0.18.5 preview",
   "sources": {
    "0.16.0 preview": [
     "0.16.0 preview",
@@ -38,21 +38,26 @@
     "0.18.3-preview.1",
     "311eea3f49ee07f9fb7fb496a77e9b097905cd3db5fe49df8ddb1756683070a6",
     "14353cd406eef6ce619d6beb9d59d19b685a32f9dc6671fb07ce9bb189160063"
+   ],
+   "0.18.4 preview": [
+    "0.18.4-preview.1",
+    "603dc9142a2d5da1943b7e89a5b81792fe55efea79f994df3f53e81ae7f3e533",
+    "f28cb640810be607d019a136217ab8a612be2507defd8ae3f39e534b2d8e48b5"
    ]
   },
   "index": {
-   "bytes": 368762491,
+   "bytes": 368764144,
    "files": [
     {
      "file": "k5-build.txt",
-     "item": "66f2aeacc9345c36032c6afc73b91059d812a384653552c061554d5594076d9b",
-     "sha": "66f2aeacc9345c36032c6afc73b91059d812a384653552c061554d5594076d9b",
+     "item": "15e6bf7e6e985c6dc46c52f131bf64e44007ebce68125ecc3a0b2b8aa6ea3a0c",
+     "sha": "15e6bf7e6e985c6dc46c52f131bf64e44007ebce68125ecc3a0b2b8aa6ea3a0c",
      "size": 16
     },
     {
      "file": "KauravaNative.module",
-     "item": "963544b458d8d8e9b8324a15df7b39d467f642784182da376045c4cc2b082b3b",
-     "sha": "963544b458d8d8e9b8324a15df7b39d467f642784182da376045c4cc2b082b3b",
+     "item": "2c179bc1460f0a53d69a4b9a2eb04775577f26131c98d28e7666ecbd01a00ef6",
+     "sha": "2c179bc1460f0a53d69a4b9a2eb04775577f26131c98d28e7666ecbd01a00ef6",
      "size": 455
     },
     {
@@ -1533,8 +1538,8 @@
       "art/ui/swf/commanderscreen.gfx",
       "cc0a389f83dd5de96ea5828c5e1a8691b553fef1a024e8368fdf5950b3406aa7"
      ],
-     "item": "0a18c8c02911c2dcbdaeb0bee1e9e3c359a29915e0413f07c1332343ccc1317b",
-     "sha": "da2517084d6ef89e63bec87b11ab4f53697adaaff1e8059b43116cc471509aaa",
+     "item": "05e66a2cfb92c3c686017dcdc34324e41040303a052b4c2671f29258214ebacf",
+     "sha": "b7c46726fa6948e4543407cae023584b0cc097735aa45a48c8ac3ac076496cb0",
      "size": 50903
     },
     {
@@ -2105,8 +2110,8 @@
       "art/ui/swf/wargear.gfx",
       "abe4afcbccc7d4d350107fc29011c5ec0bda1ab64c0112517ed0b2abb824c474"
      ],
-     "item": "085a58d7d5caec744672ac66f2519b150cb8c604f0293d985c386668fcf15db0",
-     "sha": "20402dad18ec4c9ae9bc6d7d174759b6a3b4c5206b428df0c19f30a380334e74",
+     "item": "70fadeea3b79bdda0d465a086f92406df00409a976ca1e9f52c2e7df9479c2a4",
+     "sha": "995119b5df35c5174541627c327d87069705835d75a7c48940c2de08505d6a86",
      "size": 48442
     },
     {
@@ -3169,8 +3174,8 @@
       "attrib/ebps/races/tyranids/troops/tyranids_hive_tyrant_hg_dxp3.rgd",
       "a73d89a393fbef6ddad534ac569547bd83b3d09c111de1cee6592c868d6a13a7"
      ],
-     "item": "36218278ad75bdcdfdb6ae8a345ed5a08c11aacf8edad53c9e24ab83d0829f89",
-     "sha": "d390af2f5169cd4737d6bac3a31b390f8556baccd6a102457e08213f9fa43bb1",
+     "item": "354c2bfeae485b67274e6dde91d07f9d635dce6e856791bd37f00f1ab990b42a",
+     "sha": "7c80438a72ab8d2339ead339b3894648a1a1efc203106e3277a3490af7d21af3",
      "size": 315954
     },
     {
@@ -4835,6 +4840,17 @@
      "size": 85925
     },
     {
+     "file": "Mod/Data/attrib/tuning/player_metamap_difficulty_modifiers.rgd",
+     "input": [
+      "DXP3",
+      "attrib/tuning/player_metamap_difficulty_modifiers.rgd",
+      "88854ad378a65a97f01c62e07864d4c8cd5c2e2c4c97e9b96338d0040348ddad"
+     ],
+     "item": "1fba485a0b87ac9df53e0aa24b374089abd4754e4104775c8f8f1267083e5b9f",
+     "sha": "6228d24515a7d9e0b008f4faffd3e55c4b01cabe957f81249139d23e31405849",
+     "size": 49962
+    },
+    {
      "file": "Mod/Data/attrib/type_armour/tp_tyranid_hive.rgd",
      "input": [
       "T",
@@ -5845,8 +5861,8 @@
     },
     {
      "file": "Mod/Data/scenarios/sp/races/tyranids_race.race",
-     "item": "f1ba889725cc180869222fe280f7736972e411748beb8dfb9f9a61c8a12bba1e",
-     "sha": "f1ba889725cc180869222fe280f7736972e411748beb8dfb9f9a61c8a12bba1e",
+     "item": "356782721d9202074e2c7bd03caf0c87413910dfc47ed72760c715cc1a14dcd7",
+     "sha": "356782721d9202074e2c7bd03caf0c87413910dfc47ed72760c715cc1a14dcd7",
      "size": 35165
     },
     {
@@ -6535,18 +6551,18 @@
    ],
    "format": 1,
    "name": "KauravaNative",
-   "payload": "fb1108841d8712582eddb7ce66f728103d0646c87daf54a2e0f4f3a618d6894d",
-   "version": "0.18.4-preview.1"
+   "payload": "00bd0538ed92e7ba907b76aed107d795490c70771d263efd23830ccba573992b",
+   "version": "0.18.5-preview.1"
   },
-  "index_sha": "603dc9142a2d5da1943b7e89a5b81792fe55efea79f994df3f53e81ae7f3e533",
-  "title": "Тиран Улья и Споровые поля",
+  "index_sha": "25f4f07d2adfb5cc5562f112e943213a3c18a170092fddd35d8af3156f728296",
+  "title": "Баланс роя в кампании",
   "notes": [
-   "У Тирана появилось добивание хвостом против пехоты. Урон и условия срабатывания прежние.",
-   "В главном меню и при выборе Тиранидов герой начинает с устойчивой стойки.",
-   "В Споровых полях частицы пыльцы мельче, а их края плавно гаснут при любом направлении ветра."
+   "На лёгкой у Тирана теперь 5 000 ОЗ вместо 6 250.",
+   "У крупных существ меньше бонус к здоровью.",
+   "Гаргульи стоят 300 влияния, Карнифекс — 850."
   ],
-  "size": 384125549,
-  "sha256": "45cb9aa4525771aaa9c66a20391b8b369d38397e0910b303469ae55cd2d26b45"
+  "size": 384127088,
+  "sha256": "3af967da06fde0ef9c34476a76250e8fee2eb25db825f5a57e7069ae84f897d6"
  },
- "signature": "2174b71cf09691f89407225e5e5152dd6fbfc46544a9a63dbf984f81c817015006c98f5c9ab482778da1d7a7542496da123f25d608489178313c50942c4d8902"
+ "signature": "1c00ebd6db72086b3d7516f5dad62d0f31cd616232ec6565e923ebbcef3bb4aef98ab1390604fecb8abfbfaa6707c96861c18e639ae4e446f395076ff76ce605"
 }

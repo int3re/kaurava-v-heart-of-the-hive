@@ -50,7 +50,9 @@ def _ranges(data):
             rows = list(_health_rows(gear._table(body)))
             assert len(rows) <= 1
             scales.append(rows[0][1] if rows else 1.0)
-    assert base == 2500 and sorted(scales) == [1, 2, 2.5]
+    import balance185
+    assert base == (2000 if (data / balance185.TUNING).is_file() else 2500)
+    assert sorted(scales) == [1, 2, 2.5]
 
     def research(key):
         root = gear._table(gear._read(gear._research(data, key).read_bytes()))
@@ -63,8 +65,8 @@ def _ranges(data):
     assert all(k != target for k, _ in warriors)
     assert len(personal) == 5 and len(warriors) == 3 and multiplier == 1.3
     assert all(1 <= v < 2 for _, v in personal + warriors)
-    # The unmodified UI reports 5010 on Normal with the five carapace
-    # modifiers (5000 + 5 * 2). The three warrior modifiers must not buff
+    # The unmodified UI reports 4010 on Normal with the five carapace
+    # modifiers (4000 + 5 * 2). The three warrior modifiers must not buff
     # the hero. Accept either rounding direction at fractional difficulties.
     result = []
     for scale in sorted(scales):

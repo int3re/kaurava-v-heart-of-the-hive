@@ -33,14 +33,14 @@ def edit(s,k,v):
     if not n:raise ValueError(k)
     return s
 if base.exists() and not (base/'k5-build.txt').exists(): raise FileExistsError(base)
-write(base/'k5-build.txt','0.18.4 preview\n')
+write(base/'k5-build.txt','0.18.5 preview\n')
 write(base/'KauravaNative.module','''[global]
 UIName = Kaurava V - Heart of the Hive
 Description = Soulstorm - The invasion of Kaurava V by Hive Fleet Moloch
 DllName = DXP3Mod
 Playable = 1
 ModFolder = Mod
-ModVersion = 0.18.4
+ModVersion = 0.18.5
 TextureFE =
 TextureIcon =
 RuntimeMode = 3
@@ -94,7 +94,9 @@ t=t.replace('$3002000',loc(129))
 for i in range(10): t=t.replace('$'+str(3003000+i),loc(130+i))
 rep={'plasma_generator':'digest_pool','barracks':'gaunt_hive','research_building':'warrior_hive','kroot_nest':'xeno_hive','missile_turret_sp':'capillary_tower','vehicle_building':'carnifex_hive','shrine_of_montka':'carnifex_hive','shrine_of_kauyon':'relic_hive','builder_squad':'squad_woth','fire_warrior_squad':'squad_termagant','drone_squad':'squad_gargoyle','kroot_carnivore_squad':'squad_hormagaunt','broadside_battlesuit_squad':'squad_warrior','crisis_suit_squad':'squad_ravener','skyray_squad':'squad_zoanthropes','stealth_team_squad':'squad_genestealer','pathfinder_squad':'squad_lictor','hammerhead_gunship_squad':'squad_carnifex','commander_squad_advance_sp':'squad_hive_tyrant_hg_dxp3'}
 reward=['termagant','hormagaunt','genestealer','warrior','ravener','lictor','zoanthropes','carnifex','gargoyle']
-costs='\n'.join('    tyranids_squad_'+q+' = '+str(125+50*i)+',' for i,q in enumerate(reward))
+import balance185
+assert set(reward)==set(balance185.COSTS)
+costs='\n'.join('    tyranids_squad_'+q+' = '+str(balance185.COSTS[q])+',' for q in reward)
 t=t[:t.index('BonusSquadCosts =')]+'BonusSquadCosts = {\n'+costs+'\n}\n'+t[t.index('ReinforcementStructures ='):]
 for old,new in rep.items():t=t.replace('"tau_'+old+'"','"tyranids_'+new+'"')
 items=''
@@ -246,6 +248,7 @@ gearwide12.build(data)
 import carapace7
 carapace7.build(mods,data)
 battle_gear12.build(data)
+balance185.build(data)
 import health13
 health13.build(data)
 elite17.build(data)

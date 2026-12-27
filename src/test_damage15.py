@@ -120,13 +120,15 @@ def check(data):
         icon = icon[len(original):]
         stats = _function(actions, end)
         fields = damage15._PANELS[movie][1]
+        import balance185
+        before, after = (4010, 5200) if (data / balance185.TUNING).is_file() else (5010, 6500)
         for race in ("tyranids_race", "guard_race", "tau_race"):
             for melee in (0, "0", "0.0", "71-78", 73, "—"):
                 for ranged in (0, "0", "0.0", 87, "—"):
                     for sequence in ("is", "si", "isi", "sis"):
                         panel = {s: {} for s in pool}
                         args = {i: i+12 for i in range(2, 8)}
-                        args[hp_reg] = 5010
+                        args[hp_reg] = before
                         for i, (_, reg, *_) in enumerate(fields):
                             args[reg] = (melee, ranged)[i]
                             _, _, native, extra = damage15._names(i)
@@ -142,7 +144,7 @@ def check(data):
                             if step:
                                 _run(icon, pool, {1: root, 3: turn})
                             nid = turn == "tyranids_race"
-                            assert panel[names[2]]["text"] == (6500 if nid else 5010)
+                            assert panel[names[2]]["text"] == (after if nid else before)
                             for i, (name, register, _, _, tip) in enumerate(fields):
                                 raw_value = args[register]
                                 swap = nid and raw_value in (0, "0", "0.0")

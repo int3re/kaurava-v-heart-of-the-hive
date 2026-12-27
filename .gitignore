@@ -73,6 +73,7 @@
 /docs/*
 !/docs/*.md
 !/docs/map.html
+!/docs/balance.html
 !/docs/images/
 /docs/images/*
 !/docs/images/banner.svg
@@ -90,6 +91,7 @@
 !/src/audit_models182.py
 !/src/audit_necrons182.py
 !/src/base17.py
+!/src/balance185.py
 !/src/battle_gear12.py
 !/src/biomorphs.py
 !/src/carapace7.py
@@ -139,6 +141,7 @@
 !/src/province7.py
 !/src/qa7.py
 !/src/qa_base17.py
+!/src/qa_balance185.py
 !/src/qa_chitin18.py
 !/src/qa_contacts17.py
 !/src/qa_delta17.py

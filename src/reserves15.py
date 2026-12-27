@@ -142,7 +142,9 @@ def _areas(data, race):
     from qa_native import lua, seq, settings
     main = lua(data / SP / "kaurava.map")
     costs = dict(race.BonusSquadCosts)
-    assert costs == {prefix+SQUAD+n: 125+i*50 for prefix in ("", "k5_") for i,n in enumerate(HONOUR)}
+    import balance185
+    table = balance185.COSTS if (data / balance185.TUNING).is_file() else {n: 125+i*50 for i,n in enumerate(HONOUR)}
+    assert costs == {prefix+SQUAD+n: table[n] for prefix in ("", "k5_") for n in HONOUR}
     points = set()
     for group in (race.ReinforcementSquads, race.DeepStrikeSquads, race.ReinforcementStructures):
         for row in seq(group):

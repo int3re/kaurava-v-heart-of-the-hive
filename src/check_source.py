@@ -69,6 +69,7 @@ invasion9.py
 living15.py
 loading12.py
 locale7.py
+lore18.py
 menu17.py
 metamap.py
 native.py
@@ -87,6 +88,7 @@ qa_escort16.py
 qa_fortresses16.py
 qa_hints16.py
 qa_hq17.py
+qa_lore18.py
 qa_native.py
 qa_resin18.py
 qa_shared17.py

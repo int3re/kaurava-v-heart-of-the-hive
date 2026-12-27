@@ -99,6 +99,7 @@
 !/src/living15.py
 !/src/loading12.py
 !/src/locale7.py
+!/src/lore18.py
 !/src/menu17.py
 !/src/metamap.py
 !/src/native.py
@@ -117,6 +118,7 @@
 !/src/qa_fortresses16.py
 !/src/qa_hints16.py
 !/src/qa_hq17.py
+!/src/qa_lore18.py
 !/src/qa_native.py
 !/src/qa_resin18.py
 !/src/qa_shared17.py

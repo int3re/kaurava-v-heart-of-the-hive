@@ -2,7 +2,7 @@
  "release": {
   "channel": "int3re/kaurava-v-heart-of-the-hive",
   "schema": 1,
-  "marker": "0.18.2 preview",
+  "marker": "0.18.3 preview",
   "sources": {
    "0.16.0 preview": [
     "0.16.0 preview",
@@ -28,21 +28,26 @@
     "0.18.1-preview.1",
     "4aefb3abae474c909ed1036841d6bcbc3e8557dd1afa51c9393417342bc9cda1",
     "da99b26661b2a1336cc7cfb58b0eb9de687749a7595532ce42bf4006b35dde87"
+   ],
+   "0.18.2 preview": [
+    "0.18.2-preview.1",
+    "3815b99231ac7a0b056992a2ded7b09b9074a4eda7e3164f006ef68e7d96e0b5",
+    "6acccbec89d7ed02cf74b6709a123b4ad3e16f2ce378dbb9ea27160081f9799f"
    ]
   },
   "index": {
-   "bytes": 368193212,
+   "bytes": 368193824,
    "files": [
     {
      "file": "k5-build.txt",
-     "item": "edec0eb13f21c51dd75681e664ecaedc8ddd1a7ae8f42090bbb1e4785140f1ad",
-     "sha": "edec0eb13f21c51dd75681e664ecaedc8ddd1a7ae8f42090bbb1e4785140f1ad",
+     "item": "a05b189c22f4c9f92a2982fba985700a7f42d7a94877c219f06e53cea5ef31d2",
+     "sha": "a05b189c22f4c9f92a2982fba985700a7f42d7a94877c219f06e53cea5ef31d2",
      "size": 16
     },
     {
      "file": "KauravaNative.module",
-     "item": "7b80bc7532446c8c80097d533cf0df73c1d6d3b6cca7a6c25308946e4a507eaf",
-     "sha": "7b80bc7532446c8c80097d533cf0df73c1d6d3b6cca7a6c25308946e4a507eaf",
+     "item": "728b3985d499be1fdc50b7746d6a75eb4e7f0fb479321d1a1d5b55c869112a93",
+     "sha": "728b3985d499be1fdc50b7746d6a75eb4e7f0fb479321d1a1d5b55c869112a93",
      "size": 455
     },
     {
@@ -1342,8 +1347,8 @@
     },
     {
      "file": "Mod/Data/art/ui/3d_models/k5_hive.whm",
-     "item": "04cadcb180b457db8354d6a7269cd67c5f4b4d2ab89581ced3f22d958b346d20",
-     "sha": "04cadcb180b457db8354d6a7269cd67c5f4b4d2ab89581ced3f22d958b346d20",
+     "item": "e4f75a39aaa5b619cb85c678798451eae2b246c95b56cc60a1cc9a3e75afa86e",
+     "sha": "e4f75a39aaa5b619cb85c678798451eae2b246c95b56cc60a1cc9a3e75afa86e",
      "size": 57894
     },
     {
@@ -1354,8 +1359,8 @@
     },
     {
      "file": "Mod/Data/art/ui/3d_models/k5_pool.whm",
-     "item": "5ce688f3b39bfe3aecb154872477ebb6a6e512fc2d5886ec1e84ce6e6f49a08b",
-     "sha": "5ce688f3b39bfe3aecb154872477ebb6a6e512fc2d5886ec1e84ce6e6f49a08b",
+     "item": "2e060f84e13e3c033a35bcd1098084244a88e3857861d3ebf1b01d4dc3087b1d",
+     "sha": "2e060f84e13e3c033a35bcd1098084244a88e3857861d3ebf1b01d4dc3087b1d",
      "size": 57894
     },
     {
@@ -1366,8 +1371,8 @@
     },
     {
      "file": "Mod/Data/art/ui/3d_models/k5_ruins.whm",
-     "item": "8569258a7adf5896d8e111b9e8a50b040c2279c83c6af95863bec949e27fbc62",
-     "sha": "8569258a7adf5896d8e111b9e8a50b040c2279c83c6af95863bec949e27fbc62",
+     "item": "11e39f31a9bd072e0b894cc2a0bdfa2b47443925fa0e2ad7322cf117fce49232",
+     "sha": "11e39f31a9bd072e0b894cc2a0bdfa2b47443925fa0e2ad7322cf117fce49232",
      "size": 57905
     },
     {
@@ -1378,8 +1383,8 @@
     },
     {
      "file": "Mod/Data/art/ui/3d_models/k5_spores.whm",
-     "item": "592eb1f85bb60146fd2ef178dcdad0fae214037440082e3bbbaf7bd1fd8bcd56",
-     "sha": "592eb1f85bb60146fd2ef178dcdad0fae214037440082e3bbbaf7bd1fd8bcd56",
+     "item": "8332d3cd9269b94ca5a7e48151cc6b05504e517b191bce92fadb8848142bacd3",
+     "sha": "8332d3cd9269b94ca5a7e48151cc6b05504e517b191bce92fadb8848142bacd3",
      "size": 57916
     },
     {
@@ -1412,8 +1417,8 @@
     },
     {
      "file": "Mod/Data/art/ui/3d_models/k5_wastes.whm",
-     "item": "432a4bf48f30612dfa0154e67eda562ba0a1a6102c6e8a5c1e3057c33bc113e4",
-     "sha": "432a4bf48f30612dfa0154e67eda562ba0a1a6102c6e8a5c1e3057c33bc113e4",
+     "item": "9656ddaf67a075a03aeed31291389553bd50475b3f80ccd69f6ceaf39176092e",
+     "sha": "9656ddaf67a075a03aeed31291389553bd50475b3f80ccd69f6ceaf39176092e",
      "size": 57916
     },
     {
@@ -2040,9 +2045,9 @@
       "art/ui/swf/metamap.gfx",
       "23d621034be10b409945fa6db91150546fd34b0e762a966ef4434cfe03c41d32"
      ],
-     "item": "a3a83077d29e2e5ce73514df1c88203320bff0b87fc56f8709929cd4393eab64",
-     "sha": "00610bf311aa34daadca4ca985d423da85e25b70da792732ea39dacf9287855e",
-     "size": 232716
+     "item": "da88103f76927c0102a741ec04bef5f4afb83c5690c9ccc947230369ee2e4e1b",
+     "sha": "0459af09c2299303196cb295196191616ac5a15324ef0613a297250b9fe1fa90",
+     "size": 242167
     },
     {
      "file": "Mod/Data/art/ui/swf/raceselection.gfx",
@@ -6503,18 +6508,18 @@
    ],
    "format": 1,
    "name": "KauravaNative",
-   "payload": "aba4d68b5dac921ca354f0b3b909646460b869084c4b9a00896d1838017229bc",
-   "version": "0.18.2-preview.1"
+   "payload": "0689506b801925a3f15f948755ff40974f5a09cf107e0f072dba8ecc93dfa954",
+   "version": "0.18.3-preview.1"
   },
-  "index_sha": "3815b99231ac7a0b056992a2ded7b09b9074a4eda7e3164f006ef68e7d96e0b5",
-  "title": "Каурава V · Вход на стратегическую карту",
+  "index_sha": "311eea3f49ee07f9fb7fb496a77e9b097905cd3db5fe49df8ddb1756683070a6",
+  "title": "Каурава V · Полёт над системой",
   "notes": [
-   "Планета входит сверху слева по отдельной траектории.",
-   "Границы пяти провинций скрыты во время пролёта и появляются вместе с дорогами.",
-   "Офлайн-проверка обеих камер пройдена. Нужна проверка переходов в игре."
+   "Планета плавнее выходит на орбиту, обходя соседние миры.",
+   "Границы и дороги появляются после перехода к карте.",
+   "При приближении к Каурава II пятая планета не добавляет свои линии."
   ],
-  "size": 383554991,
-  "sha256": "59533dbae4227b21873c3056634aba28895b06e28ddef68bcf838b1292486f2f"
+  "size": 383555195,
+  "sha256": "2b5da1843e3cb3354350d287ce079245c0c5650432afa266c4523103dd034cf5"
  },
- "signature": "80996f83b6718dc97674a1411c50cbb8181f48dac079432f1cd1408d89db0345ea33eb4cd2d0f9e16354268154d2c3be47dec1d4de0f6b04078399b407d90b0a"
+ "signature": "86d40ed3f271f2205c89f76fa2e12ee7da1d3bd9b3b0544cf83b7f65e0b38f43a1801a554645d717cdf62c39911d27e6da3cafecaa0a8cf415510b560a0fce0e"
 }

@@ -60,32 +60,59 @@ def hotspot(j,name):
         cmds+=u(len(code)+4 if sound else 0)+u(flag)+code
     # No Up artwork. The button now owns hit, hover and press states only.
     return shape+tag(34,u(i+2)+b'\0'+u(len(record)+2)+record+cmds),place(i+2,66+j,0,0,name)
-def gate_frontiers(sprite):
-    """Hide the five extra hit areas and their graphics on the camera timeline.
+# The stock zoom creates a second, unnamed masked instance of the map.
+# Keep that view independent of the five new sectors and both warp links.
+# These three layouts reuse the installed artwork by symbol reference.
+ZOOM_LAYOUTS={141:695,203:696,208:697}
+def zoom_layout(sprite):
+    key=I(sprite)
+    layout=bytearray(sprite)
+    layout[:2]=u(ZOOM_LAYOUTS[key])
+    for _,kind,raw,p in tags(sprite,4):
+        if kind==26 and raw[0]&2 and I(raw[3:]) in ZOOM_LAYOUTS:
+            layout[p+3:p+5]=u(ZOOM_LAYOUTS[I(raw[3:])])
+    return tag(39,bytes(layout))
 
-    Scaleform can still show the Up record of a button through an alpha-only
-    transition. Toggle the added children explicitly at the stock frame labels.
-    No extra frame timer, no polling and no changes to the stock visibility.
-    """
+def surface_visible(visible):
+    actions=bytearray()
+    for name in (*order,'K5Roads','K5Atmosphere'):
+        actions+=push('this')+b'\x1c'+push('Fill')+b'\x4e'+push(name)+b'\x4e'
+        actions+=push('_visible')+push(int(visible))+b'\x4f'
+    return tag(12,bytes(actions)+b'\0')
+
+def gate_frontiers(sprite):
+    """Gate map-only controls on the actual overlay timeline, including fast returns."""
     assert I(sprite)==217
-    frames=list(tags(sprite,4))
-    states={b'enabled':True,b'appear':True,b'disabled':False,
-            b'disappear':False,b'zoom_in_k_ii':False}
     seen=set()
     out=bytearray(sprite[:4])
-    for index,(at,kind,raw,_) in enumerate(frames):
-        end=frames[index+1][0] if index+1<len(frames) else len(sprite)
-        out+=sprite[at:end]
-        if kind!=43:continue
-        label=raw.rstrip(b'\0')
-        if label not in states:continue
-        seen.add(label)
-        actions=bytearray()
-        for name in (*order,'K5Roads','K5Atmosphere'):
-            actions+=push('this')+b'\x1c'+push('Fill')+b'\x4e'+push(name)+b'\x4e'
-            actions+=push('_visible')+push(int(states[label]))+b'\x4f'
-        out+=tag(12,bytes(actions)+b'\0')
-    assert set(states)==seen
+    label=None
+    fading_in=False
+    for at,kind,raw,p in tags(sprite,4):
+        if kind==43:
+            label=raw.rstrip(b'\0')
+        elif kind==26 and raw[0]&2 and I(raw[3:])==208:
+            if label==b'zoom_in_k_ii':
+                # Preserve the mask depth, transform and anonymous placement.
+                assert raw[0]==0x16 and I(raw[1:])==3
+                raw=raw[:3]+u(ZOOM_LAYOUTS[208])+raw[5:]
+                seen.add('zoom')
+            else:
+                assert label==b'enabled' and raw.endswith(b'Fill\0')
+        elif kind==12 and fading_in and raw==b'\x07\x00':
+            # The final Stop follows the last colour transform of "appear".
+            # No timer, polling, or assumptions about render or movie frame rate.
+            assert label is None
+            label=b'settled'
+            fading_in=False
+        elif kind==1:
+            if label in (b'enabled',b'disappear',b'disabled',b'appear',b'settled'):
+                assert label not in seen
+                seen.add(label)
+                out+=surface_visible(label in (b'enabled',b'settled'))
+                fading_in=label==b'appear'
+            label=None
+        out+=sprite[at:p]+raw
+    assert not fading_in and seen=={b'enabled',b'disappear',b'disabled',b'appear',b'settled','zoom'}
     return bytes(out)
 def lookups(d):
     # Prepend independent short return paths. No change to the stock switch branch offsets.
@@ -128,6 +155,7 @@ def patch():
         if k==37 and d.endswith(b'$3211060\0'):
             assert I(d[14:])==700
             d=d[:14]+u(570)+d[16:]  # all four states of the End Turn label
+        if k==39 and I(d) in ZOOM_LAYOUTS:movie+=zoom_layout(d)
         if k==39 and I(d)==141:
             defs,d=routes7.patch(d,dict(zip(ids,pos)))
             movie+=defs

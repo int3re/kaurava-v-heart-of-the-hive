@@ -145,6 +145,7 @@
 !/src/qa_lore18.py
 !/src/qa_native.py
 !/src/qa_orbit182.py
+!/src/qa_orbit183.py
 !/src/qa_party21.py
 !/src/qa_resin18.py
 !/src/qa_shared17.py
@@ -201,6 +202,7 @@
 !/updater/model_view.py
 !/updater/test_model_view.py
 !/docs/images/models.png
+!/docs/images/necron-building.png
 !/docs/images/mode21.png
 !/docs/images/roster21.png
 !/docs/images/compatibility.png

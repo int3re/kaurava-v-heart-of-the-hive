@@ -117,12 +117,14 @@ def read_motion(models, label):
     return baseline
 
 
-def sweep(models, camera_name, label, keys, samples):
+def sweep(models, camera_name, label, keys, samples, delays=(0, -.1, .1)):
     f = (models/(camera_name+'.whm')).read_bytes()
     nf, dur, bones, _, cameras, _ = tracks(f, label)
     assert nf in (161, 322) and abs(dur-322/60) < 1e-5
     cam = cameras['camera01']
     old_gap, nearest, clearance, visible = math.inf, math.inf, math.inf, 0
+    windows = {delay: [] for delay in delays}
+    nominal = []
     for i in range(samples+1):
         t = i/samples
         view = (lerp(cam[0], t), basis(lerp(cam[1], t, True)))
@@ -132,9 +134,8 @@ def sweep(models, camera_name, label, keys, samples):
         if oy+orad >= 0 and oy-orad <= 768:
             old_gap = min(old_gap, *(math.hypot(ox-a,oy-b)-orad-r
                        for _,_,_,(a,b,r) in bodies))
-        # Also stress camera and model playback offset by up to three
-        # 30 Hz frames, clamped to the first and last legal samples.
-        for delay in (0, -0.1, 0.1):
+        # Clamp samples outside playback to the first and last frames.
+        for delay in delays:
             w = lerp(keys, t+delay/dur)
             x, y, r = disk(view, w, R)
             for name, p, rad, _ in bodies:
@@ -144,8 +145,10 @@ def sweep(models, camera_name, label, keys, samples):
             if y+r < 0 or y-r > 768:
                 continue
             assert label == 'intro' and t > .72, ('early', label, t, delay)
+            windows[delay].append(i)
             if not delay:
                 visible += 1
+                nominal.append((x, y))
             for name, _, _, (a,b,rad) in bodies:
                 gap = math.hypot(x-a,y-b)-r-rad
                 assert gap > 0, ('overlap', name, t, delay, gap)
@@ -153,13 +156,19 @@ def sweep(models, camera_name, label, keys, samples):
         if t == 1 and label == 'intro':
             assert math.dist((ox,oy), project_raw(C)) < .2
     assert old_gap < -30, 'control case did not reproduce the fault'
+    speed = 0.
     if label == 'intro':
         assert samples*.1 < visible < samples*.3
+        for delay, frames in windows.items():
+            assert frames and frames == list(range(frames[0], samples+1)), (
+                'non-contiguous appearance', camera_name, delay, len(frames))
+        speed = max(math.dist(a, b) for a, b in zip(nominal, nominal[1:])) * samples/dur
     else:
-        assert not visible
+        assert not visible and not any(windows.values())
     print(camera_name, label, samples+1, 'poses per offset, min. world gap',
           round(clearance,3), 'min. visible gap', round(nearest,2) if visible else 'offscreen',
-          'old', round(old_gap,2))
+          'old', round(old_gap,2), 'peak', round(speed,1), 'stage units/s')
+    return clearance, nearest, speed
 
 
 def apply_visibility(code, children):
@@ -195,7 +204,7 @@ def apply_visibility(code, children):
     raise AssertionError('missing ActionEnd')
 
 
-def check_ui(movie):
+def check_art(movie):
     assert movie[:4] == b'GFX\x08' and vals(movie,4,'I')[0] == len(movie)
     symbols = {I(d):d for _,k,d,_ in tags(movie,21) if k in (32,34,39)}
     children = {name:{} for name in (*order, 'K5Roads', 'K5Atmosphere')}
@@ -220,6 +229,11 @@ def check_ui(movie):
         assert sym+3 in roads and roads[sym+3]<roads[662]
         assert bytes.fromhex('ffc592cb') in symbols[sym+3]
         assert point(j,0,.5)==point((j-1)%5,1,.5)
+    return symbols, children
+
+
+def check_ui(movie):
+    symbols, children = check_art(movie)
     labels = {}
     frames = list(tags(symbols[217],4))
     for j,(_,k,d,_) in enumerate(frames):

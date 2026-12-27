@@ -81,6 +81,30 @@ def resolution(blob):
     return w,h
 
 
+def texture_sizes(game):
+    """Compare local texture headers only. Full and Definitive use different containers."""
+    models=SGA(game/"DXP2/DXP2Data-Whm-Definitive.sga")
+    full=SGA(game/"DXP3/DXP3Data-SharedTextures-Full.sga")
+    de=SGA(game/"DXP2/DXP2Data-SharedTextures-Definitive.sga")
+    pairs={}
+    for unit in ('necron_basic_warrior','necron_immortal','flayed_one','necron_lord'):
+        model=models.read(ROOT+'troops/'+unit+'.whm')
+        materials={name.rstrip(b'\0').decode('ascii').lower().replace('\\','/')
+                   for k,name,_,_,_ in walk(model) if k=='FOLDSTXT'}
+        for key in sorted(materials):
+            if key+'.rsh' not in full.files or key+'.rtx' not in de.files:
+                continue
+            def size(blob):
+                fields=[d for k,n,v,d,p in walk(blob) if k=='DATAATTR' and
+                        p.endswith('/FOLDTXTR/FOLDIMAG') and v==2]
+                checked(len(fields)==1 and len(fields[0])==16,'unknown texture layout')
+                _,w,h,levels=struct.unpack('<4I',fields[0])
+                checked(min(w,h,levels)>0,'invalid texture header')
+                return w,h
+            pairs[unit,Path(key).name]=(size(full.read(key+'.rsh')),size(de.read(key+'.rtx')))
+    return pairs
+
+
 def report(game):
     def archive(module,group,level):
         return SGA(game/module/(module+"Data-"+group+"-"+level+".sga"))
@@ -98,10 +122,14 @@ def report(game):
 if __name__=="__main__":
     cli=ArgumentParser(description=__doc__)
     cli.add_argument("game",type=Path)
-    table,overlap=report(cli.parse_args().game)
+    game=cli.parse_args().game
+    table,overlap=report(game)
     print("WHM draw lists (all variants),",", ".join(m+" "+t for m,t in ORDER))
     for label,counts in table.items():
         print(label,*[n if n else "-" for n in counts])
+    print("Texture header, DXP3 Full .rsh vs DXP2 Definitive .rtx")
+    for (model,key),pair in texture_sizes(game).items():
+        print(model,key,*pair)
     print("WTP, DXP3 Full vs DXP2 Definitive")
     for label,pair in overlap.items():
         print(label,*pair)

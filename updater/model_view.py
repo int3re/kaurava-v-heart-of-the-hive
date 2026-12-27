@@ -4,7 +4,7 @@ import sys
 import re
 from PySide6.QtCore import Qt, QRectF
 from PySide6.QtGui import QFont, QPainter, QColor, QPen, QFontMetrics, QLinearGradient
-from PySide6.QtWidgets import QWidget, QListWidget, QListWidgetItem, QComboBox
+from PySide6.QtWidgets import QWidget, QListWidget, QListWidgetItem, QComboBox, QPushButton
 
 import channel as c
 if not getattr(sys, 'frozen', False):
@@ -35,6 +35,18 @@ GOLD, CREAM, DIM, GREEN = '#e3b674','#f8edd9','#c6b7a5','#b0d7b4'
 ACCENT = '#ff996a'
 
 
+GROUPS = ('Войска','Здания','Прочие')
+VARIANTS = {'k5titan_fe':'Каурава V', 'necron_summoning_core_big':'большая',
+            'tau_listening_post_sp':'кампания', 'support_portal_ulthewe':'Ультве',
+            'heavy_weapon_platoon_deployed':'развёрнут', 'evil_chaos_psyker':'Хаос'}
+
+
+def category(source, path):
+    if 'links' in source and not source['links'].get(path):
+        return 2
+    return 1 if '/structures/' in path else 0
+
+
 def title(path):
     key = Path(path).stem
     return TITLES.get(key, re.sub('_+', ' ', key).capitalize())
@@ -48,7 +60,7 @@ def inspect(game, profile, race):
     mods = c.api.guard(profile / 'Mods', profile)
     if not (mods / 'KauravaNative' / 'KauravaNative.module').is_file():
         raise ValueError('Сначала установите кампанию Каурава V.')
-    view = audit(game, mods, race)
+    view = audit(game, mods, race, references=True)
     view['race'] = race
     return view
 
@@ -78,9 +90,20 @@ class Models(QWidget):
         self.races = QComboBox(self)
         self.races.setAccessibleName('Раса для проверки моделей')
         self.races.setGeometry(46,83,300,40)
+        self.groups = []
+        self.current_group = 0
+        self.paths = []
+        self.names = {}
+        for i, caption in enumerate(GROUPS):
+            tab = QPushButton(caption, self)
+            tab.setGeometry(46+101*i,134,98,32)
+            tab.setCheckable(True)
+            tab.setEnabled(False)
+            tab.clicked.connect(lambda _, j=i: self.show_group(j))
+            self.groups.append(tab)
         self.list = QListWidget(self)
         self.list.setAccessibleName('Найденные модели')
-        self.list.setGeometry(46,135,300,335)
+        self.list.setGeometry(46,174,300,296)
         self.list.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.setStyleSheet("""
             QComboBox, QListWidget {background:#171414; border:1px solid #735336;
@@ -88,7 +111,12 @@ class Models(QWidget):
             QComboBox {padding-left:12px; background:#31231c; font-weight:bold}
             QComboBox QAbstractItemView {background:#251d19; color:#f8edd9;
                 selection-background-color:#703624; selection-color:#ffebbe}
-            QComboBox:focus, QListWidget:focus {border:1px solid #dcb074}
+            QPushButton {border-bottom:1px solid #735336; color:#d5c1a8; font: bold 13px "Segoe UI";
+                background:#2a211e}
+            QPushButton:hover {background:#433126}
+            QPushButton:checked {border-bottom:2px solid #f1ad6b; background:#5a2c20; color:#ffe4b6}
+            QPushButton:disabled {color:#83766b; background:#1b1716; border-color:#43372d}
+            QPushButton:focus, QComboBox:focus, QListWidget:focus {border:1px solid #dcb074}
             QListWidget::item {height:37px; padding-left:11px; border-left:3px solid transparent}
             QListWidget::item:hover {background:#362a24}
             QListWidget::item:selected {border-left:3px solid #f09d5f; background:#5a2c20; color:#ffedc8}
@@ -108,7 +136,14 @@ class Models(QWidget):
 
     def clear(self):
         self.source = None
+        self.names.clear()
+        self.paths = []
         self.list.clear()
+        self.list.setToolTip('')
+        for tab,caption in zip(self.groups,GROUPS):
+            tab.setText(caption)
+            tab.setEnabled(False)
+            tab.setChecked(False)
         self.update()
 
     def populate(self, info):
@@ -116,13 +151,48 @@ class Models(QWidget):
             return
         self.clear()
         self.source = info
-        favorite = {'necrons':'necron_lord', 'tyranids':'k5titan_fe'}.get(info['race'])
-        paths = sorted(info['models'],key=lambda path:(title(path).casefold(),path))
+        self.paths = [[],[],[]]
+        for path in info['models']:
+            self.paths[category(info,path)].append(path)
+        for group,paths in enumerate(self.paths):
+            caption = GROUPS[group]
+            self.groups[group].setEnabled(bool(paths))
+            self.groups[group].setText(f'{caption}  {len(paths)}')
+            used = {}
+            for path in sorted(paths):
+                localized = info.get('titles',{}).get(path)
+                raw = localized or title(path)
+                variant = VARIANTS.get(Path(path).stem)
+                if localized and variant:
+                    raw += ' · '+variant
+                if group == 2 and path.endswith('/necrons/troops/necron_monolith.whm'):
+                    raw = 'Монолит · отдельный файл'
+                num = used.get(raw,0)+1
+                used[raw] = num
+                self.names[path] = raw if num==1 else f'{raw}  ·  {num}'
+        group = self.current_group
+        if not self.paths[group]:
+            group = next((i for i,paths in enumerate(self.paths) if paths),0)
+        self.show_group(group)
+
+    def show_group(self, group):
+        if not self.source:
+            return
+        self.current_group = group
+        for i,tab in enumerate(self.groups):
+            tab.setChecked(i==group)
+        self.list.clear()
+        favorite = {'necrons':'necron_lord', 'tyranids':'k5titan_fe'}.get(self.source['race'])
+        if group==1 and self.source['race']=='necrons':
+            favorite = 'necron_monolith'
+        paths = sorted(self.paths[group],key=lambda path:(self.names[path].casefold(),path))
         selected = 0
         for row, name in enumerate(paths):
-            item = QListWidgetItem(title(name))
+            item = QListWidgetItem(self.names[name])
             item.setData(Qt.ItemDataRole.UserRole, name)
-            item.setToolTip(name)
+            links = self.source.get('links',{}).get(name,[])
+            hints = [name, *(owner+'   '+Path(src).name for owner,src in links[:12])]
+            item.setToolTip('\n'.join(hints))
             self.list.addItem(item)
             if Path(name).stem == favorite:
                 selected = row
@@ -155,13 +225,15 @@ class Models(QWidget):
             def rule(x,y,end):
                 p.setPen(QPen(QColor('#624432'),1))
                 p.drawLine(x,y,end,y)
-            txt(46,19,540,44,'Модели отрядов',29,CREAM,False,'Georgia')
+            txt(46,19,540,44,'Модели фракций',29,CREAM,False,'Georgia')
             if self.source:
-                all_hits = self.source['models'].values()
+                all_hits = [self.source['models'][path] for path in self.paths[self.current_group]]
                 num = sum(hits[0][1]=='DE' for hits in all_hits)
                 loose = sum(hits[0][1]=='loose' for hits in all_hits)
                 label = 'Файлы мода' if loose>num else 'Definitive'
                 stat = f'{label} в начале списка   ·   {max(loose,num)} из {len(all_hits)}'
+                if self.current_group==2:
+                    stat = f'Без прямой ссылки в описаниях   ·   {len(all_hits)}'
                 txt(510,26,443,30,stat,14,GOLD,True,right=True)
             rule(46,68,952)
             path = self.selected()
@@ -174,7 +246,7 @@ class Models(QWidget):
                 return
             hits = self.source['models'][path]
             msg, shade = summary(hits)
-            txt(384,85,565,40,title(path),25,CREAM,False,'Georgia')
+            txt(384,85,565,40,self.names[path],25,CREAM,False,'Georgia')
             txt(385,125,566,24,path,13,DIM,False,'Consolas')
             txt(385,162,560,26,msg,16,shade,True)
             txt(385,200,465,23,'ПОРЯДОК В ПРЯМЫХ ЗАВИСИМОСТЯХ',12,GOLD,True)
@@ -189,9 +261,16 @@ class Models(QWidget):
             if len(hits)>4:
                 txt(385,381,558,19,'Показаны первые четыре из '+str(len(hits)),12,DIM)
             rule(385,405,953)
+            references = self.source.get('links',{}).get(path,[])
             if self.source['missing']:
                 txt(385,412,566,24,'Не найдены архивы   ·   '+', '.join(self.source['missing']),14,ACCENT,True)
+            elif references:
+                owner,source = references[0]
+                txt(385,412,566,24,f'Ссылки из описаний объектов  ·  {len(references)}',14,GOLD,True)
+                txt(385,438,566,22,owner+'  /  '+Path(source).name,13,DIM,False,'Consolas')
+            elif self.source.get('unchecked'):
+                txt(385,412,566,24,'Проверены не все описания объектов',14,ACCENT,True)
             else:
-                txt(385,412,567,24,'Проверка по файлам на этом компьютере',14,GOLD,True)
-            txt(385,439,564,22,'Другие зависимости и настройки могут менять порядок загрузки.',14,DIM)
-            txt(385,462,564,23,'Окончательный выбор модели можно проверить только в бою.',14,DIM)
+                txt(385,412,566,24,'В проверенных описаниях нет прямой ссылки',14,GOLD,True)
+                txt(385,438,566,22,'Файл может использоваться в интерфейсе или сценарии.',14,DIM)
+            txt(385,466,566,23,'Порядок в архивах не подтверждает выбор движка в бою.',14,DIM)

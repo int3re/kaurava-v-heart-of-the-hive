@@ -85,6 +85,65 @@ class TestView(unittest.TestCase):
             self.assertFalse((profile/'Mods').exists())
             window.close()
 
+    def test_exact_field_beats_unrelated_path(self):
+        import struct, zlib
+        def block(field, kind, value):
+            return struct.pack('<4I',1,field,kind,0)+value
+
+        def chunk(name, key=0x92B8C01E):
+            table = block(0x794AAAA1,100,block(key,3,name))
+            return (b'Relic Chunky\r\n\x1a\0'+bytes(8)+b'DATAAEGD'+
+                    struct.pack('<5I',1,len(table)+8,0,zlib.crc32(table),len(table))+table)
+
+        raw = chunk(b'Races\\Necrons\\Structures\\Necron_Monolith\0')
+        expected = 'art/ebps/races/necrons/structures/necron_monolith.whm'
+        self.assertEqual(inventory.blueprint(raw),(expected,None))
+        self.assertIsNone(inventory.blueprint(chunk(b'Races/Necrons/Troops/Necron_Monolith\0',123)))
+        self.assertIsNone(inventory.blueprint(chunk(b'Races/Necrons/Troops/../x\0')))
+        for blob in (raw[:-1],raw[:31],raw[:-1]+b'x',chunk(b'not-terminated')):
+            with self.assertRaises(ValueError):
+                inventory.blueprint(blob)
+
+    def test_same_filename_in_two_folders(self):
+        troop='art/ebps/races/necrons/troops/necron_monolith.whm'
+        building=troop.replace('/troops/','/structures/')
+        data = sample('necrons')
+        data['models'][troop] = [('DXP2','High',11)]
+        data['models'][building] = [('DXP2','DE',22)]
+        data['links'] = {k:[('DXP3Data','monolith.rgd')] for k in data['models'] if k!=troop}
+        data['titles'] = {building:'Монолит некронов'}
+        with tempfile.TemporaryDirectory() as d, patch.object(gui.c.api,'discover',return_value=None), \
+                patch.object(ui,'inspect',return_value=data), \
+                patch.object(gui.c,'check',side_effect=AssertionError('network')):
+            profile = Path(d)
+            window=gui.Dashboard(QSettings(str(profile/'test.ini'),QSettings.Format.IniFormat),profile,True)
+            window.model_tab.click()
+            view=window.models
+            self.assertEqual([len(p) for p in view.paths],[2,1,1])
+            view.groups[1].click()
+            self.assertEqual(building,view.selected())
+            self.assertEqual('Монолит некронов',view.list.currentItem().text())
+            self.assertIn('monolith.rgd',view.list.currentItem().toolTip())
+            view.groups[2].click()
+            self.assertEqual(troop,view.selected())
+            self.assertNotIn('monolith.rgd',view.list.currentItem().toolTip())
+            view.groups[0].click()
+            self.assertTrue(view.selected().endswith('/necron_lord.whm'))
+            window.close()
+
+    def test_language_fallback(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            game = root/'Engine/Locale/Russian/Engine.ucs'
+            patch_file = root/'Mod/Locale/Russian/K5.ucs'
+            self.assertEqual({},inventory.names(root,root,{'100'}))
+            for path in (game,patch_file):
+                path.parent.mkdir(parents=True)
+            game.write_text('100\tОбъект\n101\tЗдание\n102\tПрочее\n','utf-16')
+            patch_file.write_text('100\tБоевой отряд\n101\t<invalid>\n','utf-16')
+            self.assertEqual({'100':'Боевой отряд','101':'Здание'},
+                             inventory.names(root,root,{'100','101'}))
+
     def test_missing_game(self):
         with self.assertRaises(ValueError):
             ui.inspect(None,Path.cwd(),'necrons')

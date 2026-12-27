@@ -2,7 +2,7 @@
 from qa_native import *
 import locale7,routes7
 import zlib,struct
-BROODS_WITH_CHITIN=('0.18.1 preview','0.18.2 preview')
+BROODS_WITH_CHITIN=('0.18.1 preview','0.18.2 preview','0.18.3 preview')
 def rewards():
     ids=seq(lua(sp/'kaurava.map').Races)
     costs={}
@@ -87,6 +87,9 @@ def check7():
         if marker=='0.18.2 preview':
             import qa_orbit182
             qa_orbit182.check(data)
+        if marker=='0.18.3 preview':
+            import qa_orbit183
+            qa_orbit183.check(data)
         import retinue17,elite17,flag17
         flag17.check(Path(os.environ["GAME"]),mods,data,include_op=False)
         retinue17.check(data)

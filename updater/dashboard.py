@@ -620,7 +620,7 @@ class Dashboard(QWidget):
             gem(p,54,592,4,ink)
             text(p,70,568,750,48,msg,13,ink)
             if not self.error:
-                text(p,832,568,119,48,'K5   /   1.2',12,'#a18b74',True,1.8,align=RIGHT)
+                text(p,832,568,119,48,'K5   /   1.3',12,'#a18b74',True,1.8,align=RIGHT)
             p.setPen(QPen(C('#805c43'),1))
             p.setBrush(Qt.BrushStyle.NoBrush)
             p.drawRect(QRectF(.5,.5,999,619))

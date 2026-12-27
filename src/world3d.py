@@ -94,10 +94,13 @@ def transit(label,t):
         # The exit camera starts below the map. Its motion is not a reversed intro.
         return between(C,(3.4,-8.6,13.8),ease(0,1))
     if label!='intro':raise ValueError(label)
-    top=(4.30,5.9,7.35)
+    top=(3.20,5.75,7.40)
     if t<.66:
         return between((7.,15.2,6.6),top,ease(.28,.66))
-    return between(top,C,ease(.66,.966))
+    # Bend the last part away from II. The correction vanishes at both
+    # endpoints, preserving the idle position, velocity and acceleration.
+    x=ease(.66,1.)
+    return add(between(top,C,x),mul((4.2,3.8,-3.3),x**5*(1-x)))
 def flight_keys(label):
     # The stock map cameras use 322 ticks at 60 Hz and 161 at 30 Hz.
     # Both run for the same duration. Keep the end key exact on either path.

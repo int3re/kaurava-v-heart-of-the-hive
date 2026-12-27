@@ -85,5 +85,64 @@ class Tests(unittest.TestCase):
         self.assertIs(c.legacy16.SOURCES,saved)
 
 
+class LocalRelease(unittest.TestCase):
+    def setUp(self):
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.base = Path(temp.name)
+        self.feed = self.base / c.LOCAL_FEED
+        data = json.loads(RAW)['release']
+        major, minor, p, _ = c.version(data['index']['version'])
+        v = f'{major}.{minor}.{p+1}'
+        data['marker'] = v+' preview'
+        data['index']['version'] = v+'-preview.1'
+        data['index']['bytes'], data['size'] = 27, 128
+        self.zip = self.base / c.archive(data['index']['version'])
+        key = Ed25519PrivateKey.generate()
+        patched = patch.object(c, 'KEY', key.public_key())
+        patched.start()
+        self.addCleanup(patched.stop)
+        self.raw = c.canonical(dict(release=data, signature=key.sign(c.canonical(data)).hex()))
+        self.data = data
+
+    def test_signed_newer_pair(self):
+        self.assertEqual((DATA, False), c.offline_release(DATA, self.base))
+        self.zip.write_bytes(bytes(128))
+        self.assertEqual((DATA, False), c.offline_release(DATA, self.base))
+        self.feed.write_bytes(self.raw)
+        found, available = c.offline_release(DATA, self.base)
+        self.assertTrue(available)
+        self.assertEqual(found, self.data)
+        self.assertIs(c.prefer(found, DATA), found)
+        self.assertIs(c.prefer(DATA, found), found)
+        self.assertEqual(c.bundle.VERSION, DATA['index']['version'])
+        # Same size is insufficient. Verify the archive before unpacking.
+        empty = self.base / 'check'
+        empty.mkdir()
+        with self.assertRaisesRegex(ValueError, 'контрольная сумма'):
+            c.fetch(found, empty, lambda *a: None, lambda url: self.zip.open('rb'), local=True)
+        self.assertFalse((empty / c.bundle.PACK).exists())
+
+    def test_incomplete_or_link(self):
+        self.feed.write_bytes(self.raw)
+        self.assertRaisesRegex(ValueError, 'не хватает', c.offline_release, DATA, self.base)
+        self.zip.write_bytes(bytes(1))
+        self.assertRaisesRegex(ValueError, 'размер', c.offline_release, DATA, self.base)
+        for path in (self.feed, self.zip):
+            with patch.object(c.api.deps16, '_linked', side_effect=lambda p: p == path):
+                self.assertRaisesRegex(ValueError, 'обычный файл', c.offline_release, DATA, self.base)
+
+    def test_bad_descriptor(self):
+        changed = json.loads(self.raw)
+        changed['release']['title'] += '!'
+        for raw in (c.canonical(changed), b'', b'['*12, b' '*(c.LIMIT+1)):
+            self.feed.write_bytes(raw)
+            self.assertRaises(ValueError, c.offline_release, DATA, self.base)
+
+    def test_conflicting_build(self):
+        self.assertRaisesRegex(ValueError, 'разные', c.prefer, DATA, dict(DATA,sha256='0'*64))
+
+
 if __name__ == '__main__':
     unittest.main()

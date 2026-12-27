@@ -100,6 +100,53 @@ def check():
         return authenticate(response.read(LIMIT + 1))
 
 
+LOCAL_FEED = 'K5-Preview.json'
+
+
+def _regular(path):
+    """Treat a missing file differently from a redirected or non-file path."""
+    try:
+        path.lstat()
+    except FileNotFoundError:
+        return False
+    if api.deps16._linked(path) or not path.is_file():
+        raise ValueError(f'Нужен обычный файл {path.name}. Проверьте папку лаунчера.')
+    return True
+
+
+def prefer(local, online):
+    """Both arguments have already passed authenticate. No downgrade on stale CDN data."""
+    here = version(local['index']['version'])
+    there = version(online['index']['version'])
+    if here == there and local['sha256'] != online['sha256']:
+        raise ValueError('У одного выпуска две разные контрольные суммы. Установка остановлена.')
+    return local if here > there else online
+
+
+def offline_release(current, base=None):
+    """Return a signed candidate and whether its local ZIP is available.
+
+    A descriptor alone cannot switch the installer to a new version. This
+    check is intentionally cheap. fetch() still verifies all downloaded or
+    local ZIP bytes and the embedded data before starting the installation.
+    """
+    base = api.DIST if base is None else Path(base)
+    descriptor = base / LOCAL_FEED
+    candidate = current
+    if _regular(descriptor):
+        with descriptor.open('rb') as stream:
+            signed = authenticate(stream.read(LIMIT + 1))
+        candidate = prefer(current, signed)
+    archive_path = base / archive(candidate['index']['version'])
+    if not _regular(archive_path):
+        if candidate['index']['version'] != current['index']['version']:
+            raise ValueError('Для локального обновления не хватает ' + archive_path.name)
+        return current, False
+    if archive_path.stat().st_size != candidate['size']:
+        raise ValueError('Неверный размер локального ZIP. Замените ' + archive_path.name)
+    return candidate, True
+
+
 def installed(profile):
     folder = profile / 'Mods' / bundle.MOD
     api.guard(folder, profile)
@@ -121,7 +168,7 @@ def state(data, marker):
     return 'unknown'
 
 
-def fetch(data, folder, report, get=connection):
+def fetch(data, folder, report, get=connection, *, local=False):
     dest = folder / 'release.zip'
     h = hashlib.sha256()
     size = data['size']
@@ -133,7 +180,8 @@ def fetch(data, folder, report, get=connection):
                 raise ValueError("Размер загрузки отличается от указанного в выпуске")
             h.update(block)
             out.write(block)
-            report(f'Загрузка  ·  {received / 1e6:.1f} из {size / 1e6:.1f} МБ', int(received * 75 / size))
+            verb = 'Сверка ZIP' if local else 'Загрузка'
+            report(f'{verb}  ·  {received / 1e6:.1f} из {size / 1e6:.1f} МБ', int(received * 75 / size))
     if received != size or h.hexdigest() != data['sha256']:
         raise ValueError("Не совпала контрольная сумма ZIP. Повторите загрузку.")
     # Never extract or execute setup programs from the downloaded archive.
@@ -217,10 +265,11 @@ def run(data, action, game, profile, expected, report, stop=api.ensure_closed, g
         with tempfile.TemporaryDirectory(dir=profile, prefix='K5-Download-') as tmp:
             cache = cache_for(missing, Path(tmp), base, extra, report)
             local_zip = base / archive(idx['version'])
-            if local_zip.is_file():
+            local = _regular(local_zip)
+            if local:
                 report('Сверка локального архива', -1)
                 get = lambda _: local_zip.open('rb')
-            package = fetch(data, Path(tmp), report, get)
+            package = fetch(data, Path(tmp), report, get, local=local)
             stop()
             if installed(profile) != current:
                 raise ValueError("Установка изменилась во время загрузки.")

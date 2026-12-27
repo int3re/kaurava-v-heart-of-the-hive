@@ -262,6 +262,46 @@ class Interface(unittest.TestCase):
             self.assertIn('bad feed',self.w.error)
             run.assert_not_called()
 
+    def test_local_download_is_manual(self):
+        with (patch.object(c, 'offline_release', return_value=(self.data, True)),
+              patch.object(c, 'check', side_effect=ConnectionError('offline')),
+              patch.object(app, 'check', side_effect=ConnectionError('offline')),
+              patch.object(c, 'installed', return_value=next(iter(self.data['sources']))),
+              patch.object(c, 'run') as campaign):
+            self.w.auto.setChecked(True)
+            self.w.check_now()
+            self.settle()
+            self.assertFalse(self.w.online or self.w.waiting)
+            self.assertIn('локальный ZIP', self.w.notice)
+            self.assertEqual(self.w.error, '')
+            self.assertEqual(self.w.status, 'update')
+            campaign.assert_not_called()
+
+    def test_stale_server_never_downgrades(self):
+        old = dict(self.data,index=dict(self.data['index'],version='0.16.0-preview.1'))
+        with (patch.object(c, 'offline_release', return_value=(self.data, True)),
+              patch.object(c, 'check', return_value=old),
+              patch.object(app, 'check', return_value=(None,None)),
+              patch.object(c, 'run') as campaign):
+            self.w.check_now()
+            self.settle()
+            self.assertIs(self.w.release, self.data)
+            self.assertFalse(self.w.online or self.w.waiting)
+            self.assertIn('более свежий', self.w.notice)
+            campaign.assert_not_called()
+
+    def test_bad_signature_is_visible_offline(self):
+        with (patch.object(c, 'offline_release', side_effect=ValueError('bad signature')),
+              patch.object(c, 'check', side_effect=ConnectionError('offline')),
+              patch.object(app, 'check', side_effect=ConnectionError('offline')),
+              patch.object(c, 'run') as campaign):
+            self.w.check_now()
+            self.settle()
+            self.assertIn('bad signature', self.w.error)
+            self.assertFalse(self.w.online or self.w.waiting)
+            self.assertIs(self.w.release, self.data)
+            campaign.assert_not_called()
+
     def test_cannot_start_from_spurious_arguments(self):
         with patch.object(app,'FROZEN',True):
             self.assertFalse(app.confirm_start(['--after-update','secret',app.VERSION,'normal']))

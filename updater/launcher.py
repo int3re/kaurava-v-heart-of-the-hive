@@ -17,7 +17,7 @@ import time
 from cryptography.exceptions import InvalidSignature
 import channel as c
 
-VERSION = '1.4'
+VERSION = '1.5'
 FEED = c.FEED.rsplit('/', 1)[0] + '/launcher.json'
 DOMAIN = b'Kaurava V / launcher / windows-x64 / v1\n'
 IDENTITY = dict(schema=1, channel=c.REPO, kind='launcher', platform='windows-x64')

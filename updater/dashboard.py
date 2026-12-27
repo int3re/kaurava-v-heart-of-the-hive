@@ -152,6 +152,34 @@ class Job(QThread):
         path = owner.settings.value('sources','')
         self.extra = Path(path) if path else None
         self.error, self.result, self.deferred = '', None, False
+        self.local = self.connected = self.client_offline = False
+        self.message = ''
+
+    def campaign_check(self):
+        # The campaign and launcher channels are independent. Retain the newest
+        # authenticated description even if a subsequent check is stale.
+        fallback, issue = self.data, ''
+        try:
+            fallback, self.local = c.offline_release(self.data)
+        except (OSError, ValueError, RecursionError) as err:
+            issue = 'Ошибка локального комплекта. ' + str(err)
+        try:
+            remote = c.check()
+        except (URLError, TimeoutError, ConnectionError):
+            if issue:
+                raise ValueError(issue)
+            if not self.local:
+                raise
+            self.result = fallback
+            self.message = 'Нет связи с GitHub. Доступен локальный ZIP. Проверим его при установке.'
+            return
+        self.result = c.prefer(fallback, remote)
+        self.connected = self.result is remote
+        if not self.connected:
+            self.message = 'В папке уже есть более свежий выпуск. Автоматический откат отключён.'
+        if issue:
+            # An unrelated or invalid local file never authorizes a transfer.
+            self.message = issue
 
     def run(self):
         try:
@@ -160,11 +188,12 @@ class Job(QThread):
                 with ThreadPoolExecutor(max_workers=1) as pool:
                     check = pool.submit(launcher.check)
                     try:
-                        self.result = c.check()
+                        self.campaign_check()
                     finally:
                         try:
                             self.client, self.client_raw = check.result()
                         except Exception as err:
+                            self.client_offline = isinstance(err, (URLError, TimeoutError, ConnectionError))
                             self.client_error = 'Не удалось проверить обновление лаунчера.\n' + str(err)
             elif self.mode == 'models':
                 self.result = model_view.inspect(self.game, self.profile, self.race)
@@ -358,12 +387,15 @@ class Dashboard(QWidget):
         self.pct = -1
         self.error = job.error
         if job.mode == 'check':
-            self.online = not job.error
-            if self.online:
+            self.online = job.connected and not job.error
+            if job.result is not None and not job.error:
                 self.release = job.result
+            if job.message:
+                self.notice = job.message
             self.client, self.client_raw = job.client, job.client_raw
             self.client_error = job.client_error
-            self.error = job.error or self.client_error
+            local_only = job.client_offline and job.local and not self.online
+            self.error = job.error or ('' if local_only else self.client_error)
             self.client_waiting = self.auto.isChecked() and self.has_upgrade() and launcher.FROZEN
             self.waiting = False
             if not self.auto.isChecked() and self.has_upgrade():
@@ -710,8 +742,15 @@ def main():
     if sys.argv[1:] == ['--verify']:
         root = Path(os.environ['APPDATA']).resolve()
         profile = c.api.guard(root / c.api.PROFILE, root)
-        data = c.check()
-        c.run(data, 'verify', None, profile, c.installed(profile), lambda *args: None)
+        data, _ = c.offline_release(c.authenticate(FEED_FILE.read_bytes()))
+        marker = c.installed(profile)
+        if c.state(data, marker) != 'current':
+            try:
+                data = c.prefer(data, c.check())
+            except (URLError, TimeoutError, ConnectionError):
+                if c.state(data, marker) != 'update':
+                    raise
+        c.run(data, 'verify', None, profile, marker, lambda *args: None)
         return 0
     preview = len(sys.argv) == 3 and sys.argv[1] in ('--preview', '--preview-compat', '--preview-models')
     if preview:

@@ -33,14 +33,14 @@ def edit(s,k,v):
     if not n:raise ValueError(k)
     return s
 if base.exists() and not (base/'k5-build.txt').exists(): raise FileExistsError(base)
-write(base/'k5-build.txt','0.17.1 preview\n')
+write(base/'k5-build.txt','0.18.0 preview\n')
 write(base/'KauravaNative.module','''[global]
 UIName = Kaurava V - Heart of the Hive
 Description = Soulstorm - The invasion of Kaurava V by Hive Fleet Moloch
 DllName = DXP3Mod
 Playable = 1
 ModFolder = Mod
-ModVersion = 0.17.1
+ModVersion = 0.18.0
 TextureFE =
 TextureIcon =
 RuntimeMode = 3
@@ -179,7 +179,7 @@ victory14.install(sp,get,write)
 from russian import translated
 ru=translated(mods/'Tyranids/Tyranids/Locale/Russian/Tyranids.ucs')
 import locale7
-import hints16
+import hints16, ecology18
 private=locale7.override(mods,data,ru)
 import fleet16
 fleet16.build(mods,data,ru,private)
@@ -199,6 +199,7 @@ for lang in ('Russian','English'):
     localized.update(elite17.strings(lang))
     localized.update(relay12.strings(lang))
     hints16.add_strings(localized, lang)
+    localized.update(ecology18.strings(lang))
     # Match the in-place 0.7 upgrade by appending the new caption block after gameplay strings.
     l.write_text(''.join(f'{i}\t{v}\n' for i,v in sorted(localized.items(),key=lambda row:(18145260<=row[0]<18145260+len(dispatches.subtitles),row[0]))),'utf16',newline='\r\n')
 print('OK',len(set(refs)),'blueprints',len(territories),'new territories')
@@ -217,7 +218,7 @@ battleGear=Path(__file__).with_name('K5Gear.scar').read_text('ascii')
 escort=Path(__file__).with_name('K5Escort.scar').read_text('ascii')
 import resin18
 restore=Path(__file__).with_name('K5Restore.scar').read_text('ascii')
-write(data/'scar/winconditions/K5Brood.scar','\n'.join([scar,evac,port,masts,battleGear,escort,landing,delta13.script(keys),hive14.script(keys),hq17.script(sp,keys),base17.script(sp,keys),resin18.SRC.read_text('ascii'),restore]))
+write(data/'scar/winconditions/K5Brood.scar','\n'.join([scar,evac,port,masts,battleGear,escort,landing,delta13.script(keys),hive14.script(keys),hq17.script(sp,keys),base17.script(sp,keys),ecology18.SRC.read_text('ascii'),resin18.SRC.read_text('ascii'),restore]))
 import selection
 selection.build(data)
 
@@ -260,9 +261,12 @@ import siege_research15, remesh15, living15, troops15, air15, reserves15
 siege_research15.build(data)
 remesh15.build(data)
 living15.build(data)
+import apex18
+apex18.build(data)
 troops15.build(data)
 air15.build(data)
 resin18.build(data)
+ecology18.build(data)
 reserves15.build(data)
 import honour15
 honour15.build(data)
@@ -276,6 +280,8 @@ shared17.build(mods,data)
 import fortress16, strongholds16
 fortress16.build(data)
 strongholds16.build(data)
+import evolution18
+evolution18.build(data)
 movies=base/'Mod/Movies'
 # The campaign resolves names in Movies. W40k_PlayMovie resolves DOWMissions/NIS.
 clip='movie = "k5_intro.webm"\naudio = "speech/nis/k5_intro"\nmaintainAspect = '

@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parent
 SOURCES = frozenset("""K5Base17.scar
 K5Brood.scar
 K5Delta.scar
+K5Ecology.scar
 K5Escort.scar
 K5Evac.scar
 K5Gear.scar
@@ -23,6 +24,7 @@ K5Resin.scar
 K5Restore.scar
 ai16.py
 air15.py
+apex18.py
 artwork.py
 audit_geometry15.py
 base17.py
@@ -42,8 +44,10 @@ damage15.py
 delta13.py
 dispatches.py
 districts10.py
+ecology18.py
 elite17.py
 escort16.py
+evolution18.py
 flag17.py
 flag_mesh18.py
 fleet16.py
@@ -78,6 +82,7 @@ qa7.py
 qa_base17.py
 qa_contacts17.py
 qa_delta17.py
+qa_ecology18.py
 qa_escort16.py
 qa_fortresses16.py
 qa_hints16.py
@@ -106,6 +111,7 @@ terrain12.py
 terrain13.py
 terrain14.py
 terrain15.py
+test_apex18.py
 test_base17.lua
 test_brood.lua
 test_color17.py
@@ -113,6 +119,7 @@ test_contacts17.lua
 test_damage15.py
 test_delta13.lua
 test_delta17.lua
+test_ecology18.lua
 test_elite17.py
 test_escort15.lua
 test_escort16.lua
@@ -157,7 +164,7 @@ def scenario(stem):
         text=read(stem+".scar")
         expected={"K5Base17":{"K5_BASE_LAYOUTS","K5_HIVE_SITE"},"K5HQ17":{"K5_ORDINARY"}}
         require(set(re.findall(r"@(\w+)@", text))==expected[stem],"Invalid template "+stem)
-        return text.replace("@K5_BASE_LAYOUTS@","").replace("@K5_HIVE_SITE@","31").replace("@K5_ORDINARY@","{}")
+        return text.replace("@K5_BASE_LAYOUTS@","").replace("@K5_HIVE_SITE@","31").replace("@K5_ORDINARY@","index==32 or index==33 or index==34 or index==35")
     return re.sub(r"@(\w+)@", lambda m: str(KEYS.index(m[1])), read(stem + ".scar"))
 
 
@@ -261,6 +268,14 @@ def check_lua():
         lua.execute(scenario("K5Resin"))
         require(lua.globals().verifyResin(case),"Unexpected resin result "+case)
     print("RESIN PASS |",len(patches),"simulated cases")
+    from qa_ecology18 import CASES as ecology
+    colony = "\n".join(scenario(s) for s in ("K5Brood","K5HQ17","K5Ecology","K5Resin"))
+    for case in ecology:
+        lua = vm("test_ecology18.lua")
+        lua.execute("print=function() end")
+        lua.execute(colony)
+        require(lua.globals().verifyEco(case),"Unexpected ecology result "+case)
+    print("ECOLOGY PASS |",len(ecology),"simulated cases")
     for script, method, count in (("test_escort15.lua", "verifyEscort", 15),
                                   ("test_masts15.lua", "verifyMasts", 24)):
         lua = vm(script)

@@ -1,8 +1,15 @@
 param(
     [string]$OwnershipRoot,
+    [string]$GameRoot,
+    [string]$ModRoot,
+    [string]$Stage,
+    [string]$Previous,
     [ValidateRange(1,1000)][int]$Rounds=12
 )
 $ErrorActionPreference='Stop'
+$inputsForLab=@(@($GameRoot,$ModRoot,$Stage,$Previous) | Where-Object {$_})
+if($inputsForLab.Count -notin 0,4){throw 'Use all of GameRoot, ModRoot, Stage and Previous together.'}
+$inputsForLab=@($inputsForLab | ForEach-Object {(Resolve-Path -LiteralPath $_).Path})
 if(!$OwnershipRoot) {
     $base = Get-Item -LiteralPath $PSScriptRoot
     while($base -and !(Test-Path -LiteralPath (Join-Path $base.FullName 'coop-anything\tools\ownership\src\ownership.cpp'))) {
@@ -30,7 +37,7 @@ try {
     if($LASTEXITCODE){throw 'Original checks failed'}
     & cl.exe @options "$PSScriptRoot\peer17.cpp" ownership.obj /Fe:peer17.exe
     if($LASTEXITCODE){throw 'Peer build failed'}
-    & python -B "$PSScriptRoot\test-host17.py" "$out\peer17.exe" $Rounds
+    & python -B "$PSScriptRoot\test-host17.py" "$out\peer17.exe" $Rounds @inputsForLab
     if($LASTEXITCODE){throw 'Peer checks failed'}
 } finally {
     Pop-Location

@@ -40,6 +40,8 @@
 !/native/README-RU.md
 !/native/check-host17.ps1
 !/native/test-host17.py
+!/native/campaign_build18.py
+!/native/test_campaign_build18.py
 !/native/HOST17-RU.md
 !/native/host17.hpp
 !/native/peer17.cpp
@@ -58,6 +60,7 @@
 /src/*
 !/src/ai16.py
 !/src/air15.py
+!/src/apex18.py
 !/src/artwork.py
 !/src/audit_geometry15.py
 !/src/base17.py
@@ -72,8 +75,10 @@
 !/src/delta13.py
 !/src/dispatches.py
 !/src/districts10.py
+!/src/ecology18.py
 !/src/elite17.py
 !/src/escort16.py
+!/src/evolution18.py
 !/src/flag17.py
 !/src/flag_mesh18.py
 !/src/fleet16.py
@@ -107,6 +112,7 @@
 !/src/qa_base17.py
 !/src/qa_contacts17.py
 !/src/qa_delta17.py
+!/src/qa_ecology18.py
 !/src/qa_escort16.py
 !/src/qa_fortresses16.py
 !/src/qa_hints16.py
@@ -135,6 +141,7 @@
 !/src/terrain13.py
 !/src/terrain14.py
 !/src/terrain15.py
+!/src/test_apex18.py
 !/src/test_color17.py
 !/src/test_damage15.py
 !/src/test_elite17.py

@@ -129,9 +129,10 @@ def test_update(game, mods, baseline, reference, stage, overlay, work, release=N
     assert source_marker in legacy16.SOURCES
     source_version = source_marker.split()[0]
     count = legacy16.verify_reference(reference, source_marker)
-    other_marker, = set(legacy16.SOURCES) - {source_marker}
-    reject(lambda: legacy16.verify_reference(reference, other_marker))
-    reject(lambda: legacy16.verify(baseline, lambda _: None, other_marker))
+    others = sorted(set(legacy16.SOURCES) - {source_marker})
+    for other in others:
+        reject(lambda: legacy16.verify_reference(reference, other))
+        reject(lambda: legacy16.verify(baseline, lambda _: None, other))
     assert legacy16.verify(baseline, lambda _: None, source_marker) == count
     assert api.valid(game)
     print("Reference PASS -", source_marker, count, "files. Cross-version mismatch rejected.", flush=True)
@@ -185,7 +186,7 @@ def test_update(game, mods, baseline, reference, stage, overlay, work, release=N
         assert source_version in status and bundle.VERSION in status
         tag = dest / "k5-build.txt"
         original_marker = tag.read_bytes()
-        for text in (other_marker, "0.17.0 preview modified", bundle.VERSION):
+        for text in (*others, source_marker + " modified", bundle.VERSION):
             tag.write_bytes(text.encode("ascii"))
             reject(run)
             reject(lambda: run("verify"))
@@ -271,11 +272,15 @@ if __name__ == "__main__":
     parser.add_argument("--overlay", type=Path)
     parser.add_argument("--release", type=Path, help="existing full build.json and payload directory")
     parser.add_argument("--also", type=Path, nargs=2, metavar=("BASELINE","REFERENCE"),
-                        help="also test another supported previous release with the same target")
+                        action="append", default=[],
+                        help="test a further baseline and index pair, repeat for each extra release")
+    parser.add_argument("--all-sources", action="store_true", help="require every supported baseline")
     args = parser.parse_args()
-    versions = [(args.baseline,args.reference)]
-    if args.also:
-        versions.append(tuple(args.also))
-        assert {legacy16.installed_marker(b) for b, _ in versions} == set(legacy16.SOURCES)
+    versions = [(args.baseline,args.reference), *args.also]
+    markers = {legacy16.installed_marker(b) for b, _ in versions}
+    if None in markers or len(markers) != len(versions):
+        parser.error("Unrecognized or duplicate previous release")
+    if args.all_sources and markers != set(legacy16.SOURCES):
+        parser.error("Include each supported baseline via --also BASELINE REFERENCE")
     for baseline, reference in versions:
         test_update(args.game,args.mods,baseline,reference,args.stage,args.overlay,args.work,args.release)

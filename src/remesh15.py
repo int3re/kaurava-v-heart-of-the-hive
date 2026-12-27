@@ -559,8 +559,13 @@ def check(data):
         model = read(raw)
         n, triangles = _totals(model)
         assert write(model) == raw, relative
-        assert len(model.bones) == (140 if i == 0 else 152) and len(model.meshes) == 28
-        assert sum(t == b"FOLDANIM" for t, *_ in _rig(raw)) == (49 if i == 0 else 24)
+        layers = ("k5rage", "k5plate", "k5leap", "k5gland")
+        extra = 4 if i != 1 and tuple(m.name for m in model.meshes[-4:]) == layers else 0
+        assert len(model.bones) == (140 if i == 0 else 152) and len(model.meshes) == 28 + extra
+        clips = {name.rstrip(b"\0").decode() for tag, _, name, _ in _rig(raw) if tag == b"FOLDANIM"}
+        assert len(clips) == (49 if i == 0 else 24) + extra
+        if extra:
+            assert {"vis_" + k for k in layers} <= clips
         assert n >= 16000 and triangles >= 25000
         table = {m.name: m for m in model.meshes}
         assert len(table["basebody"].faces) >= 2800 and len(table["basehead"].faces) >= 1500

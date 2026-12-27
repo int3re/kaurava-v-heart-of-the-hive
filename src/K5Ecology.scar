@@ -1,0 +1,142 @@
+-- Solo campaign only. Time, IDs and numbers are safe to save. Keep every engine
+-- handle local to the current tick. Do not iterate over hidden or dead units.
+K5Eco=K5Eco or {rest={}}
+K5EcoLife={
+    tyranids_biovores=true,tyranids_broodlord=true,tyranids_broodlord_leader=true,
+    tyranids_carnifex=true,tyranids_carnifex_khazi=true,tyranids_carnifex_skiller=true,
+    tyranids_carnifex_uber=true,tyranids_gargoyle=true,tyranids_gaunt_won=true,
+    tyranids_genestealer=true,tyranids_genestealer_max=true,tyranids_genestealer_retinue_squad=true,
+    tyranids_hive_guard=true,tyranids_hive_tyrant=true,tyranids_hive_tyrant_hg_dxp3=true,
+    tyranids_hormagaunt=true,tyranids_hormagaunt_max=true,tyranids_lictor=true,
+    tyranids_ravener=true,tyranids_ripperswarm=true,tyranids_ripperswarm_global=true,
+    tyranids_spinegaunt=true,tyranids_spinegaunt_max=true,tyranids_termagant=true,
+    tyranids_termagant_max=true,tyranids_trygon=true,tyranids_warrior=true,
+    tyranids_warrior_hvy=true,tyranids_warrior_hvy_bs=true,tyranids_zoanthropes=true
+}
+
+function K5Eco_Spark(name,pos)
+    if not K5FilmNoFX and type(World_FXEvent)=="function" then
+        pcall(World_FXEvent,"data:Art/Events/k5/"..name,World_Pos(pos.x,pos.y+0.25,pos.z))
+    end
+end
+
+-- The strongest membrane wins. Its active inner radius stays inside the decal.
+function K5Eco_Level(pos,sites)
+    local level=0
+    for _,site in ipairs(sites) do
+        if site.level>level then
+            local dx,dz=pos.x-site.x,pos.z-site.z
+            local r=4+2*site.level
+            if dx*dx+dz*dz<=r*r then level=site.level end
+        end
+    end
+    return level
+end
+
+function K5Eco_Tend(e,owner,sites,now,rest,fx)
+    if Entity_IsBuilding(e) or not K5EcoLife[Entity_GetBlueprintName(e)]
+       or not Entity_HasSquad(e) or World_OwnsEntity(e)
+       or Player_GetID(Entity_GetPlayerOwner(e))~=owner then return end
+    local hp=Entity_GetHealth(e)
+    local cap=Entity_GetHealthMax(e)
+    if hp<=0 or cap<=1 or hp>=cap or Entity_GetHealthInvulnerable(e)
+       or Entity_IsUnderAttack(e) or Squad_IsUnderAttack(Entity_GetSquad(e)) then return end
+    local pos=Entity_GetPosition(e)
+    local level=K5Eco_Level(pos,sites)
+    if level==0 then return end
+    local id=Entity_GetGameID(e)
+    local prev=K5Eco.rest[id]
+    local since=now
+    if prev and hp+0.01>=prev.hp and cap==prev.cap then since=prev.since end
+    if now-since>=4 then
+        -- Read absolute HP, write a fraction. Never restore models or exceed max.
+        local healed=math.min(cap,hp+math.min(3*level,cap*(1+level)/400))
+        Entity_SetHealth(e,healed/cap)
+        hp=Entity_GetHealth(e)
+        if fx.n<3 and (not prev.flash or now-prev.flash>=6) then
+            K5Eco_Spark("mend",pos)
+            fx.n=fx.n+1
+            prev.flash=now
+        end
+    end
+    rest[id]={hp=hp,cap=cap,since=since,flash=prev and prev.flash}
+end
+
+-- Only a mature reclamation pool with two live neighbours can digest new kills.
+-- Exactly one account per player, no payout for the initial or restored total.
+function K5Eco_Feed(p,owner,pool,now)
+    if not pool or type(Stats_PlayerUnitsKilled)~="function" or RT_Requisition==nil then
+        K5Eco.feed=nil
+        return
+    end
+    local total=Stats_PlayerUnitsKilled(owner)
+    local entry=K5Eco.feed
+    if type(total)~="number" or total<0 then K5Eco.feed=nil return end
+    if not entry or total<entry.last or pool.id~=entry.pool then
+        K5Eco.feed={last=total,start=now,pending=0,pool=pool.id}
+        return
+    end
+    entry.pending=math.min(8,entry.pending+total-entry.last)
+    entry.last=total
+    if now-entry.start<8 then return end
+    local amount=entry.pending
+    entry.start=now
+    entry.pending=0
+    if amount>0 then
+        Player_AddResource(p,RT_Requisition,amount)
+        K5Eco_Spark("digest",pool)
+    end
+end
+
+function K5Eco_Update(sites,now)
+    if type(MetaMap_IsCoop)~="function" or MetaMap_IsCoop()~=false
+       or MetaMap_GetPlayerRaceName()~="tyranids_race" or K5Brood.active
+       or not K5HQ17_Ordinary(MetaMap_GetDefendingTerritoryIndex()) then
+        K5Eco={rest={}}
+        return
+    end
+    local slot=nil
+    for i=0,World_GetPlayerCount()-1 do
+        local p=World_GetPlayerAt(i)
+        if not Cpu_IsCpuPlayer(p) and Player_IsAlive(p) then
+            if slot or Player_GetRaceName(p)~="tyranids_race" then K5Eco={rest={}} return end
+            slot=i
+        end
+    end
+    if not slot or table.getn(sites)==0 then K5Eco={rest={}} return end
+    local player=World_GetPlayerAt(slot)
+    local owner=Player_GetID(player)
+    if owner~=K5Eco.owner or not K5Eco.time or now<K5Eco.time or now-K5Eco.time>3 then
+        K5Eco={rest={},owner=owner}
+    elseif now==K5Eco.time then return end
+    K5Eco.time=now
+    local pool=nil
+    local vents=0
+    for _,site in ipairs(sites) do
+        if site.slot~=slot then K5Eco={rest={}} return end
+        if site.bp=="tyranids_digest_pool" and site.level>=3 and
+           (not pool or site.id<pool.id) and K5Film_Level(site,sites)>=3 then pool=site end
+        if site.pulse and site.level>=4 and vents<6 then
+            K5Eco_Spark("bloom",site)
+            vents=vents+1
+        end
+    end
+    local g=Player_GetEntities(player)
+    local nextRest={}
+    local fx={n=0}
+    for i=1,EGroup_CountSpawned(g) do
+        K5Eco_Tend(EGroup_GetSpawnedEntityAt(g,i),owner,sites,now,nextRest,fx)
+    end
+    K5Eco.rest=nextRest
+    if not K5Eco.noFeed then
+        local ok,err=pcall(K5Eco_Feed,player,owner,pool,now)
+        if not ok then
+            K5Eco.noFeed=true
+            print("K5 digestion paused "..tostring(err))
+        end
+    end
+end
+
+function K5Eco_Reset()
+    K5Eco={rest={}}
+end

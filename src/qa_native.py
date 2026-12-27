@@ -82,6 +82,9 @@ def check_engine_data():
     used={n for n in expected if locale7.remap(n) in strings}
     assert {16026140,16025435}<=used
     expected={locale7.remap(n):expected[n] for n in used}
+    if (base/'k5-build.txt').read_text('ascii').strip()=='0.18.0 preview':
+        import ecology18
+        expected.update(ecology18.strings("Russian"))
     assert all(strings[i]==v for i,v in expected.items())
     for f in files+list((data/'art/ui/swf').glob('*.gfx')):
         for ref in re.findall(rb'\$(18145\d{3})',f.read_bytes()):
@@ -165,7 +168,10 @@ def check_gear():
         assert (vis,'k5_slot_'+str(i)) in actions_seen['idle'][1]
         assert actions_seen[vis][0]==[(vis,3)]
         assert any(k=='DATACLAS' and w.string(key) in d and w.string(value) in d for k,n,v,d,_ in parts)
-    print('GEAR PASS - 10 icon pairs, 6 preview bindings, 4 brood upgrades')
+    if (base/'k5-build.txt').read_text('ascii').strip()=='0.18.0 preview':
+        import evolution18
+        evolution18.check(data)
+    print('GEAR PASS - 10 icon pairs, 6 base and 4 brood mutations')
 def check_surface():
     meshes=[w.geometry(i) for i in range(5)]
     def contains(poly,x,y):
@@ -194,7 +200,7 @@ def check_scar():
     meta=lua(rules/'K5Brood_local.lua').Localization
     assert not meta.exclusive and not meta.always_on and not meta.victory_condition
     scar=(rules/'K5Brood.scar').read_text('ascii')
-    if (base/'k5-build.txt').read_text('ascii').strip() in ('0.17.0 preview','0.17.1 preview'):
+    if (base/'k5-build.txt').read_text('ascii').strip() in ('0.17.0 preview','0.17.1 preview','0.18.0 preview'):
         import qa_delta17,qa_contacts17,qa_shared17
         qa_delta17.check(scar)
         assert qa_contacts17.check(scar)==45
@@ -203,12 +209,17 @@ def check_scar():
         assert qa_hq17.check(mods,data)==158
         import qa_base17
         assert qa_base17.check(mods,data)==118
-        if (base/'k5-build.txt').read_text('ascii').strip()=='0.17.1 preview':
+        if (base/'k5-build.txt').read_text('ascii').strip() in ('0.17.1 preview','0.18.0 preview'):
             import qa_resin18
             qa_resin18.check(data,scar)
+        if (base/'k5-build.txt').read_text('ascii').strip()=='0.18.0 preview':
+            import qa_ecology18
+            qa_ecology18.check(data,scar)
     doc=(Path(os.environ['GAME'])/'Tools/ScarDoc/function_list.htm').read_text('utf16')
     for f in set(re.findall(r'\b([A-Z]\w+_\w+)\b',scar)):
-        if f=='SCMD_Move':
+        if f=='RT_Requisition':
+            assert re.search(rb'\bRT_Requisition\b',gfx.a.read('scar/tutorial/tutorial-imperialguard.scar'))
+        elif f=='SCMD_Move':
             assert re.search(rb'\bSCMD_Move\b',gfx.a.read('scar/command.scar'))
         elif f in ('STANCE_StandGround','STANCE_CeaseFire','OS_Complete','RS_Complete','MAT_Player','MUT_Addition'):
             assert f in doc or f.encode() in gfx.a.read('scar/tutorial/tutorial.scar'),f
@@ -275,7 +286,7 @@ def check_movie():
     assert race.IntroMovie=='k5_intro'
     defence=(sp/'races/tyranids_race.race').read_text('latin1').split('AIStartingStructuresDefending =',1)[1].split('AIStartingSquadsAttacking =',1)[0]
     assert 'tyranids_spore_chimney' not in defence and 'tyranids_squad_gargoyle' in defence
-    current=(base/'k5-build.txt').read_text('ascii').strip() in ('0.9 preview','0.10 preview','0.11 preview','0.12 preview','0.13 preview','0.14 preview','0.15 preview','0.15.1 preview','0.15.2 preview','0.15.3 preview','0.16.0 preview','0.17.0 preview','0.17.1 preview')
+    current=(base/'k5-build.txt').read_text('ascii').strip() in ('0.9 preview','0.10 preview','0.11 preview','0.12 preview','0.13 preview','0.14 preview','0.15 preview','0.15.1 preview','0.15.2 preview','0.15.3 preview','0.16.0 preview','0.17.0 preview','0.17.1 preview','0.18.0 preview')
     cues=dispatches.subtitles if current else dispatches.legacy07
     duration=151.4 if current else 98
     media=root/'assets'/('K5-Port' if current else 'K5-Chronicle')

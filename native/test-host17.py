@@ -122,6 +122,7 @@ class Pair:
     def __init__(self, path, stack, build):
         self.path,self.stack=path,stack
         self.build=build
+        self.driver=hashlib.sha256(path.read_bytes()).hexdigest()
         self.host=self.start("host")
         self.guest=self.start("guest")
         self.totals=collections.Counter()
@@ -134,8 +135,8 @@ class Pair:
 
     def open(self,endpoint,raw,floor=1):
         measured=hashlib.sha256(self.path.read_bytes()).hexdigest()
-        assert measured==self.build
-        endpoint.want(f"OPEN 471 101 202 {measured} tyranids_race {floor} {raw}")
+        assert measured==self.driver
+        endpoint.want(f"OPEN 471 101 202 {self.build} tyranids_race {floor} {raw}")
 
     def view(self):
         return View(self.host.call("SHOW"))
@@ -220,11 +221,11 @@ class Pair:
                 assert current.rows[i]==(1,now.rows[i][1],now.rows[i][2]+1,goal)
 
 
-def scenario(path, rounds):
+def scenario(path, rounds, content=None, incompatible=()):
     seed=strategy(34)
     nextmap=strategy(35,400)
     city,wastes=battle(34),battle(35)
-    build=hashlib.sha256(path.read_bytes()).hexdigest()
+    build=content or hashlib.sha256(path.read_bytes()).hexdigest()
     with contextlib.ExitStack() as stack:
         pair=Pair(path,stack,build)
         h,g=pair.host,pair.guest
@@ -232,6 +233,17 @@ def scenario(path, rounds):
         h.want(f"OPEN 471 101 101 {build} tyranids_race 1 {seed}","NO")
         pair.open(h,seed)
         invite=pair.view()
+        for old in incompatible:
+            assert old!=build
+            # A different installation opens its own endpoint using its own
+            # measured key. Neither the host invitation nor the map is altered.
+            wrong=pair.start("guest")
+            wrong.want(f"OPEN 471 101 202 {old} tyranids_race 1 {seed}")
+            wrong.want("PEER 101 "+invite.wire,"NO")
+            assert wrong.call("SHOW")=="UNBOUND"
+            assert pair.view().wire==invite.wire
+        if incompatible:
+            print("BUILD PASS - incompatible campaign labels rejected:",len(incompatible))
         pair.open(g,strategy(34,499))
         g.want("PEER 101 "+invite.wire,"NO")
         g.want("EXPECT "+seed)
@@ -346,4 +358,25 @@ def scenario(path, rounds):
 if __name__=="__main__":
     if not __debug__:
         raise RuntimeError("Enable assertions")
-    scenario(Path(sys.argv[1]).resolve(), int(sys.argv[2]))
+    if len(sys.argv)==3:
+        scenario(Path(sys.argv[1]).resolve(),int(sys.argv[2]))
+    elif len(sys.argv)==7:
+        from campaign_build18 import fixed, with_campaign, differences, label
+        game,mods,stage,previous=map(Path,sys.argv[3:])
+        shared=fixed(game,mods)
+        current=with_campaign(shared,stage)
+        older=with_campaign(shared,previous)
+        assert differences(current,older)==["KauravaNative"]
+        # The second endpoint performs a separate measurement, including
+        # game and dependencies. No absolute path contributes to equality.
+        guest=with_campaign(fixed(game,mods),stage)
+        assert not differences(current,guest) and label(current)==label(guest)
+        mismatches=[label(older)]
+        for component in sorted(current):
+            divergent={**guest,component:"0"*64}
+            assert differences(current,divergent)==[component]
+            mismatches.append(label(divergent))
+        print("CONTENT PASS - separate reads match:",", ".join(sorted(current)),flush=True)
+        scenario(Path(sys.argv[1]).resolve(),int(sys.argv[2]),label(current),mismatches)
+    else:
+        raise SystemExit("test-host17.py peer.exe rounds [game mods stage previous]")

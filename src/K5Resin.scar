@@ -1,5 +1,5 @@
--- Purely visual. Timed decals expire without handles in the campaign save.
--- No entity, pathing, visibility, resource or team state changes.
+-- Timed decals expire without handles. Pass the same site samples to the
+-- optional solo ecology, without creating an additional scheduled rule.
 K5FilmTypes={
     tyranids_hq=true,tyranids_hq_sp_dxp3=true,tyranids_hq_sp_dxp3_player=true,
     tyranids_adv_magma_vent=true,tyranids_capillary_tower=true,
@@ -22,7 +22,7 @@ function K5Film_Collect()
                    and not Entity_IsRelocating(e) and not World_OwnsEntity(e)
                    and Player_GetID(Entity_GetPlayerOwner(e))==Player_GetID(p) then
                     local pos=Entity_GetPosition(e)
-                    table.insert(sites,{id=Entity_GetGameID(e),slot=i,x=pos.x,y=pos.y,z=pos.z})
+                    table.insert(sites,{id=Entity_GetGameID(e),slot=i,bp=Entity_GetBlueprintName(e),x=pos.x,y=pos.y,z=pos.z})
                     if table.getn(sites)>=64 then return sites end
                 end
             end
@@ -45,6 +45,7 @@ end
 function K5Film_Step()
     if World_IsGameOver() then
         K5FilmStages={}
+        if K5Eco_Reset then K5Eco_Reset() end
         Rule_Remove(K5Film_Tick)
         return
     end
@@ -62,13 +63,30 @@ function K5Film_Step()
             local level=math.max(state.level-1,math.min(target,state.level+1))
             local variant=site.id-2*math.floor(site.id/2)
             local path="data:Art/Events/k5/resin_"..variant.."_"..level
-            World_FXEvent(path,World_Pos(site.x,site.y,site.z))
+            -- A missing decal must never prevent recovery or resource updates.
+            if not K5FilmNoFX then
+                local ok=type(World_FXEvent)=="function" and
+                    pcall(World_FXEvent,path,World_Pos(site.x,site.y,site.z))
+                if not ok then
+                    K5FilmNoFX=true
+                    print("K5 resin unavailable effect")
+                end
+            end
+            site.pulse=true
             state.level=level
             state.time=now
         end
+        site.level=state.level
         nextStages[key]=state
     end
     K5FilmStages=nextStages
+    if K5Eco_Update and not K5Eco.paused then
+        local ok,err=pcall(K5Eco_Update,sites,now)
+        if not ok then
+            K5Eco.paused=true
+            print("K5 ecology paused "..tostring(err))
+        end
+    end
 end
 
 function K5Film_Tick()
@@ -80,7 +98,9 @@ function K5Film_Tick()
 end
 
 function K5Film_Init()
-    if type(MetaMap_GetPlayerRaceName)~="function" or type(World_FXEvent)~="function"
+    if K5Eco_Reset then K5Eco_Reset() end
+    K5FilmNoFX=type(World_FXEvent)~="function"
+    if type(MetaMap_GetPlayerRaceName)~="function"
         or type(Rule_Exists)~="function" or type(Rule_AddInterval)~="function" then return end
     local ok,race=pcall(MetaMap_GetPlayerRaceName)
     if ok and race=="tyranids_race" and not Rule_Exists(K5Film_Tick) then

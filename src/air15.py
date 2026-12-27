@@ -50,9 +50,13 @@ def definition(name):
         col=((0,255,98,63,0),(.14,255,207,136,228),(.6,254,144,72,177),(1,229,72,60,0))
         radii=(0,.1,.25,.32,.74,.24,1,.12)
         path=((0,0,0,0),(.24,.02,1.1,.42),(.76,2.28,1.87,.56),(1,3.59,1.3,1.04))
+    return spray_effect(life,cycle,extent,texture,rate,col,radii,path,mist,fire)
+
+
+def spray_effect(life,cycle,extent,texture,rate,col,radii,path,mist=False,fire=False,loop=True):
     seq='ARRAY_TIMEFLOAT';vec='ARRAY_TIMEVECTOR3';z=(0,0,1,0)
     spray=_style('SPRAY',[
-      ('Emitter_Duration','FLOAT',cycle),('Emitter_Loop','BOOL',1),('Emitter_ScaleSpeed','BOOL',0),
+      ('Emitter_Duration','FLOAT',cycle),('Emitter_Loop','BOOL',int(loop)),('Emitter_ScaleSpeed','BOOL',0),
       ('Emitter_Direction','INT',0),('Emitter_InheritVelocity','FLOAT',0),('Emitter_Drag','FLOAT',.3),
       ('Emitter_Rate',seq,rate),('Emitter_Rate_LOD%',seq,z),('Emitter_Deviation',seq,(0,29,1,46)),
       ('Emitter_Volume',vec,((0,extent,.4,extent),(1,extent,.4,extent))),

@@ -73,7 +73,7 @@ def expected():
             raise ValueError("Повреждён манифест зависимостей")
         entries[name] = digest.lower()
     if set(entries) != set(NAMES):
-        raise ValueError("Нужен манифест трёх зависимостей версии 0.16")
+        raise ValueError("Не найден полный список трёх зависимостей кампании")
     return entries
 
 

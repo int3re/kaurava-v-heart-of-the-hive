@@ -65,10 +65,11 @@ function verifyResin(test)
     if mode=="other" then selected="ork_race" end
     if mode=="no_fx" then World_FXEvent=nil end
     K5Film_Init()
-    if mode=="other" or mode=="skirmish" or mode=="no_fx" then return not live end
+    if mode=="other" or mode=="skirmish" then return not live end
     K5Film_Init()
     assert(live)
-    if mode=="error" then tick(0,0) return not live and fault and string.find(fault,"unavailable effect")~=nil end
+    if mode=="no_fx" then tick(0,0) return live and K5FilmNoFX end
+    if mode=="error" then tick(0,0) return live and K5FilmNoFX and fault and string.find(fault,"unavailable effect")~=nil end
     if mode=="end" then done=true tick(0,0) return not live end
     if mode=="alone" then
         tick(0,1) tick(2,0) tick(6,0)

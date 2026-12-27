@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="396" height="76" viewBox="0 0 396 76" role="img" aria-labelledby="title">
-  <title id="title">Скачать мод для Windows x64, ZIP, 381 МБ</title>
+  <title id="title">Скачать мод для Windows x64, ZIP, 384 МБ</title>
   <defs>
     <linearGradient id="red" x2="0" y2="1">
-      <stop stop-color="#a43727"/><stop offset="1" stop-color="#601424"/>
+      <stop stop-color="#524943"/><stop offset="1" stop-color="#251d19"/>
     </linearGradient>
   </defs>
   <path d="M12 1H384L395 12V64L384 75H12L1 64V12Z" fill="#261523" stroke="#d19b61" stroke-width="2"/>
@@ -10,7 +10,7 @@
   <path d="M15 6H69V70H15L6 61V15Z" fill="#34131e"/>
   <path d="M38 20V46M28 36L38 46L48 36M23 47V55H53V47" fill="none" stroke="#ffdda5" stroke-width="3.5" stroke-linejoin="round"/>
   <g font-family="DejaVu Sans, Arial, sans-serif" text-anchor="middle">
-    <text x="229" y="35" font-size="21" font-weight="bold" letter-spacing="1.5" fill="#fff5df">СКАЧАТЬ МОД</text>
-    <text x="229" y="57" font-size="15" fill="#ffe1ba">Windows x64  ·  ZIP  ·  381 МБ</text>
+    <text x="229" y="35" font-size="21" font-weight="bold" letter-spacing="1.5" fill="#fff5df">АРХИВ МОДА</text>
+    <text x="229" y="57" font-size="15" fill="#ffe1ba">Windows x64  ·  ZIP  ·  384 МБ</text>
   </g>
 </svg>

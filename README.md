@@ -2,27 +2,30 @@
 
 # Каурава V · Сердце улья
 
-**0.16.0 preview.1** · Одиночная кампания *Soulstorm* для *Warhammer 40,000: Dawn of War – Definitive Edition*
+**0.18.1 preview.1 · Панцирь Тирана** · Одиночная кампания *Soulstorm* для *Warhammer 40,000: Dawn of War – Definitive Edition*
 
-[![Скачать мод для Windows x64 · ZIP · 381 МБ](docs/images/download.svg)](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.16.0-preview.1/Kaurava-V-Heart-of-the-Hive-0.16.0-preview.1-Win64.zip)
+[![Скачать приложение для Windows x64, EXE, 49 МБ](docs/images/app.svg)](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.1-preview.1/Kaurava-V.exe) [![Скачать архив мода для Windows x64, ZIP, 384 МБ](docs/images/download.svg)](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.1-preview.1/Kaurava-V-Heart-of-the-Hive-0.18.1-preview.1-Win64.zip)
 
-[Прямая ссылка на ZIP](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.16.0-preview.1/Kaurava-V-Heart-of-the-Hive-0.16.0-preview.1-Win64.zip) · [SHA-256](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.16.0-preview.1/Kaurava-V-Heart-of-the-Hive-0.16.0-preview.1-Win64.zip.sha256) · [Релиз и изменения](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/tag/v0.16.0-preview.1) · [English](#english)
+[Приложение с автообновлением](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.1-preview.1/Kaurava-V.exe) · [SHA-256 приложения](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.1-preview.1/Kaurava-V.exe.sha256) · [Установочный ZIP](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.1-preview.1/Kaurava-V-Heart-of-the-Hive-0.18.1-preview.1-Win64.zip) · [SHA-256 архива](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.1-preview.1/Kaurava-V-Heart-of-the-Hive-0.18.1-preview.1-Win64.zip.sha256) · [Релиз](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/tag/v0.18.1-preview.1) · [English](#english)
 
-## Как установить
+## Как запустить
 
-Потребуются Steam-версия **Dawn of War — Definitive Edition**, Windows x64 и 2 ГБ свободного места на диске профиля. При чистой установке загрузится ещё около 101 МБ. Установщик сам подготовит зависимости. Unification и отдельный менеджер модов не требуются.
+1. Установите **Dawn of War — Definitive Edition** в Steam, запустите её один раз и выйдите. Оставьте 3 ГБ свободного места на диске профиля Windows. Unification не требуется.
+2. Скачайте **[Kaurava-V.exe](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.1-preview.1/Kaurava-V.exe)** и нажмите **«Установить»**. Приложение само загрузит архив кампании и при необходимости ещё около 101 МБ компонентов. Если кампания уже установлена, вы увидите её версию. Можно нажать **«Сверить файлы»**.
+3. Нажмите **«Играть»**. В игре откройте **Моды → Kaurava V - Heart of the Hive**. При запросе подтвердите перезапуск.
+4. Выберите **Кампания → Soulstorm → Новая кампания → Тираниды → Начать**. Сохраняйтесь в новом слоте. Совместимость старых сохранений с этим выпуском пока не проверена.
 
-1. Один раз запустите игру из Steam и закройте её.
-2. Скачайте ZIP кнопкой выше. Распакуйте **все четыре файла** в одну папку, например `D:\K5`.
-3. Откройте **`K5-Setup.exe`** и нажмите **«Установить»**. Если игра не найдена, укажите папку с `W40k.exe`. Дождитесь проверки 690 файлов.
-4. Запустите игру через Steam. Откройте **Моды → Kaurava V - Heart of the Hive**. При запросе подтвердите перезапуск.
-5. Выберите **Кампания → Soulstorm → Новая кампания → Тираниды → Начать**. Сохраняйтесь в новом слоте.
+[![Приложение Kaurava V с Тираном Улья, кнопкой запуска и переключателем обновлений](docs/images/dashboard.png)](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.1-preview.1/Kaurava-V.exe)
 
-> Установщик пока без цифровой подписи. При предупреждении Windows остановитесь и [сверьте SHA-256](docs/TEST.md#контрольная-сумма). Оставьте защиту Windows включённой.
+Включённое автообновление проверяет канал при открытии и каждые 30 минут, пока приложение работает. Установка ждёт выхода из игры. Предыдущая версия сохраняется в **Настройки → Резервные копии**. Обновляются файлы кампании. Приложение можно закрыть после установки.
 
-В этой версии доступно одиночное прохождение. Кооператив в разработке. Если заметите ошибку, откройте `START.html` из архива и сохраните отчёт.
+**Если ModDB вернул HTTP 403**, откройте [инструкцию по загрузке компонентов](docs/TEST.md#если-moddb-вернул-403). Есть вариант установки [через ZIP и K5-Setup](docs/TEST.md#первый-запуск).
 
-[Установка и отключение мода](docs/TEST.md) · [Проверки в игре](docs/QA-0.16.0.md) · [Карта штурма](docs/map.html) · [Галерея](docs/gallery.md) · [История версий](docs/CHANGELOG.md)
+> Программы пока без подписи Windows. [Сверьте контрольные суммы](docs/TEST.md#контрольная-сумма) перед запуском. Оставьте защиту Windows включённой.
+
+Кооператив в разработке. Если заметите ошибку, откройте `START.html` из архива и сохраните отчёт.
+
+[Установка и отключение мода](docs/TEST.md) · [Проверки 0.18.1](docs/QA-0.18.1.md) · [Приложение и код](updater/README.md) · [Карта штурма](docs/map.html) · [Галерея](docs/gallery.md) · [История версий](docs/CHANGELOG.md)
 
 ## Как начинается кампания
 
@@ -86,7 +89,7 @@
 
 ## Что входит в репозиторий
 
-В разработке **[0.18.1 · Панцирь Тирана](docs/QA-0.18.1.md)**. У Тирана появился серый слоистый хитин. В [просмотрщике](docs/QA-0.18.1.md) можно сравнить модели и примерить десять биоморфов на своих локальных файлах. Кнопка скачивания ведёт на публичную версию 0.16.0.
+Опубликована **[0.18.1 · Панцирь Тирана](docs/QA-0.18.1.md)**. У Тирана появился серый слоистый хитин. В [просмотрщике](docs/QA-0.18.1.md) можно сравнить модели и примерить десять биоморфов на своих локальных файлах.
 
 В репозитории доступны [код кампании](src/), [установщик](installer/), [инструкции для разработчиков](docs/SOURCE.md) и [прототип распределения отрядов](native/README-RU.md). Предыдущие испытания описаны в отчётах о [штурме улья](docs/QA-0.15.md), [сохранениях](docs/QA-0.15.1.md), [гарнизоне](docs/QA-0.15.2.md) и [высадке через врата](docs/QA-0.15.3.md).
 
@@ -98,7 +101,7 @@
 
 **Kaurava V — Heart of the Hive** is a fan-made single-player campaign project for *Dawn of War – Definitive Edition: Soulstorm*. Begin in a mining district overrun by Hive Fleet Moloch and face the Imperial Guard across four neighbouring provinces.
 
-**[Download the Windows x64 installer and campaign (ZIP, 381 MB)](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.16.0-preview.1/Kaurava-V-Heart-of-the-Hive-0.16.0-preview.1-Win64.zip)** · [SHA-256](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.16.0-preview.1/Kaurava-V-Heart-of-the-Hive-0.16.0-preview.1-Win64.zip.sha256)
+[Download the Windows updater](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.1-preview.1/Kaurava-V.exe) · **[Download the Windows x64 installer and campaign (ZIP, 384 MB)](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.1-preview.1/Kaurava-V-Heart-of-the-Hive-0.18.1-preview.1-Win64.zip)** · [SHA-256](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.1-preview.1/Kaurava-V-Heart-of-the-Hive-0.18.1-preview.1-Win64.zip.sha256)
 
 1. Launch the Steam version of Definitive Edition once, then close it. Allow 2 GB of free space on the Windows profile drive.
 2. Extract all four files together. Open `K5-Setup.exe` and choose **Установить** (Install). A fresh install downloads about 101 MB of dependencies. The installer is unsigned. If Windows warns you, stop and verify the checksum. Keep Windows protection enabled.

@@ -100,6 +100,7 @@ qa_orbit183.py
 qa_party21.py
 qa_resin18.py
 qa_shared17.py
+qa_strike184.py
 relay12.py
 remesh15.py
 reserves15.py
@@ -115,6 +116,7 @@ siege_research15.py
 siege_units14.py
 story.py
 strength16.py
+strike184.py
 strongholds16.py
 surface9.py
 terrain12.py

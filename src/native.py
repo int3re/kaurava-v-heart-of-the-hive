@@ -33,14 +33,14 @@ def edit(s,k,v):
     if not n:raise ValueError(k)
     return s
 if base.exists() and not (base/'k5-build.txt').exists(): raise FileExistsError(base)
-write(base/'k5-build.txt','0.18.3 preview\n')
+write(base/'k5-build.txt','0.18.4 preview\n')
 write(base/'KauravaNative.module','''[global]
 UIName = Kaurava V - Heart of the Hive
 Description = Soulstorm - The invasion of Kaurava V by Hive Fleet Moloch
 DllName = DXP3Mod
 Playable = 1
 ModFolder = Mod
-ModVersion = 0.18.3
+ModVersion = 0.18.4
 TextureFE =
 TextureIcon =
 RuntimeMode = 3
@@ -290,6 +290,8 @@ with tempfile.TemporaryDirectory(prefix='k5-chitin-') as scratch:
     chitin18.build(data,overlay)
     for rel in (*remesh15.MODELS,chitin18.RSH):
         shutil.copyfile(overlay/rel,data/rel)
+import strike184
+strike184.build(mods,data)
 movies=base/'Mod/Movies'
 # The campaign resolves names in Movies. W40k_PlayMovie resolves DOWMissions/NIS.
 clip='movie = "k5_intro.webm"\naudio = "speech/nis/k5_intro"\nmaintainAspect = '

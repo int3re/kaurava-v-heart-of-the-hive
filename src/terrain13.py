@@ -228,7 +228,7 @@ def _fx(name,mist,wind):
     fl='FLOAT';num='INT';yes='BOOL';txt='STRING'
     area=(1.9,.45,1.9) if mist else (5.4,1.05,4.6)
     vol=((0,)+area,(1,)+area)
-    rate=(0,1.2,.26,2.1,.69,.65,1,1.2) if mist else (0,4,.21,11,.57,6,.83,2,1,4)
+    rate=(0,1.2,.26,2.1,.69,.65,1,1.2) if mist else (0,2.1,.21,5.5,.57,3.8,.83,1.3,1,2.1)
     spd=(0,.85,.55,1.48,1,.85) if mist else (0,.51,.5,1.1,1,.51)
     zeroes=(0,0,1,0)
     origin=((0,0,0,0),(1,0,0,0))
@@ -245,18 +245,18 @@ def _fx(name,mist,wind):
         offset=((0,0,0,0),(.46,.19,.3,.17),(1,1.1,1.1,.35))
         colour=((0,165,208,184,0),(.26,192,218,191,116),(.55,138,178,169,66),(1,79,140,132,0))
     else:
-        radius=(0,.12,.17,.22,.71,.18,1,.15)
+        radius=(0,.025,.17,.155,.71,.12,1,.035)
         offset=((0,-1.7*wind,0,-.25),(.44,.67*wind,.4,.7),(.78,2.36*wind,.91,.6),(1,3.8*wind,1.55,0))
-        colour=((0,255,194,44,0),(.22,255,241,140,216),(.71,233,165,55,195),(1,239,135,28,0))
+        colour=((0,0,0,0,0),(.22,247,205,120,190),(.71,209,148,74,130),(1,0,0,0,0))
     ring=_style('RING',[
         ('Radius',seq,radius),('Offset',vector,offset),('SpinX',seq,zeroes),
         ('SpinY',seq,zeroes),('SpinZ',seq,(0,.26,1,.18)),
-        ('Colour','ARRAY_TIMECOLOUR',colour),('RadiusEpsilon',fl,.22 if mist else .05),
+        ('Colour','ARRAY_TIMECOLOUR',colour),('RadiusEpsilon',fl,.22 if mist else .022),
         ('RateEpsilon',fl,.12),('SpinEpsilonX',fl,0),('SpinEpsilonY',fl,0),('SpinEpsilonZ',fl,.31),
         ('SpinRandom',yes,1),('Duration',fl,3.9 if mist else 4.7),('UseMesh',yes,0),
         ('UseDepthTest',yes,1),('UseDepthSort',yes,1),('Loop',yes,0),('Billboard',yes,1),
         ('SelfIlluminated',yes,1),('Blending',num,1 if mist else 2),
-        ('Texture',txt,'Data:art/fx/k5/'+('vapour' if mist else 'pollen')+'.tga'),
+        ('Texture',txt,'Data:art/fx/k5/vapour.tga' if mist else 'K5/POLLEN.TGA'),
         ('Mesh',txt,'Data:art/fx/box.sgm'),('Spawn_Fx',txt,''),('BirthSpawn_Fx',txt,''),
         ('RandomBitmap',yes,0),('SortOrder',num,1)])
     return ('fxtypes={\n {effect="root",fx='+spray+'},\n {effect="root>drift",fx='+ring+'}\n}\n').encode('ascii')
@@ -284,10 +284,18 @@ def particles(data,j):
         veil=.56+.21*noise(rng,x,z,19)+.13*noise(rng,x,z,7)+.06*noise(rng,x,z,3)
         _tga(fx/'vapour.tga',np.full((128,128,3),255),sat((1-r)*1.25)*sat(veil))
     else:
-        core=np.exp(-(r*3.3)**2)
-        glow=np.exp(-(r*1.72)**2)
-        tone=np.stack((252+core*3,170+core*85,86+core*148),axis=2)
-        _tga(fx/'pollen.tga',tone,sat(.39*glow+1.15*core)*sat(5*(1-r)))
+        # The additive FX pass can sample RGB even at alpha zero. Fade
+        # every channel at the rim, including at the lower mip levels.
+        # The same mask is shared by the hive chimneys and short bursts.
+        u,v=x/64,z/64
+        cell=np.hypot((u+.08*v*v)/.85,(v-.045)/1.07)
+        core=np.exp(-10*cell*cell)
+        haze=np.exp(-4.6*r*r)
+        rim=sat((.87-r)/.36)
+        rim=rim*rim*(3-2*rim)
+        light=sat(.90*core+.17*haze)*rim
+        tone=np.stack((255*light, (197+58*core)*light, (131+106*core)*light),axis=2)
+        _tga(fx/'pollen.tga',tone,sat(.92*core+.32*haze)*rim)
 
 def scenery(j,add):
     """View from the NW end of each run, mirrored on the exit bank."""

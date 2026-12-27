@@ -2,7 +2,7 @@
  "release": {
   "channel": "int3re/kaurava-v-heart-of-the-hive",
   "schema": 1,
-  "marker": "0.18.3 preview",
+  "marker": "0.18.4 preview",
   "sources": {
    "0.16.0 preview": [
     "0.16.0 preview",
@@ -33,21 +33,26 @@
     "0.18.2-preview.1",
     "3815b99231ac7a0b056992a2ded7b09b9074a4eda7e3164f006ef68e7d96e0b5",
     "6acccbec89d7ed02cf74b6709a123b4ad3e16f2ce378dbb9ea27160081f9799f"
+   ],
+   "0.18.3 preview": [
+    "0.18.3-preview.1",
+    "311eea3f49ee07f9fb7fb496a77e9b097905cd3db5fe49df8ddb1756683070a6",
+    "14353cd406eef6ce619d6beb9d59d19b685a32f9dc6671fb07ce9bb189160063"
    ]
   },
   "index": {
-   "bytes": 368193824,
+   "bytes": 368762491,
    "files": [
     {
      "file": "k5-build.txt",
-     "item": "a05b189c22f4c9f92a2982fba985700a7f42d7a94877c219f06e53cea5ef31d2",
-     "sha": "a05b189c22f4c9f92a2982fba985700a7f42d7a94877c219f06e53cea5ef31d2",
+     "item": "66f2aeacc9345c36032c6afc73b91059d812a384653552c061554d5594076d9b",
+     "sha": "66f2aeacc9345c36032c6afc73b91059d812a384653552c061554d5594076d9b",
      "size": 16
     },
     {
      "file": "KauravaNative.module",
-     "item": "728b3985d499be1fdc50b7746d6a75eb4e7f0fb479321d1a1d5b55c869112a93",
-     "sha": "728b3985d499be1fdc50b7746d6a75eb4e7f0fb479321d1a1d5b55c869112a93",
+     "item": "963544b458d8d8e9b8324a15df7b39d467f642784182da376045c4cc2b082b3b",
+     "sha": "963544b458d8d8e9b8324a15df7b39d467f642784182da376045c4cc2b082b3b",
      "size": 455
     },
     {
@@ -953,6 +958,28 @@
      "size": 3966929
     },
     {
+     "file": "Mod/Data/art/ebps/races/tyranids/troops/hivetyrant.whe",
+     "input": [
+      "A",
+      "art/ebps/races/tyranids/troops/hivetyrant.whe",
+      "10d67984920cfaef3c7a4c0d07908430d1ccb4b8a2244f7ef7d5803cc7dd3e04"
+     ],
+     "item": "0a6e45381b1c8d1faf6979efc31373759c4b8d570433c2fa3b4349bd1d22bdc8",
+     "sha": "b46fb1858b9b023687be5c246863f33ef268130ec6c09a979c76a79ed8886192",
+     "size": 32259
+    },
+    {
+     "file": "Mod/Data/art/ebps/races/tyranids/troops/hivetyrant.whm",
+     "input": [
+      "A",
+      "art/ebps/races/tyranids/troops/hivetyrant.whm",
+      "e1f0cac9e43abf65397b5f6dc59b29290cb940ff3cb37ecabd1836108cb4207b"
+     ],
+     "item": "564ceea0b3e54d6e0784fb08f1003166b3b93f4c17789851fb594bee46e9bf00",
+     "sha": "55b43ced29c51c62485c3f9d125c991bd8fb0058dc7776e3deff56154b501e2e",
+     "size": 1924237
+    },
+    {
      "file": "Mod/Data/art/ebps/races/tyranids/troops/hormagaunt.whm",
      "input": [
       "A",
@@ -981,9 +1008,9 @@
       "art/ebps/races/tyranids/troops/hivetyrant.whe",
       "10d67984920cfaef3c7a4c0d07908430d1ccb4b8a2244f7ef7d5803cc7dd3e04"
      ],
-     "item": "48536a051faf00926f9aafa595b077f47ae000c167040585fec37b466b7ca730",
-     "sha": "5b2f17c10c8525431e96874467cd9f3b0e6552457e624f19434280f2aa7ed4ae",
-     "size": 43831
+     "item": "b8057ff949587dc278de0541ca651f6afda923f2184c11de7027a9a67f7c7085",
+     "sha": "fb319a8093c98e32f504289be6017f2ef570df66907aebd84397e56217c03072",
+     "size": 44420
     },
     {
      "file": "Mod/Data/art/ebps/races/tyranids/troops/k5titan_fe.whm",
@@ -992,9 +1019,9 @@
       "art/ebps/races/tyranids/troops/hivetyrant.whm",
       "e1f0cac9e43abf65397b5f6dc59b29290cb940ff3cb37ecabd1836108cb4207b"
      ],
-     "item": "ab263d4909bdc77f756c571b4eb0ffaa044ba572e5675460d3b257c01001256b",
-     "sha": "87927563ea2d2e7c0de9f9de8422dcf1bb657307b434138e1d1fbbd497b6f55b",
-     "size": 2836770
+     "item": "481f050a604f2407d407c7304dd0d358c9e9a29a4d305133375cb7c24abc5beb",
+     "sha": "d717a26b5c36a1ba73150888541a7aed8b1ff356bb74142e25c6688431268b46",
+     "size": 3195716
     },
     {
      "file": "Mod/Data/art/ebps/races/tyranids/troops/lictor.whm",
@@ -1278,21 +1305,21 @@
     },
     {
      "file": "Mod/Data/art/fx/k5/pollen.lua",
-     "item": "43cc762b1a63b899217964570096f3222c9b21e3beaa4ec215f6ef8445df9980",
-     "sha": "43cc762b1a63b899217964570096f3222c9b21e3beaa4ec215f6ef8445df9980",
-     "size": 3604
+     "item": "4ac2c6d1fddb3f11f59eadda2aaca4a9d6fa8f4adfb3e83e20447050a0960a1f",
+     "sha": "4ac2c6d1fddb3f11f59eadda2aaca4a9d6fa8f4adfb3e83e20447050a0960a1f",
+     "size": 3595
     },
     {
      "file": "Mod/Data/art/fx/k5/pollen.tga",
-     "item": "611f875ba94dd6af2810bb19d528006bdde1bd777c509596c50ac7dff76d7d2e",
-     "sha": "611f875ba94dd6af2810bb19d528006bdde1bd777c509596c50ac7dff76d7d2e",
+     "item": "e6282ab62000a56cad8caf839279300d07afb0457e4de69ee7fb927119b8eeee",
+     "sha": "e6282ab62000a56cad8caf839279300d07afb0457e4de69ee7fb927119b8eeee",
      "size": 65554
     },
     {
      "file": "Mod/Data/art/fx/k5/pollen_west.lua",
-     "item": "551e70fc98c379f483139f7a7b4afa7b42b62a949c03097b128fa6f9cebc479c",
-     "sha": "551e70fc98c379f483139f7a7b4afa7b42b62a949c03097b128fa6f9cebc479c",
-     "size": 3606
+     "item": "666ef4fa0e83a7a4e7e740df0db61e2588f51cee9bd18baa51e10a289f2f7b34",
+     "sha": "666ef4fa0e83a7a4e7e740df0db61e2588f51cee9bd18baa51e10a289f2f7b34",
+     "size": 3597
     },
     {
      "file": "Mod/Data/art/fx/k5/vapour.lua",
@@ -1324,8 +1351,8 @@
       "art/ui/3d_models/tyranids_frontend.whe",
       "1f91483e9c05cdf77b0a5fc99801320671dba06d0b5da234a46aedc254e1cba6"
      ],
-     "item": "1fc3a15c9b5a61bbdb1b180189c451de4cb6ef293a7492279803b242fe9da050",
-     "sha": "6fc398ac3b31fe1a7837372cc6dc1889f95a69267bc74476d2e1a4b2fabc31eb",
+     "item": "7cbee2e5ae13eba105f3a6b1c9b9567b7eb223e6b2e119f6ac828f6857fd0730",
+     "sha": "f911e428c6733ddfcff6b041bff062c2bf7d9c05fcd5d4f01254ca61b8fd0619",
      "size": 1802
     },
     {
@@ -6508,18 +6535,18 @@
    ],
    "format": 1,
    "name": "KauravaNative",
-   "payload": "0689506b801925a3f15f948755ff40974f5a09cf107e0f072dba8ecc93dfa954",
-   "version": "0.18.3-preview.1"
+   "payload": "fb1108841d8712582eddb7ce66f728103d0646c87daf54a2e0f4f3a618d6894d",
+   "version": "0.18.4-preview.1"
   },
-  "index_sha": "311eea3f49ee07f9fb7fb496a77e9b097905cd3db5fe49df8ddb1756683070a6",
-  "title": "Каурава V · Полёт над системой",
+  "index_sha": "603dc9142a2d5da1943b7e89a5b81792fe55efea79f994df3f53e81ae7f3e533",
+  "title": "Тиран Улья и Споровые поля",
   "notes": [
-   "Планета плавнее выходит на орбиту, обходя соседние миры.",
-   "Границы и дороги появляются после перехода к карте.",
-   "При приближении к Каурава II пятая планета не добавляет свои линии."
+   "У Тирана появилось добивание хвостом против пехоты. Урон и условия срабатывания прежние.",
+   "В главном меню и при выборе Тиранидов герой начинает с устойчивой стойки.",
+   "В Споровых полях частицы пыльцы мельче, а их края плавно гаснут при любом направлении ветра."
   ],
-  "size": 383555195,
-  "sha256": "2b5da1843e3cb3354350d287ce079245c0c5650432afa266c4523103dd034cf5"
+  "size": 384125549,
+  "sha256": "45cb9aa4525771aaa9c66a20391b8b369d38397e0910b303469ae55cd2d26b45"
  },
- "signature": "86d40ed3f271f2205c89f76fa2e12ee7da1d3bd9b3b0544cf83b7f65e0b38f43a1801a554645d717cdf62c39911d27e6da3cafecaa0a8cf415510b560a0fce0e"
+ "signature": "2174b71cf09691f89407225e5e5152dd6fbfc46544a9a63dbf984f81c817015006c98f5c9ab482778da1d7a7542496da123f25d608489178313c50942c4d8902"
 }

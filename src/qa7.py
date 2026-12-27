@@ -2,7 +2,7 @@
 from qa_native import *
 import locale7,routes7
 import zlib,struct
-BROODS_WITH_CHITIN=('0.18.1 preview','0.18.2 preview','0.18.3 preview')
+BROODS_WITH_CHITIN=('0.18.1 preview','0.18.2 preview','0.18.3 preview','0.18.4 preview')
 def rewards():
     ids=seq(lua(sp/'kaurava.map').Races)
     costs={}
@@ -33,7 +33,7 @@ def check7():
     rows=rewards()
     print('GUARD PASS - 5 territories, no home reward for Tyranids, 49 paid slots, 98 icons')
     print('Tyranids:',', '.join(z[2] for z in rows if z[1]=='tyranids_race'))
-    (base/'K5-Guard-0.7.tsv').write_text('territory\trace\tsquad\tcost\n'+'\n'.join('\t'.join(z) for z in rows)+'\n','utf-8-sig')
+    (root/'K5-Guard-0.7.tsv').write_text('territory\trace\tsquad\tcost\n'+'\n'.join('\t'.join(z) for z in rows)+'\n','utf-8-sig')
     icons=data/'art/ui/swf/icons'
     for name,size in [('tyranids_squad_hive_tyrant_hg_dxp3',1024),('tyranids_race',128),('tyranids_race_large',512)]:
         assert struct.unpack_from('<II',(icons/('commander_icon_'+name+'.dds')).read_bytes(),12)==(size,size)
@@ -79,15 +79,18 @@ def check7():
     if (base/'k5-build.txt').read_text('ascii').strip() in ('0.17.0 preview','0.17.1 preview',*BUILDS_18):
         import menu17,choice17
         menu17.check(data)
-        choice17.check(mods,data)
+        marker=(base/'k5-build.txt').read_text('ascii').strip()
+        choice17.check(mods,data,grounded=marker=='0.18.4 preview')
+        if marker=='0.18.4 preview':
+            import qa_strike184
+            qa_strike184.check(Path(os.environ["GAME"]),mods,data)
         import gear17,carapace7
         gear17.check(data)
-        marker=(base/'k5-build.txt').read_text('ascii').strip()
         carapace7.check(mods,data,chitin=marker in BROODS_WITH_CHITIN)
         if marker=='0.18.2 preview':
             import qa_orbit182
             qa_orbit182.check(data)
-        if marker=='0.18.3 preview':
+        if marker in ('0.18.3 preview','0.18.4 preview'):
             import qa_orbit183
             qa_orbit183.check(data)
         import retinue17,elite17,flag17

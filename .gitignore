@@ -153,6 +153,7 @@
 !/src/qa_orbit183.py
 !/src/qa_party21.py
 !/src/qa_resin18.py
+!/src/qa_strike184.py
 !/src/qa_shared17.py
 !/src/relay12.py
 !/src/remesh15.py
@@ -170,6 +171,7 @@
 !/src/story.py
 !/src/strength16.py
 !/src/strongholds16.py
+!/src/strike184.py
 !/src/surface9.py
 !/src/terrain12.py
 !/src/terrain13.py

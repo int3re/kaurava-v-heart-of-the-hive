@@ -1,4 +1,4 @@
-"""Campaign selection only. Enter on one charge and a Tyrant vocal, then idle."""
+"""Shared menu and race preview. A grounded threat display, then idle."""
 from pathlib import Path
 from world3d import chunk, parts, integer, string, header, pack, walk
 import struct
@@ -14,11 +14,14 @@ def _motion(name, clip, cue=False, end=False):
     body = integer(1)+string(clip)+pack("IBI",0,1,int(cue))+event
     return chunk("DATAMTON",4,body+pack("I9f3B",2 if end else 0,0,0,0,0,.18,0,0,0,0,0,0,0),name)
 
-def controller(base):
+def controller(base,*,grounded=True):
     event = chunk("DATAEVNT",3,integer(1)+string("sound")+string(SOUND),"k5_call")
     clause = chunk("DATACLAS",2,integer(1)+string("screen_exit")+bytes(6),"not_screen_exit")
     cond = chunk("DATACOND",1,integer(1)+string("not_screen_exit"),"not_screen_exit")
-    extra = _motion("enter","charge",True) + _motion("exit","idle_4",end=True)
+    # The combat charge holds the head at Y=4.2, but the menu rig idles
+    # at Y=1.48. The natural look-around has the same feet and eye line
+    # as idle_4. Keep a single voice cue on entry and no looping vocals.
+    extra = _motion("enter","idle_6" if grounded else "charge",True) + _motion("exit","idle_4",end=True)
     def use(name):return string(name)+integer(3)
     def track(name,*motions):return string(name)+integer(len(motions))+b"".join(use(m) for m in motions)+integer(0)
     actions = (integer(4)+string("default")+integer(0)+integer(2)
@@ -63,18 +66,19 @@ def build(mods,data):
     (data/"art/ui/swf/k5portrait.dds").write_bytes(TEXTURE.read_bytes())
     check(mods,data)
 
-def check(mods,data):
+def check(mods,data,*,grounded=True):
     voice=mods/ART/"sound"/SOUND.replace("\\","/")
     clips=list(voice.glob("selection *.fda"))
     assert len(clips)==7 and all(p.stat().st_size>10000 for p in clips)
     p=data/PANEL
     b=(p/"k5_frontend.whe").read_bytes()
     check_visibility(b,(p/"k5_frontend.whm").read_bytes())
-    assert b==controller((mods/ART/PANEL/"tyranids_frontend.whe").read_bytes())
+    assert b==controller((mods/ART/PANEL/"tyranids_frontend.whe").read_bytes(),grounded=grounded)
     assert b.count(SOUND.encode())==1 and b.count(b"k5_call")==2
     assert b"k5_call" not in (p/"k5_wargear.whe").read_bytes()
+    assert (string("charge") not in b)==grounded and string("idle_6") in b
     names={c.rstrip(b"\0") for k,c,_,_,_ in walk((p/"k5_frontend.whm").read_bytes()) if k=="FOLDANIM"}
     assert {b"charge",b"idle_4",b"idle_2",b"idle_6"}<=names
     d=(data/"art/ui/swf/k5portrait.dds").read_bytes()
     assert d==TEXTURE.read_bytes() and struct.unpack_from("<II",d,12)==(512,512) and d[84:88]==b"DXT5"
-    print("CHOICE PASS - framed portrait, charge -> idle, one selection sound event with 7 variants")
+    print("CHOICE PASS - framed portrait,", "grounded threat" if grounded else "legacy charge", "-> idle, one selection sound event with 7 variants")

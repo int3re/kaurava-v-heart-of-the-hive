@@ -160,6 +160,8 @@ def test_update(game, mods, baseline, reference, stage, overlay, work, release=N
         unrelated.write_bytes(b"other")
         dest = target / bundle.MOD
         shutil.copytree(baseline, dest, copy_function=shutil.copyfile)
+        # The reference install can also be inside a deep test directory.
+        mods = api.long_path(mods)
         for name in deps16.NAMES:
             source = mods / name
             assert deps16.tree_hash(source) in (legacy16.DEPS[name], api.OLDER_TYRANIDS)

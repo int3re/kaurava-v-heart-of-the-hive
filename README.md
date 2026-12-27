@@ -2,11 +2,11 @@
 
 # Каурава V · Сердце улья
 
-**0.18.3 preview.1 · Вход в систему** · Одиночная кампания *Soulstorm* для *Warhammer 40,000: Dawn of War – Definitive Edition*
+**0.18.4 preview.1 · Удар хвостом** · Одиночная кампания *Soulstorm* для *Warhammer 40,000: Dawn of War – Definitive Edition*
 
-[![Скачать приложение для Windows x64, EXE, 50 МБ](docs/images/app.svg)](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.4/Kaurava-V.exe) [![Скачать архив мода для Windows x64, ZIP, 384 МБ](docs/images/download.svg)](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.3-preview.1/Kaurava-V-Heart-of-the-Hive-0.18.3-preview.1-Win64.zip)
+[![Скачать приложение для Windows x64, EXE, 50 МБ](docs/images/app.svg)](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.4/Kaurava-V.exe) [![Скачать архив мода для Windows x64, ZIP, 384 МБ](docs/images/download.svg)](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.4-preview.1/Kaurava-V-Heart-of-the-Hive-0.18.4-preview.1-Win64.zip)
 
-[Лаунчер 1.4 с автообновлением](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.4/Kaurava-V.exe) · [SHA-256 приложения](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.4/Kaurava-V.exe.sha256) · [Установочный ZIP](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.3-preview.1/Kaurava-V-Heart-of-the-Hive-0.18.3-preview.1-Win64.zip) · [SHA-256 архива](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.3-preview.1/Kaurava-V-Heart-of-the-Hive-0.18.3-preview.1-Win64.zip.sha256) · [Релиз](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/tag/v0.18.3-preview.1) · [English](#english)
+[Лаунчер 1.4 с автообновлением](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.4/Kaurava-V.exe) · [SHA-256 приложения](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.4/Kaurava-V.exe.sha256) · [Установочный ZIP](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.4-preview.1/Kaurava-V-Heart-of-the-Hive-0.18.4-preview.1-Win64.zip) · [SHA-256 архива](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.4-preview.1/Kaurava-V-Heart-of-the-Hive-0.18.4-preview.1-Win64.zip.sha256) · [Релиз](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/tag/v0.18.4-preview.1) · [English](#english)
 
 ## Как запустить
 
@@ -29,7 +29,7 @@
 
 В [приложении 1.4](docs/TEST.md#совместимость-сборок) можно сверить версии игры, кампании и подключённых модулей на двух компьютерах. В [прототипе 0.23](native/CAPTURE23-RU.md) отряд напарника может получить приказ захватить видимую точку. Проверили 85 позиций на пяти картах. В [версии 0.22](native/SAVE22-RU.md) проверили первый ход и восстановление карты в двух новых процессах. [Меню](native/FRONT21-RU.md) и [управление отрядами](native/CONTROL20-RU.md) проходят испытания вне игры. **Кооператив из меню кампании пока недоступен.** Если заметите ошибку, откройте `START.html` из архива и сохраните отчёт.
 
-[Установка и отключение мода](docs/TEST.md) · [Проверки 0.18.3](docs/QA-0.18.3.md) · [Приложение и код](updater/README.md) · [Карта штурма](docs/map.html) · [Галерея](docs/gallery.md) · [История версий](docs/CHANGELOG.md)
+[Установка и отключение мода](docs/TEST.md) · [Проверки 0.18.4](docs/QA-0.18.4.md) · [Приложение и код](updater/README.md) · [Карта штурма](docs/map.html) · [Галерея](docs/gallery.md) · [История версий](docs/CHANGELOG.md)
 
 ## Как начинается кампания
 
@@ -93,6 +93,8 @@
 
 ## Что входит в репозиторий
 
+В **[0.18.4 · Удар хвостом](docs/QA-0.18.4.md)** Тиран Улья подхватывает пехотинца хвостом, бьёт о землю и отбрасывает. В меню Тиран начинает с устойчивой стойки. В Споровых полях пыльца стала мельче, а её края мягче. Проверка в игре ещё предстоит.
+
 В **[0.18.3 · Вход в систему](docs/QA-0.18.3.md)** планета плавнее выходит на орбиту. Дороги и границы появляются в конце перехода. Для приближения к Каурава II сохранена исходная разметка. Траектория и клики проверены вне игры.
 
 В **[0.18.2 · Стратегическая карта](docs/QA-0.18.2.md)** Каурава V появляется сверху слева по отдельной траектории. Границы пяти областей перенесены в слой дорог. Пересечения проверены по данным обеих камер. Проверка в игре ещё нужна.
@@ -109,7 +111,7 @@
 
 **Kaurava V — Heart of the Hive** is a fan-made single-player campaign project for *Dawn of War – Definitive Edition: Soulstorm*. Begin in a mining district overrun by Hive Fleet Moloch and face the Imperial Guard across four neighbouring provinces.
 
-[Download the Windows updater](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.4/Kaurava-V.exe) · **[Download the Windows x64 installer and campaign (ZIP, 384 MB)](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.3-preview.1/Kaurava-V-Heart-of-the-Hive-0.18.3-preview.1-Win64.zip)** · [SHA-256](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.3-preview.1/Kaurava-V-Heart-of-the-Hive-0.18.3-preview.1-Win64.zip.sha256)
+[Download the Windows updater](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.4/Kaurava-V.exe) · **[Download the Windows x64 installer and campaign (ZIP, 384 MB)](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.4-preview.1/Kaurava-V-Heart-of-the-Hive-0.18.4-preview.1-Win64.zip)** · [SHA-256](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.4-preview.1/Kaurava-V-Heart-of-the-Hive-0.18.4-preview.1-Win64.zip.sha256)
 
 Launcher 1.4 can update itself and the campaign. If you have 1.0–1.3, close it and run the [new launcher](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.4/Kaurava-V.exe) once from a writable folder. Keep automatic updates enabled to receive future releases. The launcher waits until the game is closed and restarts itself. The standalone ZIP remains available.
 

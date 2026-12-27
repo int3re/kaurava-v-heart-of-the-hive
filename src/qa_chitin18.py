@@ -38,6 +38,7 @@ def check(ref,candidate,*,gear=False):
     blob=(candidate/shell.RSH).read_bytes()
     shader(blob)
     assert blob==shell.material(((ref or candidate)/shell.TEMPLATE).read_bytes())
+    finisher=False
     clips=0
     frames=0
     mixtures=0
@@ -45,10 +46,16 @@ def check(ref,candidate,*,gear=False):
         new=(candidate/rel).read_bytes()
         dst=whm.read(new)
         assert whm.write(dst)==new
+        if i==0:
+            finisher="k5_tail_hook" in animations(dst)
         paired=[(None,b) for b in dst.meshes]
         if ref is not None:
             old=(ref/rel).read_bytes()
-            assert list(whm._rig(shell.register(old)))==list(whm._rig(new))
+            original=shell.register(old)
+            if i==0 and finisher:
+                import strike184
+                original=strike184.model_patch(original)
+            assert list(whm._rig(original))==list(whm._rig(new))
             src=whm.read(old)
             assert src.bones==dst.bones and len(src.meshes)==len(dst.meshes)
             paired=list(zip(src.meshes,dst.meshes))
@@ -89,7 +96,7 @@ def check(ref,candidate,*,gear=False):
                 assert (chosen&{*LAYERS,"wings"})==active
                 assert {"sthl","sthr","dvll","dvlr"}<=chosen
                 mixtures+=1
-    assert (clips,mixtures)==(105,64)
+    assert (clips,mixtures)==(105+int(finisher),64)
     print("SHELL PASS | 3 skeletons,",clips,"clips,",frames,"poses,",mixtures,"visibility cases")
     if gear:
         check_gear(ref,candidate)

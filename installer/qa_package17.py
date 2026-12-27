@@ -76,7 +76,7 @@ def _sample(game, mods, stage, overlay, root):
             else:
                 # A partially built stage may not yet have the final overlay.
                 # Exercise the original archive lookup and report this clearly.
-                assert src and src[0] in ("DXP3", "DXP3WHM")
+                assert src and src[0] in ("DXP3", "DXP3WHM", "W40KWHM")
                 raw = original
                 missing.append(rel)
             data = raw
@@ -98,6 +98,8 @@ def _sample(game, mods, stage, overlay, root):
     reject(lambda: local.find("Mod/Data/"+bundle.POINT_OP))
     reject(lambda: local.read("Engine", bundle.REINFORCE))
     reject(lambda: local.read("DXP3WHM", bundle.MENU))
+    reject(lambda: local.read("W40KWHM", next(iter(bundle.POINT_WHE))))
+    reject(lambda: local.read("DXP3WHM", next(iter(bundle.POINT_WHM))))
     for row in rows:
         rel = row["file"].lower().removeprefix("mod/data/")
         if rel in bundle.SPECIAL:
@@ -111,6 +113,8 @@ def _sample(game, mods, stage, overlay, root):
 def test_update(game, mods, baseline, reference, stage, overlay, work, release=None):
     if not __debug__:
         raise RuntimeError("run with Python assertions enabled")
+    if (stage / "k5-build.txt").read_text("ascii").strip() not in bundle.BUILD_MARKERS:
+        raise ValueError(f"Expected a {bundle.VERSION} target, not a legacy source")
     codec()
     # Pure samples. Never invoke tasklist or another executable in QA.
     from types import SimpleNamespace
@@ -121,10 +125,16 @@ def test_update(game, mods, baseline, reference, stage, overlay, work, release=N
                 reject(api.ensure_closed)
             else:
                 api.ensure_closed()
-    count = legacy16.verify_reference(reference)
-    assert legacy16.verify(baseline, lambda _: None) == count
+    source_marker = legacy16.installed_marker(baseline)
+    assert source_marker in legacy16.SOURCES
+    source_version = source_marker.split()[0]
+    count = legacy16.verify_reference(reference, source_marker)
+    other_marker, = set(legacy16.SOURCES) - {source_marker}
+    reject(lambda: legacy16.verify_reference(reference, other_marker))
+    reject(lambda: legacy16.verify(baseline, lambda _: None, other_marker))
+    assert legacy16.verify(baseline, lambda _: None, source_marker) == count
     assert api.valid(game)
-    print("Reference PASS -", count, "rc1 records verified", flush=True)
+    print("Reference PASS -", source_marker, count, "files. Cross-version mismatch rejected.", flush=True)
     for source in (game, mods, baseline, stage, *([release] if release else [])):
         assert not work.resolve().is_relative_to(source.resolve())
     work.mkdir(parents=True, exist_ok=True)
@@ -171,18 +181,26 @@ def test_update(game, mods, baseline, reference, stage, overlay, work, release=N
             assert before.read_bytes() == b"untouched test save"
             assert unrelated.read_bytes() == b"other"
 
-        assert "0.16.0" in run("verify")
+        status = run("verify")
+        assert source_version in status and bundle.VERSION in status
+        tag = dest / "k5-build.txt"
+        original_marker = tag.read_bytes()
+        for text in (other_marker, "0.17.0 preview modified", bundle.VERSION):
+            tag.write_bytes(text.encode("ascii"))
+            reject(run)
+            reject(lambda: run("verify"))
+        tag.write_bytes(original_marker)
         reject(lambda: run(stop=blocked))
         reject(lambda: run("remove", stop=blocked))
         # If both verified legacy forms can be reproduced locally, verify
-        # the Objective Points set and then exercise the clean 0.16 layout.
+        # the Objective Points set and then exercise the clean dependency layout.
         predecessor = target / "Tyranids" / "Tyranids.module"
         if deps16.tree_hash(target / "Tyranids") == api.OLDER_TYRANIDS:
             legacy = predecessor.read_bytes()
             predecessor.write_bytes(deps16.without_objective(legacy))
             assert deps16.tree_hash(target / "Tyranids") == legacy16.DEPS["Tyranids"]
-            assert "0.16.0" in run("verify")
-            print("Dependency PASS - verified both recognized 0.16.0 layouts", flush=True)
+            assert source_version in run("verify")
+            print("Dependency PASS - verified both recognized layouts", flush=True)
         extra = dest / "custom.txt"
         extra.write_bytes(b"extra")
         reject(run)
@@ -207,7 +225,7 @@ def test_update(game, mods, baseline, reference, stage, overlay, work, release=N
         corrupt.write_bytes(b"broken")
         reject(lambda: run(package=corrupt))
         assert not (profile / "KauravaV-Backups").exists()
-        assert legacy16.verify(dest, report) == count
+        assert legacy16.verify(dest, report, source_marker) == count
         unchanged()
         print("Guards PASS - process, edited, missing and extra files, dependency and payload failures", flush=True)
 
@@ -217,7 +235,7 @@ def test_update(game, mods, baseline, reference, stage, overlay, work, release=N
             if not dest.exists():
                 blocked()
         reject(lambda: run(stop=collision))
-        assert len(calls) >= 3 and legacy16.verify(dest, report) == count
+        assert len(calls) >= 3 and legacy16.verify(dest, report, source_marker) == count
         original = api.verify_files
         failed = []
         def interrupt(index, folder, report):
@@ -227,14 +245,15 @@ def test_update(game, mods, baseline, reference, stage, overlay, work, release=N
             return original(index, folder, report)
         with patch.object(api, "verify_files", interrupt):
             reject(run)
-        assert failed and legacy16.verify(dest, report) == count
+        assert failed and legacy16.verify(dest, report, source_marker) == count
         assert list(profile.glob("K5-rollback-*/KauravaNative/k5-build.txt"))
         unchanged()
         print("Rollback PASS - interruption before publication and after activation", flush=True)
         message = run()
-        assert bundle.VERSION in message and "KauravaV-Backups" in message
+        assert source_version in message and bundle.VERSION in message and "KauravaV-Backups" in message
         backups = list((profile / "KauravaV-Backups").glob("before-*/KauravaNative"))
-        assert len(backups) == 1 and legacy16.verify(backups[0], report) == count
+        assert len(backups) == 1 and legacy16.verify(backups[0], report, source_marker) == count
+        assert backups[0].parent.name.startswith(f"before-{bundle.VERSION.split('-')[0]}-from-{source_version}-")
         assert str(len(index["files"])) in run("verify")
         assert "Готово" in run()
         run("remove")
@@ -251,5 +270,12 @@ if __name__ == "__main__":
         parser.add_argument(key, type=Path)
     parser.add_argument("--overlay", type=Path)
     parser.add_argument("--release", type=Path, help="existing full build.json and payload directory")
+    parser.add_argument("--also", type=Path, nargs=2, metavar=("BASELINE","REFERENCE"),
+                        help="also test another supported previous release with the same target")
     args = parser.parse_args()
-    test_update(args.game,args.mods,args.baseline,args.reference,args.stage,args.overlay,args.work,args.release)
+    versions = [(args.baseline,args.reference)]
+    if args.also:
+        versions.append(tuple(args.also))
+        assert {legacy16.installed_marker(b) for b, _ in versions} == set(legacy16.SOURCES)
+    for baseline, reference in versions:
+        test_update(args.game,args.mods,baseline,reference,args.stage,args.overlay,args.work,args.release)

@@ -29,7 +29,17 @@ local function check(ok,why)
 end
 local function flush() assert(not faulty,faulty) end
 function print() end
-function Scar_AddInit(fn) check(init==nil,"duplicate init") init=fn end
+-- The full module also registers an independent visual-only callback.
+local filmInit=nil
+function Scar_AddInit(fn)
+    if K5Film_Init and fn==K5Film_Init then
+        assert(not filmInit,"duplicate resin init")
+        filmInit=fn
+    else
+        assert(fn==K5Hive_Init and init==nil,"unexpected siege init")
+        init=fn
+    end
+end
 function Rule_AddInterval(fn,delay)
     check(not step and delay==.1 and fn==K5H_Step,"unexpected rule")
     step=fn added=added+1
@@ -195,6 +205,7 @@ local excluded={coop=true,other=true,owner=true,observer=true,allied=true,no_api
 
 function verifyHive(case)
     local s=K5Hive
+    assert(filmInit==K5Film_Init,"unregistered resin callback")
     assert(s.territory==31 and init==K5Hive_Init and count(K5HiveAssault)==9)
     local side,race=string.match(case,"^(%a+):(.+)$")
     mode=side or case

@@ -1,7 +1,7 @@
 """Moloch's army banner and race dispatch for captured DE points.
 
-Only controllers are extended. No replacement WHM, shared shader, race
-blueprint or resource-point gameplay attribute is needed.
+Only the three DE point models and their animation controllers are extended.
+The owner's race selects a separate mantle and membrane in each model.
 """
 from pathlib import Path
 import re
@@ -12,6 +12,7 @@ import tempfile
 from battle_gear12 import _actions
 from sga import SGA
 from world3d import chunk, parts, walk, header, integer, string
+import flag_mesh18 as standard
 
 RACE = "tyranids_race"
 IDENT = RACE + "/k5_moloch"
@@ -55,13 +56,13 @@ def _branches(raw, op):
             assert new in actions
             items[i] = (new, items[i][1], CONDITION)
     else:
-        # Stock panels have an animated owner-banner slot in the Guard's
-        # cloth mount. Use that mount, never the Ork fallback or its artwork.
-        # The owner's Moloch.teamcolour selects the banner on the cloth.
+        # Only borrow the raise and flutter timings. ref_guard explicitly
+        # shows the Aquila regardless of the owning player's banner_name.
         for mode in ("capturing", "captured"):
             motions, children = actions["guard_" + mode]
             assert ("ref_guard", 3, "") in motions and not children
-            actions["k5_" + mode] = (list(motions), [])
+            actions["k5_" + mode] = ([(standard.MOTION if name=="ref_guard" else name, flag, cond)
+                                       for name, flag, cond in motions], [])
         for phase in PHASES:
             items = actions[phase][1]
             assert items[-1][1:] == (2, "") and not any(t == CONDITION for _, _, t in items)
@@ -89,6 +90,14 @@ def controller(raw, op=False):
                 payload += chunk("DATACLAS", 2, CLAUSE, CONDITION)
             elif tag == "FOLDCONL" and not op:
                 payload += chunk("DATACOND", 1, TEST, CONDITION)
+            elif tag == "FOLDMTRE" and not op:
+                # The objective has extra light events on the flag motion.
+                # Preserve them when switching only the visibility animation.
+                (ver0, template), = ((v,b) for k,n,v,b,_ in parts(payload)
+                                     if k=="DATAMTON" and n==b"ref_guard\0")
+                clip=string("vis_guard_flag")
+                assert template.count(clip)==1
+                payload += chunk("DATAMTON",ver0,template.replace(clip,string(standard.CLIP)),standard.MOTION)
             elif tag == "DATAACTS":
                 payload = _branches(payload, op)
             chunks.append(chunk(tag, ver, payload, name))
@@ -144,9 +153,14 @@ def _controllers(game, mods, include_op):
 def build(game, mods, data, *, include_op=None, texconv=None):
     """Call after artwork.build and icons12.build in a clean staging tree."""
     outputs = {TEAM: _team((data / TEAM).read_bytes()),
-               TGA: _banner(data / ICON, texconv)}
+               TGA: _banner(data / ICON, texconv),
+               standard.RTX: standard.texture((data / ICON).read_bytes())}
+    meshes = SGA(game / standard.ARCHIVE)
     for rel, raw, op in _controllers(game, mods, include_op):
         outputs[rel] = controller(raw, op)
+        if not op:
+            path = rel.with_suffix(".whm")
+            outputs[path] = standard.model(meshes.read(path.as_posix()))
     for rel, raw in outputs.items():
         dest = data / rel
         dest.parent.mkdir(parents=True, exist_ok=True)
@@ -162,10 +176,16 @@ def check(game, mods, data, *, include_op=None):
     assert len(banner) == 18 + 128*192*4 + 26 and banner.endswith(b"TRUEVISION-XFILE.\0")
     assert len(set(banner[18:-26:4])) > 64 and min(banner[21:-26:4]) == 255
     source = list(_controllers(game, mods, include_op))
+    meshes = SGA(game / standard.ARCHIVE)
+    assert (data / standard.RTX).read_bytes()==standard.texture((data / ICON).read_bytes())
     assert (data / OP_WHE).is_file() == any(op for _, _, op in source)
     for rel, raw, op in source:
         assert (data / rel).read_bytes() == controller(raw, op), rel
-        assert not (data / rel.with_suffix(".whm")).exists()
+        model = rel.with_suffix(".whm")
+        if op:
+            assert not (data / model).exists()
+        else:
+            assert (data / model).read_bytes()==standard.model(meshes.read(model.as_posix())),model
     assert not (data / "art/banners/ork_race").exists()
     assert not (data / "attrib/racebps/ork_race.rgd").exists()
-    print("BANNER PASS - Moloch, three DE controllers" + (" and Objective Points SS" if len(source) == 4 else ""))
+    print("BANNER PASS - Moloch, three DE models and controllers" + (" and Objective Points SS" if len(source) == 4 else ""))

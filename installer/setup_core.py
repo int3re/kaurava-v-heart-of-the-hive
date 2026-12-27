@@ -163,15 +163,8 @@ def publish(profile,pending,check):
             raise RuntimeError(f"Изменения отменены. Копии в {saved.name}. "+str(exc)) from exc
         raise
 
-def old_marker(folder):
-    key = folder / 'k5-build.txt'
-    if (not key.is_file() or deps16._linked(key) or key.stat().st_size > 64):
-        return False
-    return key.read_bytes().strip() == legacy16.VERSION.encode("ascii")
-
-
-def upgrade(profile, fresh, index, report, stop):
-    """Update an intact 0.16.0 only after staging a complete replacement.
+def upgrade(profile, fresh, index, report, stop, marker):
+    """Update a verified preview only after staging a complete replacement.
 
     The archive sits outside the transient staging tree. If activation fails,
     publish keeps any new result and we put the old version back if possible.
@@ -181,17 +174,18 @@ def upgrade(profile, fresh, index, report, stop):
     root = guard(profile / "KauravaV-Backups", profile)
     verify_files(index, fresh, report)
     dependencies(profile, report)
-    legacy16.verify(folder, report)
+    legacy16.verify(folder, report, marker)
+    source = marker.split()[0]
     stop()
     root.mkdir(exist_ok=True)
-    backup = guard(Path(tempfile.mkdtemp(prefix="before-0.17.0-from-0.16.0-", dir=root)) / MOD, profile)
+    backup = guard(Path(tempfile.mkdtemp(prefix=f"before-{VERSION.split('-')[0]}-from-{source}-", dir=root)) / MOD, profile)
     if os.path.lexists(backup):
         raise FileExistsError("Папка резервной копии уже занята")
-    report("Сохранение проверенной версии 0.16.0 в KauravaV-Backups")
+    report(f"Сохранение проверенной версии {source} в KauravaV-Backups")
     stop()
     folder.rename(backup)
     try:
-        legacy16.verify(backup, report)
+        legacy16.verify(backup, report, marker)
         stop()
 
         def final_check():
@@ -209,9 +203,9 @@ def upgrade(profile, fresh, index, report, stop):
             guard(backup, profile)
             backup.rename(folder)
         except Exception as recovery:
-            raise RuntimeError("Замена прервана. Копия 0.16.0 сохранена в KauravaV-Backups / "
+            raise RuntimeError(f"Замена прервана. Копия {source} сохранена в KauravaV-Backups / "
                                + backup.parent.name + ". " + str(exc)) from recovery
-        raise RuntimeError("Замена прервана. Версия 0.16.0 возвращена в Mods. " + str(exc)) from exc
+        raise RuntimeError(f"Замена прервана. Версия {source} возвращена в Mods. " + str(exc)) from exc
     return backup
 
 
@@ -238,14 +232,16 @@ def operate(action,game,cache,report,profile,index,payload,stop=ensure_closed):
         stop()
         return archive(profile,index,dest,report,stop)
     present=dest.exists()
-    upgrading = present and old_marker(dest)
+    marker = legacy16.installed_marker(dest) if present else None
+    upgrading = marker is not None
     if upgrading:
-        legacy16.verify(dest,report)
+        legacy16.verify(dest,report,marker)
+        source = marker.split()[0]
         # Every old dependency must be present already. In particular, never
         # repair or fetch missing pieces in the middle of an update.
         dependencies(profile,report)
         if action=='verify':
-            return "Проверена установленная 0.16.0. Для обновления до "+VERSION+" нажмите «Установить»."
+            return f"Проверена установленная версия {source}. Для обновления до {VERSION} нажмите «Установить»."
     elif present or action=='verify':
         try:
             count=verify_files(index,dest,report)
@@ -282,9 +278,9 @@ def operate(action,game,cache,report,profile,index,payload,stop=ensure_closed):
             bundle.restore(index,payload,game,trees,fresh,report)
             count=verify_files(index,fresh,report)
         if upgrading:
-            backup = upgrade(profile, fresh, index, report, stop)
+            backup = upgrade(profile, fresh, index, report, stop, marker)
             return ("Установлена "+VERSION+". Проверено файлов — "+str(count)+
-                    ".\nКопия 0.16.0 в KauravaV-Backups / "+backup.parent.name+
+                    f".\nКопия {source} в KauravaV-Backups / "+backup.parent.name+
                     ". Сохранения остались на месте. Для новой кампании выберите отдельный слот.")
         stop()
         guard(mods,profile)

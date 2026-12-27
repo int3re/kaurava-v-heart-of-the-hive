@@ -75,6 +75,7 @@
 !/src/elite17.py
 !/src/escort16.py
 !/src/flag17.py
+!/src/flag_mesh18.py
 !/src/fleet16.py
 !/src/fortress16.py
 !/src/garrison15.py
@@ -111,10 +112,12 @@
 !/src/qa_hints16.py
 !/src/qa_hq17.py
 !/src/qa_native.py
+!/src/qa_resin18.py
 !/src/qa_shared17.py
 !/src/relay12.py
 !/src/remesh15.py
 !/src/reserves15.py
+!/src/resin18.py
 !/src/retinue17.py
 !/src/roles16.py
 !/src/routes7.py

@@ -19,6 +19,7 @@ K5Hive.scar
 K5Landing.scar
 K5Masts.scar
 K5Port.scar
+K5Resin.scar
 K5Restore.scar
 ai16.py
 air15.py
@@ -44,6 +45,7 @@ districts10.py
 elite17.py
 escort16.py
 flag17.py
+flag_mesh18.py
 fleet16.py
 fortress16.py
 garrison15.py
@@ -81,10 +83,12 @@ qa_fortresses16.py
 qa_hints16.py
 qa_hq17.py
 qa_native.py
+qa_resin18.py
 qa_shared17.py
 relay12.py
 remesh15.py
 reserves15.py
+resin18.py
 retinue17.py
 roles16.py
 routes7.py
@@ -119,6 +123,7 @@ test_hq17.lua
 test_masts15.lua
 test_nest17.py
 test_port.lua
+test_resin18.lua
 test_restore.lua
 test_retinue17.py
 troops15.py
@@ -250,6 +255,12 @@ def check_lua():
         lua.execute(combined)
         require(lua.globals().verifyDelta17(case),"Unexpected mission result "+case)
     print("PAIR PASS |",len(contacts)+len(deltas),"mission simulations, no network connection")
+    from qa_resin18 import CASES as patches
+    for case in patches:
+        lua = vm("test_resin18.lua")
+        lua.execute(scenario("K5Resin"))
+        require(lua.globals().verifyResin(case),"Unexpected resin result "+case)
+    print("RESIN PASS |",len(patches),"simulated cases")
     for script, method, count in (("test_escort15.lua", "verifyEscort", 15),
                                   ("test_masts15.lua", "verifyMasts", 24)):
         lua = vm(script)

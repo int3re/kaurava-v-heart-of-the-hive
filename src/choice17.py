@@ -21,9 +21,9 @@ def controller(base):
     extra = _motion("enter","charge",True) + _motion("exit","idle_4",end=True)
     def use(name):return string(name)+integer(3)
     def track(name,*motions):return string(name)+integer(len(motions))+b"".join(use(m) for m in motions)+integer(0)
-    actions = (integer(4)+string("default")+integer(0)+integer(3)+use("vis_default")
+    actions = (integer(4)+string("default")+integer(0)+integer(2)
                +string("race_enter")+integer(0)+string("not_screen_exit")+string("race_exit")+integer(2)
-               +track("race_enter","enter","idle_shared")+track("race_exit","exit")
+               +track("race_enter","enter","idle_shared","vis_default")+track("race_exit","exit","vis_default")
                +track("idle","idle_shared","vis_default"))
     result=header
     for k,n,v,b,_ in parts(base,24):
@@ -38,6 +38,24 @@ def controller(base):
         result+=chunk(k,v,b,n)
     return result
 
+def check_visibility(raw,whm):
+    # WHE has separate namespaces for motion tracks and child actions.
+    # A motion in the child list is silently ignored by the game.
+    from battle_gear12 import _actions
+    bits=list(walk(raw))
+    acts=_actions(next(body for tag,_,_,body,_ in bits if tag=="DATAACTS"))
+    motions={n.rstrip(b"\0").decode():p for k,n,_,p,_ in bits if k=="DATAMTON"}
+    for key,(clips,children) in acts.items():
+        assert all(m in motions for m,_,_ in clips),key
+        assert all(a in acts for a,_,_ in children),key
+    assert acts["default"]==([], [("race_enter",0,"not_screen_exit"),("race_exit",2,"")])
+    for key in ("race_enter","race_exit","idle"):
+        assert acts[key][0].count(("vis_default",3,""))==1,key
+    animated={n.rstrip(b"\0") for k,n,_,_,_ in walk(whm) if k=="FOLDANIM"}
+    for clip in ("vis_sth","vis_dvl","vis_spikestail"):
+        assert string(clip) in motions["vis_default"] and clip.encode() in animated,clip
+
+
 def build(mods,data):
     model=data/PANEL/"k5_frontend.whe"
     base=(mods/ART/PANEL/"tyranids_frontend.whe").read_bytes()
@@ -51,6 +69,7 @@ def check(mods,data):
     assert len(clips)==7 and all(p.stat().st_size>10000 for p in clips)
     p=data/PANEL
     b=(p/"k5_frontend.whe").read_bytes()
+    check_visibility(b,(p/"k5_frontend.whm").read_bytes())
     assert b==controller((mods/ART/PANEL/"tyranids_frontend.whe").read_bytes())
     assert b.count(SOUND.encode())==1 and b.count(b"k5_call")==2
     assert b"k5_call" not in (p/"k5_wargear.whe").read_bytes()

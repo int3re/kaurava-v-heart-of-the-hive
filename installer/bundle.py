@@ -13,8 +13,8 @@ from sga import SGA
 PACK = "Heart-of-the-Hive.k5"
 MOD = "KauravaNative"
 TITLE = "Kaurava V - Heart of the Hive"
-VERSION = "0.17.0-preview.1"
-BUILD_MARKERS = {VERSION, "0.17.0 preview"}
+VERSION = "0.17.1-preview.1"
+BUILD_MARKERS = {VERSION, "0.17.1 preview"}
 KINDS = {".rgd",".dds",".tga",".whm",".fda",".rat",".ter",".lua",".whe",".scar",
          ".race",".events",".sgb",".gfx",".rtx",".rsh",".webm",".ucs",".txt",".module",
          ".map",".mmcamp",".screen",".teamcolour",".ai"}
@@ -61,11 +61,14 @@ NPC = {"attrib/ebps/races/npc/structures/k5_queen_nest.rgd":
        "attrib/ebps/races/tyranids/structures/tyranids_xeno_hive.rgd",
        "attrib/ebps/races/npc/structures/k5_synapse_node.rgd":
        "attrib/ebps/races/tyranids/structures/tyranids_capillary_tower.rgd"}
+POINT_WHM = frozenset(path[:-4]+".whm" for path in POINT_WHE)
 POINT_OP = "art/ebps/environment/gameplay/strategic_point_op.whe"
 SPECIAL = {MENU: ("Engine", MENU), REINFORCE: ("DXP3", REINFORCE),
            **{name: ("DXP3WHM", name) for name in POINT_WHE},
+           **{name: ("W40KWHM", name) for name in POINT_WHM},
            **{name: ("T", src) for name, src in NPC.items()}}
 ARCHIVES = {"Engine": "Engine/Engine.sga",
+            "W40KWHM": "W40k/W40kData-Whm-Definitive.sga",
             "DXP3WHM": "DXP3/DXP3Data-Whm-Definitive.sga"}
 
 

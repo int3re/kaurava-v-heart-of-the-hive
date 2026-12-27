@@ -59,7 +59,7 @@ def check7():
     cast={data/roles16.SBPS/(dst+'.rgd') for _,dst in roles16.roles()}
     assert len(cast)==13 and cast<=set(rgds) and not cast&scenery
     assert len(set(rgds)-scenery-cast)==248, (len(rgds),len(scenery))
-    if (base/'k5-build.txt').read_text('ascii').strip() in ('0.9 preview','0.10 preview','0.11 preview','0.12 preview','0.13 preview','0.14 preview','0.15 preview','0.15.1 preview','0.15.2 preview','0.15.3 preview','0.16.0 preview','0.17.0 preview'):
+    if (base/'k5-build.txt').read_text('ascii').strip() in ('0.9 preview','0.10 preview','0.11 preview','0.12 preview','0.13 preview','0.14 preview','0.15 preview','0.15.1 preview','0.15.2 preview','0.15.3 preview','0.16.0 preview','0.17.0 preview','0.17.1 preview'):
         import invasion9
         assert {f.stem for f in scenery}=={model for bio in invasion9.biomes for model in bio[-1]}|{'relichive'}
     for f in rgds:
@@ -75,7 +75,7 @@ def check7():
     assert abs(bg.position[1]+1/6)<1e-5 and abs(bg.size[1]-4/3)<1e-5
     assert screen.Widgets.Children[2].size[2]==1
     assert 'K5Cinema' not in (base/'KauravaNative.module').read_text('latin1')
-    if (base/'k5-build.txt').read_text('ascii').strip()=='0.17.0 preview':
+    if (base/'k5-build.txt').read_text('ascii').strip() in ('0.17.0 preview','0.17.1 preview'):
         import menu17,choice17
         menu17.check(data)
         choice17.check(mods,data)
@@ -99,7 +99,7 @@ def check7():
     delta13.check(data)
     import victory14,organisms14,hive14
     victory14.check(data)
-    if (base/'k5-build.txt').read_text('ascii').strip() in ('0.16.0 preview','0.17.0 preview'):
+    if (base/'k5-build.txt').read_text('ascii').strip() in ('0.16.0 preview','0.17.0 preview','0.17.1 preview'):
         import fortress16, strongholds16
         fortress16.check(data)
         strongholds16.check(data)
@@ -114,7 +114,7 @@ def check7():
         extra.check(data)
     battle_gear12.check(data)
     loading12.check(data)
-    if (base/'k5-build.txt').read_text('ascii').strip() in ('0.15.2 preview','0.15.3 preview','0.16.0 preview','0.17.0 preview'):
+    if (base/'k5-build.txt').read_text('ascii').strip() in ('0.15.2 preview','0.15.3 preview','0.16.0 preview','0.17.0 preview','0.17.1 preview'):
         import garrison15
         garrison15.check(data)
         icons12.check(data, garrison=True)

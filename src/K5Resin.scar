@@ -1,0 +1,91 @@
+-- Purely visual. Timed decals expire without handles in the campaign save.
+-- No entity, pathing, visibility, resource or team state changes.
+K5FilmTypes={
+    tyranids_hq=true,tyranids_hq_sp_dxp3=true,tyranids_hq_sp_dxp3_player=true,
+    tyranids_adv_magma_vent=true,tyranids_capillary_tower=true,
+    tyranids_carnifex_hive=true,tyranids_digest_pool=true,tyranids_gaunt_hive=true,
+    tyranids_relic_hive=true,tyranids_spore_chimney=true,
+    tyranids_warrior_hive=true,tyranids_xeno_hive=true
+}
+K5FilmStages=K5FilmStages or {}
+
+function K5Film_Collect()
+    local sites={}
+    for i=0,World_GetPlayerCount()-1 do
+        local p=World_GetPlayerAt(i)
+        if Player_IsAlive(p) and not Cpu_IsCpuPlayer(p) and Player_GetRaceName(p)=="tyranids_race" then
+            local group=Player_GetEntities(p)
+            for k=1,EGroup_CountSpawned(group) do
+                local e=EGroup_GetSpawnedEntityAt(group,k)
+                if Entity_IsBuilding(e) and K5FilmTypes[Entity_GetBlueprintName(e)]
+                   and Entity_GetHealth(e)>0 and Entity_GetBuildingProgress(e)==1
+                   and not Entity_IsRelocating(e) and not World_OwnsEntity(e)
+                   and Player_GetID(Entity_GetPlayerOwner(e))==Player_GetID(p) then
+                    local pos=Entity_GetPosition(e)
+                    table.insert(sites,{id=Entity_GetGameID(e),slot=i,x=pos.x,y=pos.y,z=pos.z})
+                    if table.getn(sites)>=64 then return sites end
+                end
+            end
+        end
+    end
+    return sites
+end
+
+function K5Film_Level(site,sites)
+    local nearby=0
+    for _,other in ipairs(sites) do
+        if site.slot==other.slot and site.id~=other.id then
+            local dx,dz=site.x-other.x,site.z-other.z
+            if dx*dx+dz*dz<=900 then nearby=nearby+1 end
+        end
+    end
+    return math.min(6,nearby+1)
+end
+
+function K5Film_Step()
+    if World_IsGameOver() then
+        K5FilmStages={}
+        Rule_Remove(K5Film_Tick)
+        return
+    end
+    local sites=K5Film_Collect()
+    local nextStages={}
+    local now=World_GetGameTime()
+    for _,site in ipairs(sites) do
+        local key=tostring(site.slot)..":"..tostring(site.id)
+        local state=K5FilmStages[key]
+        if not state or state.x~=site.x or state.z~=site.z or now<state.time then
+            state={x=site.x,z=site.z,time=now-8,level=0}
+        end
+        if now-state.time>=8 then
+            local target=K5Film_Level(site,sites)
+            local level=math.max(state.level-1,math.min(target,state.level+1))
+            local variant=site.id-2*math.floor(site.id/2)
+            local path="data:Art/Events/k5/resin_"..variant.."_"..level
+            World_FXEvent(path,World_Pos(site.x,site.y,site.z))
+            state.level=level
+            state.time=now
+        end
+        nextStages[key]=state
+    end
+    K5FilmStages=nextStages
+end
+
+function K5Film_Tick()
+    local ok,err=pcall(K5Film_Step)
+    if not ok then
+        print("K5 resin paused "..tostring(err))
+        Rule_Remove(K5Film_Tick)
+    end
+end
+
+function K5Film_Init()
+    if type(MetaMap_GetPlayerRaceName)~="function" or type(World_FXEvent)~="function"
+        or type(Rule_Exists)~="function" or type(Rule_AddInterval)~="function" then return end
+    local ok,race=pcall(MetaMap_GetPlayerRaceName)
+    if ok and race=="tyranids_race" and not Rule_Exists(K5Film_Tick) then
+        Rule_AddInterval(K5Film_Tick,2)
+    end
+end
+Scar_AddInit(K5Film_Init)
+if type(Scar_AddLoad)=="function" then Scar_AddLoad(K5Film_Init) end

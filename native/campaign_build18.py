@@ -5,6 +5,7 @@ No registry discovery, profile enumeration, remote paths or networking.
 """
 from pathlib import Path
 import hashlib
+import os
 import re
 import stat
 
@@ -13,6 +14,19 @@ CORE=("W40k.exe","SimEngine.dll","Engine/Engine.sga")+tuple(
     for item in (module+".module",module+"Mod.dll",module+"/"+module+"Data.sga"))
 DEPS=("FreeUI","Tyranids_Art","Tyranids")
 FORMAT=b"K5-campaign-content-v1\0"
+
+
+def io_root(path):
+    """Use the Windows extended file API without changing relative content keys."""
+    path=Path(path)
+    if os.name!="nt" or str(path).startswith("\\\\?\\"):
+        return path
+    # Steam library folders and test roots can exceed MAX_PATH when combined
+    # with the original sound bank filenames. Never resolve a module symlink.
+    full=os.path.abspath(path)
+    if not re.match(r"^[A-Za-z]:\\",full):
+        return path
+    return Path("\\\\?\\"+full)
 
 
 def regular(path):
@@ -48,6 +62,7 @@ def combine(rows):
 
 
 def folder(directory,mod):
+    directory=io_root(directory)
     regular(directory)
     pending=[directory]
     entries=[]
@@ -63,6 +78,7 @@ def folder(directory,mod):
 
 
 def fixed(game,mods):
+    game,mods=io_root(game),io_root(mods)
     regular(game)
     regular(mods)
     for name in ("Engine","DXP3","DXP2","WXP","W40k"):
@@ -77,6 +93,7 @@ def fixed(game,mods):
 
 
 def with_campaign(groups,stage):
+    stage=io_root(stage)
     if not (stage/"k5-build.txt").is_file() or not (stage/"Mod/Data/scar/winconditions/K5Brood.scar").is_file():
         raise ValueError("not a campaign stage")
     return dict(groups,KauravaNative=folder(stage,"KauravaNative"))

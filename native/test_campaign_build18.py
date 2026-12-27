@@ -39,6 +39,21 @@ class TestBuild(unittest.TestCase):
         self.other=layout(root/"second")
         self.local=read(self.paths)
 
+    def test_long_speech_file(self):
+        leaf=Path('Tyranids_Art')/'Data'/('hive'*19)/('speech'*28+'.fda')
+        for tree in (self.paths,self.other):
+            root=tree[1]
+            self.assertGreater(len(str(root/leaf)),260)
+            extended=build.io_root(root)
+            self.assertEqual(extended,build.io_root(extended))
+            f=put(extended,leaf,b'common')
+            self.addCleanup(f.unlink,missing_ok=True)
+        a,b=read(self.paths),read(self.other)
+        self.assertEqual(build.label(a),build.label(b))
+        self.assertEqual(['Tyranids_Art'],build.differences(self.local,a))
+        f.write_bytes(b'changed')
+        self.assertEqual(['Tyranids_Art'],build.differences(a,read(self.other)))
+
     def test_move(self):
         self.assertEqual(build.label(self.local),build.label(read(self.other)))
 

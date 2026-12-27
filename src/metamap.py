@@ -47,8 +47,8 @@ def contour(i,j):
     return tag(32,u(i)+bound(1024,768)+bytes([0,1])+u(19)+bytes.fromhex('ffc592cb')+bytes([1])+packbits(bits+'000000'))
 def hotspot(j,name):
     i=600+j*4
-    shape=contour(i+3,j)+wedge(i,j,'f6d79e60')+wedge(i+1,j,'ffe1a485')
-    record=b''.join(bytes([flags])+u(ch)+u(dp)+mat()+b'\x04' for flags,ch,dp in [(10,i,1),(4,i+1,2),(7,i+3,3)])+b'\0'
+    shape=wedge(i,j,'f6d79e60')+wedge(i+1,j,'ffe1a485')
+    record=b''.join(bytes([flags])+u(ch)+u(dp)+mat()+b'\x04' for flags,ch,dp in [(10,i,1),(4,i+1,2)])+b'\0'
     cmds=b''
     for flag,ev,sound in [(8,'Clicked','click'),(1,'RollOver','over'),(2,'RollOut','')]:
         def fs(cmd,arg):
@@ -58,10 +58,35 @@ def hotspot(j,name):
         if sound:body+=fs('PlaySound','MetaMap/FE_MMSFX_territory_'+sound)
         code=push('_root')+b'\x1c'+push('TerritorySelectionEnabled')+b'\x4e\x12\x9d\x02\x00'+u(len(body))+body+b'\0'
         cmds+=u(len(code)+4 if sound else 0)+u(flag)+code
-    # Keep both the visible frontier and its hover area on the same timeline
-    # as the stock commanders. On the root timeline these stayed on screen
-    # while the planets were still moving into place.
+    # No Up artwork. The button now owns hit, hover and press states only.
     return shape+tag(34,u(i+2)+b'\0'+u(len(record)+2)+record+cmds),place(i+2,66+j,0,0,name)
+def gate_frontiers(sprite):
+    """Hide the five extra hit areas and their graphics on the camera timeline.
+
+    Scaleform can still show the Up record of a button through an alpha-only
+    transition. Toggle the added children explicitly at the stock frame labels.
+    No extra frame timer, no polling and no changes to the stock visibility.
+    """
+    assert I(sprite)==217
+    frames=list(tags(sprite,4))
+    states={b'enabled':True,b'appear':True,b'disabled':False,
+            b'disappear':False,b'zoom_in_k_ii':False}
+    seen=set()
+    out=bytearray(sprite[:4])
+    for index,(at,kind,raw,_) in enumerate(frames):
+        end=frames[index+1][0] if index+1<len(frames) else len(sprite)
+        out+=sprite[at:end]
+        if kind!=43:continue
+        label=raw.rstrip(b'\0')
+        if label not in states:continue
+        seen.add(label)
+        actions=bytearray()
+        for name in (*order,'K5Roads','K5Atmosphere'):
+            actions+=push('this')+b'\x1c'+push('Fill')+b'\x4e'+push(name)+b'\x4e'
+            actions+=push('_visible')+push(int(states[label]))+b'\x4f'
+        out+=tag(12,bytes(actions)+b'\0')
+    assert set(states)==seen
+    return bytes(out)
 def lookups(d):
     # Prepend independent short return paths. No change to the stock switch branch offsets.
     pool=d[5:3+I(d[1:])].split(b'\0')
@@ -115,6 +140,7 @@ def patch():
             # New slots start blank until the engine assigns a commander to them.
             blank=tag(12,b'\x07\x00')+tag(1,b'')
             movie+=tag(39,u(634)+u(I(d[2:])+1)+blank+d[4:])
+        if k==39 and I(d)==217:d=gate_frontiers(d)
         if k==39 and I(d) in (203,208):
             off=next(q for q,key,_,_ in tags(d,4) if key==1)
             ext=b''
@@ -124,7 +150,11 @@ def patch():
                 occupied={I(rec[1:]) for _,t,rec,_ in tags(d,4) if t==26}
                 occupied.update(I(rec[2:]) for _,t,rec,_ in tags(d,4) if t==70)
                 assert not occupied.intersection([*range(65,72),98]) and not attached
-                defs,item=routes7.surface(dict(zip(ids,pos)),limb)
+                # Static frontiers travel with the road overlay, never in the
+                # button's Up state. Keep the existing guard and route depths.
+                frontiers=[603+j*4 for j in range(len(ids))]
+                movie+=b''.join(contour(i,j) for j,i in enumerate(frontiers))
+                defs,item=routes7.surface(dict(zip(ids,pos)),limb,frontiers)
                 movie+=defs
                 ext+=item
                 for j,name in enumerate(ids):

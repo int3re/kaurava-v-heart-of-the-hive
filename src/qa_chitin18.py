@@ -32,31 +32,38 @@ def shader(blob):
 def check(ref,candidate,*,gear=False):
     if not __debug__:
         raise RuntimeError("Enable assertions")
+    if ref is None and gear:
+        raise ValueError("Gear comparison needs the previous reference directory")
     whm.check(candidate)
     blob=(candidate/shell.RSH).read_bytes()
     shader(blob)
-    assert blob==shell.material((ref/shell.TEMPLATE).read_bytes())
+    assert blob==shell.material(((ref or candidate)/shell.TEMPLATE).read_bytes())
     clips=0
     frames=0
     mixtures=0
     for i,rel in enumerate(whm.MODELS):
-        old=(ref/rel).read_bytes()
         new=(candidate/rel).read_bytes()
-        assert list(whm._rig(shell.register(old)))==list(whm._rig(new))
-        src=whm.read(old)
         dst=whm.read(new)
         assert whm.write(dst)==new
-        assert src.bones==dst.bones and len(src.meshes)==len(dst.meshes)
+        paired=[(None,b) for b in dst.meshes]
+        if ref is not None:
+            old=(ref/rel).read_bytes()
+            assert list(whm._rig(shell.register(old)))==list(whm._rig(new))
+            src=whm.read(old)
+            assert src.bones==dst.bones and len(src.meshes)==len(dst.meshes)
+            paired=list(zip(src.meshes,dst.meshes))
         keys=[raw[4:].decode("ascii") for tag,_,_,raw,_ in walk(new) if tag=="DATASSHR"]
         assert len(set(keys))==len(keys)==3 and keys[-1]==shell.MAT
         clean={"basebody","baselegs","sthl","sthr","dvll","dvlr"}
-        for a,b in zip(src.meshes,dst.meshes):
-            assert (a.name,a.parent,a.palette)==(b.name,b.parent,b.palette)
+        for a,b in paired:
+            if a is not None:
+                assert (a.name,a.parent,a.palette)==(b.name,b.parent,b.palette)
+            assert b.materials and sum(len(m.faces) for m in b.materials)==len(b.faces)
             assert all(mat.name in keys for mat in b.materials)
             assert (shell.MAT in {mat.name for mat in b.materials})==(b.name in shell.LAYERS)
             if b.name in clean:
                 assert whm._boundary(b)==(0,0),b.name
-            if b.name not in {*shell.LAYERS,*clean,"stll","stlr"}:
+            if a is not None and b.name not in {*shell.LAYERS,*clean,"stll","stlr"}:
                 for attr in (*shell.lore18.FIELDS,"faces"):
                     np.testing.assert_array_equal(getattr(a,attr),getattr(b,attr))
             if b.name in shell.LAYERS:

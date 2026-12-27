@@ -27,6 +27,7 @@ air15.py
 apex18.py
 artwork.py
 audit_geometry15.py
+audit_models182.py
 base17.py
 battle_gear12.py
 biomorphs.py
@@ -92,6 +93,7 @@ qa_hints16.py
 qa_hq17.py
 qa_lore18.py
 qa_native.py
+qa_orbit182.py
 qa_resin18.py
 qa_shared17.py
 relay12.py

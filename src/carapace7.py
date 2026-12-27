@@ -19,7 +19,7 @@ CAMPAIGN = b"races/tyranids/troops/k5titan_fe"
 MATERIALS = ("hivetyrant", "hivetyrantweapon")
 
 
-def _bindings(raw):
+def _bindings(raw, chitin=False):
     # Both the shader table and the per-mesh bindings must still name the
     # installed RSH/WTP pair. A flat private RTX bypasses the army palette.
     names = []
@@ -30,6 +30,10 @@ def _bindings(raw):
         assert len(body) == 4 + length and body[4:] == name.rstrip(b"\0")
         names.append(body[4:].lower())
     refs = [(SHARE / m).as_posix().encode("ascii") for m in MATERIALS]
+    if chitin:
+        from chitin18 import MAT
+        refs.append(MAT.encode("ascii"))
+        assert raw.lower().count(refs[2]) > 2
     assert sorted(names) == sorted(refs)
     lowered = raw.lower()
     assert (SHARE / "k5titan_fe").as_posix().encode("ascii") not in lowered
@@ -92,14 +96,20 @@ def build(mods, data):
     (data / "frontendmodels.lua").write_text(text, "latin1")
 
 
-def check(mods, data):
+def check(mods, data, *, chitin=False):
     """Run on a staged build, including after remeshing and the entrance animation."""
     from battle_gear12 import _read
     from lupa.lua51 import LuaRuntime
 
-    _bindings((data / MODELS[0]).read_bytes())
+    _bindings((data / MODELS[0]).read_bytes(), chitin)
     for rel in MODELS[1:]:
-        _bindings(menu_material((data/rel).read_bytes(),True))
+        _bindings(menu_material((data/rel).read_bytes(),True), chitin)
+    if chitin:
+        import chitin18
+        from qa_chitin18 import shader
+        material = (data/chitin18.RSH).read_bytes()
+        shader(material)
+        assert material == chitin18.material((data/chitin18.TEMPLATE).read_bytes())
     for suffix in ("","weapon"):
         assert (data/SHARE/("k5titan_fe"+suffix+".rsh")).read_bytes()==fixed_shader(mods,suffix)
     assert _read((data / EBP).read_bytes()).count(CAMPAIGN) == 1

@@ -87,7 +87,7 @@ def breathe(i,obj):
         seq+=tag(26,objref+trans)+u(64)
     return tag(39,bytes(seq)+u(0))
 
-def surface(centres,limb):
+def surface(centres,limb,frontiers=()):
     defs=bytearray()
     content=bytearray()
     def layer(i,paths,width,rgba):
@@ -136,7 +136,8 @@ def surface(centres,limb):
         layer(i+1,group,18,'f4f8eaf4')
     layer(666,patches,72,'111e2bf0')
     layer(667,patches,44,'fff9dfff')
-    defs+=clip(668,content)
+    seams=b''.join(place(i,j+1,0,0) for j,i in enumerate(frontiers))
+    defs+=clip(668,seams+content)
     items=place(661,65,0,0,'K5Atmosphere')+place(668,71,0,0,'K5Roads')
     items+=place(637,98,163,212,'stronghold_tyranids')
     return bytes(defs),items

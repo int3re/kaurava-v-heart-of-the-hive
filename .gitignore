@@ -75,6 +75,7 @@
 !/src/apex18.py
 !/src/artwork.py
 !/src/audit_geometry15.py
+!/src/audit_models182.py
 !/src/base17.py
 !/src/battle_gear12.py
 !/src/biomorphs.py
@@ -134,6 +135,7 @@
 !/src/qa_hq17.py
 !/src/qa_lore18.py
 !/src/qa_native.py
+!/src/qa_orbit182.py
 !/src/qa_resin18.py
 !/src/qa_shared17.py
 !/src/relay12.py

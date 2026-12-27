@@ -79,9 +79,43 @@ def material():
                 d=d[:12]+string(target)+d[end:]
         m+=chunk(k,v,d,n)
     return ext+chunk('FOLDSHDR',1,m,'k5_skin')
+# A separate corridor above the stock orbits. Both segments stop at their
+# shared endpoint with zero velocity and acceleration. Only the second
+# segment enters the visible frame, after Kaurava II has cleared the lane.
+def transit(label,t):
+    def ease(a,b):
+        x=min(1.,max(0.,(t-a)/(b-a)))
+        return x*x*x*(10+x*(-15+6*x))
+    def between(a,b,u):
+        if u==0:return a
+        if u==1:return b
+        return add(mul(a,1-u),mul(b,u))
+    if label=='outro':
+        # The exit camera starts below the map. Its motion is not a reversed intro.
+        return between(C,(3.4,-8.6,13.8),ease(0,1))
+    if label!='intro':raise ValueError(label)
+    top=(4.30,5.9,7.35)
+    if t<.66:
+        return between((7.,15.2,6.6),top,ease(.28,.66))
+    return between(top,C,ease(.66,.966))
+def flight_keys(label):
+    # The stock map cameras use 322 ticks at 60 Hz and 161 at 30 Hz.
+    # Both run for the same duration. Keep the end key exact on either path.
+    frames=322
+    return [(i/(frames-1),*transit(label,i/(frames-1))) for i in range(frames)]
 def anim(name,label,bbox,planet):
-    dur=30
-    d=pack('IfI',dur,1.0,1)+string(name)+pack('IIB',0,0,1)
+    if not planet and label in ('intro','outro'):
+        keys=flight_keys(label)
+        d=pack('IfI',len(keys),len(keys)/60,1)+string(name)
+        d+=integer(len(keys))+b''.join(pack('4f',*key) for key in keys)
+        d+=pack('IB',0,1)
+        # DATAANBV encloses the swept geometry. Static picking bounds, the
+        # overview camera and the five resting commander markers stay put.
+        axes=list(zip(*(k[1:] for k in keys)))
+        bbox=pack('6f',*[op(axis)+direction*(R+.001)
+                         for op,direction in ((min,-1),(max,1)) for axis in axes])
+    else:
+        d=pack('IfI',30,1.0,1)+string(name)+pack('IIB',0,0,1)
     d+=integer(1)+string(name)+pack('IIIIff',2,0,0,1,0,0 if planet else 1)
     d+=integer(1)+string('camera01')
     if label in ('camera_in','camera_out'):

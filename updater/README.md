@@ -1,6 +1,6 @@
 # Kaurava V · Приложение для Windows
 
-Версия приложения 1.1. Канал кампании **preview**. [Скачать приложение](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.1/Kaurava-V.exe) · [Инструкция для игроков](../docs/TEST.md)
+Версия приложения 1.2. Канал кампании **preview**. [Скачать приложение](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.2/Kaurava-V.exe) · [Инструкция для игроков](../docs/TEST.md)
 
 ## Как устроено обновление
 
@@ -10,6 +10,10 @@
 - Клиент сверяет версию, размер и SHA-256 архива, извлекает только `Heart-of-the-Hive.k5` и применяет целевой индекс через [установщик](../installer/). Программа из скачанного ZIP не запускается. При первой установке используются проверенные по SHA-256 инструменты 7-Zip. Файлы Tyranid Mod и FreeUI распаковываются в отдельную папку.
 - До изменения папки проверяются игра и файлы исходной версии. В случае открытой игры автоматическое обновление ожидает её закрытия. Не запускайте игру вручную во время замены файлов. Старая версия переезжает в папку KauravaV-Backups. Само приложение по этому каналу не заменяется.
 - Автообновление загружает полный архив кампании. При несовместимом формате пакета или смене зависимостей нужно выпустить новый клиент. Для старого клиента канал должен оставаться совместимым либо отклоняться до установки.
+
+## Какие модели найдены
+
+Вкладка [«Модели»](model_view.py) использует [проверку архивов](../src/audit_models182.py). Она показывает совпадения по пути WHM в прямых зависимостях. Проверка не записывает файлы в игру и не определяет, какую модель движок выберет в конкретном бою.
 
 ## Совместимость двух установок
 
@@ -25,6 +29,7 @@
 python -m pip install PySide6-Essentials==6.12.1 cryptography==51.0.1 pyinstaller==6.22.3
 python updater/test_channel.py
 python updater/test_compat19.py
+python updater/test_model_view.py
 python updater/build.py <art-directory> <icon.ico> <output-directory>
 ```
 
@@ -41,6 +46,7 @@ python updater/build.py <art-directory> <icon.ico> <output-directory>
 python updater/publish.py <build.json> <release.zip> "Заголовок" "Изменение 1" "Изменение 2" "Изменение 3"
 python updater/test_channel.py
 python updater/test_compat19.py
+python updater/test_model_view.py
 ```
 
 [Уведомления о библиотеках](NOTICE.txt) · [LGPL v3](LGPL-3.0-only.txt) · [GPL v3](GPL-3.0-only.txt) · [Исходники Qt](https://download.qt.io/official_releases/qt/) · [Qt for Python](https://code.qt.io/cgit/pyside/pyside-setup.git/)

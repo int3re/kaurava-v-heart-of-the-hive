@@ -2,7 +2,7 @@
 
 # Установка и проверка кампании
 
-[Скачать Kaurava-V.exe](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.1/Kaurava-V.exe) · [SHA-256 приложения](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.1/Kaurava-V.exe.sha256) · [Скачать ZIP](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.2-preview.1/Kaurava-V-Heart-of-the-Hive-0.18.2-preview.1-Win64.zip) · [SHA-256 архива](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.2-preview.1/Kaurava-V-Heart-of-the-Hive-0.18.2-preview.1-Win64.zip.sha256)
+[Скачать Kaurava-V.exe](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.2/Kaurava-V.exe) · [SHA-256 приложения](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.2/Kaurava-V.exe.sha256) · [Скачать ZIP](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.2-preview.1/Kaurava-V-Heart-of-the-Hive-0.18.2-preview.1-Win64.zip) · [SHA-256 архива](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.2-preview.1/Kaurava-V-Heart-of-the-Hive-0.18.2-preview.1-Win64.zip.sha256)
 
 Для обычной установки отправьте другу ссылку на **Kaurava-V.exe**. Вход в GitHub не требуется. Автоматические архивы GitHub с пометкой Source code содержат только исходники.
 
@@ -15,9 +15,17 @@
 
 Автообновление работает только при открытом окне. Его можно свернуть. Первый запуск установки всегда ручной. Игра и Steam запускаются только по кнопке. Обновляется кампания, новую версию самого приложения скачивают отдельно. При закрытом окне или во время игры установка не начинается. Не запускайте игру вручную в момент замены файлов.
 
-## Совместимость сборок
+## Модели отрядов
 
-Если установлено приложение 1.0, закройте его и запустите [версию 1.1](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.1/Kaurava-V.exe). Переустанавливать кампанию не требуется. Встроенное автообновление заменяет только файлы кампании.
+Если у вас версия 1.0 или 1.1, закройте приложение и запустите [версию 1.2](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.2/Kaurava-V.exe). Переустанавливать кампанию не требуется. Встроенное автообновление заменяет только файлы кампании.
+
+Откройте **Модели**, выберите расу и отряд. Справа появятся файлы модели в порядке прямых зависимостей мода. Например, у Лорда некронов есть вариант High из Soulstorm и вариант Definitive из Dark Crusade. У обычных воинов некронов в проверенной установке первым идёт Definitive.
+
+![Архивы модели Лорда некронов в приложении](images/models.png)
+
+Проверка читает список ресурсов в папке игры и в модах. Она не включает и не отключает модели. Размер файла сам по себе не показывает качество. Вложенные зависимости, настройки детализации и выбор движка во время боя могут повлиять на результат.
+
+## Совместимость сборок
 
 1. На обоих компьютерах выберите **Совместимость → Сверить сборку**. Приложение локально читает файлы и показывает короткий код. Большие игровые архивы читаются с диска, поэтому расчёт может занять минуту.
 2. Если коды разные, сравните строки **Игра**, **Кампания**, **Tyranids**, **Tyranids Art**, **FreeUI** и **Objective Points**. «Скопировать код» помещает в буфер полный код сборки. В нём нет пути Windows, имени профиля или данных аккаунта. Совпадение кода охватывает [проверяемый набор файлов](../native/HOST17-RU.md).
@@ -47,7 +55,7 @@
 
 ## Контрольная сумма
 
-Для приложения выполните `Get-FileHash -Algorithm SHA256 -LiteralPath .\Kaurava-V.exe`. Для приложения 1.1 ожидается `2D50400A37E59B784CEFA737E35919F71EE54621B8ADF622085725D80A96BEAC`.
+Для приложения выполните `Get-FileHash -Algorithm SHA256 -LiteralPath .\Kaurava-V.exe`. Для приложения 1.2 ожидается `89C4284A8DA75E7E3316066E7AA8D775B41B973711B7B6FBD206D611D4EA1C87`.
 
 Архив содержит **383 512 063 байт**. Чтобы проверить полученный файл, выполните в папке загрузки команду PowerShell.
 

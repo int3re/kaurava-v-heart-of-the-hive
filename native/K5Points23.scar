@@ -1,0 +1,114 @@
+-- Authoritative SCAR bridge for a single visible flag, critical point or relic.
+-- No entity handles, world ids, game coordinates or player slots cross the link.
+K5Points23_Types={strategic_point_flag=1,strategic_objective_struct=2,relic_struct=3}
+
+-- Only the squad definitions whose capture extensions have both flags set.
+K5Points23_Capturers={[1]=true,[2]=true,[3]=true,[4]=true,[5]=true,[12]=true}
+K5Points23_Neutralizers={[6]=true,[14]=true}
+function K5Points23_CanNeutralize(kind)
+    return K5Points23_Neutralizers[kind]==true
+end
+function K5Points23_CanCapture(kind)
+    return K5Points23_Capturers[kind]==true
+end
+
+function K5Points23_Release(s)
+    if s.pointKey and EGroup_Exists(s.pointKey) then EGroup_Destroy(EGroup_FromName(s.pointKey)) end
+    s.pointKey=nil
+end
+
+function K5Points23_Read(s,p)
+    if not s.pointKey then
+        local key="eg_k5_points23_"..s.battle
+        if EGroup_Exists(key) then return end
+        EGroup_CreateIfNotFound(key)
+        if not EGroup_Exists(key) then return end
+        s.pointKey=key
+    elseif not EGroup_Exists(s.pointKey) then
+        return
+    end
+    local points=EGroup_FromName(s.pointKey)
+    EGroup_Clear(points)
+    World_GetStrategicPoints(points)
+    for i=0,World_GetPlayerCount()-1 do
+        Player_GetStrategicPoints(World_GetPlayerAt(i),points)
+    end
+    local n=EGroup_CountSpawned(points)
+    if not K5Control20_Integer(n,0,256) then return end
+    local visible={}
+    local order={}
+    for i=1,n do
+        local e=EGroup_GetSpawnedEntityAt(points,i)
+        if Player_CanSeeEntity(p,e)==true and Entity_IsStrategicPoint(e)==true then
+            local kind=K5Points23_Types[Entity_GetBlueprintName(e)]
+            local pos=Entity_GetPosition(e)
+            if kind and pos and pos.x>=-s.x and pos.x<=s.x and pos.z>=-s.z and pos.z<=s.z then
+                local x=K5Control20_Cell(pos.x,s.x)
+                local z=K5Control20_Cell(pos.z,s.z)
+                local cell=x+255*z
+                if visible[cell]~=nil then
+                    -- Ambiguity must never select whichever point was scanned last.
+                    visible[cell]=false
+                else
+                    local owner=0
+                    local neutral=Entity_GetWorldOwner(e)
+                    if neutral==false then
+                        local other=Entity_GetPlayerOwner(e)
+                        if Player_GetID(other)==s.owner then owner=1
+                        elseif Player_IsAllied(p,other)==false and Player_IsAllied(other,p)==false then owner=3
+                        else owner=2 end
+                    elseif neutral~=true then return end
+                    local locked=1
+                    if Entity_StrategicPointHasStructure(e)==false then locked=0 end
+                    visible[cell]={x=x,z=z,kind=kind,owner=owner,locked=locked,entity=e}
+                    table.insert(order,cell)
+                end
+            end
+        end
+    end
+    EGroup_Clear(points)
+    table.sort(order)
+    return visible,order
+end
+
+function K5Points23_Sample(battle)
+    local s=K5Control20
+    if not s.active or s.battle~=battle then return end
+    local p=K5Control20_Player(s)
+    if not p then return end
+    local visible,order=K5Points23_Read(s,p)
+    if not visible then return end
+    local out={}
+    for i=1,table.getn(order) do
+        local row=visible[order[i]]
+        if row then
+            table.insert(out,row.x)
+            table.insert(out,row.z)
+            table.insert(out,row.kind)
+            table.insert(out,row.owner)
+            table.insert(out,row.locked)
+        end
+    end
+    return out
+end
+
+function K5Points23_Capture(s,p,g,x,z,kind,action)
+    -- Same engine command. A decap-only brood cannot take a neutral site
+    -- or silently replace a requested neutralisation with a full capture.
+    if action==3 then
+        if not K5Points23_CanCapture(kind) then return false end
+    elseif action==4 then
+        if not K5Points23_CanNeutralize(kind) then return false end
+    else return false end
+    if SCMD_Capture==nil or type(Command_SquadEntity)~="function" then return false end
+    -- Recheck the live point even if it looked available in the guest's last sample.
+    local visible=K5Points23_Read(s,p)
+    local row=visible and visible[x+255*z]
+    if not row or row.locked~=0 or (row.owner~=0 and row.owner~=3) then return false end
+    if action==4 and row.owner~=3 then return false end
+    local target=EGroup_FromName(s.pointKey)
+    EGroup_Add(target,row.entity)
+    if EGroup_CountSpawned(target)~=1 or not EGroup_ContainsEntity(target,row.entity) then return false end
+    local accepted=Command_SquadEntity(p,g,SCMD_Capture,target)
+    return accepted~=false
+end

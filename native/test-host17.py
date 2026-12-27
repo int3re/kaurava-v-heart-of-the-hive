@@ -63,7 +63,9 @@ def strategy(target, supply=500, renamed=False, kept=False):
 
 
 def battle(target):
-    terrain,marker={34:(b"breakwater",b"K5Port"),35:(b"masts",b"K5Masts")}[target]
+    terrain,marker={31:(b"cistern",b"K5Hive"),32:(b"terraces",b"K5Delta"),
+                    33:(b"glasshouse",b"K5Delta"),34:(b"breakwater",b"K5Port"),
+                    35:(b"masts",b"K5Masts")}[target]
     module=text(b"DXP3")
     header=chunk("DATAWMHD",2001,bytes(8)+module)
     desc=chunk("DATASDSC",2,bytes(16)+module+u(0)+text(b"DATA:Scenarios\\SP\\4p_k5_"+terrain))

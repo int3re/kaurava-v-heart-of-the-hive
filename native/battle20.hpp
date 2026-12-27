@@ -48,7 +48,10 @@ class Battle20 {
         return battle && host.ready() && host.view().phase==Phase::Fight && host.view().starts==battle;
     }
     bool submit(const Move& m) {
-        if(terrain && m.action!=Action::Stop && !terrain->open(m.x,m.z)) return false;
+        // A flag itself can occupy a blocked cell. Capturing uses an
+        // actual target entity, with the path resolved by the game.
+        if(terrain && (m.action==Action::Move || m.action==Action::AttackMove) &&
+           !terrain->open(m.x,m.z)) return false;
         return live() && acceptedCall("K5Control20_Submit",{battle,m.squad,uint32_t(m.action),m.x,m.z});
     }
 public:
@@ -110,6 +113,29 @@ public:
             if(item.second.active && !observed.count(item.first) && !host.retire({item.first,s.slot})) return false;
         for(const auto& a:additions) if(!host.spawn(a.first,a.second)) return false;
         return true;
+    }
+    std::optional<Points23> points() {
+        Stack frame(L);
+        if(!live() || !call("K5Points23_Sample",{battle}) || !lua_istable(L,-1)) return {};
+        const size_t count=lua_objlen(L,-1);
+        if(count%5 || count>256*5) return {};
+        Points23 next;
+        int index=0;
+        while(index<int(count)) {
+            uint32_t values[5];
+            for(auto& out:values) {
+                lua_rawgeti(L,-1,++index);
+                const auto n=lua_tonumber(L,-1);
+                if(lua_type(L,-1)!=LUA_TNUMBER || !(n>=0 && n<=254) || n!=uint32_t(n)) return {};
+                out=uint32_t(n);
+                lua_pop(L,1);
+            }
+            Point23 point{values[0],values[1],values[2],values[3],values[4]};
+            try { validatePoint23(point,next.empty()?nullptr:&next.back()); }
+            catch(const std::invalid_argument&) { return {}; }
+            next.push_back(point);
+        }
+        return next;
     }
     std::optional<Army> sample() {
         Stack frame(L);

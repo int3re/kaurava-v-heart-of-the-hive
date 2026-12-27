@@ -10,7 +10,9 @@
 namespace vc::lab17 {
 using Str=std::string;
 using Peer=uint64_t;
-constexpr uint32_t MaxGoal=2*255*255+1;
+constexpr uint32_t StopGoal=2*255*255+1;
+constexpr uint32_t LastCaptureGoal=StopGoal+255*255;
+constexpr uint32_t MaxGoal=LastCaptureGoal+255*255;
 struct Link {
     Peer session,host,guest;
     Str build,faction;

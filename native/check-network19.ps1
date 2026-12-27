@@ -55,13 +55,13 @@ try {
         $libs+=@('lua51.lib','/DK5_WITH_LUA',"/external:I$lua")
         $scripts="$native/../src"
         if(!(Test-Path -LiteralPath "$scripts/K5Brood.scar")){$scripts="$native/../kaurava-native"}
-        Copy-Item -LiteralPath "$scripts/K5Brood.scar","$native/K5Control20.scar","$native/test_world20.lua" -Destination $lab
+        Copy-Item -LiteralPath "$scripts/K5Brood.scar","$native/K5Control20.scar","$native/K5Points23.scar","$native/test_world20.lua","$native/test_points23.lua" -Destination $lab
     }
     & cl.exe @opt "$native/loop19.cpp" ownership.obj ws2_32.lib @libs /Fe:loop19.exe
     if($LASTEXITCODE){throw 'Diagnostic build failed'}
     & python -B "$native/test-network19.py" "$lab/loop19.exe" --rounds $Rounds @extra
     if($LASTEXITCODE){throw 'Diagnostic failure'}
-    if($LuaSource){Write-Output 'SCAR OK actions=move,attack-move,stop empty-start=1 denial=1 duplicate=1'}
+    if($LuaSource){Write-Output 'SCAR OK actions=move,attack-move,stop,capture,neutralize empty-start=1 denial=1 duplicate=1'}
 } finally {
     Pop-Location
 }

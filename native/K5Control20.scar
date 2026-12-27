@@ -42,6 +42,7 @@ function K5Control20_Release(battle)
     local s=K5Control20
     if not s.active or s.battle~=battle then return false end
     s.active=false
+    K5Points23_Release(s)
     for id=1,s.last do
         local key=s.groups[id]
         if key and SGroup_Exists(key) then SGroup_Destroy(SGroup_FromName(key)) end
@@ -50,10 +51,35 @@ function K5Control20_Release(battle)
     return true
 end
 
+-- Only these independently controllable squad blueprints get a grant.
+-- Keep script actors, leaders, builders, temporary swarms and mines local.
+K5Control20_Types={
+    tyranids_squad_termagant=1, tyranids_squad_hormagaunt=2,
+    tyranids_squad_genestealer=3, tyranids_squad_warrior=4,
+    tyranids_squad_ravener=5, tyranids_squad_lictor=6,
+    tyranids_squad_zoanthropes=7, tyranids_squad_carnifex=8,
+    tyranids_squad_gargoyle=9, tyranids_squad_hive_guard=10,
+    tyranids_squad_biovores=11, tyranids_squad_spinegaunt=12,
+    tyranids_squad_trygon=13, tyranids_squad_ripperswarm=14,
+    tyranids_squad_carnifex_khazi=15, tyranids_squad_carnifex_skiller=16,
+    tyranids_squad_carnifex_uber=17,
+    k5_tyranids_squad_termagant=1, k5_tyranids_squad_hormagaunt=2,
+    k5_tyranids_squad_genestealer=3, k5_tyranids_squad_warrior=4,
+    k5_tyranids_squad_ravener=5, k5_tyranids_squad_lictor=6,
+    k5_tyranids_squad_zoanthropes=7, k5_tyranids_squad_carnifex=8,
+    k5_tyranids_squad_gargoyle=9, k5_tyranids_squad_hive_guard=10,
+    k5_aux_tyranids_squad_termagant=1, k5_aux_tyranids_squad_hormagaunt=2,
+    k5_aux_tyranids_squad_genestealer=3, k5_aux_tyranids_squad_warrior=4
+}
+
+function K5Control20_Owned(s,sq)
+    if not sq or Squad_GetWorldOwner(sq)~=false or Squad_GetHealth(sq)<=0 then return false end
+    return Player_GetID(Squad_GetPlayerOwner(sq))==s.owner and
+           K5Control20_Types[Squad_GetBlueprintName(sq)]~=nil
+end
+
 function K5Control20_Eligible(s,sq)
-    if not sq or Squad_IsAttached(sq) or Player_GetID(Squad_GetPlayerOwner(sq))~=s.owner then return false end
-    local name=Squad_GetBlueprintName(sq)
-    return type(name)=="string" and K5Brood.units[string.gsub(name,"^k5_","")]==true
+    return K5Control20_Owned(s,sq) and not Squad_IsAttached(sq)
 end
 
 -- Keep one named, single-squad group per live grant. Never reuse an id in a
@@ -73,7 +99,14 @@ function K5Control20_Roster(battle)
                 SGroup_Destroy(g)
                 s.groups[id]=nil
             elseif SGroup_Count(g)==1 then
-                table.insert(ids,id)
+                -- Retain temporarily embarked and attached squads, but revoke
+                -- a grant if its living squad has changed sides or died.
+                if SGroup_CountSpawned(g)==1 and not K5Control20_Owned(s,SGroup_GetSpawnedSquadAt(g,1)) then
+                    SGroup_Destroy(g)
+                    s.groups[id]=nil
+                else
+                    table.insert(ids,id)
+                end
             else
                 return
             end
@@ -109,14 +142,6 @@ end
 
 -- Health and positions are sampled independently of command receipts.
 -- Missing squads (for example embarked broods) do not reveal a position.
-K5Control20_Types={
-    tyranids_squad_termagant=1, tyranids_squad_hormagaunt=2,
-    tyranids_squad_genestealer=3, tyranids_squad_warrior=4,
-    tyranids_squad_ravener=5, tyranids_squad_lictor=6,
-    tyranids_squad_zoanthropes=7, tyranids_squad_carnifex=8,
-    tyranids_squad_gargoyle=9
-}
-
 function K5Control20_Cell(value,span)
     return math.max(0,math.min(254,math.floor(127.5+value*127/span)))
 end
@@ -133,7 +158,7 @@ function K5Control20_Sample(battle)
             if SGroup_Count(g)==1 and SGroup_CountSpawned(g)==1 then
                 local sq=SGroup_GetSpawnedSquadAt(g,1)
                 if K5Control20_Eligible(s,sq) then
-                    local kind=K5Control20_Types[string.gsub(Squad_GetBlueprintName(sq),"^k5_","")]
+                    local kind=K5Control20_Types[Squad_GetBlueprintName(sq)]
                     local point=Squad_GetPosition(sq)
                     local hp=Squad_GetHealth(sq)
                     local maximum=Squad_GetHealthMax(sq)
@@ -157,7 +182,7 @@ end
 function K5Control20_Submit(battle,id,action,x,z)
     local s=K5Control20
     if not s.active or s.battle~=battle or not K5Control20_Integer(id,1,s.last) or
-       not K5Control20_Integer(action,0,2) or not K5Control20_Integer(x,0,254) or
+       not K5Control20_Integer(action,0,4) or not K5Control20_Integer(x,0,254) or
        not K5Control20_Integer(z,0,254) then return false end
     local p=K5Control20_Player(s)
     local key=s.groups[id]
@@ -166,6 +191,10 @@ function K5Control20_Submit(battle,id,action,x,z)
     if SGroup_Count(g)~=1 or SGroup_CountSpawned(g)~=1 then return false end
     local sq=SGroup_GetSpawnedSquadAt(g,1)
     if not K5Control20_Eligible(s,sq) then return false end
+    if action==3 or action==4 then
+        local kind=K5Control20_Types[Squad_GetBlueprintName(sq)]
+        return K5Points23_Capture(s,p,g,x,z,kind,action)
+    end
     if action==2 then
         if x~=0 or z~=0 or SCMD_Stop==nil then return false end
         return Command_Squad(p,g,SCMD_Stop)~=false

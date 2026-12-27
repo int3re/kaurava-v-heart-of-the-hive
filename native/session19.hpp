@@ -9,7 +9,7 @@ namespace vc::session19 {
 using namespace lab17;
 constexpr size_t MaxPacket = 448 * 1024;
 constexpr size_t MaxMap = 64 * 1024;
-constexpr int Channel = 0x4b3519;
+constexpr int Channel = 0x4b3523;
 
 inline void word(Str& dst, size_t n) {
     expect(n<=UINT32_MAX,"section length");
@@ -51,13 +51,13 @@ inline Str strategy(Bytes input) {
 // not an access token and never an executable command.
 inline Str invite(const Link& l) {
     l.validate();
-    return "+k5join20 "+std::to_string(l.session)+" "+std::to_string(l.host)+" "+
+    return "+k5join23 "+std::to_string(l.session)+" "+std::to_string(l.host)+" "+
            std::to_string(l.guest)+" "+l.build;
 }
 inline Link accepted(Peer authenticatedHost, Peer self, const Str& localBuild, const Str& text) {
     expect(text.size()<256,"invite too long");
     Fields f(text);
-    f.token("+k5join20");
+    f.token("+k5join23");
     Link l{f.wide(),f.wide(),f.wide(),f.word(),"tyranids_race"};
     f.end();
     expect(l.host==authenticatedHost && l.guest==self && l.build==localBuild &&
@@ -66,15 +66,18 @@ inline Link accepted(Peer authenticatedHost, Peer self, const Str& localBuild, c
 }
 
 inline Link tacticalLink(Link link) { link.tactical=true; return link; }
-enum class Action : uint32_t { Move, AttackMove, Stop };
+enum class Action : uint32_t { Move, AttackMove, Stop, Capture, Neutralize };
 struct Move { uint32_t squad,x,z; uint64_t sequence; Action action; };
 using Submit = std::function<bool(const Move&)>;
 inline uint32_t goal(uint32_t x,uint32_t z,Action action=Action::Move) {
     if(action==Action::Stop) {
         expect(!x && !z,"stop has no destination");
-        return MaxGoal;
+        return StopGoal;
     }
-    expect((action==Action::Move || action==Action::AttackMove) && x<255 && z<255,"bad action or target");
+    expect(x<255 && z<255,"bad target");
+    if(action==Action::Capture) return StopGoal+1+x+255*z;
+    if(action==Action::Neutralize) return LastCaptureGoal+1+x+255*z;
+    expect(action==Action::Move || action==Action::AttackMove,"bad action");
     return 1+x+255*z+uint32_t(action)*255*255;
 }
 
@@ -87,18 +90,42 @@ using Army=std::vector<Reading>;
 inline void validateReading(const Snapshot& s,const Reading& r,uint32_t previous) {
     auto it=s.rows.find(r.id);
     expect(r.id>previous && it!=s.rows.end() && it->second.active &&
-           r.kind>=1 && r.kind<=9 && r.x<255 && r.z<255 &&
+           r.kind>=1 && r.kind<=17 && r.x<255 && r.z<255 &&
            r.hp>0 && r.hp<=r.maximum && r.maximum<=100000000,"bad squad observation");
 }
-inline Str armyFrame(const Snapshot& s,Peer session,uint64_t sample,const Army& units) {
+// The ids represent a type, never a world handle. Points are sorted by
+// increasing grid cell. Owner: 0 neutral, 1 ours, 2 allied, 3 hostile.
+struct Point23 {
+    uint32_t x,z,kind,owner,locked;
+    uint32_t cell() const { return x+z*255; }
+    bool available() const { return !locked && (!owner || owner==3); }
+};
+using Points23=std::vector<Point23>;
+inline bool captureKind23(uint32_t kind) {
+    return (kind>=1 && kind<=5) || kind==12;
+}
+inline bool neutralizeKind23(uint32_t kind) { return kind==6 || kind==14; }
+inline void validatePoint23(const Point23& p,const Point23* previous) {
+    expect(p.x<255 && p.z<255 && p.kind>=1 && p.kind<=3 && p.owner<=3 && p.locked<=1 &&
+           (!previous || previous->cell()<p.cell()),"invalid or ambiguous capture point");
+}
+inline Str armyFrame(const Snapshot& s,Peer session,uint64_t sample,const Army& units,const Points23& points={}) {
     expect(s.phase==Phase::Fight && units.size()<=s.rows.size() && sample,"no active army");
     std::ostringstream result;
-    result<<"ARMY20 "<<session<<' '<<s.connection<<' '<<s.revision<<' '<<s.fight<<' '<<sample<<' '<<units.size();
+    result<<"ARMY23 "<<session<<' '<<s.connection<<' '<<s.revision<<' '<<s.fight<<' '<<sample<<' '<<units.size();
     uint32_t previous=0;
     for(const auto& r:units) {
         validateReading(s,r,previous);
         previous=r.id;
         result<<' '<<r.id<<' '<<r.kind<<' '<<r.x<<' '<<r.z<<' '<<r.hp<<' '<<r.maximum;
+    }
+    expect(points.size()<=256,"too many visible points");
+    result<<' '<<points.size();
+    const Point23* prev=nullptr;
+    for(const auto& p:points) {
+        validatePoint23(p,prev);
+        result<<' '<<p.x<<' '<<p.z<<' '<<p.kind<<' '<<p.owner<<' '<<p.locked;
+        prev=&p;
     }
     return result.str();
 }
@@ -112,8 +139,10 @@ class Leader {
     std::map<uint32_t,uint64_t> denied;
     bool dispatch(const Order& o,Peer sender,const Submit& submit) {
         if(!submit || !o.goal || o.goal>MaxGoal) return false;
-        const auto n=o.goal-1;
-        Move move{o.squad,n%255,n/255%255,o.sequence,Action(n/(255*255))};
+        const auto base=o.goal>LastCaptureGoal?LastCaptureGoal:o.goal>StopGoal?StopGoal:0u;
+        const auto n=o.goal-base-1;
+        const auto action=base==LastCaptureGoal?Action::Neutralize:base?Action::Capture:Action(n/(255*255));
+        Move move{o.squad,n%255,n/255%255,o.sequence,action};
         return sim.apply(sender,o,[&]{ return submit(move); });
     }
 public:
@@ -121,9 +150,9 @@ public:
     const Snapshot& view() const { return sim.view(); }
     const Link& parties() const { return link; }
     bool ready() const { return sim.paired(); }
-    Str observe(const Army& units) {
+    Str observe(const Army& units,const Points23& points={}) {
         expect(ready() && sample<UINT64_MAX,"no current battle");
-        auto packet=armyFrame(view(),link.session,sample+1,units);
+        auto packet=armyFrame(view(),link.session,sample+1,units,points);
         expect(packet.size()<=MaxPacket,"army frame too large");
         ++sample;
         return packet;
@@ -138,7 +167,7 @@ public:
     // A missing receiver cannot acknowledge a battle order.
     Str receive(Peer sender,const Str& wire,const Submit& submit) {
         expect(sender==link.guest && wire.size()<=320,"unexpected guest");
-        if(wire=="JOIN20 "+invite(link)) return publish();
+        if(wire=="JOIN23 "+invite(link)) return publish();
         Fields f(wire);
         auto type=f.word();
         if(type=="ACK17") {
@@ -205,12 +234,13 @@ class Partner {
     std::map<uint32_t,Str> pending;
     std::optional<uint32_t> refused;
     Army units;
+    Points23 targets;
     uint64_t sample=0;
-    void resetCommands() { pending.clear(); refused.reset(); units.clear(); sample=0; }
+    void resetCommands() { pending.clear(); refused.reset(); units.clear(); targets.clear(); sample=0; }
     void updateArmy(const Str& wire) {
         const auto& s=view();
         Fields f(wire);
-        f.token("ARMY20");
+        f.token("ARMY23");
         expect(s.phase==Phase::Fight && f.wide()==link.session && f.wide()==s.connection &&
                f.wide()==s.revision && f.wide()==s.fight,"old army frame");
         auto index=f.wide();
@@ -222,8 +252,17 @@ class Partner {
             validateReading(s,r,next.empty()?0:next.back().id);
             next.push_back(r);
         }
+        auto total=f.number();
+        expect(total<=256,"too many visible points");
+        Points23 nextPoints;
+        for(uint32_t i=0;i<total;++i) {
+            Point23 point{f.number(),f.number(),f.number(),f.number(),f.number()};
+            validatePoint23(point,nextPoints.empty()?nullptr:&nextPoints.back());
+            nextPoints.push_back(point);
+        }
         f.end();
         units=std::move(next);
+        targets=std::move(nextPoints);
         sample=index;
     }
 public:
@@ -232,11 +271,29 @@ public:
     bool ready() const { return sim && sim->paired(); }
     const Snapshot& view() const { expect(bool(sim),"no map"); return sim->view(); }
     const Army& army() const { return units; }
+    const Points23& points() const { return targets; }
+    bool pointOrder(uint32_t id,uint32_t x,uint32_t z,Action action) const {
+        if(action!=Action::Capture && action!=Action::Neutralize) return false;
+        if(!ready() || view().phase!=Phase::Fight || x>=255 || z>=255) return false;
+        const auto it=view().rows.find(id);
+        if(it==view().rows.end() || !it->second.active || it->second.owner!=1) return false;
+        return std::any_of(units.begin(),units.end(),[&](const Reading& unit){
+            return unit.id==id && (action==Action::Capture?captureKind23(unit.kind):neutralizeKind23(unit.kind));
+        }) && std::any_of(targets.begin(),targets.end(),[&](const Point23& p){
+            return p.x==x && p.z==z && p.available() && (action==Action::Capture || p.owner==3);
+        });
+    }
+    bool canCapture(uint32_t id,uint32_t x,uint32_t z) const {
+        return pointOrder(id,x,z,Action::Capture);
+    }
+    bool canNeutralize(uint32_t id,uint32_t x,uint32_t z) const {
+        return pointOrder(id,x,z,Action::Neutralize);
+    }
     uint64_t sampleNumber() const { return sample; }
     std::optional<uint32_t> takeRefusal() {
         auto result=refused; refused.reset(); return result;
     }
-    Str join() const { return "JOIN20 "+invite(link); }
+    Str join() const { return "JOIN23 "+invite(link); }
     // Retain the last accepted generation across a reconnect.
     void lost() {
         if(sim) floor=view().connection+(ready()?1:0);
@@ -260,7 +317,7 @@ public:
             sim=std::move(fresh); resetCommands();
             return ack;
         }
-        if(ready() && wire.rfind("ARMY20 ",0)==0) {
+        if(ready() && wire.rfind("ARMY23 ",0)==0) {
             updateArmy(wire);
             return {};
         }
@@ -294,6 +351,10 @@ public:
     Str move(uint32_t id,uint32_t x,uint32_t z,Action action=Action::Move) {
         expect(ready(),"guest not ready");
         expect(attempt<UINT64_MAX,"attempts exhausted");
+        // A retry is the original intent until the host answers. The host
+        // still checks the point against the current world, including fog.
+        if((action==Action::Capture || action==Action::Neutralize) && !pending.count(id))
+            expect(pointOrder(id,x,z,action),"point or squad unavailable");
         auto order=sim->issue(id,goal(x,z,action));
         auto it=pending.find(id);
         if(it!=pending.end()) return it->second;

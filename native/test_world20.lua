@@ -16,7 +16,8 @@ function Test20_Setup(site)
         table.insert(army,actor("genestealer"))
         table.insert(army,actor("zoanthropes"))
     end
-    world={site=site,army=army,groups={},log={}}
+    world={site=site,army=army,groups={},log={},flags={},egroups={}}
+    Test23_Scene(world,actor)
     return true
 end
 function MetaMap_IsCoop() return world.coop or false end
@@ -65,7 +66,8 @@ function Test20_Hit()
     world.recruit.z=-47
     return true
 end
-function Squad_GetPlayerOwner(sq) return {id=sq.actor.owner} end
+function Squad_GetWorldOwner(sq) return sq.actor.owner==nil end
+function Squad_GetPlayerOwner(sq) return {id=assert(sq.actor.owner)} end
 
 local function record(p,g,cmd,pos)
     assert(#g==1 and p.id==71 and g[1].owner==71)
@@ -110,7 +112,7 @@ function Test20_Check(site,rounds)
             assert(math.abs(entry.pos.z-(z-127)*94/127)<0.0001)
         else assert(not entry.pos) end
     end
-    assert(site==world.site and not next(world.groups))
+    assert(site==world.site and not next(world.groups) and not next(world.egroups))
     if site==34 then
         assert(#log==rounds+3)
         verify(1,"tyranids_squad_termagant",SCMD_Move,2,9)
@@ -139,7 +141,7 @@ function Test20_Reject()
     assert(not K5Control20_Submit(1,1,0,255,100))
     assert(not K5Control20_Submit(1,1,0,0.2,100))
     assert(not K5Control20_Submit(1,1,2,1,0))
-    assert(not K5Control20_Submit(1,1,3,0,0))
+    assert(not K5Control20_Submit(1,1,5,0,0))
     local first=world.army[3]
     first.owner=70 assert(not attempt() and #K5Control20_Sample(1)==18) first.owner=71
     first.attached=true assert(not attempt()) first.attached=false

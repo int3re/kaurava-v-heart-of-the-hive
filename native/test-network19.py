@@ -46,9 +46,13 @@ def test(executable, rounds, corpus=None, build=None, maps=None, recorded=None):
             raise RuntimeError('Campaign frontend failed: '+menu.stderr)
         print(menu.stdout.strip(),flush=True)
         if maps:
+            for site in range(31,36):
+                (folder/f'{site}.cmp').write_bytes(bytes.fromhex(strategy(site)))
+                (folder/f'{site}.sav').write_bytes(bytes.fromhex(battle(site)))
             terrain = subprocess.run([executable,'terrain',build,folder,maps],capture_output=True,
                                      text=True,timeout=30,creationflags=FLAGS)
-            if terrain.returncode or not terrain.stdout.startswith('TERRAIN OK maps=5 cells=325125 '):
+            if (terrain.returncode or not terrain.stdout.startswith('TERRAIN OK maps=5 cells=325125 ')
+                    or 'CAPTURE OK sites=5 markers=85 flags=60 objectives=15 relics=10 retries=85' not in terrain.stdout):
                 raise RuntimeError('Terrain test failed: '+terrain.stderr)
             print(terrain.stdout.strip(),flush=True)
         trial = subprocess.run([executable,'soak',build,folder], capture_output=True,
@@ -72,7 +76,7 @@ def test(executable, rounds, corpus=None, build=None, maps=None, recorded=None):
                         host.kill()
                 output, err = host.communicate(timeout=10)
                 if (host.returncode or guest.returncode or
-                        not output.startswith(f"HOST OK starts=2 moves={rounds+3} maps=4 ") or
+                        not output.startswith(f"HOST OK starts=2 moves={rounds+4} maps=4 ") or
                         guest.stdout.strip()!='GUEST OK starts=2 connection=4 last=1'):
                     raise RuntimeError('Host: '+err+' Guest: '+guest.stderr)
                 print(output.strip())

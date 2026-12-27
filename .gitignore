@@ -64,6 +64,11 @@
 !/native/FRONT21-RU.md
 !/native/K5Control20.scar
 !/native/test_world20.lua
+!/native/K5Points23.scar
+!/native/test_points23.lua
+!/native/test_points23.hpp
+!/native/test_capture23.py
+!/native/CAPTURE23-RU.md
 !/docs/
 /docs/*
 !/docs/*.md

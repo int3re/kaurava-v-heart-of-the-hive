@@ -143,10 +143,11 @@ public:
         return p;
     }
     bool blocksTurns() const {
-        return page!=Page::Linked && page!=Page::Closed;
+        return page!=Page::Closed && (page!=Page::Linked || !ep.ready());
     }
     bool controlsMap() const {
-        return !blocksTurns() && !ep.partner() && (page!=Page::Linked || ep.ready());
+        if(page==Page::Closed) return !ep.partner() && !ep.leader();
+        return page==Page::Linked && ep.ready() && ep.leader() && ep.leader()->view().phase==Phase::Map;
     }
     // Must run again on cancellation, loading a different campaign, or exit.
     void leave() {
@@ -251,8 +252,13 @@ public:
             notice("Соединение закрыто","Проверьте список друзей.");
         } else if(ep.ready()) {
             page=Page::Linked; detail.clear();
-        } else if(page==Page::Linked || !ep.connected()) {
+        } else if(!ep.connected()) {
             connectionLost();
+        } else if(page==Page::Linked) {
+            // Advancing the strategic map requires a fresh acknowledgement.
+            // The channel is alive. Never dismantle it during this exchange.
+            page=hostPath?Page::Waiting:Page::Joining;
+            detail="Согласование карты"; since=now;
         } else if(now>=since && now-since>=timeoutMs) {
             ep.leave();
             notice("Нет ответа","Время подключения истекло.");

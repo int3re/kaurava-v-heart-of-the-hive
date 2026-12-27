@@ -194,18 +194,17 @@ struct Messages {
 using Endpoint=SteamEndpoint<Messages,Friends,Message>;
 #include "test_front21.hpp"
 
-void pumpOne(Endpoint& link,Messages& net,std::vector<Move>& events) {
+using TestUI=Front<Endpoint,Friends>;
+void pumpOne(TestUI& ui,vc::party21::Movie& movie,Messages& net,
+             std::vector<Move>& events,uint64_t now) {
     net.armed=true;
-    check(link.tick([&](const Move& move){
+    ui.tick(now,[&](const Move& move){
         if(!net.submit || !net.submit(move)) return false;
         events.push_back(move);
         return true;
-    }),"tick failed");
+    });
+    check(movie.paint(ui.view()) && ui.view().page!=Page::Lost,"unexpected menu disconnect");
     check(net.outstanding==0 && !net.armed,"message lifetime");
-}
-void paired(Endpoint& peer,Messages& pipe,std::vector<Move>& moves) {
-    pumpOne(peer,pipe,moves); pumpOne(peer,pipe,moves);
-    check(peer.ready(),"unpaired");
 }
 
 #ifdef K5_WITH_LUA
@@ -266,13 +265,16 @@ void host(const Str& build,const std::filesystem::path& fixtures,int rounds) {
     check(ep.request(request),"expected guest");
     std::vector<Move> moves;
     auto& leader=*ep.leader();
-    auto tick=[&]{ pumpOne(ep,pipe,moves); };
-    auto publish=[&]{ check(ep.publish(),"publish"); };
+    uint64_t stamp=4;
+    auto tick=[&]{ pumpOne(ui,globe,pipe,moves,++stamp); };
+    auto publish=[&]{
+        ui.update(++stamp);
+        check(globe.paint(ui.view()) && ep.publish(),"publish");
+    };
     pipe.buffered="JOIN20 "+invite(leader.parties());
     pipe.sender=other; tick(); pipe.sender=b;
     check(!ep.ready() && pipe.maps==0,"map disclosure");
-    paired(ep,pipe,moves);
-    ui.update(9);
+    tick(); tick();
     check(globe.paint(ui.view()) && ui.view().page==Page::Linked && ui.controlsMap(),"host approval");
     mapScreen.one("Linked");
     auto summary=[&]{ return leader.view().serial; };
@@ -344,10 +346,10 @@ void host(const Str& build,const std::filesystem::path& fixtures,int rounds) {
     check(globe.paint(ui.view()) && ui.blocksTurns(),"must not advance while waiting");
     mapScreen.one("Lost");
     pipe.socket.acceptLocal(listener);
-    check(ui.command(Surface::Map,"K5Party","Retry",88),"host retry");
-    paired(ep,pipe,moves);
-    ui.update(99);
-    check(globe.paint(ui.view()) && ui.controlsMap(),"host approval after retry");
+    check(ui.command(Surface::Map,"K5Party","Retry",++stamp),"host retry");
+    tick(); tick();
+    check(globe.paint(ui.view()) && ui.view().page==Page::Linked && !ui.controlsMap(),
+          "must not advance strategy from battle");
     mapScreen.one("Linked");
     pipe.buffered=obsolete; tick();
     sample(true);
@@ -359,8 +361,12 @@ void host(const Str& build,const std::filesystem::path& fixtures,int rounds) {
     check(!world.battle.refresh() && world.battle.release(),"city release");
     world.run("Test20_Check",34,rounds);
 #endif
-    check(!leader.advance(map) && leader.advance(next),"advance"); publish();
+    check(!leader.advance(map) && leader.advance(next) && !ui.controlsMap(),"advance"); publish();
+    check(ui.view().page==Page::Waiting && ep.connected() && ui.blocksTurns(),"next map approval");
+    mapScreen.one("Waiting");
     tick();
+    check(ui.controlsMap() && ep.ready(),"unconfirmed second map");
+    mapScreen.one("Linked");
 #ifdef K5_WITH_LUA
     world.run("Test20_Setup",35);
     check(ep.ready() && world.battle.begin(masts,4,128,96),"masts");
@@ -412,9 +418,9 @@ void guest(const Str& build,unsigned short port,int rounds) {
     screen.one("Joining");
     auto& p=*ep.partner();
     std::vector<Move> moves;
-    auto tick=[&]{ pumpOne(ep,pipe,moves); };
-    paired(ep,pipe,moves);
-    ui.update(5);
+    uint64_t stamp=3;
+    auto tick=[&]{ pumpOne(ui,join,pipe,moves,++stamp); };
+    tick(); tick();
     check(join.paint(ui.view()) && ui.view().page==Page::Linked && !ui.controlsMap() &&
           !ui.blocksTurns(),"guest authority");
     screen.one("Linked");
@@ -453,9 +459,8 @@ void guest(const Str& build,unsigned short port,int rounds) {
     check(join.paint(ui.view()) && ui.view().page==Page::Lost && !ep.order(5,4,4),"order offline");
     screen.one("Lost");
     pipe.socket.dial(port);
-    check(ui.command(Surface::Main,"K5Party","Retry",88),"retry");
-    paired(ep,pipe,moves);
-    ui.update(99);
+    check(ui.command(Surface::Main,"K5Party","Retry",++stamp),"retry");
+    tick(); tick();
     check(join.paint(ui.view()) && ui.view().page==Page::Linked &&
           !ui.controlsMap(),"guest approval after retry");
     screen.one("Linked");
@@ -468,10 +473,11 @@ void guest(const Str& build,unsigned short port,int rounds) {
     check(ep.order(5,0,0,Action::Stop),"after resume"); tick();
     check(p.view().rows.at(5).sequence==2,"lost progress");
     tick(); check(p.army().empty() && p.view().phase==Phase::AwaitingGame && !ep.order(1,1,1),"unconfirmed map");
-    paired(ep,pipe,moves);
-    ui.update(5);
-    check(join.paint(ui.view()) && ui.view().page==Page::Linked && !ui.controlsMap() &&
-          !ui.blocksTurns(),"guest authority");
+    tick();
+    check(ui.view().page==Page::Joining && ep.connected() && ui.blocksTurns(),"guest confirmation");
+    screen.one("Joining");
+    tick();
+    check(ui.view().page==Page::Linked && !ui.controlsMap() && !ui.blocksTurns(),"guest authority");
     screen.one("Linked");
     check(p.view().phase==Phase::Map && mapOnly(p.view().raw).target==35 &&
           p.view().connection==3 && p.view().rows.empty(),"wrong second territory");

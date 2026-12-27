@@ -10,14 +10,14 @@ HERE = Path(__file__).resolve().parent
 FLAGS = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 
-def test(executable, rounds, corpus=None, build=None, maps=None):
+def test(executable, rounds, corpus=None, build=None, maps=None, recorded=None):
     if not 1 <= rounds <= 1000:
         raise ValueError("use 1..1000 rounds")
     if not build:
         build = hashlib.sha256(executable.read_bytes()).hexdigest()
     generate = runpy.run_path(str(HERE / 'test-host17.py'))
     strategy, battle = generate['strategy'], generate['battle']
-    first, second = strategy(34), strategy(35, 650, True)
+    first, second = strategy(34), strategy(35, 650, True, kept=True)
     source = [first, second]
     if corpus:
         sources = sorted(corpus.glob('**/*.cmp'))
@@ -29,12 +29,15 @@ def test(executable, rounds, corpus=None, build=None, maps=None):
             source.append(path.read_bytes().hex())
     result = subprocess.run([executable,'audit',build], input='\n'.join(source)+'\n',
                             text=True,capture_output=True,timeout=60,creationflags=FLAGS)
-    if result.returncode or result.stdout.strip() != f"MAPS OK {len(source)}":
+    lines=result.stdout.splitlines()
+    if (result.returncode or len(lines)!=2 or lines[0]!=f"MAPS OK {len(source)}" or
+            not lines[1].startswith('SAVES OK eligible=')):
         raise RuntimeError("Strategy check failed: "+result.stderr)
     print(result.stdout.strip(),flush=True)
     with tempfile.TemporaryDirectory(prefix='campaign19-') as tmp:
         folder = Path(tmp)
-        for name, blob in [('first.cmp', first),('second.cmp',second),
+        for name, blob in [('home.cmp',strategy(0xffffffff)),('first.cmp', first),('second.cmp',second),
+                           ('named.cmp',strategy(35,650,False,kept=True)),
                            ('city.sav',battle(34)),('masts.sav',battle(35))]:
             (folder/name).write_bytes(bytes.fromhex(blob))
         menu = subprocess.run([executable,'menu',build,folder],capture_output=True,
@@ -69,8 +72,8 @@ def test(executable, rounds, corpus=None, build=None, maps=None):
                         host.kill()
                 output, err = host.communicate(timeout=10)
                 if (host.returncode or guest.returncode or
-                        not output.startswith(f"HOST OK starts=2 moves={rounds+3} maps=3 ") or
-                        guest.stdout.strip()!='GUEST OK starts=2 connection=3 last=1'):
+                        not output.startswith(f"HOST OK starts=2 moves={rounds+3} maps=4 ") or
+                        guest.stdout.strip()!='GUEST OK starts=2 connection=4 last=1'):
                     raise RuntimeError('Host: '+err+' Guest: '+guest.stderr)
                 print(output.strip())
                 print(guest.stdout.strip())
@@ -78,6 +81,41 @@ def test(executable, rounds, corpus=None, build=None, maps=None):
                 if host.poll() is None:
                     host.kill()
                     host.wait()
+        # Separate lifetimes. No in-memory party, roster or cached state survives.
+        reload_pair(executable,build,folder,False)
+        if recorded:
+            if recorded.suffix.lower()!='.cmp' or not 0<recorded.stat().st_size<=1024*1024:
+                raise ValueError('Expected a local strategy sample')
+            before=recorded.read_bytes()
+            reload_pair(executable,build,recorded,True)
+            if before!=recorded.read_bytes():
+                raise RuntimeError('Sample changed')
+
+
+def reload_pair(executable,build,path,recorded):
+    prefix='recorded' if recorded else 'load'
+    with subprocess.Popen([executable,prefix+'-host',build,path,'1'],
+                          stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                          text=True,creationflags=FLAGS) as host:
+        try:
+            port=host.stdout.readline().strip()
+            if not port.isdecimal() or not 1<=int(port)<=65535:
+                raise RuntimeError('No restart port')
+            guest=subprocess.run([executable,prefix+'-guest',build,port,'1'],
+                                 capture_output=True,text=True,timeout=30,creationflags=FLAGS)
+            out,err=host.communicate(timeout=20)
+            actual=out.strip().removeprefix('RELOAD HOST OK ')
+            expected=('province=32 owner=10 ' if recorded else
+                      'province=34 owner=10 structures=2 garrison=1 wargear=3 map=')
+            if (host.returncode or guest.returncode or not actual.startswith(expected) or
+                    out.strip()!='RELOAD HOST OK '+actual or guest.stdout.strip()!='RELOAD GUEST OK '+actual
+                    or not actual.split(' map=')[-1].isdigit()):
+                raise RuntimeError('Reload failed: '+err+' '+guest.stderr)
+            print('RESTORED',prefix,actual.split(' map=')[0], 'host=guest')
+        finally:
+            if host.poll() is None:
+                host.kill()
+                host.wait()
 
 
 if __name__ == '__main__':
@@ -87,5 +125,6 @@ if __name__ == '__main__':
     parser.add_argument('--corpus',type=Path)
     parser.add_argument('--build')
     parser.add_argument('--maps', type=Path)
+    parser.add_argument('--recorded',type=Path,help='Optional local K5 .cmp with Tyranid territory 32')
     args = parser.parse_args()
-    test(args.exe.resolve(),args.rounds,args.corpus,args.build,args.maps)
+    test(args.exe.resolve(),args.rounds,args.corpus,args.build,args.maps,args.recorded)

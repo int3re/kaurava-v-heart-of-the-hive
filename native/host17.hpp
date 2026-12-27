@@ -199,6 +199,17 @@ public:
         ++s.connection; touch();
         return true;
     }
+    bool prepare(Peer from,uint64_t serial,Str bytes) {
+        if(!connected || from!=link.host || serial!=s.serial || machine.phase()!=Phase::Map ||
+           s.fight || !s.rows.empty() || s.slot!=UINT32_MAX || map.sites.at(31).owner!=10) return false;
+        auto cp=mapOnly(bytes);
+        if(!machine.prepare(machine.ticket(),cp,0)) return false;
+        s.raw=std::move(bytes); map=std::move(cp);
+        connected=false;
+        ++s.connection;
+        touch();
+        return true;
+    }
     bool start(Peer from,uint64_t serial,Bytes battle,uint32_t army,const std::vector<Unit>& units) {
         if(serial!=s.serial || !connected || from!=link.host || machine.phase()!=Phase::Map || army==UINT32_MAX ||
            units.size()>4096 || (units.empty() && !link.tactical)) return false;

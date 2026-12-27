@@ -31,12 +31,17 @@ def root(data):
     return (b"Relic Chunky\r\n\x1a\0" + u(1) + u(1) + data).hex()
 
 
-def strategy(target, supply=500, renamed=False):
+def strategy(target, supply=500, renamed=False, kept=False):
     # Synthetic data from the same schema as native/checks.cpp.
     sites=u(36)
     for i in range(36):
         ours = i==31 or (target==35 and i==34)
-        sites += u(10 if ours else 3)+u(2 if ours else 1)+u(0)+u(0)+bytes(13)
+        sites += u(10 if ours else 3)+u(2 if ours else 1)
+        if kept and i==34:
+            sites += u(2)+text(b'fixture_hive')+text(b'fixture_tower')+u(1)+text(b'fixture_squad')
+        else:
+            sites += u(0)+u(0)
+        sites += bytes(13)
     sites += u(31)+u(target)+bytes(14)
     records=[
         chunk("DATAMMCD",2001,u(1)+u(0)),
@@ -44,7 +49,7 @@ def strategy(target, supply=500, renamed=False):
         chunk("DATAMMRA",2008,u(11)+bytes(11*36+28)),
         chunk("DATAMMTR",2004,sites),
         chunk("DATAMMPR",2000,u(0)),
-        chunk("DATAMMWG",2001,u(2)+u(100)+u(101)),
+        chunk("DATAMMWG",2001,u(3)+u(100)+u(101)+u(102) if kept else u(2)+u(100)+u(101)),
         chunk("DATAMMGR",2002,u(0)),
         chunk("DATAMMPE",2000,u(0)),
         chunk("DATAMMSP",2000,u(0)),

@@ -62,6 +62,20 @@ public:
         squads.playerJoined(0); squads.playerJoined(1);
         return true;
     }
+    // A verified campaign save can precede the choice of a destination.
+    // Accept a stock map event only on the host simulation thread. A change
+    // of selection is not a battle, and never starts or resolves one.
+    bool prepare(const Ticket& t,const Checkpoint& saved,uint8_t player) {
+        if(player!=0 || !(t==current) || phase_!=Phase::Map || current.campaign!=Campaign::KauravaV ||
+           current.place!=Place::Strategy || saved.game!=current.campaign || saved.place!=Place::Strategy ||
+           saved.digest==current.checkpoint || saved.sites.size()!=36 || saved.sites[31].owner!=10 ||
+           activeSlot!=UINT32_MAX || nextOrder!=0) return false;
+        // Selecting and clearing the same target is allowed before combat.
+        // Old pre-battle snapshots cannot serve as post-battle results.
+        seenMaps.insert(saved.digest);
+        current.checkpoint=saved.digest; ++current.revision;
+        return true;
+    }
     // A strategic order must be accepted exactly once and only from the host.
     bool start(uint8_t player,const Ticket& t,uint64_t sequence) {
         if((phase_!=Phase::Map && phase_!=Phase::ChooseCampaignStart)

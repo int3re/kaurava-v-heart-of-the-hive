@@ -175,6 +175,13 @@ public:
         return dispatch(Order{link.session,view().connection,view().revision,view().fingerprint,
             0,id,view().slot,row.epoch,row.sequence+1,goal(x,z,action)},link.host,submit);
     }
+    // The serial is captured when the local game begins a map operation.
+    // Network traffic must never invoke this path. Publish only after success.
+    bool prepare(uint64_t expectedSerial,Bytes map) {
+        if(!ready() || expectedSerial!=view().serial || view().phase!=Phase::Map) return false;
+        try { return sim.prepare(link.host,expectedSerial,strategy(map)); }
+        catch(const std::invalid_argument&) { return false; }
+    }
     bool begin(Bytes battle,uint32_t slot,const std::vector<Unit>& roster) {
         if(!sim.start(link.host,view().serial,battle,slot,roster)) return false;
         denied.clear();

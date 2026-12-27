@@ -5,6 +5,7 @@
 #include <winsock2.h>
 #include <ws2tcpip.h>
 #include "movie21.hpp"
+#include "save22.hpp"
 #ifdef K5_WITH_LUA
 #include "battle20.hpp"
 extern "C" {
@@ -207,6 +208,8 @@ void pumpOne(TestUI& ui,vc::party21::Movie& movie,Messages& net,
     check(net.outstanding==0 && !net.armed,"message lifetime");
 }
 
+#include "test_save22.hpp"
+
 #ifdef K5_WITH_LUA
 struct SimWorld {
     std::unique_ptr<lua_State,decltype(&lua_close)> state{luaL_newstate(),lua_close};
@@ -242,6 +245,7 @@ void host(const Str& build,const std::filesystem::path& fixtures,int rounds) {
     auto battle=readFile(fixtures/"city.sav");
     auto next=readFile(fixtures/"second.cmp");
     auto masts=readFile(fixtures/"masts.sav");
+    auto home=readFile(fixtures/"home.cmp");
     check(!ep.inviteFriend(other,100,build,map),"unexpected friend");
     Services services{true,true,true,true,[](Bytes name){return name=="ContinueCampaign";},[]{return 100; }};
     Front<Endpoint,Friends> ui(ep,friends,user(101),build,services);
@@ -251,7 +255,7 @@ void host(const Str& build,const std::filesystem::path& fixtures,int rounds) {
           && start.paint(ui.view()),"continue failed");
     frontScreen.one("Mode");
     check(ui.command(Surface::Main,"K5Party","Host",2) && start.paint(ui.view()) && start.detach() &&
-          ui.mapLoaded(map,"tyranids_race") && globe.bind(ui.view()) &&
+          ui.mapLoaded(home,"tyranids_race") && globe.bind(ui.view()) &&
           mapScreen.fields.at("_root.K5Roster.Title.text")=="Север","invalid friend");
     frontScreen.one(""); mapScreen.one("Roster");
     check(ui.command(Surface::Map,"K5Party","Invite",3) && globe.paint(ui.view()) &&
@@ -278,6 +282,21 @@ void host(const Str& build,const std::filesystem::path& fixtures,int rounds) {
     check(globe.paint(ui.view()) && ui.view().page==Page::Linked && ui.controlsMap(),"host approval");
     mapScreen.one("Linked");
     auto summary=[&]{ return leader.view().serial; };
+    StockSave save;
+    auto stale=save.begin(leader).value();
+    auto firstSerial=summary();
+    check(mapOnly(leader.view().raw).target==UINT32_MAX && !leader.begin(battle,4,{}) &&
+          !leader.prepare(firstSerial,home) && !leader.prepare(firstSerial,battle) &&
+          !leader.prepare(firstSerial-1,map) && summary()==firstSerial,"provisional attack");
+    pipe.buffered="PREPARE 34"; tick();
+    check(summary()==firstSerial && leader.prepare(firstSerial,map) &&
+          !leader.prepare(firstSerial,home) && !leader.begin(battle,4,{}),"target confirmation");
+    publish();
+    mapScreen.one("Waiting");
+    tick();
+    check(ui.controlsMap() && leader.view().starts==0 && leader.view().connection==2 &&
+          mapOnly(leader.view().raw).target==34,"wrong starting province");
+    check(save.complete(leader,stale,home).status==Status::Stale,"stale save from the previous selection");
     auto serial=summary();
     pipe.buffered="START"; tick();
     check(summary()==serial && !leader.begin(masts,4,{{10,4},{11,4}}),"unauthorised start");
@@ -291,6 +310,7 @@ void host(const Str& build,const std::filesystem::path& fixtures,int rounds) {
     check(leader.begin(battle,4,{{4,4},{90,7},{1,4},{3,4},{2,4}}),"city");
     pipe.submit=[](const Move&){ return true; };
 #endif
+    check(!save.begin(leader),"campaign save during battle");
     check(!leader.localMove(1,1,1,pipe.submit) && !leader.localMove(2,2,9,{}) &&
           leader.localMove(2,2,9,pipe.submit),"local authority");
 #ifdef K5_WITH_LUA
@@ -356,16 +376,18 @@ void host(const Str& build,const std::filesystem::path& fixtures,int rounds) {
     check(leader.view().applied==before && leader.view().starts==1,"replayed after reconnect");
     tick();
     check(moves.back().sequence==2 && moves.back().action==Action::Stop && moves.back().squad==5,"continued sequence");
-    check(leader.finish(),"finish"); publish();
+    check(!leader.prepare(summary(),next) && leader.finish() && !save.begin(leader),"finish"); publish();
 #ifdef K5_WITH_LUA
     check(!world.battle.refresh() && world.battle.release(),"city release");
     world.run("Test20_Check",34,rounds);
 #endif
-    check(!leader.advance(map) && leader.advance(next) && !ui.controlsMap(),"advance"); publish();
-    check(ui.view().page==Page::Waiting && ep.connected() && ui.blocksTurns(),"next map approval");
+    check(!leader.advance(home) && !leader.advance(map) && leader.advance(next) && !ui.controlsMap(),"advance"); publish();
+    check(ui.view().page==Page::Waiting && ep.connected() && ui.blocksTurns() &&
+          !save.begin(leader),"next map approval");
     mapScreen.one("Waiting");
     tick();
     check(ui.controlsMap() && ep.ready(),"unconfirmed second map");
+    saveTest22(leader,fixtures);
     mapScreen.one("Linked");
 #ifdef K5_WITH_LUA
     world.run("Test20_Setup",35);
@@ -384,7 +406,7 @@ void host(const Str& build,const std::filesystem::path& fixtures,int rounds) {
     publish();
     tick();
     check(moves.back().sequence==1 && moves.back().squad==1 && moves.back().z==254,"new battle order");
-    check(leader.view().starts==2 && moves.size()==size_t(rounds)+3 && pipe.maps==3,"unexpected final state");
+    check(leader.view().starts==2 && moves.size()==size_t(rounds)+3 && pipe.maps==4,"unexpected final state");
 #ifdef K5_WITH_LUA
     check(world.battle.release(),"masts release");
     world.run("Test20_Check",35,rounds);
@@ -424,7 +446,14 @@ void guest(const Str& build,unsigned short port,int rounds) {
     check(join.paint(ui.view()) && ui.view().page==Page::Linked && !ui.controlsMap() &&
           !ui.blocksTurns(),"guest authority");
     screen.one("Linked");
-    check(p.view().phase==Phase::Map && mapOnly(p.view().raw).target==34,"wrong strategy");
+    check(p.view().phase==Phase::Map && mapOnly(p.view().raw).target==UINT32_MAX &&
+          mapOnly(p.view().raw).sites.at(31).owner==10 && !ep.order(1,1,1),"wrong first turn");
+    tick();
+    screen.one("Joining");
+    check(!ep.ready() && ui.blocksTurns(),"premature attack");
+    tick();
+    check(p.view().phase==Phase::Map && p.view().connection==2 && !p.view().starts &&
+          mapOnly(p.view().raw).target==34,"wrong strategy");
     tick();
     check(p.view().phase==Phase::Fight && p.view().rows.size()==5 && !p.view().rows.count(90),
          "missing roster or enemy included");
@@ -465,7 +494,7 @@ void guest(const Str& build,unsigned short port,int rounds) {
           !ui.controlsMap(),"guest approval after retry");
     screen.one("Linked");
     pipe.buffered=previous; tick();
-    check(p.view().connection==2 && p.view().starts==1,"wrong generation");
+    check(p.view().connection==3 && p.view().starts==1,"wrong generation");
     rejected([&]{p.receive(a,oldSample);});
     check(p.army().empty() && p.sampleNumber()==0,"stale positions");
     tick();
@@ -479,8 +508,8 @@ void guest(const Str& build,unsigned short port,int rounds) {
     tick();
     check(ui.view().page==Page::Linked && !ui.controlsMap() && !ui.blocksTurns(),"guest authority");
     screen.one("Linked");
-    check(p.view().phase==Phase::Map && mapOnly(p.view().raw).target==35 &&
-          p.view().connection==3 && p.view().rows.empty(),"wrong second territory");
+    check(progress22(p.view()) && mapOnly(p.view().raw).target==35 &&
+          p.view().connection==4 && p.view().rows.empty(),"wrong second territory");
     tick();
     check(p.view().phase==Phase::Fight && p.view().rows.empty() && !ep.order(1,0,254),"empty deployment");
     tick();
@@ -488,7 +517,7 @@ void guest(const Str& build,unsigned short port,int rounds) {
     check(p.view().starts==2 && p.view().rows.at(1).sequence==1 && moves.empty(),"client state diverged");
     check(join.detach(),"guest movie return");
     pipe.socket.put("done");
-    std::cout<<"GUEST OK starts=2 connection=3 last=1"<<std::endl;
+    std::cout<<"GUEST OK starts=2 connection=4 last=1"<<std::endl;
     ep.leave();
 }
 
@@ -633,7 +662,7 @@ void soak(const Str& build,const std::filesystem::path& fixtures) {
 
 void audit(const Str& build) {
     Str encoded;
-    size_t count=0;
+    size_t count=0,confirmed=0,lost=0,occupied=0;
     Link link{100,a,b,build,"tyranids_race"};
     while(std::getline(std::cin,encoded)) {
         auto map=bytes(encoded);
@@ -648,10 +677,26 @@ void audit(const Str& build) {
         p.receive(a,state);
         check(p.ready() && leader.ready() && p.view().fingerprint==mapOnly(map).digest &&
               p.view().raw.find("DATASGFI")==Str::npos,"bad sanitization");
+        check(vc::save22::sections(map)==vc::save22::sections(p.view().raw),
+              "portable campaign payload differs");
+        StockSave stock;
+        auto ticket=stock.begin(leader);
+        auto local=mapOnly(map);
+        if(local.sites[31].owner==10) {
+            check(ticket && stock.complete(leader,*ticket,map).status==Status::Confirmed,"save round trip");
+            ++confirmed;
+            for(const auto& site:local.sites) {
+                if(!site.garrison.empty() && !site.buildings.empty()) { ++occupied; break; }
+            }
+        } else {
+            check(!ticket,"campaign without Tyranid capital was allowed to save");
+            ++lost;
+        }
         ++count;
     }
-    check(count>0,"empty corpus");
+    check(count>0 && count==confirmed+lost,"empty corpus");
     std::cout<<"MAPS OK "<<count<<std::endl;
+    std::cout<<"SAVES OK eligible="<<confirmed<<" otherOwner="<<lost<<" occupied="<<occupied<<std::endl;
 }
 }
 int main(int argc,char** argv) {
@@ -672,7 +717,11 @@ int main(int argc,char** argv) {
         check(rounds>=1 && rounds<=1000,"rounds");
         WSADATA wsa{};
         check(WSAStartup(MAKEWORD(2,2),&wsa)==0,"Winsock");
-        if(mode=="host") host(build,std::filesystem::u8path(argv[3]),rounds);
+        if(mode=="load-host" || mode=="recorded-host")
+            restart22(build,std::filesystem::u8path(argv[3]),0,mode=="recorded-host");
+        else if(mode=="load-guest" || mode=="recorded-guest")
+            restart22(build,{},static_cast<unsigned short>(std::stoi(argv[3])),mode=="recorded-guest");
+        else if(mode=="host") host(build,std::filesystem::u8path(argv[3]),rounds);
         else if(mode=="guest") guest(build,static_cast<unsigned short>(std::stoi(argv[3])),rounds);
         else throw std::invalid_argument("bad mode");
         WSACleanup();

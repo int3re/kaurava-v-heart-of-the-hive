@@ -6,6 +6,7 @@ param(
     [string]$Corpus,
     [string]$LuaSource,
     [string]$MapDirectory,
+    [string]$Recorded,
     [ValidatePattern('^[0-9a-f]{64}$')][string]$Build
 )
 $ErrorActionPreference='Stop'
@@ -21,6 +22,7 @@ if($MapDirectory){
     if(!$LuaSource){throw 'Map checks need the Lua adapter'}
     $extra+=@('--maps',(Resolve-Path -LiteralPath $MapDirectory).Path)
 }
+if($Recorded){$extra+=@('--recorded',(Resolve-Path -LiteralPath $Recorded).Path)}
 if($Corpus){$extra+=@('--corpus',(Resolve-Path -LiteralPath $Corpus).Path)}
 if($Build){$extra+=@('--build',$Build)}
 if(!(Test-Path -LiteralPath "$sdk/public/steam/steam_api.h")){throw 'Missing SDK headers'}

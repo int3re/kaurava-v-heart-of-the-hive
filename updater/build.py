@@ -15,7 +15,7 @@ here = Path(__file__).resolve().parent
 repo = here.parent
 installer = repo / 'installer'
 flags = ['--onefile', '--windowed', '--name', 'Kaurava-V', '--noconfirm',
-         '--log-level', 'WARN', '--paths', str(installer), '--paths', str(repo/'native'), '--noupx',
+         '--log-level', 'WARN', '--paths', str(installer), '--paths', str(repo/'native'), '--paths', str(repo/'src'), '--noupx',
          '--icon', str(args.icon.resolve()), '--distpath', str(out),
          '--specpath', str(out / 'spec'), '--workpath', str(out / 'obj')]
 for path, root in ((installer/'config', 'config'), (installer/'manifest.txt', '.'),

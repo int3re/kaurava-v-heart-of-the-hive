@@ -188,6 +188,9 @@
 !/updater/channel.py
 !/updater/compat19.py
 !/updater/test_compat19.py
+!/updater/model_view.py
+!/updater/test_model_view.py
+!/docs/images/models.png
 !/docs/images/compatibility.png
 !/updater/publish.py
 !/updater/build.py

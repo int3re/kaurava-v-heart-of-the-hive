@@ -12,6 +12,7 @@ from PySide6.QtWidgets import QApplication, QWidget, QPushButton, QMessageBox, Q
 
 import channel as c
 import compat19 as compatibility
+import model_view
 
 HERE = Path(__file__).resolve().parent
 ART = HERE if getattr(sys, 'frozen', False) else Path(os.environ.get("KART", HERE))
@@ -40,6 +41,13 @@ def text(p, x, y, w, h, s, size=14, color=COLOR, bold=False, spacing=0, face='Se
         p.setPen(QPen(QBrush(color), 1))
     value = QFontMetrics(f).elidedText(s, Qt.TextElideMode.ElideRight, int(w))
     p.drawText(QRectF(x, y, w, h), align, value)
+
+
+def fit(s, width, maximum, minimum, face='Segoe UI', spacing=0):
+    for sz in range(maximum, minimum, -1):
+        if QFontMetrics(font(sz, False, spacing, face)).horizontalAdvance(s) <= width-2:
+            return sz
+    return minimum
 
 
 def gradient(x, y, x1, y1, *colors):
@@ -135,6 +143,7 @@ class Job(QThread):
         self.mode = action
         self.profile, self.game = owner.profile, owner.game
         self.data, self.marker = owner.release, owner.marker
+        self.race = owner.models.races.currentData() if action == 'models' else None
         path = owner.settings.value('sources','')
         self.extra = Path(path) if path else None
         self.error, self.result, self.deferred = '', None, False
@@ -143,6 +152,8 @@ class Job(QThread):
         try:
             if self.mode == 'check':
                 self.result = c.check()
+            elif self.mode == 'models':
+                self.result = model_view.inspect(self.game, self.profile, self.race)
             elif self.mode == 'parity':
                 self.result = compatibility.inspect(self.game, self.profile, self.progress.emit)
             elif self.mode in ('normalize','undo'):
@@ -187,9 +198,12 @@ class Dashboard(QWidget):
         self.details = False
         self.comparing = False
         self.comparison = None
+        self.inspecting = False
         self.confirming = False
         self.preview = preview
         self.primary = Control(self, 50, 260, 260, 60, 'ИГРАТЬ', self.activate, 'main')
+        self.model_tab = Control(self, 354, 7, 107, 32, 'Модели', self.open_models,
+                                 tip='Какие модели доступны в локальных архивах')
         self.compare = Control(self, 467, 7, 160, 32, 'Совместимость', self.open_compare)
         self.scan = Control(self, 624, 387, 165, 42, 'Сверить сборку', self.compare_now, 'box')
         self.share = Control(self, 795, 387, 157, 42, 'Скопировать код', self.share_build, 'box')
@@ -210,6 +224,7 @@ class Dashboard(QWidget):
         self.tyr = Control(self, 317, 442, 122, 34, 'Tyranid Mod', lambda: self.dependency('tyr.bin'))
         self.freeui = Control(self, 440, 442, 90, 34, 'FreeUI', lambda: self.dependency('freeui.bin'))
         self.info = Control(self, 829, 570, 129, 34, 'Подробнее', self.show_info)
+        self.models = model_view.Models(self)
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.check_now)
         self.retry = QTimer(self)
@@ -236,6 +251,11 @@ class Dashboard(QWidget):
         else:
             label = 'ИГРАТЬ'
         self.primary.setText(label)
+        self.primary.setVisible(not self.inspecting)
+        self.models.setVisible(self.inspecting)
+        self.models.races.setEnabled(active)
+        self.model_tab.setText('Назад' if self.inspecting else 'Модели')
+        self.model_tab.setEnabled(active or self.inspecting)
         self.primary.setEnabled(active)
         self.verify.setEnabled(active and self.status in ('current','update'))
         self.refresh.setEnabled(active)
@@ -250,7 +270,7 @@ class Dashboard(QWidget):
         self.share.setVisible(self.comparing)
         self.scan.setVisible(self.comparing)
         for control in (self.verify, self.refresh, self.auto):
-            control.setVisible(not self.comparing)
+            control.setVisible(not self.comparing and not self.inspecting)
         self.browse.setEnabled(active)
         self.browse.setVisible(self.details)
         self.copies.setVisible(self.details)
@@ -275,7 +295,10 @@ class Dashboard(QWidget):
             return
         if action in ('install','normalize','undo','parity'):
             self.comparison = None
-        self.notice = {'parity':'Проверяем локальные файлы', 'normalize':'Проверяем конфигурацию',
+        if action in ('install','normalize','undo'):
+            self.models.clear()
+            self.inspecting = False
+        self.notice = {'models':'Читаем списки доступных моделей', 'parity':'Проверяем локальные файлы', 'normalize':'Проверяем конфигурацию',
                        'undo':'Проверяем резервную копию', 'check':'Проверяем выпуски на GitHub', 'verify':'Сверяем файлы',
                        'install':'Проверяем, закрыта ли игра'}[action]
         self.error, self.pct = '', -1
@@ -306,6 +329,9 @@ class Dashboard(QWidget):
                 self.error = ''
             elif not job.error:
                 self.notice = 'Установка завершена. В игре откройте «Моды» и включите Kaurava V.'
+        elif job.mode == 'models' and not job.error:
+            self.models.populate(job.result)
+            self.notice = 'Список собран локально. Файлы и настройки игры не изменены.'
         elif job.mode == 'verify' and not job.error:
             self.notice = 'Файлы кампании и все зависимости проверены.'
         if job.mode in ('parity','normalize','undo') and not job.error:
@@ -335,7 +361,28 @@ class Dashboard(QWidget):
             self.check_now()
         self.sync()
 
+    def open_models(self):
+        if self.job and not self.inspecting:
+            return
+        self.comparing = self.details = False
+        self.inspecting = not self.inspecting
+        self.sync()
+        if self.inspecting:
+            self.read_models()
+
+    def read_models(self, *_):
+        if not self.inspecting or self.job:
+            return
+        self.models.clear()
+        if self.preview:
+            self.models.populate(model_view.inspect(self.game, self.profile, self.models.races.currentData()))
+            self.notice = 'Список собран локально. Файлы и настройки игры не изменены.'
+            self.sync()
+        else:
+            self.start('models')
+
     def open_compare(self):
+        self.inspecting = False
         self.details = False
         self.comparing = not self.comparing
         self.sync()
@@ -374,6 +421,7 @@ class Dashboard(QWidget):
             self.confirming = False
 
     def toggle_details(self):
+        self.inspecting = False
         self.comparing = False
         self.details = not self.details
         self.sync()
@@ -493,7 +541,7 @@ class Dashboard(QWidget):
             p.restore()
             p.fillRect(0,0,1000,46,C('#ae0e0c0b'))
             p.drawPixmap(31,7,32,32,self.emblem)
-            text(p,77,0,490,46,'DAWN OF WAR   /   DEFINITIVE EDITION',12,'#dbc5a9',True,2)
+            text(p,77,0,270,46,'DAWN OF WAR   /   DEFINITIVE EDITION',12,'#dbc5a9',True,.95)
             line(p,1,46,999,46,'#704e3b')
             line(p,892,11,892,34)
             line(p,51,101,83,101,'#bc633d')
@@ -527,11 +575,13 @@ class Dashboard(QWidget):
                 text(p,51,472,524,22,self.settings.value('sources','K5-Cache.zip рядом с приложением или загрузка из сети'),13,MUTED)
             else:
                 text(p,51,385,525,24,'НОВОЕ В  '+version+'    /    PREVIEW',12,GOLD,True,2)
-                text(p,50,413,510,37,self.release['title'],26,COLOR,False,.2,'Georgia')
+                title = self.release['title']
+                text(p,50,413,527,37,title,fit(title,527,26,19,'Georgia',.2),COLOR,False,.2,'Georgia')
+                note_size = min((fit(body,508,15,12) for body in self.release['notes']), default=15)
                 for i, body in enumerate(self.release['notes']):
                     y = 459 + i*30
                     gem(p,57,y+12,3,'#d47654')
-                    text(p,73,y,496,24,body,15,'#ded4c8')
+                    text(p,73,y,508,24,body,note_size,'#ded4c8')
             if not self.comparing:
                 text(p,630,385,327,24,'УСТАНОВЛЕНО',12,GOLD,True,2)
             number = self.marker.split(' ')[0].split('-')[0] if self.marker else '—'
@@ -570,7 +620,7 @@ class Dashboard(QWidget):
             gem(p,54,592,4,ink)
             text(p,70,568,750,48,msg,13,ink)
             if not self.error:
-                text(p,832,568,119,48,'K5   /   1.1',12,'#a18b74',True,1.8,align=RIGHT)
+                text(p,832,568,119,48,'K5   /   1.2',12,'#a18b74',True,1.8,align=RIGHT)
             p.setPen(QPen(C('#805c43'),1))
             p.setBrush(Qt.BrushStyle.NoBrush)
             p.drawRect(QRectF(.5,.5,999,619))
@@ -583,7 +633,7 @@ def main():
         data = c.check()
         c.run(data, 'verify', None, profile, c.installed(profile), lambda *args: None)
         return 0
-    preview = len(sys.argv) == 3 and sys.argv[1] in ('--preview', '--preview-compat')
+    preview = len(sys.argv) == 3 and sys.argv[1] in ('--preview', '--preview-compat', '--preview-models')
     if preview:
         os.environ['QT_QPA_PLATFORM'] = 'offscreen'
     if not preview and sys.platform == 'win32' and 'QT_SCALE_FACTOR' not in os.environ:
@@ -615,6 +665,8 @@ def main():
     window = Dashboard(settings,profile,preview)
     if preview:
         window.online = True
+        if sys.argv[1] == '--preview-models':
+            window.open_models()
         if sys.argv[1] == '--preview-compat':
             window.open_compare()
             window.comparison = compatibility.inspect(window.game, profile, lambda *args: None)

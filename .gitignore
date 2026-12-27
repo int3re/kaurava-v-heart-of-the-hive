@@ -52,6 +52,11 @@
 !/native/test-network19.py
 !/native/loop19.cpp
 !/native/NETWORK19-RU.md
+!/native/CONTROL20-RU.md
+!/native/battle20.hpp
+!/native/terrain20.hpp
+!/native/K5Control20.scar
+!/native/test_world20.lua
 !/docs/
 /docs/*
 !/docs/*.md

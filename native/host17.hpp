@@ -10,9 +10,13 @@
 namespace vc::lab17 {
 using Str=std::string;
 using Peer=uint64_t;
+constexpr uint32_t MaxGoal=2*255*255+1;
 struct Link {
     Peer session,host,guest;
     Str build,faction;
+    // Chosen locally by the protocol adapter. Never negotiated in a packet.
+    bool tactical=false;
+    uint32_t goalLimit() const { return tactical?MaxGoal:65535u; }
     void validate() const {
         expect(faction=="tyranids_race","one Tyranid faction required");
         expect(session && host && guest && host!=guest,"invalid audience");
@@ -23,7 +27,7 @@ struct Order {
     uint64_t session,connection,revision,map;
     uint32_t role,squad,slot,epoch;
     uint64_t sequence;
-    uint32_t goal; // Opaque local test action. Never sent to a game.
+    uint32_t goal; // Bounded tactical order. Decoded only by the session adapter.
 };
 struct Receipt {
     uint64_t session,connection,serial,fingerprint;
@@ -145,7 +149,7 @@ struct Snapshot {
             Row r{f.number(),f.number(),f.number(),f.wide(),f.number()};
             auto live=f.number();
             r.active=live==1;
-            expect(live<=1 && r.owner<2 && r.epoch && r.goal<=65535 && (r.goal!=0)==(r.sequence!=0)
+            expect(live<=1 && r.owner<2 && r.epoch && r.goal<=link.goalLimit() && (r.goal!=0)==(r.sequence!=0)
                    && s.rows.emplace(r.id,r).second,"invalid assignment");
         }
         s.raw=bytes(f.word()); f.end();
@@ -197,7 +201,7 @@ public:
     }
     bool start(Peer from,uint64_t serial,Bytes battle,uint32_t army,const std::vector<Unit>& units) {
         if(serial!=s.serial || !connected || from!=link.host || machine.phase()!=Phase::Map || army==UINT32_MAX ||
-           units.size()>4096 || units.empty()) return false;
+           units.size()>4096 || (units.empty() && !link.tactical)) return false;
         auto cp=inspect(battle,Campaign::KauravaV);
         if(!matchesKauravaBattle(map,cp) || !cp.digest) return false;
         std::set<uint32_t> seen;
@@ -206,8 +210,8 @@ public:
             if(!seen.insert(u.id).second) return false;
             if(u.ownerSlot==army) ++eligible;
         }
-        if(!eligible || !machine.start(0,machine.ticket(),0)) return false;
-        for(auto g:machine.deploy(army,units)) grant(g);
+        if((!eligible && !units.empty()) || !machine.start(0,machine.ticket(),0)) return false;
+        for(auto g:machine.deploy(army,units,link.tactical)) grant(g);
         s.fight=cp.digest; s.slot=army; ++s.starts;
         touch(); return true;
     }
@@ -226,13 +230,13 @@ public:
            row==s.rows.end() || !row->second.active) return false;
         row->second.active=false; touch(); return true;
     }
-    bool apply(Peer from,const Order& o) {
+    bool apply(Peer from,const Order& o,const std::function<bool()>& submit={}) {
         if(!connected || o.session!=link.session || o.connection!=s.connection ||
            o.revision!=s.revision || o.map!=s.fingerprint ||
-           o.role>1 || (o.role?link.guest:link.host)!=from || !o.goal || o.goal>65535) return false;
+           o.role>1 || (o.role?link.guest:link.host)!=from || !o.goal || o.goal>link.goalLimit()) return false;
         auto rowIt=s.rows.find(o.squad);
         if(rowIt==s.rows.end() || !rowIt->second.active) return false;
-        if(!machine.command(machine.ticket(),uint8_t(o.role),{o.squad,o.slot},o.epoch,o.sequence)) return false;
+        if(!machine.command(machine.ticket(),uint8_t(o.role),{o.squad,o.slot},o.epoch,o.sequence,submit)) return false;
         auto& row=s.rows.at(o.squad);
         row.goal=o.goal; row.sequence=o.sequence;
         ++s.applied; touch(); return true;
@@ -319,9 +323,16 @@ public:
         if(invite) return encode(Receipt{link.session,s.connection,s.serial,digest(wire),1});
         return "OK";
     }
+    bool waiting(uint32_t id) const { return pending.count(id)!=0; }
+    bool decline(const Order& order) {
+        auto it=pending.find(order.squad);
+        if(it==pending.end() || encode(it->second)!=encode(order)) return false;
+        pending.erase(it);
+        return true;
+    }
     Str issue(uint32_t id,uint32_t goal) {
         uint32_t epoch=0;
-        expect(live && s.phase==Phase::Fight && goal && goal<=65535 &&
+        expect(live && s.phase==Phase::Fight && goal && goal<=link.goalLimit() &&
                rights.mayPublish(id,epoch),"control unavailable");
         auto seq=s.rows.at(id).sequence;
         expect(seq<UINT64_MAX,"counter exhausted");

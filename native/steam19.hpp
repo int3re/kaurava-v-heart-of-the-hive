@@ -104,12 +104,17 @@ public:
     void leave() { disconnected(); reset(); }
     // Call once after committed local engine changes. No per-frame map transfer.
     bool publish() { return enabled && host && send(host->publish()); }
-    bool order(uint32_t squad,uint32_t x,uint32_t z) {
-        if(!ready() || !guest) return false;
-        try { return send(guest->move(squad,x,z)); }
+    bool publishArmy(const Army& units) {
+        if(!enabled || !host) return false;
+        try { return send(host->observe(units)); }
         catch(const std::invalid_argument&) { return false; }
     }
-    // Each accepted guest command is handed to the game thread exactly once.
+    bool order(uint32_t squad,uint32_t x,uint32_t z,Action action=Action::Move) {
+        if(!ready() || !guest) return false;
+        try { return send(guest->move(squad,x,z,action)); }
+        catch(const std::invalid_argument&) { return false; }
+    }
+    // Run on the simulation thread. Return false on rejection before enqueue.
     // The sink must enqueue synchronously, without re-entering this object.
     template<class Sink> bool tick(Sink&& onMove) {
         if(!enabled) return false;
@@ -125,11 +130,9 @@ public:
                message->m_cbSize<=0 || size_t(message->m_cbSize)>(host?320u:MaxPacket)) continue;
             Str wire(static_cast<const char*>(message->m_pData),size_t(message->m_cbSize));
             Str answer;
-            std::optional<Move> move;
             try {
-                answer=host?host->receive(from,wire,move):guest->receive(from,wire);
+                answer=host?host->receive(from,wire,onMove):guest->receive(from,wire);
             } catch(const std::invalid_argument&) { continue; }
-            if(move) onMove(*move);
             if(!answer.empty() && !send(answer)) return false;
         }
         return true;

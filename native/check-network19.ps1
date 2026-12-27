@@ -4,6 +4,8 @@ param(
     [Parameter(Mandatory=$true)][string]$Output,
     [ValidateRange(1,1000)][int]$Rounds=50,
     [string]$Corpus,
+    [string]$LuaSource,
+    [string]$MapDirectory,
     [ValidatePattern('^[0-9a-f]{64}$')][string]$Build
 )
 $ErrorActionPreference='Stop'
@@ -11,6 +13,14 @@ $sdk=(Resolve-Path -LiteralPath $SdkRoot).Path
 $owners=(Resolve-Path -LiteralPath $OwnershipRoot).Path
 $native=$PSScriptRoot
 $extra=@()
+if($LuaSource){
+    $lua=(Resolve-Path -LiteralPath $LuaSource).Path
+    if(!(Test-Path -LiteralPath "$lua/lua.h")){throw 'Specify the Lua 5.1.5 src folder'}
+}
+if($MapDirectory){
+    if(!$LuaSource){throw 'Map checks need the Lua adapter'}
+    $extra+=@('--maps',(Resolve-Path -LiteralPath $MapDirectory).Path)
+}
 if($Corpus){$extra+=@('--corpus',(Resolve-Path -LiteralPath $Corpus).Path)}
 if($Build){$extra+=@('--build',$Build)}
 if(!(Test-Path -LiteralPath "$sdk/public/steam/steam_api.h")){throw 'Missing SDK headers'}
@@ -29,10 +39,27 @@ try {
     if($LASTEXITCODE){throw 'Steam adapter build failed'}
     & lib.exe /nologo steam19.obj ownership.obj /OUT:K5Session.lib
     if($LASTEXITCODE){throw 'Static library creation failed'}
-    & cl.exe @opt "$native/loop19.cpp" ownership.obj ws2_32.lib /Fe:loop19.exe
+    $libs=@()
+    if($LuaSource){
+        $sources=Get-ChildItem -LiteralPath $lua -Filter '*.c' -File | Where-Object {
+            $_.Name -notin @('lua.c','luac.c','print.c')
+        }
+        $paths=$sources.FullName
+        & cl.exe /nologo /c /TC /O2 /D_CRT_SECURE_NO_WARNINGS @paths
+        if($LASTEXITCODE){throw 'Lua compilation failed'}
+        $obj=$sources | ForEach-Object { $_.BaseName+'.obj' }
+        & lib.exe /nologo @obj /OUT:lua51.lib
+        if($LASTEXITCODE){throw 'Lua archive failed'}
+        $libs+=@('lua51.lib','/DK5_WITH_LUA',"/external:I$lua")
+        $scripts="$native/../src"
+        if(!(Test-Path -LiteralPath "$scripts/K5Brood.scar")){$scripts="$native/../kaurava-native"}
+        Copy-Item -LiteralPath "$scripts/K5Brood.scar","$native/K5Control20.scar","$native/test_world20.lua" -Destination $lab
+    }
+    & cl.exe @opt "$native/loop19.cpp" ownership.obj ws2_32.lib @libs /Fe:loop19.exe
     if($LASTEXITCODE){throw 'Diagnostic build failed'}
     & python -B "$native/test-network19.py" "$lab/loop19.exe" --rounds $Rounds @extra
     if($LASTEXITCODE){throw 'Diagnostic failure'}
+    if($LuaSource){Write-Output 'SCAR OK actions=move,attack-move,stop empty-start=1 denial=1 duplicate=1'}
 } finally {
     Pop-Location
 }

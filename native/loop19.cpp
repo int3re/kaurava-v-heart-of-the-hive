@@ -5,6 +5,13 @@
 #include <winsock2.h>
 #include <ws2tcpip.h>
 #include "steam19.hpp"
+#ifdef K5_WITH_LUA
+#include "battle20.hpp"
+extern "C" {
+#include <lualib.h>
+#include <lauxlib.h>
+}
+#endif
 #include <iostream>
 #include <fstream>
 #include <thread>
@@ -140,6 +147,7 @@ struct Messages {
     Str buffered;
     Peer sender;
     size_t maps=0,maxCompact=0;
+    Submit submit;
     int delay=0;
     explicit Messages(Peer id):remote(id),sender(id) {}
     bool AcceptSessionWithUser(const SteamNetworkingIdentity& id) { return id.GetSteamID64()==remote; }
@@ -178,13 +186,41 @@ using Endpoint=SteamEndpoint<Messages,Friends,Message>;
 
 void pumpOne(Endpoint& link,Messages& net,std::vector<Move>& events) {
     net.armed=true;
-    check(link.tick([&](const Move& move){ events.push_back(move); }),"tick failed");
+    check(link.tick([&](const Move& move){
+        if(!net.submit || !net.submit(move)) return false;
+        events.push_back(move);
+        return true;
+    }),"tick failed");
     check(net.outstanding==0 && !net.armed,"message lifetime");
 }
 void paired(Endpoint& peer,Messages& pipe,std::vector<Move>& moves) {
     pumpOne(peer,pipe,moves); pumpOne(peer,pipe,moves);
     check(peer.ready(),"unpaired");
 }
+
+#ifdef K5_WITH_LUA
+struct SimWorld {
+    std::unique_ptr<lua_State,decltype(&lua_close)> state{luaL_newstate(),lua_close};
+    Battle20 battle;
+    explicit SimWorld(Leader& leader):battle(state.get(),leader) {
+        auto L=state.get();
+        luaL_openlibs(L);
+        for(auto path:{"test_world20.lua","K5Brood.scar","K5Control20.scar"})
+            if(luaL_loadfile(L,path) || lua_pcall(L,0,0,0)) throw std::runtime_error(lua_tostring(L,-1));
+        run("Test20_Reject");
+    }
+    void run(const char* name,int a1=0,int a2=0) {
+        auto L=state.get();
+        check(lua_gettop(L)==0,"leaked stack values");
+        lua_getglobal(L,name);
+        lua_pushinteger(L,a1);
+        lua_pushinteger(L,a2);
+        if(lua_pcall(L,2,1,0)) throw std::runtime_error(lua_tostring(L,-1));
+        check(lua_toboolean(L,-1)!=0,name);
+        lua_pop(L,1);
+    }
+};
+#endif
 
 void host(const Str& build,const std::filesystem::path& fixtures,int rounds) {
     Socket listener;
@@ -209,7 +245,7 @@ void host(const Str& build,const std::filesystem::path& fixtures,int rounds) {
     auto& leader=*ep.leader();
     auto tick=[&]{ pumpOne(ep,pipe,moves); };
     auto publish=[&]{ check(ep.publish(),"publish"); };
-    pipe.buffered="JOIN19 "+invite(leader.parties());
+    pipe.buffered="JOIN20 "+invite(leader.parties());
     pipe.sender=other; tick(); pipe.sender=b;
     check(!ep.ready() && pipe.maps==0,"map disclosure");
     paired(ep,pipe,moves);
@@ -217,40 +253,105 @@ void host(const Str& build,const std::filesystem::path& fixtures,int rounds) {
     auto serial=summary();
     pipe.buffered="START"; tick();
     check(summary()==serial && !leader.begin(masts,4,{{10,4},{11,4}}),"unauthorised start");
-    check(leader.begin(battle,4,{{14,4},{90,7},{11,4},{13,4},{12,4}}),"city");
-    check(!leader.localMove(12,1,1) && leader.localMove(11,2,9).has_value(),"local authority");
-    check(leader.spawn({15,4},1) && leader.retire({14,4}),"new units");
+#ifdef K5_WITH_LUA
+    SimWorld world(leader);
+    world.run("Test20_Setup",34);
+    check(!world.battle.begin(masts,4,128,96) && !world.battle.begin(battle,2,128,96),"wrong map or slot");
+    check(world.battle.begin(battle,4,128,96),"city");
+    pipe.submit=world.battle.receiver();
+#else
+    check(leader.begin(battle,4,{{4,4},{90,7},{1,4},{3,4},{2,4}}),"city");
+    pipe.submit=[](const Move&){ return true; };
+#endif
+    check(!leader.localMove(1,1,1,pipe.submit) && !leader.localMove(2,2,9,{}) &&
+          leader.localMove(2,2,9,pipe.submit),"local authority");
+#ifdef K5_WITH_LUA
+    world.run("Test20_Reinforce");
+    check(world.battle.refresh() && world.battle.refresh(),"reinforcements");
+    world.run("Test20_Block",1);
+#else
+    check(leader.spawn({5,4},1) && leader.retire({4,4}),"new units");
+    pipe.submit=[](const Move&){ return false; };
+#endif
+    check(!leader.view().rows.at(4).active && leader.view().rows.size()==5,"stale roster");
     publish();
+    const auto pending=summary();
+    tick();
+    check(moves.empty() && pending==summary() && leader.view().rows.at(5).sequence==0,"false receipt");
+#ifdef K5_WITH_LUA
+    world.run("Test20_Block",0);
+#else
+    pipe.submit=[](const Move&){ return true; };
+#endif
+    check(!ep.publishArmy({{4,1,1,2,500,700}}) && !ep.publishArmy({{5,1,1,2,711,700}}) &&
+          !ep.publishArmy({{5,1,1,2,300,700},{5,2,1,1,100,200}}),"illegal observations");
+    auto sample=[&](bool wounded) {
+#ifdef K5_WITH_LUA
+        if(wounded) world.run("Test20_Hit");
+        auto readings=world.battle.sample();
+        check(readings && readings->size()==4 && ep.publishArmy(*readings),"army sample");
+#else
+        Army units={{1,4,127,127,1000,1000},{2,1,127,127,1000,1000},{3,3,127,127,1000,1000},
+                    {5,4,127,127,1000,1000}};
+        if(wounded) units.back()={5,4,191,64,542,1000};
+        check(ep.publishArmy(units),"army sample");
+#endif
+    };
+    sample(false);
     // Drop a state reply. Two deliveries of the same order must emit one event.
     pipe.drop=true;
     tick(); tick();
-    check(moves.size()==1 && moves[0].squad==15 && moves[0].x==123 && moves[0].z==77,"duplicate move");
+    check(moves.size()==1 && moves[0].action==Action::AttackMove && moves[0].squad==5 && moves[0].x==123 && moves[0].z==77,"duplicate move");
+    sample(true);
     pipe.delay=1;
     for(int i=0;i<rounds;++i) {
         tick();
         check(moves.size()==size_t(i)+2 && moves.back().sequence==uint64_t(i+1) &&
-              moves.back().squad==12 && moves.back().x==uint32_t(i%255),"ordered moves");
+              moves.back().squad==1 && moves.back().x==uint32_t(i%255),"ordered moves");
     }
     pipe.delay=0;
     check(pipe.socket.get()=="reconnect","rejoin requested");
     uint64_t before=leader.view().applied;
-    auto obsolete=encode(Order{100,leader.view().connection,leader.view().revision,leader.view().fingerprint,
-                            1,15,4,leader.view().rows.at(15).epoch,2,goal(4,4)});
+    auto obsolete="TRY20 2001 "+encode(Order{100,leader.view().connection,leader.view().revision,leader.view().fingerprint,
+                            1,5,4,leader.view().rows.at(5).epoch,2,goal(4,4)});
     ep.disconnected();
     pipe.socket.acceptLocal(listener);
     check(ep.retry(),"host retry");
     paired(ep,pipe,moves);
     pipe.buffered=obsolete; tick();
+    sample(true);
     check(leader.view().applied==before && leader.view().starts==1,"replayed after reconnect");
     tick();
-    check(moves.back().sequence==2 && moves.back().squad==15,"continued sequence");
+    check(moves.back().sequence==2 && moves.back().action==Action::Stop && moves.back().squad==5,"continued sequence");
     check(leader.finish(),"finish"); publish();
+#ifdef K5_WITH_LUA
+    check(!world.battle.refresh() && world.battle.release(),"city release");
+    world.run("Test20_Check",34,rounds);
+#endif
     check(!leader.advance(map) && leader.advance(next),"advance"); publish();
     tick();
-    check(ep.ready() && leader.begin(masts,4,{{11,4},{12,4}}),"masts"); publish();
+#ifdef K5_WITH_LUA
+    world.run("Test20_Setup",35);
+    check(ep.ready() && world.battle.begin(masts,4,128,96),"masts");
+#else
+    check(ep.ready() && leader.begin(masts,4,{}),"masts");
+#endif
+    check(leader.view().rows.empty(),"unexpected free squads");
+    publish();
+#ifdef K5_WITH_LUA
+    world.run("Test20_Reinforce");
+    check(world.battle.refresh(),"recruit");
+#else
+    check(leader.spawn({1,4},1),"recruit");
+#endif
+    publish();
     tick();
-    check(moves.back().sequence==1 && moves.back().squad==12 && moves.back().z==254,"new battle order");
+    check(moves.back().sequence==1 && moves.back().squad==1 && moves.back().z==254,"new battle order");
     check(leader.view().starts==2 && moves.size()==size_t(rounds)+3 && pipe.maps==3,"unexpected final state");
+#ifdef K5_WITH_LUA
+    check(world.battle.release(),"masts release");
+    world.run("Test20_Check",35,rounds);
+#endif
     check(pipe.socket.get()=="done","guest completion");
     std::cout<<"HOST OK starts=2 moves="<<moves.size()<<" maps="<<pipe.maps
              <<" largestState="<<pipe.maxCompact<<" connection="<<leader.view().connection<<std::endl;
@@ -279,37 +380,197 @@ void guest(const Str& build,unsigned short port,int rounds) {
     tick();
     check(p.view().phase==Phase::Fight && p.view().rows.size()==5 && !p.view().rows.count(90),
          "missing roster or enemy included");
-    check(!ep.order(90,1,1) && !ep.order(11,1,1) && !ep.order(14,1,1) &&
-          !ep.order(12,255,1),"control over other units");
-    pipe.duplicate=true;
-    check(ep.order(15,123,77),"spawned squad");
+    check(!ep.order(90,1,1) && !ep.order(2,1,1) && !ep.order(4,1,1) &&
+          !ep.order(1,255,1),"control over other units");
+    check(!ep.order(5,1,0,Action::Stop) && !ep.order(5,0,0,Action(3)),"unsupported order");
+    check(ep.order(5,120,50),"first attempt");
     tick();
-    check(p.view().rows.at(15).sequence==1,"lost ack");
+    check(p.view().rows.at(5).sequence==0 && p.takeRefusal()==5 && !p.takeRefusal(),"rejected order advanced");
+    tick();
+    check(p.sampleNumber()==1 && p.army().size()==4 && p.army().back().hp==1000 &&
+          p.army().back().kind==4 && p.army()[1].kind==1,"first reading");
+    auto oldSample=armyFrame(p.view(),100,1,p.army());
+    rejected([&]{p.receive(a,oldSample);});
+    rejected([&]{p.receive(a,armyFrame(p.view(),100,2,p.army())+" 5");});
+    rejected([&]{p.receive(other,armyFrame(p.view(),100,2,p.army()));});
+    check(p.sampleNumber()==1,"invalid reading committed");
+    pipe.duplicate=true;
+    check(ep.order(5,123,77,Action::AttackMove),"spawned squad");
+    tick();
+    check(p.view().rows.at(5).sequence==1,"lost ack");
+    tick();
+    check(p.sampleNumber()==2 && p.army().size()==4 && p.army().back().hp==542 &&
+          p.army().back().maximum==1000 && p.army().back().x==191 && p.army().back().z==64,"damage or position");
     for(int i=0;i<rounds;++i) {
-        check(ep.order(12,i%255,12),"march"); tick();
-        check(p.view().rows.at(12).sequence==uint64_t(i+1),"unexpected confirmation");
+        check(ep.order(1,i%255,12),"march"); tick();
+        check(p.view().rows.at(1).sequence==uint64_t(i+1),"unexpected confirmation");
     }
     Str previous=p.view().line(p.parties(),true);
     pipe.socket.put("reconnect");
     ep.disconnected();
-    check(!ep.order(15,4,4),"order offline");
+    check(!ep.order(5,4,4),"order offline");
     pipe.socket.dial(port);
     check(ep.retry(),"retry");
     paired(ep,pipe,moves);
     pipe.buffered=previous; tick();
     check(p.view().connection==2 && p.view().starts==1,"wrong generation");
-    check(ep.order(15,120,36),"after resume"); tick();
-    check(p.view().rows.at(15).sequence==2,"lost progress");
-    tick(); check(p.view().phase==Phase::AwaitingGame && !ep.order(12,1,1),"unconfirmed map");
+    rejected([&]{p.receive(a,oldSample);});
+    check(p.army().empty() && p.sampleNumber()==0,"stale positions");
+    tick();
+    check(p.sampleNumber()==3 && p.army().size()==4 && p.army().back().hp==542,"resumed sample");
+    check(ep.order(5,0,0,Action::Stop),"after resume"); tick();
+    check(p.view().rows.at(5).sequence==2,"lost progress");
+    tick(); check(p.army().empty() && p.view().phase==Phase::AwaitingGame && !ep.order(1,1,1),"unconfirmed map");
     paired(ep,pipe,moves);
     check(p.view().phase==Phase::Map && mapOnly(p.view().raw).target==35 &&
           p.view().connection==3 && p.view().rows.empty(),"wrong second territory");
     tick();
-    check(ep.order(12,0,254),"second fight"); tick();
-    check(p.view().starts==2 && p.view().rows.at(12).sequence==1 && moves.empty(),"client state diverged");
+    check(p.view().phase==Phase::Fight && p.view().rows.empty() && !ep.order(1,0,254),"empty deployment");
+    tick();
+    check(ep.order(1,0,254),"second fight"); tick();
+    check(p.view().starts==2 && p.view().rows.at(1).sequence==1 && moves.empty(),"client state diverged");
     pipe.socket.put("done");
     std::cout<<"GUEST OK starts=2 connection=3 last=1"<<std::endl;
     ep.leave();
+}
+
+#ifdef K5_WITH_LUA
+void terrainTest(const Str& build,const std::filesystem::path& fixtures,const std::filesystem::path& maps) {
+    unsigned blocked=0,total=0;
+    uint32_t expected=31;
+    for(const Str stem:{"4p_k5_cistern","4p_k5_terraces","4p_k5_glasshouse","4p_k5_breakwater","4p_k5_masts"}) {
+        const auto data=readFile(maps/(stem+".sgb"));
+        Terrain20 grid(stem,data);
+        check(grid.territory()==expected++ && !grid.open(255,0),"wrong territory or edge");
+        rejected([&]{ Terrain20 bad(stem,vc::Bytes(data).substr(0,data.size()-1)); });
+        const auto at=data.find("DATAPRMP");
+        check(at!=Str::npos && at+60+16384<=data.size(),"no grid");
+        unsigned count=0,xBad=0,zBad=0,xGood=0,zGood=0;
+        for(unsigned x=0;x<255;++x) for(unsigned z=0;z<255;++z) {
+            auto cell=[](double t){return unsigned(64+(t-127)*63/127);};
+            bool open=data[at+60+cell(z)*128+cell(x)]!=0;
+            check(open==grid.open(x,z),"terrain axis or rounding");
+            ++total;
+            if(open) { xGood=x; zGood=z; }
+            else { ++count; xBad=x; zBad=z; }
+        }
+        check(count && count<65025,"no terrain variation");
+        blocked+=count;
+        if(grid.territory()!=34) continue;
+        Link link{300,a,b,build,"tyranids_race"};
+        Leader leader(link,readFile(fixtures/"first.cmp"));
+        Partner peer(link);
+        auto ack=peer.receive(a,leader.receive(b,peer.join(),{}));
+        peer.receive(a,leader.receive(b,ack,{}));
+        SimWorld world(leader);
+        world.run("Test20_Setup",34);
+        world.run("Test20_Square");
+        auto battle=readFile(fixtures/"city.sav");
+        check(!world.battle.beginMapped(battle,4,Terrain20("4p_k5_masts",readFile(maps/"4p_k5_masts.sgb"))),
+              "wrong grid accepted");
+        check(world.battle.beginMapped(battle,4,grid),"mapped battle");
+        peer.receive(a,leader.publish());
+        auto order=[&](uint32_t x,uint32_t z,Action action){
+            auto code=peer.move(1,x,z,action);
+            peer.receive(a,leader.receive(b,code,world.battle.receiver()));
+        };
+        order(xBad,zBad,Action::Move);
+        check(peer.takeRefusal()==1 && peer.view().applied==0,"wall accepted");
+        order(xGood,zGood,Action::AttackMove);
+        order(0,0,Action::Stop);
+        check(!peer.takeRefusal() && peer.view().applied==2,"clear point or stop refused");
+        world.run("Test20_GridResult");
+        check(world.battle.release(),"grid release");
+    }
+    std::cout<<"TERRAIN OK maps=5 cells="<<total<<" blocked="<<blocked<<std::endl;
+}
+#endif
+
+void soak(const Str& build,const std::filesystem::path& fixtures) {
+    auto map=readFile(fixtures/"first.cmp");
+    auto battle=readFile(fixtures/"city.sav");
+    Link link{200,a,b,build,"tyranids_race"};
+    Leader leader(link,map);
+    Partner peer(accepted(a,b,build,invite(link)));
+    auto join=[&]{
+        auto hello=leader.receive(b,peer.join(),{});
+        auto ack=peer.receive(a,hello);
+        peer.receive(a,leader.receive(b,ack,{}));
+        check(peer.ready() && leader.ready(),"pairing failed");
+    };
+    join();
+#ifdef K5_WITH_LUA
+    SimWorld world(leader);
+    world.run("Test20_Setup",34);
+    check(world.battle.begin(battle,4,128,96),"start simulation");
+    auto submit=world.battle.receiver();
+#else
+    check(leader.begin(battle,4,{{2,4},{1,4},{4,4},{3,4}}),"start simulation");
+    Submit submit=[](const Move&){return true;};
+#endif
+    peer.receive(a,leader.publish());
+    unsigned seed=20261227;
+    auto roll=[&]{ seed=seed*1664525u+1013904223u; return seed>>8; };
+    unsigned calls=0,acceptedCount=0,refusals=0,retries=0;
+    Str previous,oldDenial;
+    for(int i=1;i<=4096;++i) {
+        try {
+            if(i%512==0) {
+                check(leader.lost(b,leader.view().connection),"disconnect failed");
+                peer.lost(); join();
+                rejected([&]{leader.receive(b,previous,submit);});
+                previous.clear();
+            }
+#ifdef K5_WITH_LUA
+            if(i%13==0) {
+                world.run("Test20_Shuffle");
+                check(world.battle.refresh(),"changed squad ordering");
+            }
+#endif
+            const uint32_t id=(roll()%2)*2+1;
+            const auto action=Action(roll()%3);
+            auto x=action==Action::Stop?0:roll()%255,z=action==Action::Stop?0:roll()%255;
+            const auto before=peer.view().rows.at(id).sequence;
+            const bool deny=roll()%5==0;
+            auto packet=peer.move(id,x,z,action);
+            auto receiver=[&](const Move& m){
+                ++calls;
+                check(m.squad==id && m.sequence==before+1 && m.action==action && m.x==x && m.z==z,
+                      "wrong command delivered");
+                if(deny) return false;
+                check(submit(m),"unexpected script failure");
+                return true;
+            };
+            rejected([&]{leader.receive(other,packet,receiver);});
+            if(!oldDenial.empty()) peer.receive(a,oldDenial);
+            if(!previous.empty() && roll()%2) leader.receive(b,previous,receiver);
+            check(!peer.takeRefusal(),"late refusal");
+            auto reply=leader.receive(b,packet,receiver);
+            if(roll()%2) {
+                ++retries;
+                check(peer.move(id,x,z,action)==packet,"retransmission changed");
+                reply=leader.receive(b,packet,receiver);
+            }
+            peer.receive(a,reply);
+            if(deny) {
+                check(peer.takeRefusal()==id,"wrong denial");
+                oldDenial=reply;
+                ++refusals;
+            } else ++acceptedCount;
+            previous=packet;
+            check(calls==unsigned(i) && peer.view().rows.at(id).sequence==before+(deny?0:1) &&
+                  peer.view().applied==acceptedCount && leader.view().applied==acceptedCount &&
+                  leader.view().starts==1,"state divergence");
+        } catch(const std::exception& e) {
+            throw std::runtime_error("seed=20261227 step="+std::to_string(i)+" "+e.what());
+        }
+    }
+#ifdef K5_WITH_LUA
+    world.run("Test20_Count",int(acceptedCount));
+    check(world.battle.release(),"soak release");
+#endif
+    std::cout<<"SOAK OK seed=20261227 attempts="<<calls<<" accepted="<<acceptedCount
+             <<" denied="<<refusals<<" retried="<<retries<<" reconnects=8"<<std::endl;
 }
 
 void audit(const Str& build) {
@@ -320,7 +581,7 @@ void audit(const Str& build) {
         auto map=bytes(encoded);
         Leader leader(link,map);
         Partner p(accepted(a,b,build,invite(link)));
-        std::optional<Move> move;
+        Submit move;
         auto raw=leader.receive(b,p.join(),move);
         rejected([&]{ p.receive(other,raw); });
         rejected([&]{ p.receive(a,raw+"xx"); });
@@ -340,6 +601,13 @@ int main(int argc,char** argv) {
         check(argc>=3,"mode required");
         Str mode=argv[1],build=argv[2];
         if(mode=="audit") { audit(build); return 0; }
+#ifdef K5_WITH_LUA
+        if(mode=="terrain" && argc==5) {
+            terrainTest(build,std::filesystem::u8path(argv[3]),std::filesystem::u8path(argv[4]));
+            return 0;
+        }
+#endif
+        if(mode=="soak" && argc==4) { soak(build,std::filesystem::u8path(argv[3])); return 0; }
         check(argc==5,"arguments");
         int rounds=std::stoi(argv[4]);
         check(rounds>=1 && rounds<=1000,"rounds");

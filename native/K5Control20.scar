@@ -1,0 +1,180 @@
+-- Host-thread adapter for one Tyranid army. No automatic registration.
+-- The local authority calls Bind only after pairing and checking the battle.
+-- All ids on the wire are allocated here, never engine pointers or game ids.
+K5Control20 = K5Control20 or {active=false}
+
+function K5Control20_Integer(n,lo,hi)
+    return type(n)=="number" and n>=lo and n<=hi and n==math.floor(n)
+end
+
+function K5Control20_Player(s)
+    if not K5Brood or K5Brood.active or MetaMap_IsCoop()~=false or
+       MetaMap_GetPlayerRaceName()~="tyranids_race" or
+       MetaMap_GetDefendingTerritoryIndex()~=s.site then return end
+    local h
+    for i=0,World_GetPlayerCount()-1 do
+        local p=World_GetPlayerAt(i)
+        if not Cpu_IsCpuPlayer(p) then
+            if i~=s.slot or h then return end
+            h=p
+        end
+    end
+    if not h or not Player_IsAlive(h) or Player_GetRaceName(h)~="tyranids_race" or
+       (s.owner~=nil and Player_GetID(h)~=s.owner) then return end
+    return h
+end
+
+function K5Control20_Bind(slot,site,battle,halfX,halfZ)
+    if K5Control20.active or not K5Control20_Integer(slot,0,7) or
+       not K5Control20_Integer(site,0,35) or not K5Control20_Integer(battle,1,1000000) or
+       not K5Control20_Integer(halfX,8,4096) or not K5Control20_Integer(halfZ,8,4096) then return false end
+    local s={slot=slot,site=site,battle=battle,x=halfX-2,z=halfZ-2,groups={},last=0}
+    local p=K5Control20_Player(s)
+    if not p then return false end
+    s.owner=Player_GetID(p)
+    if type(s.owner)~="number" then return false end
+    s.active=true
+    K5Control20=s
+    return true
+end
+
+function K5Control20_Release(battle)
+    local s=K5Control20
+    if not s.active or s.battle~=battle then return false end
+    s.active=false
+    for id=1,s.last do
+        local key=s.groups[id]
+        if key and SGroup_Exists(key) then SGroup_Destroy(SGroup_FromName(key)) end
+    end
+    K5Control20={active=false}
+    return true
+end
+
+function K5Control20_Eligible(s,sq)
+    if not sq or Squad_IsAttached(sq) or Player_GetID(Squad_GetPlayerOwner(sq))~=s.owner then return false end
+    local name=Squad_GetBlueprintName(sq)
+    return type(name)=="string" and K5Brood.units[string.gsub(name,"^k5_","")]==true
+end
+
+-- Keep one named, single-squad group per live grant. Never reuse an id in a
+-- battle, even when the replacement squad has the same blueprint and slot.
+function K5Control20_Roster(battle)
+    local s=K5Control20
+    if not s.active or s.battle~=battle then return end
+    local p=K5Control20_Player(s)
+    if not p then return end
+    local ids={}
+    for id=1,s.last do
+        local key=s.groups[id]
+        if key then
+            if not SGroup_Exists(key) then return end
+            local g=SGroup_FromName(key)
+            if SGroup_Count(g)==0 then
+                SGroup_Destroy(g)
+                s.groups[id]=nil
+            elseif SGroup_Count(g)==1 then
+                table.insert(ids,id)
+            else
+                return
+            end
+        end
+    end
+    local army=Player_GetSquads(p)
+    for i=1,SGroup_CountSpawned(army) do
+        local sq=SGroup_GetSpawnedSquadAt(army,i)
+        if K5Control20_Eligible(s,sq) then
+            local known=false
+            for j=1,table.getn(ids) do
+                local g=SGroup_FromName(s.groups[ids[j]])
+                if SGroup_ContainsSquad(g,sq) then known=true break end
+            end
+            if not known then
+                if s.last>=4096 then return end
+                local id=s.last+1
+                local key="sg_k5_control20_"..battle.."_"..id
+                if SGroup_Exists(key) then return end
+                SGroup_CreateIfNotFound(key)
+                if not SGroup_Exists(key) then return end
+                s.last=id
+                s.groups[id]=key
+                local g=SGroup_FromName(key)
+                SGroup_Add(g,sq)
+                if SGroup_Count(g)~=1 or not SGroup_ContainsSquad(g,sq) then return end
+                table.insert(ids,id)
+            end
+        end
+    end
+    return ids
+end
+
+-- Health and positions are sampled independently of command receipts.
+-- Missing squads (for example embarked broods) do not reveal a position.
+K5Control20_Types={
+    tyranids_squad_termagant=1, tyranids_squad_hormagaunt=2,
+    tyranids_squad_genestealer=3, tyranids_squad_warrior=4,
+    tyranids_squad_ravener=5, tyranids_squad_lictor=6,
+    tyranids_squad_zoanthropes=7, tyranids_squad_carnifex=8,
+    tyranids_squad_gargoyle=9
+}
+
+function K5Control20_Cell(value,span)
+    return math.max(0,math.min(254,math.floor(127.5+value*127/span)))
+end
+
+function K5Control20_Sample(battle)
+    local s=K5Control20
+    if not s.active or s.battle~=battle or not K5Control20_Player(s) then return end
+    local out={}
+    for id=1,s.last do
+        local key=s.groups[id]
+        if key then
+            if not SGroup_Exists(key) then return end
+            local g=SGroup_FromName(key)
+            if SGroup_Count(g)==1 and SGroup_CountSpawned(g)==1 then
+                local sq=SGroup_GetSpawnedSquadAt(g,1)
+                if K5Control20_Eligible(s,sq) then
+                    local kind=K5Control20_Types[string.gsub(Squad_GetBlueprintName(sq),"^k5_","")]
+                    local point=Squad_GetPosition(sq)
+                    local hp=Squad_GetHealth(sq)
+                    local maximum=Squad_GetHealthMax(sq)
+                    if kind and point and hp>0 and maximum>0 then
+                        table.insert(out,id)
+                        table.insert(out,kind)
+                        table.insert(out,K5Control20_Cell(point.x,s.x))
+                        table.insert(out,K5Control20_Cell(point.z,s.z))
+                        table.insert(out,math.ceil(math.min(hp,maximum)))
+                        table.insert(out,math.ceil(maximum))
+                    end
+                end
+            end
+        end
+    end
+    return out
+end
+
+-- Called only after host-side ownership, generation and sequence checks.
+-- SCAR commands normally return void. False or an exception means no receipt.
+function K5Control20_Submit(battle,id,action,x,z)
+    local s=K5Control20
+    if not s.active or s.battle~=battle or not K5Control20_Integer(id,1,s.last) or
+       not K5Control20_Integer(action,0,2) or not K5Control20_Integer(x,0,254) or
+       not K5Control20_Integer(z,0,254) then return false end
+    local p=K5Control20_Player(s)
+    local key=s.groups[id]
+    if not p or not key or not SGroup_Exists(key) then return false end
+    local g=SGroup_FromName(key)
+    if SGroup_Count(g)~=1 or SGroup_CountSpawned(g)~=1 then return false end
+    local sq=SGroup_GetSpawnedSquadAt(g,1)
+    if not K5Control20_Eligible(s,sq) then return false end
+    if action==2 then
+        if x~=0 or z~=0 or SCMD_Stop==nil then return false end
+        return Command_Squad(p,g,SCMD_Stop)~=false
+    end
+    local cmd=SCMD_Move
+    if action==1 then cmd=SCMD_AttackMove end
+    if cmd==nil then return false end
+    local pos=Player_GetStartPosition(p)
+    pos.x=(x-127)*s.x/127
+    pos.z=(z-127)*s.z/127
+    return Command_SquadPos(p,g,cmd,pos)~=false
+end

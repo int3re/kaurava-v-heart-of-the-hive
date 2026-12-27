@@ -10,7 +10,7 @@ HERE = Path(__file__).resolve().parent
 FLAGS = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 
-def test(executable, rounds, corpus=None, build=None):
+def test(executable, rounds, corpus=None, build=None, maps=None):
     if not 1 <= rounds <= 1000:
         raise ValueError("use 1..1000 rounds")
     if not build:
@@ -37,6 +37,17 @@ def test(executable, rounds, corpus=None, build=None):
         for name, blob in [('first.cmp', first),('second.cmp',second),
                            ('city.sav',battle(34)),('masts.sav',battle(35))]:
             (folder/name).write_bytes(bytes.fromhex(blob))
+        if maps:
+            terrain = subprocess.run([executable,'terrain',build,folder,maps],capture_output=True,
+                                     text=True,timeout=30,creationflags=FLAGS)
+            if terrain.returncode or not terrain.stdout.startswith('TERRAIN OK maps=5 cells=325125 '):
+                raise RuntimeError('Terrain test failed: '+terrain.stderr)
+            print(terrain.stdout.strip(),flush=True)
+        trial = subprocess.run([executable,'soak',build,folder], capture_output=True,
+                               text=True,timeout=60,creationflags=FLAGS)
+        if trial.returncode or not trial.stdout.startswith("SOAK OK seed=20261227 attempts=4096 "):
+            raise RuntimeError("Order stress test failed: "+trial.stderr)
+        print(trial.stdout.strip(),flush=True)
         with subprocess.Popen([executable,'host',build,folder,str(rounds)],
                               stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                               text=True,creationflags=FLAGS) as host:
@@ -70,5 +81,6 @@ if __name__ == '__main__':
     parser.add_argument('--rounds',type=int,default=50)
     parser.add_argument('--corpus',type=Path)
     parser.add_argument('--build')
+    parser.add_argument('--maps', type=Path)
     args = parser.parse_args()
-    test(args.exe.resolve(),args.rounds,args.corpus,args.build)
+    test(args.exe.resolve(),args.rounds,args.corpus,args.build,args.maps)

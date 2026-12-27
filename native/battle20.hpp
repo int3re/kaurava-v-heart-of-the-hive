@@ -1,0 +1,139 @@
+#pragma once
+#include "terrain20.hpp"
+extern "C" {
+#include <lua.h>
+}
+
+// The embedding host supplies a compatible Lua state on its simulation thread.
+// No interpreter lookup, engine address assumptions or guest script execution.
+namespace vc::session19 {
+class Battle20 {
+    lua_State* L;
+    Leader& host;
+    uint32_t battle=0;
+    std::optional<Terrain20> terrain;
+    struct Stack {
+        lua_State* L;
+        int top;
+        explicit Stack(lua_State* state):L(state),top(lua_gettop(state)) {}
+        ~Stack(){ lua_settop(L,top); }
+    };
+    bool call(const char* name,std::initializer_list<uint32_t> args) {
+        if(!lua_checkstack(L,16)) return false;
+        lua_getglobal(L,name);
+        if(!lua_isfunction(L,-1)) return false;
+        for(auto n:args) lua_pushnumber(L,n);
+        return lua_pcall(L,int(args.size()),1,0)==0;
+    }
+    bool acceptedCall(const char* name,std::initializer_list<uint32_t> args) {
+        Stack frame(L);
+        return call(name,args) && lua_isboolean(L,-1) && lua_toboolean(L,-1);
+    }
+    bool read(uint32_t slot,std::vector<Unit>& units) {
+        Stack frame(L);
+        if(!call("K5Control20_Roster",{battle}) || !lua_istable(L,-1)) return false;
+        const size_t count=lua_objlen(L,-1);
+        if(count>4096) return false;
+        for(int i=1;i<=int(count);++i) {
+            lua_rawgeti(L,-1,i);
+            const auto v=lua_tonumber(L,-1);
+            if(lua_type(L,-1)!=LUA_TNUMBER || !(v>=1 && v<=4096) || v!=uint32_t(v) ||
+               (!units.empty() && units.back().id>=uint32_t(v))) return false;
+            units.push_back({uint32_t(v),slot});
+            lua_pop(L,1);
+        }
+        return true;
+    }
+    bool live() const {
+        return battle && host.ready() && host.view().phase==Phase::Fight && host.view().starts==battle;
+    }
+    bool submit(const Move& m) {
+        if(terrain && m.action!=Action::Stop && !terrain->open(m.x,m.z)) return false;
+        return live() && acceptedCall("K5Control20_Submit",{battle,m.squad,uint32_t(m.action),m.x,m.z});
+    }
+public:
+    Battle20(lua_State* state,Leader& leader):L(state),host(leader) {
+        expect(L!=nullptr,"no simulation context");
+    }
+    Battle20(const Battle20&)=delete;
+    Battle20& operator=(const Battle20&)=delete;
+    // Explicit release before the host disposes its VM or leaves a battle.
+    bool release() {
+        if(!battle) return true;
+        if(!acceptedCall("K5Control20_Release",{battle})) return false;
+        terrain.reset();
+        battle=0;
+        return true;
+    }
+    bool begin(Bytes save,uint32_t slot,uint32_t halfX,uint32_t halfZ) {
+        if(battle || !host.ready() || host.view().phase!=Phase::Map || host.view().starts>=1000000) return false;
+        auto map=mapOnly(host.view().raw);
+        if(!matchesKauravaBattle(map,inspect(save,Campaign::KauravaV))) return false;
+        const auto token=uint32_t(host.view().starts+1);
+        if(!acceptedCall("K5Control20_Bind",{slot,map.target,token,halfX,halfZ})) return false;
+        battle=token;
+        try {
+            std::vector<Unit> units;
+            if(read(slot,units) && host.begin(save,slot,units)) return true;
+        } catch(...) { release(); throw; }
+        release();
+        return false;
+    }
+    bool beginMapped(Bytes save,uint32_t slot,Terrain20 grid) {
+        if(mapOnly(host.view().raw).target!=grid.territory() || !begin(save,slot,128,128)) return false;
+        terrain=std::move(grid);
+        return true;
+    }
+    // Call before processing inputs on a roster change. Only the authoritative
+    // producer may supply an explicit controller. Otherwise alternate broods.
+    using Requester=std::function<std::optional<uint32_t>(uint32_t)>;
+    bool refresh(const Requester& requester={}) {
+        if(!live()) return false;
+        const auto& s=host.view();
+        std::vector<Unit> units;
+        if(!read(s.slot,units)) return false; // a failed read is not an empty army
+        std::set<uint32_t> observed;
+        std::vector<std::pair<Unit,uint32_t>> additions;
+        for(auto u:units) {
+            observed.insert(u.id);
+            auto it=s.rows.find(u.id);
+            if(it!=s.rows.end()) {
+                if(!it->second.active) return false;
+                continue;
+            }
+            auto role=requester?requester(u.id):std::optional<uint32_t>{};
+            if(role && *role>1) return false;
+            additions.emplace_back(u,role.value_or(u.id%2));
+        }
+        if(s.rows.size()+additions.size()>4096) return false;
+        for(const auto& item:s.rows)
+            if(item.second.active && !observed.count(item.first) && !host.retire({item.first,s.slot})) return false;
+        for(const auto& a:additions) if(!host.spawn(a.first,a.second)) return false;
+        return true;
+    }
+    std::optional<Army> sample() {
+        Stack frame(L);
+        if(!live() || !call("K5Control20_Sample",{battle}) || !lua_istable(L,-1)) return {};
+        const size_t count=lua_objlen(L,-1);
+        if(count%6 || count>4096*6) return {};
+        Army next;
+        int index=0;
+        while(index<int(count)) {
+            uint32_t values[6];
+            for(auto& out:values) {
+                lua_rawgeti(L,-1,++index);
+                const auto n=lua_tonumber(L,-1);
+                if(lua_type(L,-1)!=LUA_TNUMBER || !(n>=0 && n<=UINT32_MAX) || n!=uint32_t(n)) return {};
+                out=uint32_t(n);
+                lua_pop(L,1);
+            }
+            Reading r{values[0],values[1],values[2],values[3],values[4],values[5]};
+            try { validateReading(host.view(),r,next.empty()?0:next.back().id); }
+            catch(const std::invalid_argument&) { return {}; }
+            next.push_back(r);
+        }
+        return next;
+    }
+    Submit receiver() { return [this](const Move& m){return submit(m);}; }
+};
+}

@@ -1,4 +1,5 @@
 #pragma once
+#include <functional>
 #include "checkpoint.hpp"
 #include <set>
 #include "coop/ownership.h"
@@ -71,12 +72,13 @@ public:
         return true;
     }
     // Only the host adapter can call these using engine data. One army, two controllers.
-    std::vector<coop::OwnMsg> deploy(uint32_t slot,std::vector<Unit> units) {
+    std::vector<coop::OwnMsg> deploy(uint32_t slot,std::vector<Unit> units,bool guestFirst=false) {
         expect(phase_==Phase::Fight && slot!=UINT32_MAX && activeSlot==UINT32_MAX,"invalid deployment");
         std::sort(units.begin(),units.end(),[](Unit a,Unit b){return a.id<b.id;});
         for(size_t i=1;i<units.size();++i)
             expect(units[i-1].id!=units[i].id,"duplicate squad id");
         activeSlot=slot;
+        nextPlayer=guestFirst?1:0;
         std::vector<coop::OwnMsg> grants;
         for(auto unit:units) if(unit.ownerSlot==slot) {
             grants.push_back(assign(unit,nextPlayer));
@@ -87,11 +89,14 @@ public:
     coop::OwnMsg produced(Unit unit,uint8_t orderedBy) {
         return assign(unit,orderedBy);
     }
-    bool command(const Ticket& t,uint8_t player,Unit unit,uint32_t epoch,uint64_t seq) {
+    bool command(const Ticket& t,uint8_t player,Unit unit,uint32_t epoch,uint64_t seq,
+                 const std::function<bool()>& submit={}) {
         auto squad=unit.id;
         if(phase_!=Phase::Fight || unit.ownerSlot!=activeSlot || !(t==current) || player>1 || !last.count(squad)
            || squads.ownerOf(squad)!=player || squads.epochOf(squad)!=epoch
            || seq==0 || seq-1!=last.at(squad)) return false;
+        // Simulation thread only. Commit after the engine accepted the order.
+        if(submit && !submit()) return false;
         last.at(squad)=seq;
         return true;
     }

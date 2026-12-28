@@ -51,6 +51,7 @@ dispatches.py
 districts10.py
 ecology18.py
 journey187.py
+guard187.py
 routes187.py
 elite17.py
 escort16.py
@@ -97,6 +98,7 @@ qa_contacts17.py
 qa_delta17.py
 qa_ecology18.py
 qa_journey187.py
+qa_guard187.py
 qa_escort16.py
 qa_fortresses16.py
 qa_hints16.py
@@ -204,6 +206,8 @@ def check_source():
         if name.endswith(".py"):
             compile(text, name, "exec", dont_inherit=True)
             external = {"numpy", "lupa", "bpy", "mathutils"}
+            if name == "qa_guard187.py":
+                external.add("playwright")
             for node in ast.walk(ast.parse(text)):
                 if isinstance(node, ast.Import):
                     modules = [alias.name for alias in node.names]

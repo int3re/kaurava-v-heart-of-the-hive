@@ -87,6 +87,7 @@
 !/docs/*.md
 !/docs/map.html
 !/docs/balance.html
+!/docs/guard.html
 !/docs/images/
 /docs/images/*
 !/docs/images/banner.svg
@@ -120,6 +121,7 @@
 !/src/districts10.py
 !/src/ecology18.py
 !/src/journey187.py
+!/src/guard187.py
 !/src/routes187.py
 !/src/elite17.py
 !/src/escort16.py
@@ -165,6 +167,7 @@
 !/src/qa_delta17.py
 !/src/qa_ecology18.py
 !/src/qa_journey187.py
+!/src/qa_guard187.py
 !/src/qa_escort16.py
 !/src/qa_fortresses16.py
 !/src/qa_hints16.py

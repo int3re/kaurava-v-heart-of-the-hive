@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline';style-src 'unsafe-inline';img-src data:;base-uri 'none';form-action 'none'">
+<title>Под огнём Гвардии · Каурава V</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#f4ede0;--sub:#bcb2ac;--soft:#a99d97;--amber:#f9c582;--live:#98ddc4;--red:#fd796e;--line:#44393d;--plank:#1b171b;--base:#110f13;font:16px/1.48 "Segoe UI",sans-serif}
+body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 18% 0%,#421d24a6,transparent 55rem),linear-gradient(180deg,#161217,var(--base) 82%);font-variant-numeric:tabular-nums}
+main{width:min(1190px,94%);margin:auto;padding-bottom:24px}
+header,.brand,.split,.gear,.focus,.pick,.quantity,.row,.keys,.presets,.toggle,.mode,.kpi{display:flex;align-items:center}
+header{height:74px;border-bottom:1px solid #554043;justify-content:space-between}
+.brand{gap:12px}.brand svg{width:42px;height:42px}
+.cap,.brand,header small,.blockTitle,.eyebrow,.minor{font:600 .73rem/1.4 "Segoe UI",sans-serif;letter-spacing:.13em;text-transform:uppercase}
+.brand{font-size:.82rem;letter-spacing:.15em}.brand em{font-size:.75rem;letter-spacing:.04em;font-style:normal;color:var(--sub)}
+header small{color:var(--amber);text-align:right}
+h1,h2,p{margin:0}
+h1{font:normal clamp(2.15rem,4vw,3.7rem)/1.07 Georgia,serif;letter-spacing:-.035em;margin:28px 0 10px}
+h2{font:normal 1.65rem/1.17 Georgia,serif}
+p{color:var(--sub);font-size:.94rem}
+button,select{font:inherit;color:inherit;cursor:pointer;background:#241e22;border:1px solid var(--line);border-radius:5px}
+button{padding:9px 14px;min-height:40px;font-size:.92rem;font-weight:600;transition:background .12s}
+button:hover,select:hover{border-color:#a07864;background:#38292b}
+button:disabled,button:disabled:hover{opacity:.45;cursor:default;border-color:transparent;background:none}
+button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+button[aria-pressed=true]{color:#fff3dc;border-color:#ab644d;background:linear-gradient(135deg,#682933,#502327);box-shadow:inset 0 1px #e5946c40}
+.presets{gap:9px;flex-wrap:wrap;margin:21px 0}
+.presets .minor{margin-right:5px}.minor{color:var(--sub)}
+.presets button{display:inline-flex;align-items:center;justify-content:center;gap:10px}
+.presets span{font-size:.75rem;font-weight:500;opacity:.8}
+.grid{display:grid;grid-template-columns:minmax(330px,.86fr) minmax(0,1.56fr);gap:18px;align-items:start}
+.panel,details{background:linear-gradient(115deg,#231e22,#19171b 74%);border:1px solid #493b40;border-radius:9px}
+.panel{box-shadow:0 12px 30px #03020535}
+.left{padding:20px}
+.cap,.blockTitle{color:var(--amber)}
+.blockTitle{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.blockTitle:after{content:"";height:1px;background:var(--line);flex:1}
+select{font-weight:600;width:100%;height:44px;background:#120f13;padding:0 12px;border-color:#59494b;font-size:1.04rem}
+.mode,.toggle{gap:4px;padding:3px;border:1px solid var(--line);border-radius:6px;background:#120f13}
+.mode{margin-top:10px}
+.mode button,.toggle button{flex:1;min-height:33px;padding:5px 8px;font-size:.86rem;background:transparent;border-color:transparent;color:var(--sub)}
+.mode button[aria-pressed=true],.toggle button[aria-pressed=true]{background:#493438;color:var(--ink);box-shadow:none;border-color:#754a41}
+.gear{margin-top:12px;gap:10px;color:var(--ink);font-size:.9rem;cursor:pointer}
+.gear input{accent-color:#c95740;width:18px;height:18px;margin:0}
+[hidden]{display:none!important}
+#factor{font-size:.86rem;color:var(--sub);margin:11px 0 20px}
+.row{border-bottom:1px solid #3c3036;justify-content:space-between;padding:9px 0;gap:5px}
+.row b{font-size:.94rem;display:block;font-weight:600}
+.row small,.fine{color:var(--soft);font-size:.8rem}
+.row small{display:block;line-height:1.5}
+.quantity{background:#121114;border:1px solid var(--line);border-radius:5px;flex:none}
+.quantity button{padding:1px 9px;border:0;background:#2c252a;min-width:36px;font-size:1.25rem;font-weight:400;line-height:1}
+.quantity button:hover{background:#56393b}
+.quantity output{width:32px;text-align:center;color:var(--amber);font-size:1.05rem}
+.left .fine{margin:14px 0 0}.quick{width:100%;margin-top:14px}
+.right{padding:24px;position:relative;overflow:hidden}
+.right:before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#f5c382,#b43a47,transparent)}
+.focus{gap:13px}.focus h2{overflow-wrap:anywhere}
+#emblem{height:60px;width:60px;flex:none;color:var(--amber)}
+.eyebrow{color:var(--sub);font-size:.69rem;margin-bottom:5px}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);margin:18px 0 16px}
+.kpi>div{border-left:1px solid var(--line);padding-left:16px}.kpi>div:first-child{padding-left:0;border-left:none}
+.kpi small{display:block;font-size:.82rem;color:var(--sub)}
+.kpi strong{display:block;font:600 clamp(1.45rem,2.38vw,2.25rem)/1.25 "Bahnschrift","Segoe UI",sans-serif;margin-top:3px}
+#regen{color:var(--live)}#salvo{color:var(--red)}
+.call{background:#122923;border:1px solid #33594d;border-radius:6px;padding:13px 15px}
+.call.loss{background:#351e22;border-color:#6a343c}
+.call strong{font-size:1.03rem;color:var(--live)}.loss strong{color:#ffa99b}.call p{margin-top:3px;font-size:.9rem;color:#dbd4cc}
+.split{justify-content:space-between;gap:8px;margin:20px 0 6px}
+.toggle button{padding:3px 9px;white-space:nowrap;min-height:26px;font-size:.81rem}
+#graph{display:block;width:100%;height:194px;overflow:visible}
+#graph text{font:12px "Segoe UI",sans-serif;fill:var(--sub)}
+.keys{font-size:.83rem;color:var(--sub);flex-wrap:wrap;gap:9px 22px}
+.keys span:before{content:"";display:inline-block;width:25px;height:0;border-top:3px solid var(--amber);vertical-align:middle;margin-right:8px}
+.keys span+span:before{border-top:2px dashed #88c4dc}
+#compare{color:#f0d7b9;font-size:.91rem;border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+details{margin-top:16px;padding:0 20px;color:var(--sub);font-size:.94rem}
+summary{cursor:pointer;color:var(--ink);padding:16px 0;font-weight:600}
+details p{max-width:83ch;margin:0 0 15px}
+details p strong{color:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:.89rem;margin-bottom:18px}
+th,td{text-align:right;border-top:1px solid var(--line);padding:9px 6px}
+th:first-child,td:first-child{text-align:left;padding-left:0}th{color:var(--amber);font-weight:600}
+a{color:var(--amber);text-underline-offset:.18em}
+footer{padding:18px 0;font-size:.82rem;color:var(--soft)}
+.weapons{display:flex;align-items:center;justify-content:space-between;margin:13px 0;color:var(--amber);font-size:.87rem;gap:12px}
+#loadout{line-height:1.55}.jump{display:none}.panel{scroll-margin:10px;min-width:0}
+#name,.kpi strong,#matrix td,.focus>div{overflow-wrap:anywhere}
+.kpi>div{min-width:0}
+.reference{display:flex;align-items:center;gap:14px;justify-content:space-between;margin-top:12px}
+.reference label{color:#91d3ee;font-size:.88rem;white-space:nowrap}
+.reference select{max-width:23em;min-width:0;font-size:.9rem;font-weight:500;height:38px;padding:0 7px}
+#league td{font-variant-numeric:tabular-nums}
+#league td:first-child{padding:0}
+#league button{padding:5px 8px;display:block;width:100%;text-align:left;background:none;border-color:transparent;font:inherit;color:#f7d8b3}
+#league button:hover{background:#332428}#league button[aria-pressed=true]{color:#a7e6fb;background:#172932;border-color:#416271}
+#league .current{background:linear-gradient(90deg,#4c3325,#4c332510)}
+.view{display:inline-block;margin-bottom:17px}
+@media(max-width:930px){main{width:96%}.grid{gap:12px}.right,.left{padding:15px}.kpi>div{padding-left:9px}.kpi small{font-size:.77rem}.split{flex-wrap:wrap}.presets .minor{display:none}.presets{gap:6px}.presets button{padding:8px 10px}.presets span{display:none}}
+@media(max-width:775px){.jump{display:block;flex-shrink:0;line-height:1.3;padding:10px 0}.left .jump{text-align:center}.left #outcome{margin-bottom:13px;border-bottom:1px solid var(--line);font-size:.92rem}.weapons{margin:8px 0}.kpi{gap:2px}.kpi>div{flex:1}
+main{max-width:590px;width:93%}.grid{grid-template-columns:1fr;gap:15px}.presets{display:grid;grid-template-columns:1fr 1fr}.presets button{padding:6px}.brand{gap:5px}.brand em{display:none}header{height:58px}.brand svg{width:36px}.row{padding:7px 0}.row small{font-size:.78rem}h1{margin-top:21px}.right{grid-row:1}#graph{height:166px}.split .cap{font-size:.68rem}.toggle button{padding:4px 7px}.kpi strong{font-size:1.5rem}.kpi>div{padding-left:10px}.kpi{margin:15px 0}.quantity button{min-width:43px}#emblem{height:49px;width:49px}.keys{gap:6px 12px}.keys span:before{width:16px}details{padding:0 13px}th,td{font-size:.78rem;padding:8px 2px}.hideMobile{display:none}}
+@media(max-width:490px){.reference{display:block}.reference label{display:block;margin:10px 0 5px}.reference select{max-width:none}#league button{padding:6px 2px}#heroes td:not(:first-child){white-space:nowrap}#heroes th{font-size:.73rem;white-space:nowrap}}
+@media(max-width:390px){.brand{font-size:.72rem}header small{font-size:.62rem}.presets button{font-size:.83rem;min-height:44px}.right,.left{padding:12px}h2{font-size:1.4rem}.kpi small{font-size:.7rem}.kpi strong{font-size:1.22rem}.kpi>div{padding-left:7px}.mode button{padding:4px}.quantity button{min-width:35px}.row b{font-size:.88rem}.row small{font-size:.72rem}.call{padding:11px}.eyebrow{font-size:.6rem}.split .cap{width:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand"><svg viewBox="0 0 46 46" fill="none" stroke="#f6bf7f" aria-hidden="true"><circle cx="23" cy="23" r="18" stroke-opacity=".48"/><path d="M22 1h2l2 13-3 5-3-5ZM22 45h2l2-13-3-5-3 5ZM1 22v2l13 2 5-3-5-3ZM45 22v2l-13 2-5-3 5-3Z" fill="#ecaa65" stroke="none"/><circle cx="23" cy="23" r="13"/><circle cx="23" cy="23" r="3" stroke="none" fill="#fc7869"/></svg>КАУРАВА V <em>СЕРДЦЕ УЛЬЯ</em></div>
+<small>Баланс кампании · 0.18.7</small>
+</header>
+<h1>Под огнём Гвардии</h1>
+<p>Выберите цель и оружие. Посмотрите, когда огонь Гвардии становится сильнее регенерации.</p>
+<div class="presets" role="group" aria-label="Примеры боёв">
+<div class="minor">Примеры</div>
+<button data-case="0"><span>01</span> Первый штурм</button>
+<button data-case="1"><span>02</span> Бой с Воинами</button>
+<button data-case="2"><span>03</span> Карнифекс</button>
+<button data-case="3"><span>04</span> Тригон</button>
+</div>
+<div class="grid">
+<section class="panel left" aria-label="Настроить сравнение" id="edit" tabindex="-1">
+<a class="jump" href="#result" id="outcome">Вернуться к графику ↑</a>
+<label class="blockTitle" for="who">Цель под огнём</label>
+<select id="who"></select>
+<div class="mode" role="group" aria-label="Сложность кампании">
+<button data-level="0">Лёгкая</button><button data-level="1">Обычная</button><button data-level="2">Высокая</button>
+</div>
+<label class="gear" id="gear" hidden><input type="checkbox" id="has"><span id="item"></span></label>
+<div id="factor"></div>
+<div class="blockTitle">Оружие Гвардии</div>
+<div id="fire"></div>
+<p class="fine">Число стволов, стреляющих одновременно. Урон в секунду указан для одного ствола против выбранной цели.</p>
+<button class="quick" id="reset">Убрать всё оружие</button>
+<a class="jump" href="#result">К результатам ↑</a>
+</section>
+<section class="panel right" id="result" aria-label="Расчёт" tabindex="-1">
+<div class="focus">
+<svg id="emblem" viewBox="0 0 64 64" fill="none" stroke="currentColor" aria-hidden="true"><path d="M32 2 57 16V46L32 62 7 46V16Z" stroke-opacity=".48"/><path d="M32 6 53 18 53 44 32 57 11 44 11 18Z" stroke="#975047"/><path d="M32 12C18 27 19 41 32 50 45 41 46 27 32 12Z" stroke="#f46a62" fill="#691c2a"/><path d="M15 22 30 33M15 31l15 11m19-20L34 33m15-2L34 42M32 21v26" stroke-linecap="round" stroke-width="2"/><circle cx="32" cy="32" r="4" fill="currentColor"/></svg>
+<div><div class="eyebrow" id="type"></div><h2 id="name"></h2></div>
+</div>
+<div class="weapons"><span id="loadout"></span><a class="jump" href="#edit">Изменить ↓</a></div>
+<div class="kpi">
+<div><small>Здоровье, ОЗ</small><strong id="life"></strong></div>
+<div><small>Урон, ОЗ/с</small><strong id="salvo"></strong></div>
+<div><small>Реген., ОЗ/с</small><strong id="regen"></strong></div>
+</div>
+<div class="call" id="call" aria-live="polite"><strong id="verdict"></strong><p id="reason"></p></div>
+<div class="split">
+<div class="cap">Остаток здоровья</div>
+<div class="toggle" role="group" aria-label="Период оценки">
+<button data-time="30">30 с</button><button data-time="60">1 мин</button><button data-time="180">3 мин</button>
+</div>
+</div>
+<svg id="graph" role="img"></svg>
+<div class="keys"><span id="primary">Выбранное оружие</span><span id="reference">С ещё одной автопушкой</span></div>
+<div class="reference"><label for="against">Вторая линия</label>
+<select id="against"><option value="">Добавить автопушку</option><optgroup id="duels" label="Другой командир под тем же огнём"></optgroup></select></div>
+<p id="compare"></p>
+</section>
+</div>
+<details id="heroes">
+<summary>Сравнить десять командиров</summary>
+<p id="rosterInfo"></p>
+<table><thead><tr><th>Командир</th><th>ОЗ</th><th class="hideMobile">Восст./с</th><th>Потеря/с</th><th>До 0 ОЗ</th></tr></thead><tbody id="league"></tbody></table>
+<p class="fine">Выберите имя, чтобы сравнить командира с текущей целью. В таблице все командиры показаны без свиты, улучшений и навыков. Текущий состав Гвардии и сложность одинаковы для всех. Прочерк означает, что средний урон не превышает восстановление.</p>
+<a class="view" href="#result">Вернуться к графику ↑</a>
+</details>
+<details id="numbers">
+<summary>Как броня меняет урон</summary>
+<p id="armour"></p>
+<table><thead><tr><th>Оружие</th><th class="hideMobile">Точность</th><th class="hideMobile">Интервал</th><th>Пробитие</th><th>Урон/с</th><th>Нужно*</th></tr></thead><tbody id="matrix"></tbody></table>
+<p class="fine">* Минимум одинаковых стволов, при котором средний урон превысит регенерацию. Возможные лимиты найма и оружейных ячеек здесь не учитываются.</p>
+<p id="example"></p>
+</details>
+<details id="about">
+<summary>Что проверено по файлам игры</summary>
+<p>Параметры взяты из локальных файлов Kaurava V 0.18.7 и DXP3Data.sga. В списке 18 существ роя и 10 командиров. Для всех командиров предполагается, что за них играет человек. Один боец без свиты, аур, укрытий и дополнительных технологий. Учитывается лишь отмеченная защита.</p>
+<p>В сценарии «Мёртвого города» запрошены две группы по четыре гвардейца и ещё пять бойцов подкрепления. Остальные примеры помогают сравнить оружие. Реальное число солдат и их снаряжение зависят от боя.</p>
+<p id="difficulty"></p>
+<p>Залп заменён средним непрерывным огнём. Средний урон за попадание умножается на коэффициент брони, но не опускается ниже минимального значения оружия. Результат умножается на точность и делится на интервал между выстрелами. Из общего урона в секунду вычитается восстановление здоровья одной цели. Урон по площади, дистанция, развёртывание орудий, мораль, движение, паузы и ответные атаки не моделируются.</p>
+<p>Реальные выстрелы приходят с промежутками и могут совпасть по времени. Даже если средний урон ниже регенерации, разовый залп способен убить раненую цель. Из графика нельзя узнать исход боя.</p>
+<p>Справка о формулах — <a href="https://www.dow.finaldeath.co.uk/rdnwiki/www.relic.com/rdn/wiki/DOWAttributeEditor/ArmorAndDamageExplanation%26show_files%3D1.html" target="_blank" rel="noopener noreferrer">броня в редакторе Relic</a> и <a href="https://warhammer-guide.ru/wiki/DPS.html" target="_blank" rel="noopener noreferrer">средний урон оружия</a>. <a href="https://github.com/int3re/kaurava-v-heart-of-the-hive/blob/main/docs/GUARD.md" target="_blank" rel="noopener noreferrer">Проверки и исходные данные</a></p>
+</details>
+<footer>Оценка по параметрам оружия и брони. Работает без подключения к сети, не меняет игру и сохранения.</footer>
+</main>
+<noscript>Для расчёта нужен JavaScript. Страница работает локально.</noscript>
+<script type="application/json" id="stats">{"units":[{"id":"tyranids_termagant","name":"Термагант","leader":false,"armour":"infantry_med","defence":100.0,"floor":0.0,"base":180.0,"scale":[2.25,2.0,1],"regen":1.0,"gear":null},{"id":"tyranids_hormagaunt","name":"Гормогант","leader":false,"armour":"infantry_med","defence":100.0,"floor":0.0,"base":180.0,"scale":[2.25,2.0,1],"regen":1.0,"gear":null},{"id":"tyranids_genestealer","name":"Генокрад","leader":false,"armour":"infantry_med","defence":100.0,"floor":0.0,"base":240.0,"scale":[2.1,1.9,1],"regen":1.0,"gear":null},{"id":"tyranids_warrior","name":"Воин","leader":false,"armour":"infantry_high","defence":100.0,"floor":0.0,"base":600.0,"scale":[2.1,1.9,1],"regen":2.0,"gear":["Защита воинов",1.33333]},{"id":"tyranids_warrior_hvy","name":"Альфа-воин","leader":false,"armour":"infantry_high","defence":100.0,"floor":0.0,"base":480.0,"scale":[2.1,1.9,1],"regen":2.0,"gear":["Защита воинов",1.33333]},{"id":"tyranids_ravener","name":"Пожиратель недр","leader":false,"armour":"infantry_med","defence":100.0,"floor":1.0,"base":361.0,"scale":[2.1,1.9,1],"regen":2.0,"gear":["Защита воинов",1.33333]},{"id":"tyranids_gargoyle","name":"Гаргулья","leader":false,"armour":"infantry_med","defence":100.0,"floor":0.0,"base":95.0,"scale":[2.25,2.0,1],"regen":1.0,"gear":null},{"id":"tyranids_zoanthropes","name":"Зоантроп","leader":false,"armour":"infantry_heavy_high","defence":100.0,"floor":3.0,"base":960.0,"scale":[2.1,1.9,1],"regen":2.0,"gear":null},{"id":"tyranids_ripperswarm","name":"Пожиратель","leader":false,"armour":"infantry_med","defence":100.0,"floor":0.0,"base":175.0,"scale":[2.25,2.0,1],"regen":2.0,"gear":null},{"id":"tyranids_lictor","name":"Ликтор","leader":false,"armour":"infantry_med","defence":100.0,"floor":1.0,"base":600.0,"scale":[2.1,1.9,1],"regen":2.0,"gear":null},{"id":"tyranids_biovores","name":"Биовор","leader":false,"armour":"infantry_high","defence":100.0,"floor":0.0,"base":500.0,"scale":[2.1,1.9,1],"regen":1.5,"gear":null},{"id":"tyranids_broodlord","name":"Патриарх","leader":false,"armour":"commander","defence":100.0,"floor":5.0,"base":1500.0,"scale":[2.1,1.9,1],"regen":2.0,"gear":null},{"id":"tyranids_hive_guard","name":"Страж улья","leader":false,"armour":"monster_med","defence":100.0,"floor":0.0,"base":2250.0,"scale":[2.0,1.8,1],"regen":1.0,"gear":null},{"id":"tyranids_carnifex","name":"Карнифекс","leader":false,"armour":"monster_high","defence":100.0,"floor":2.0,"base":5000.0,"scale":[2.0,1.8,1],"regen":4.0,"gear":null},{"id":"tyranids_carnifex_khazi","name":"Адский карнифекс","leader":false,"armour":"monster_med","defence":100.0,"floor":1.0,"base":2400.0,"scale":[2.0,1.8,1],"regen":2.5,"gear":null},{"id":"tyranids_carnifex_skiller","name":"Крикун-убийца","leader":false,"armour":"monster_med","defence":100.0,"floor":2.0,"base":3000.0,"scale":[2.0,1.8,1],"regen":2.5,"gear":null},{"id":"tyranids_carnifex_uber","name":"Старый Одноглаз","leader":false,"armour":"monster_high","defence":100.0,"floor":3.0,"base":6500.0,"scale":[2.0,1.8,1],"regen":6.0,"gear":null},{"id":"tyranids_trygon","name":"Тригон","leader":false,"armour":"monster_high","defence":104.0,"floor":5.0,"base":8000.0,"scale":[2.0,1.8,1],"regen":6.0,"gear":null},{"id":"tyranids_hive_tyrant_hg_dxp3","name":"Тиран Улья","leader":true,"armour":"commander","defence":100.0,"floor":5.0,"base":2000.0,"scale":[2.5,2.0,1],"regen":2.5,"gear":["Хитиновый панцирь",1.3]},{"id":"ork_warboss_advance_sp","name":"Босс орков","leader":true,"armour":"commander","defence":100.0,"floor":5.0,"base":2000.0,"scale":[2.5,2.0,1],"regen":2.0,"gear":null},{"id":"force_commander_advance_sp","name":"Командор Космодесанта","leader":true,"armour":"commander","defence":100.0,"floor":5.0,"base":1875.0,"scale":[2.5,2.0,1],"regen":2.0,"gear":null},{"id":"necron_lord_advance_sp","name":"Лорд некронов","leader":true,"armour":"commander","defence":100.0,"floor":3.0,"base":1800.0,"scale":[2.5,2.0,1],"regen":2.0,"gear":null},{"id":"dark_eldar_leader_archon_hg_dxp3","name":"Архонт тёмных эльдар","leader":true,"armour":"commander","defence":100.0,"floor":0.0,"base":1800.0,"scale":[2.5,2.0,1],"regen":3.0,"gear":null},{"id":"chaos_lord_advance_sp","name":"Лорд Хаоса","leader":true,"armour":"commander","defence":100.0,"floor":5.0,"base":1630.0,"scale":[2.5,2.0,1],"regen":2.0,"gear":null},{"id":"sisters_canoness_advance_sp","name":"Канонисса","leader":true,"armour":"commander","defence":100.0,"floor":5.0,"base":1500.0,"scale":[2.5,2.0,1],"regen":2.0,"gear":null},{"id":"eldar_farseer_advance_sp","name":"Провидица эльдар","leader":true,"armour":"commander","defence":100.0,"floor":5.0,"base":1310.0,"scale":[2.5,2.0,1],"regen":2.0,"gear":null},{"id":"tau_commander_advance_sp","name":"Командир Тау","leader":true,"armour":"commander","defence":100.0,"floor":0.0,"base":1000.0,"scale":[2.5,2.0,1],"regen":2.0,"gear":null},{"id":"guard_leaders_captain_advance_sp","name":"Капитан Гвардии","leader":true,"armour":"commander","defence":100.0,"floor":0.0,"base":435.0,"scale":[2.5,2.0,1],"regen":2.0,"gear":null}],"guns":[{"id":"las","name":"Лазган","ap":{"monster_med":17.5,"infantry_heavy_high":35.0,"commander":30.0,"infantry_med":50.0,"monster_high":0.0,"infantry_high":50.0},"accuracy":0.5,"reload":0.5,"range":27.0,"low":10.0,"high":12.0,"minimum":1.0},{"id":"plasma","name":"Плазмомёт","ap":{"monster_med":35.0,"infantry_heavy_high":35.666,"commander":7.953,"infantry_med":50.666,"monster_high":10.0,"infantry_high":45.0},"accuracy":0.65,"reload":0.5,"range":25.0,"low":34.0,"high":54.0,"minimum":5.6},{"id":"bolter","name":"Тяжёлый болтер","ap":{"monster_med":39.5,"infantry_heavy_high":41.799,"commander":20.0,"infantry_med":60.0,"monster_high":0.0,"infantry_high":50.0},"accuracy":0.75,"reload":0.15,"range":45.0,"low":31.0,"high":44.0,"minimum":0.25},{"id":"cannon","name":"Автопушка","ap":{"monster_med":50.0,"infantry_heavy_high":50.0,"commander":20.0,"infantry_med":50.0,"monster_high":25.0,"infantry_high":50.0},"accuracy":0.8,"reload":0.5,"range":55.0,"low":120.0,"high":150.0,"minimum":0.5},{"id":"turret","name":"Болтерная турель","ap":{"monster_med":51.852,"infantry_heavy_high":52.288,"commander":25.641,"infantry_med":61.728,"monster_high":2.0,"infantry_high":51.852},"accuracy":0.65,"reload":0.4,"range":30.0,"low":60.0,"high":76.0,"minimum":0.5}],"stock":[2.5,2.0,1],"other":[0.4,1,1.0],"guardsBase":160.0}</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const {units,guns,stock,other,guardsBase}=JSON.parse($("stats").textContent);
+const n=(x,d=2)=>Number(x.toFixed(d)).toLocaleString("ru-RU",{maximumFractionDigits:d});
+const armours={infantry_med:"Пехота · средняя броня",infantry_high:"Пехота · крепкая броня",infantry_heavy_high:"Тяжёлая пехота · крепкая броня",commander:"Командир",monster_high:"Монстр · крепкая броня",monster_med:"Монстр · средняя броня"};
+const presets=[
+ ["hive_tyrant_hg_dxp3",[4,0,0,0,0]],
+ ["warrior",[3,1,0,0,0]],
+ ["carnifex",[0,0,1,0,0]],
+ ["trygon",[4,0,0,0,0]]
+];
+let level=0,span=60,counts=[],preset=3,hitpoints=0,loss=0,extra=0;
+const buttons=key=>[...document.querySelectorAll("button[data-"+key+"]")];
+const mark=(key,v)=>buttons(key).forEach(b=>b.setAttribute("aria-pressed",Number(b.dataset[key])===v?"true":"false"));
+const current=()=>units.find(u=>u.id===$("who").value);
+for(const leader of [false,true]){
+ const group=document.createElement("optgroup");
+ group.label=leader?"Командиры · без свиты":"Отряды роя · один боец";
+ for(const u of units.filter(u=>u.leader===leader)){
+  const choice=document.createElement("option");choice.text=u.name;choice.value=u.id;group.append(choice);
+ }
+ $("who").append(group);
+ if(leader)for(const option of group.children)$("duels").append(option.cloneNode(true));
+}
+const rows=guns.map((gun,i)=>{
+ const row=document.createElement("div");row.className="row";
+ row.innerHTML='<div><b></b><small></small></div><div class="quantity"><button>−</button><output></output><button>+</button></div>';
+ row.querySelector("b").textContent=gun.name;
+ const [minus,plus]=row.querySelectorAll("button");
+ minus.setAttribute("aria-label","Уменьшить — "+gun.name);plus.setAttribute("aria-label","Увеличить — "+gun.name);
+ for(const [button,change] of [[minus,-1],[plus,1]])button.onclick=()=>{
+  counts[i]=Math.max(0,Math.min(16,counts[i]+change));preset=-1;render();
+ };
+ $("fire").append(row);
+ return {minus,plus,total:row.querySelector("output"),dps:row.querySelector("small")};
+});
+const post=(id,s)=>$(id).textContent=s;
+function estimate(u,w){
+ const penetration=w.ap[u.armour];
+ const coefficient=Math.max(0,Math.min(100-u.defence+penetration,100-u.floor))/100;
+ const raw=(w.low+w.high)*coefficient/2;
+ const hit=Math.max(w.minimum,raw);
+ const dps=hit*w.accuracy/w.reload;
+ return {coefficient,raw,hit,dps,penetration,threshold:Math.floor(u.regen/dps+1e-8)+1};
+}
+function load(i){
+ $("against").value="";
+ preset=i;
+ $("who").value="tyranids_"+presets[i][0];
+ counts=presets[i][1].slice();
+ $("has").checked=false;
+ render();
+}
+const leaders=units.filter(u=>u.leader);
+function command(u){
+ const hp=u.base*u.scale[level];
+ const rate=Math.max(0,guns.reduce((v,w,i)=>v+estimate(u,w).dps*counts[i],0)-u.regen);
+ return {u,hp,rate,duration:rate>1e-8?hp/rate:Infinity};
+}
+const heroRows=leaders.map(u=>{
+ const tr=document.createElement("tr"),button=document.createElement("button");
+ button.textContent=u.name;
+ button.onclick=()=>{
+  $("against").value=u.id;
+  chart();
+  $("result").focus();
+ };
+ tr.insertCell().append(button);
+ const cells=Array.from({length:4},()=>tr.insertCell());
+ cells[1].className="hideMobile";
+ $("league").append(tr);
+ return {tr,cells,button,u};
+});
+function roster(){
+ const chosen=$("against").value;
+ post("rosterInfo",["Лёгкая","Обычная","Высокая"][level]+" сложность. "+$("loadout").textContent+". В последней колонке указано, за сколько секунд непрерывного огня командир потеряет всё здоровье.");
+ for(const row of heroRows){
+  const c=command(row.u);
+  row.tr.classList.toggle("current",current().id===row.u.id);
+  row.button.setAttribute("aria-pressed",String(chosen===row.u.id));
+  const values=[n(c.hp,1),n(row.u.regen),n(c.rate),isFinite(c.duration)?n(c.duration,1)+" с":"—"];
+  row.cells.forEach((v,i)=>v.textContent=values[i]);
+ }
+}
+function render(){
+ const u=current();
+ const armed=!!u.gear && $("has").checked;
+ $("gear").hidden=!u.gear;
+ post("item",u.gear?u.gear[0]+"  +"+n(100*(u.gear[1]-1),1)+" % ОЗ":"");
+ const hp=u.base*u.scale[level]*(armed?u.gear[1]:1);
+ hitpoints=hp;
+ post("factor",n(u.base)+" ОЗ × "+n(u.scale[level])+(armed?" × "+n(u.gear[1],3):"")+" = "+n(hp,1)+" ОЗ");
+ post("name",u.name);
+ post("type",armours[u.armour]+"  /  "+["Лёгкая","Обычная","Высокая"][level]+" сложность");
+ mark("level",level);mark("time",span);mark("case",preset);
+ const stats=guns.map(g=>estimate(u,g));
+ const fire=stats.reduce((v,s,i)=>v+s.dps*counts[i],0);
+ const net=fire-u.regen;
+ loss=Math.max(0,net);
+ extra=Math.max(0,net+stats[3].dps);
+ post("loadout",guns.map((w,i)=>counts[i]?w.name+" × "+counts[i]:"").filter(Boolean).join("  ·  ")||"Оружие не выбрано");
+ post("life",n(hp,1));post("regen",n(u.regen));post("salvo",n(fire));
+ const active=counts.some(Boolean);
+ $("reset").disabled=!active;
+ $("call").classList.toggle("loss",net>1e-8);
+ if(!active){
+  post("verdict","Гвардия не ведёт огонь");
+  post("reason","Добавьте оружие для сравнения или выберите пример боя.");
+ }else if(net>1e-8){
+  post("verdict","Потеря здоровья — "+n(net)+" ОЗ/с");
+  post("reason","При непрерывном огне запас здоровья иссякнет примерно за "+n(hp/net,1)+" с.");
+ }else{
+  post("verdict",Math.abs(net)<1e-8?"Урон равен восстановлению":"Регенерация опережает урон");
+  post("reason",Math.abs(net)<1e-8?"Цель успевает восполнять средние потери.":"Средний урон ниже восстановления на "+n(-net)+" ОЗ/с. Цель успевает восполнять потери.");
+ }
+ post("outcome",$("verdict").textContent+"  ·  К графику ↑");
+ const table=$("matrix");table.replaceChildren();
+ stats.forEach((s,i)=>{
+  const w=guns[i],row=rows[i];
+  row.total.textContent=counts[i];row.minus.disabled=counts[i]===0;row.plus.disabled=counts[i]>=16;
+  row.dps.textContent=n(s.dps)+" ОЗ/с · дальность "+n(w.range);
+  const tr=document.createElement("tr");
+  [w.name,n(w.accuracy*100)+" %",n(w.reload)+" с",n(s.penetration,3)+" %",n(s.dps),s.threshold].forEach((v,j)=>{
+   const td=document.createElement("td");
+   if(j===1||j===2)td.className="hideMobile";
+   td.textContent=v;tr.append(td);
+  });
+  table.append(tr);
+ });
+ post("armour","Броня цели — "+n(u.defence)+", минимальная броня — "+n(u.floor)+". Для каждого ствола берётся меньшее из двух чисел — 100 − броня + пробитие или 100 − минимальная броня. Отрицательный результат ограничен нулём.");
+ const s=stats[3];
+ post("example","Автопушка наносит от "+guns[3].low+" до "+guns[3].high+" ОЗ до учёта брони. В расчёте проходит "+n(100*s.coefficient,3)+" % урона. Одно попадание в среднем снимает "+n(s.hit)+" ОЗ. При точности "+n(guns[3].accuracy*100)+" % получается "+n(s.dps)+" ОЗ/с.");
+ post("difficulty","На лёгкой, обычной и высокой сложности исходные множители здоровья игрока равны "+stock.map(t=>"×"+n(t)).join(", ")+". К ним применены поправки роя. Для выбранной цели итоговые множители без снаряжения равны "+u.scale.map(t=>"×"+n(t)).join(", ")+". В другой таблице кампании на лёгкой задано ×"+n(other[0])+". Если она действует на обычного гвардейца с базой "+n(guardsBase)+" ОЗ, получилось бы "+n(other[0]*guardsBase)+" ОЗ. Этот случай требует проверки в игре и не участвует в расчёте огня.");
+ chart();
+}
+function chart(){
+ roster();
+ const ref=leaders.find(u=>u.id===$("against").value);
+ const second=ref?command(ref):{hp:hitpoints,rate:extra};
+ const graph=$("graph"),width=Math.floor(graph.clientWidth),height=Math.floor(graph.clientHeight);
+ if(!width||!height)return;
+ const x=45, y=16, r=width-5, bottom=height-28, h=bottom-y;
+ graph.setAttribute("viewBox","0 0 "+width+" "+height);
+ const first={hp:hitpoints,rate:loss};
+ const rem=(c,seconds)=>Math.max(0,c.hp-c.rate*seconds);
+ const at=(c,s)=>bottom-h*rem(c,s)/c.hp;
+ const end=c=>c.rate?Math.min(span,c.hp/c.rate):span;
+ const points=c=>{
+  const t=end(c);
+  return "M"+x+" "+y+" L"+(x+(r-x)*t/span)+" "+at(c,t)+" L"+r+" "+at(c,span);
+ };
+ let body='<defs><linearGradient id="wash" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#df9863" stop-opacity=".14"/><stop offset="1" stop-color="#df9863" stop-opacity=".01"/></linearGradient></defs>';
+ for(let k=0;k<=4;k++){
+  const line=y+h*k/4;
+  body+='<path stroke="#47383b" d="M'+x+' '+line+' H'+r+'"/><text x="'+(x-8)+'" y="'+(line+4)+'" text-anchor="end">'+(100-k*25)+'%</text>';
+ }
+ const ticks=width<395?3:6;
+ for(let k=0;k<=ticks;k++){
+  const u=x+(r-x)*k/ticks;
+  body+='<path stroke="#46383d" stroke-dasharray="2 5" d="M'+u+' '+y+' V'+bottom+'"/><text text-anchor="'+(k===ticks?"end":k===0?"start":"middle")+'" x="'+u+'" y="'+(bottom+19)+'">'+span*k/ticks+' с</text>';
+ }
+ const a=points(first),b=points(second);
+ body+='<path fill="url(#wash)" d="'+a+' V'+bottom+' H'+x+'Z"/><path id="basePath" d="'+a+'" fill="none" stroke="#f9c582" stroke-width="2.6"/><path id="extraPath" d="'+b+'" fill="none" stroke="#88c4dc" stroke-dasharray="6 6" stroke-width="2.2"/>';
+ for(const q of [first,second]){
+  const t=end(q);
+  body+='<circle cx="'+(x+(r-x)*t/span)+'" cy="'+at(q,t)+'" r="3" fill="'+(q===first?"#f9c582":"#88c4dc")+'"/>';
+ }
+ graph.innerHTML=body;
+ const describe=c=>c.rate*span>=c.hp?"0 ОЗ (через "+n(c.hp/c.rate,1)+" с)":n(rem(c,span),1)+" ОЗ";
+ const primary=current().name+(!$("gear").hidden&&$("has").checked?" с защитой":"");
+ post("primary",ref?primary:"Выбранное оружие");
+ post("reference",ref?ref.name+" без улучшений":"С ещё одной автопушкой");
+ const explain=ref?
+  "Через "+span+" с "+primary+" сохранит "+describe(first)+". "+ref.name+" без улучшений — "+describe(second)+"."+
+    (Math.abs(first.rate/first.hp-second.rate/second.hp)<1e-10?" Линии на графике совпадают.":""):
+  "Через "+span+" с у цели останется "+describe(first)+". С дополнительной автопушкой — "+describe(second)+".";
+ post("compare",explain);
+ graph.setAttribute("aria-label",explain);
+}
+buttons("case").forEach(button=>button.onclick=()=>load(Number(button.dataset.case)));
+buttons("level").forEach(button=>button.onclick=()=>{level=Number(button.dataset.level);render()});
+buttons("time").forEach(button=>button.onclick=()=>{span=Number(button.dataset.time);mark("time",span);chart()});
+$("against").onchange=chart;
+$("who").onchange=()=>{preset=-1;$("has").checked=false;render()};
+$("has").onchange=()=>{preset=-1;render()};
+$("reset").onclick=()=>{counts.fill(0);preset=-1;render()};
+window.addEventListener("resize",chart);
+load(3);
+</script>
+</body>
+</html>

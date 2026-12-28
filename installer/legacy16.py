@@ -1,4 +1,4 @@
-"""Recognize nine intact preview releases by their verified fingerprints.
+"""Recognize ten intact preview releases by their verified fingerprints.
 
 Each tree digest covers every normalized filename, size and SHA-256 from the
 approved build index. verify_reference is for release QA only.
@@ -56,6 +56,11 @@ SOURCES = {
         "25f4f07d2adfb5cc5562f112e943213a3c18a170092fddd35d8af3156f728296",
         "13be58ecd0438d6c98243930a2c9574245700d6b0e0818001025bf43cb233b5c",
     ),
+    "0.18.6 preview": (
+        "0.18.6-preview.1",
+        "28141d4ceb6c0ce9cd977816203d0a44d2c2a3d36d388eea11b7001d470d8097",
+        "3730ac1108af4191e4db98e6fa03428e34338851d52ded96c4d0443b25251b38",
+    ),
 }
 DEPS = {
     "Tyranids": "111dc11009160753e3f61789b6f93323b505958e77eb8062b3c3f606526a61f8",
@@ -110,7 +115,7 @@ def verify(folder, report, marker):
         required.update(p.as_posix().lower() for p in rel.parents if p != Path("."))
         entries.append((rel.as_posix().lower(), path.stat().st_size, deps16.checksum(path).lower()))
     if directories != required or fingerprint(entries) != SOURCES[marker][2]:
-        raise ValueError("Обновление возможно с неизменённой 0.16.0, 0.17.0, 0.17.1, 0.18.0, 0.18.1, 0.18.2, 0.18.3, 0.18.4 или 0.18.5. Проверьте прежнюю установку.")
+        raise ValueError("Обновление возможно с неизменённой 0.16.0, 0.17.0, 0.17.1, 0.18.0, 0.18.1, 0.18.2, 0.18.3, 0.18.4, 0.18.5 или 0.18.6. Проверьте прежнюю установку.")
     if deps16.expected() != DEPS:
         raise ValueError("Набор зависимостей отличается от проверенного комплекта.")
     return len(entries)

@@ -109,6 +109,8 @@
 !/src/dispatches.py
 !/src/districts10.py
 !/src/ecology18.py
+!/src/journey187.py
+!/src/routes187.py
 !/src/elite17.py
 !/src/escort16.py
 !/src/evolution18.py
@@ -152,6 +154,7 @@
 !/src/qa_contacts17.py
 !/src/qa_delta17.py
 !/src/qa_ecology18.py
+!/src/qa_journey187.py
 !/src/qa_escort16.py
 !/src/qa_fortresses16.py
 !/src/qa_hints16.py

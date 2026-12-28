@@ -14,7 +14,7 @@ base=Path(os.environ['K5_OUTPUT']).resolve()
 data=base/'Mod/Data'
 sp=data/'scenarios/sp'
 root=Path(__file__).parent
-BUILDS_18=('0.18.0 preview','0.18.1 preview','0.18.2 preview','0.18.3 preview','0.18.4 preview','0.18.5 preview','0.18.6 preview')
+BUILDS_18=('0.18.0 preview','0.18.1 preview','0.18.2 preview','0.18.3 preview','0.18.4 preview','0.18.5 preview','0.18.6 preview','0.18.7 preview')
 def fresh():
     vm=LuaRuntime(encoding='latin1',register_eval=False, register_builtins=False)
     vm.execute('io=nil os=nil package=nil debug=nil require=nil loadfile=nil dofile=nil python=nil')
@@ -86,6 +86,9 @@ def check_engine_data():
     if (base/'k5-build.txt').read_text('ascii').strip() in BUILDS_18:
         import ecology18
         expected.update(ecology18.strings("Russian"))
+    if (base/'k5-build.txt').read_text('ascii').strip()=='0.18.7 preview':
+        import journey187
+        expected.update(journey187.strings("Russian"))
     assert all(strings[i]==v for i,v in expected.items())
     for f in files+list((data/'art/ui/swf').glob('*.gfx')):
         for ref in re.findall(rb'\$(18145\d{3})',f.read_bytes()):

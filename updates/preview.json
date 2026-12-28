@@ -2,7 +2,7 @@
  "release": {
   "channel": "int3re/kaurava-v-heart-of-the-hive",
   "schema": 1,
-  "marker": "0.18.6 preview",
+  "marker": "0.18.7 preview",
   "sources": {
    "0.16.0 preview": [
     "0.16.0 preview",
@@ -48,21 +48,26 @@
     "0.18.5-preview.1",
     "25f4f07d2adfb5cc5562f112e943213a3c18a170092fddd35d8af3156f728296",
     "13be58ecd0438d6c98243930a2c9574245700d6b0e0818001025bf43cb233b5c"
+   ],
+   "0.18.6 preview": [
+    "0.18.6-preview.1",
+    "28141d4ceb6c0ce9cd977816203d0a44d2c2a3d36d388eea11b7001d470d8097",
+    "3730ac1108af4191e4db98e6fa03428e34338851d52ded96c4d0443b25251b38"
    ]
   },
   "index": {
-   "bytes": 368766378,
+   "bytes": 368766777,
    "files": [
     {
      "file": "k5-build.txt",
-     "item": "ff6d46d8bf71a1ef1282030ff64b49a08c6b1e0e35e3485d5bbe46710a2b9bbd",
-     "sha": "ff6d46d8bf71a1ef1282030ff64b49a08c6b1e0e35e3485d5bbe46710a2b9bbd",
+     "item": "b4fd5792ea19217ec00bb6e67cf7ba29a4b2166c569e4ab25e4dc1ed52012496",
+     "sha": "b4fd5792ea19217ec00bb6e67cf7ba29a4b2166c569e4ab25e4dc1ed52012496",
      "size": 16
     },
     {
      "file": "KauravaNative.module",
-     "item": "8bf8792e6cd206340c3fbea26d0ba0f9abcd446cd6c48c3cf2eb2b0fe2d17d1c",
-     "sha": "8bf8792e6cd206340c3fbea26d0ba0f9abcd446cd6c48c3cf2eb2b0fe2d17d1c",
+     "item": "a0a23a43c2fcbf4e9bf8d3f5cd0cc05e9b60d8953332c8cef88d465c20d4c165",
+     "sha": "a0a23a43c2fcbf4e9bf8d3f5cd0cc05e9b60d8953332c8cef88d465c20d4c165",
      "size": 455
     },
     {
@@ -6519,15 +6524,15 @@
     },
     {
      "file": "Mod/Locale/English/K5.ucs",
-     "item": "c5f97eb97ec7094d4555e39914e18b6b80bace33b07c3418a696d8118d0fbd7c",
-     "sha": "c5f97eb97ec7094d4555e39914e18b6b80bace33b07c3418a696d8118d0fbd7c",
-     "size": 87646
+     "item": "808eafd8984769594743ae2221f87bd5c32a9229616426297490c8ccea601ea2",
+     "sha": "808eafd8984769594743ae2221f87bd5c32a9229616426297490c8ccea601ea2",
+     "size": 88714
     },
     {
      "file": "Mod/Locale/Russian/K5.ucs",
-     "item": "e47cf8e5aeceea45ceeabf9b12fb9737e6d52288e72a189a6505f7c74b9d0ce5",
-     "sha": "e47cf8e5aeceea45ceeabf9b12fb9737e6d52288e72a189a6505f7c74b9d0ce5",
-     "size": 82242
+     "item": "8d94f2e1627fd5a5788a1a980e488bac86019d00999fcf63c914852a424d1939",
+     "sha": "8d94f2e1627fd5a5788a1a980e488bac86019d00999fcf63c914852a424d1939",
+     "size": 83232
     },
     {
      "file": "Mod/Movies/DOWMissions/NIS/k5_intro.lua",
@@ -6562,18 +6567,18 @@
    ],
    "format": 1,
    "name": "KauravaNative",
-   "payload": "444cbed5edeac50445132bde6946fe51ee10a8b34b66a8dbce2821f406bacece",
-   "version": "0.18.6-preview.1"
+   "payload": "a0b8d9accfa34d6a9b074978699c6bcbe4eafaa956cba102b89c994f74dddab0",
+   "version": "0.18.7-preview.1"
   },
-  "index_sha": "28141d4ceb6c0ce9cd977816203d0a44d2c2a3d36d388eea11b7001d470d8097",
-  "title": "Снаряжение и баланс роя",
+  "index_sha": "3014997f92a1856b9264b7748ff53fa5cac85ac9b7948fd78effcf08cb1ae559",
+  "title": "Путь к Тригону",
   "notes": [
-   "Панцирь Тирана даёт +30 % здоровья только ему.",
-   "Защита воинов даёт отрядам бонус к ОЗ один раз.",
-   "Бросок ускоряет Воинов на 10 %, Тирана на 8 %."
+   "В Шпиле улья показаны обе ветки развития.",
+   "Логово открывается после Совершенной связи. Реликт нужен при найме.",
+   "Тригон занимает 4 места поддержки. Баланс 0.18.6 сохранён."
   ],
-  "size": 384130554,
-  "sha256": "a37a7ccb4d77e690ab87b0ac8342595c03fc35fbfc45c7f3022d21f0615d9e3d"
+  "size": 384131453,
+  "sha256": "252054a9b461320252776662d9133f51cc19e76333b1443994e9ae6c972a7f20"
  },
- "signature": "19fc7587f8b413c2282cd86e3b80fe9d8580a431c9aa35adf855d16fa87ae086d81538d31344da78a3fa5e72210e842ba0af60d93c1b868e127438eaa204aa05"
+ "signature": "2faa06a8d387ae5cc0f7ccb472f6338353bdf66e62bde26cd4f2c41c45015cb8e7a0676abda197679057bc4922cdf749ca2cf781064fe72b4c34c163f0646101"
 }

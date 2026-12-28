@@ -50,6 +50,8 @@ delta13.py
 dispatches.py
 districts10.py
 ecology18.py
+journey187.py
+routes187.py
 elite17.py
 escort16.py
 evolution18.py
@@ -94,6 +96,7 @@ qa_chitin18.py
 qa_contacts17.py
 qa_delta17.py
 qa_ecology18.py
+qa_journey187.py
 qa_escort16.py
 qa_fortresses16.py
 qa_hints16.py

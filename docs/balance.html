@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>Каурава V · Баланс роя</title>
+<title>Каурава V · Баланс роя и атлас реликтов</title>
 <style>
 :root{color-scheme:dark;--bone:#fff2d6;--tan:#c7b39f;--gold:#e4b979;--line:#54382c;--ruby:#e35d43}
 *{box-sizing:border-box}body{margin:0;color:var(--bone);font:15px/1.5 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums;background:radial-gradient(ellipse at 68% -12%,#59211970 0%,transparent 55%),#100e10;min-height:100vh}
@@ -43,15 +43,70 @@ summary{cursor:pointer;color:var(--gold);font-weight:600;padding:14px 0 5px}deta
 .peers tbody tr:first-child{color:var(--gold);background:#401c1570}
 .peers td{white-space:nowrap} .peers caption{text-align:left;color:var(--tan);font-size:13px;margin-bottom:8px}
 @media(max-width:480px){.peers{font-size:13px}.peers td,.peers th{padding:5px 3px}}
+html{scroll-padding-top:14px}
+#navigation{display:flex;flex-wrap:wrap;gap:8px 24px;margin:0 0 20px;font-size:14px}
+#navigation a{color:var(--gold);text-decoration:none;border-bottom:1px solid #865635}
+#navigation a:hover{color:var(--bone);border-color:currentColor}
+#navigation a:first-child:before{content:"◆";color:#ee7149;font-size:11px;margin-right:8px}
+#trygon{margin:20px 0 0;background:radial-gradient(ellipse at 9% 37%,#502d223b,transparent 58%),linear-gradient(145deg,#241a19,#191516 70%)}
+#trygon h3{margin:0;color:var(--gold);font-size:17px;font-weight:600}
+#trygon .deck{font-size:14px;margin:10px 0 20px}
+#trygon .deck b{color:#ffd39e}
+#trygon .row{gap:10px}
+#trygon button{padding:7px 12px;font-size:14px}
+#trygon select{font:inherit;max-width:100%;margin:0;color:var(--bone);border:1px solid #805640;background:#241817;padding:8px;cursor:pointer}
+#trygon select:focus-visible,#navigation a:focus-visible{outline:2px solid #ffdc99;outline-offset:2px}
+.expedition{display:grid;grid-template-columns:1fr 1.07fr;gap:30px}
+#trygon .terrain,#trygon .path{min-width:0}
+#trygon .terrain{border:1px solid #67422d;padding:15px 16px 13px;background:#120f11}
+.plot{margin:14px auto;position:relative;width:100%;border:1px solid #94603e;background:#211617;isolation:isolate;aspect-ratio:1}
+#trygon .plot svg{display:block;width:100%;height:auto}
+#trygon .pin{position:absolute;transform:translate(-50%,-50%);padding:0;display:grid;place-items:center;outline-offset:3px;color:#99c6d5;font-weight:700;width:clamp(28px,3vw,36px);height:clamp(28px,3vw,36px);border:2px solid currentColor;border-radius:50%;box-shadow:0 2px 6px #000b;background:#172128;line-height:1;font-size:15px}
+#trygon .pin[data-kind=relic]{background:#35261a;color:#ffce85;border-radius:3px;box-shadow:0 0 0 2px #1e0f07,0 0 14px #fbc24b55}
+#trygon .pin:enabled:hover{border-color:white;color:white;box-shadow:0 0 0 3px #fff3}
+#trygon .pin[aria-pressed=true]{color:#fff3dd;border-color:#ffe8b6;background:#9c3120;box-shadow:0 0 0 3px #311514,0 0 0 5px #ef583d7a,0 0 26px #ff764280}
+#trygon .pin[data-kind=relic][aria-pressed=true]{color:#311709;background:#f2bd6d;border-color:#ffecbe;box-shadow:0 0 0 2px #442411,0 0 0 4px #f6c46585,0 0 26px #ffb54991}
+#trygon .legend{display:flex;gap:7px 16px;flex-wrap:wrap;color:var(--tan);font-size:12px}
+#trygon .legend span{display:inline-flex;align-items:center;gap:6px}
+#trygon .legend i{width:9px;height:9px;background:#98bccb;border-radius:50%;display:inline-block}
+#trygon .legend .objective{background:transparent;border:1px solid #e8c6b0;transform:rotate(45deg);border-radius:0}
+#trygon .legend .rock{border:1px solid #85503f;border-radius:0;background:repeating-linear-gradient(45deg,#7e4c40 0 1px,#180f11 1px 3px)}
+#flight{display:block;font-size:16px;color:#ffddaa;margin:12px 0 0;font-weight:600}
+#trygon .atlas-note{margin-top:5px}
+#trygon .path{display:flex;flex-direction:column;gap:10px}
+#trygon .stage-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px 12px;min-height:44px;border-bottom:1px solid #52352a;padding:0 0 9px 0}
+#trygon .path label{flex:1;padding:2px;font-size:14px;min-height:31px;color:var(--bone);font-weight:550}
+#trygon .path input{flex-shrink:0}
+#trygon .path label:has(input:checked){color:#e1c78c}
+#trygon .stage-row label{flex:1 1 270px}
+#trygon .stage-row select{padding:3px 4px;font-size:14px;flex:0 1 auto;min-width:0}
+#trygon .stage-price{color:#d6ab7b;font-size:13px;font-variant-numeric:tabular-nums}
+#trygon .gate{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:4px 10px;padding-bottom:8px}
+#trygon .gate label{flex:1 1 170px;color:var(--tan);font-weight:400}
+#trygon .caption{color:var(--tan);font-size:13px;margin:0}
+#moment{padding:13px 15px 15px;border-left:3px solid #d45e37;background:linear-gradient(110deg,#5b291e90,#351c1840)}
+#moment output{display:block;color:#ffedd5;font-family:Georgia,serif;font-size:20px;line-height:1.35;margin-top:3px}
+#moment p{margin:5px 0 0;color:#e3c9b0;font-size:14px}
+#trygon .budget{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:2px 0}
+#trygon .budget span{font-size:12px;color:var(--tan);display:block}
+#trygon .budget b{display:block;color:var(--gold);font:26px/1.3 Georgia,serif}
+#trygon details{border-top:1px solid #55392e;margin-top:2px}
+#trygon summary{font-size:14px}
+@media(max-width:1054px){.expedition{gap:18px}#trygon .stage-row label{flex-basis:235px}#trygon .stage-price{font-size:12px}}
+@media(max-width:940px){.expedition{grid-template-columns:1fr;gap:26px}#trygon .terrain{max-width:100%}.plot{max-width:500px}}
+@media(max-width:520px){#trygon .terrain{padding:10px}#trygon h2{font-size:24px}#trygon .terrain select{width:100%;font-size:14px}#trygon .stage-row label{flex-basis:225px}#trygon .budget b{font-size:22px}#trygon .pin{font-size:13px;width:26px;height:26px}#trygon .legend{gap:7px 10px}#trygon .gate{display:grid;grid-template-columns:1fr}#trygon .stage-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px}#trygon .stage-row label{grid-column:span 2}#trygon .stage-price{margin-left:27px;grid-column:span 2}}
+#trygon .branch-group{display:flex;align-items:center;gap:8px;min-width:0;padding:2px;max-width:100%}
+@media(max-width:520px){#trygon .branch-group{grid-column:span 2}}
 </style>
 </head>
 <body>
 <main>
 <header>
-<div><div class="kicker">Каурава V &nbsp; / &nbsp; Сердце улья &nbsp; / &nbsp; 0.18.6</div><h1>Баланс роя</h1></div>
+<div><div class="kicker">Каурава V &nbsp; / &nbsp; Сердце улья &nbsp; / &nbsp; 0.18.7</div><h1>Баланс роя</h1></div>
 <div id="levels" role="group" aria-label="Сложность кампании"><button aria-pressed="true">Лёгкая</button><button aria-pressed="false">Обычная</button><button aria-pressed="false">Высокая</button></div>
 </header>
-<div class="grid">
+<nav id="navigation" aria-label="Разделы"><a href="#trygon">Путь к Тригону и карта реликтов</a><a href="#brood">Снаряжение</a><a href="#army">Здоровье и наём</a></nav>
+<div class="grid" id="army">
 <section>
 <div class="row"><h2>Здоровье</h2><small>0.18.4 &nbsp; → &nbsp; 0.18.6</small></div>
 <p>У одного существа без снаряжения. Полоса показывает долю от прежнего запаса здоровья.</p>
@@ -99,6 +154,48 @@ summary{cursor:pointer;color:var(--gold);font-weight:600;padding:14px 0 5px}deta
 </div>
 <p class="note" id="brood-note"></p>
 <details><summary>Как действуют улучшения вместе</summary><p class="note">У брони разные цели. «Защита воинов» добавляет треть здоровья Воинам и Пожирателям недр. «Хитиновый панцирь» усиливает только Тирана. Для двух ускорений перемножаем 1,50 и 1,10. Получается 1,65 от исходной скорости Воинов. Показаны здоровье и скорость без прочих исследований и временных эффектов. Некоторые улучшения также меняют урон и обнаружение.</p></details>
+</section>
+<section id="trygon" aria-labelledby="trygon-title">
+<div class="row"><h2 id="trygon-title">Путь к Тригону</h2><small>Полевой атлас &nbsp; / &nbsp; Каурава V</small></div>
+<p class="deck">Выбери провинцию и свой старт. Квадраты <b>А</b> и <b>Б</b> отмечают реликты. Для найма достаточно одного. В списке развития отметь, что уже есть в этом бою.</p>
+<div class="expedition">
+<div class="terrain">
+<div class="row">
+<select id="province" aria-label="Провинция"></select>
+<button type="button" id="rotate" aria-label="Повернуть схему по часовой стрелке на 90 градусов">↻ Повернуть</button>
+</div>
+<div class="plot" id="plot" role="group" aria-label="Выбери стартовую позицию и реликт">
+<svg id="map-grid" viewBox="0 0 256 256" aria-hidden="true"></svg>
+</div>
+<div class="legend"><span><i></i>Стратегическая точка</span><span><i class="objective"></i>Ключевая позиция</span><span><i class="rock"></i>Преграда</span></div>
+<output id="flight" aria-live="polite"></output>
+<p class="note atlas-note">Схема построена по рельефу и проходимости карты. Цифры условные. Выбери угол, в котором стоит твоя база. Длина пути примерная. Постройки и отряды могут перекрыть проход.</p>
+</div>
+<div class="path">
+<div class="row"><h3>Развитие улья</h3><button type="button" id="restart">Сбросить</button></div>
+<p class="caption">Расчёт начинается с готового Шпиля улья. В строках с выбором требуется одно из двух зданий.</p>
+<div id="track"></div>
+<div class="gate">
+<label><input type="checkbox" id="hold">Реликт под контролем</label>
+<label><input type="checkbox" id="slots">Свободно 4 места поддержки</label>
+<label><input type="checkbox" id="requisition">Есть 600 реквизиции</label>
+<label><input type="checkbox" id="deployed">Тригон уже в армии</label>
+</div>
+<div id="moment" aria-live="polite" aria-atomic="true">
+<small>Следующий шаг</small><output id="suggest"></output>
+<p id="how"></p>
+</div>
+<div class="budget" aria-label="Базовые затраты для оставшихся шагов">
+<div><span>Влияние в бою</span><b id="influence"></b></div>
+<div><span>Реквизиция</span><b id="bill"></b></div>
+<div><span>Базовое время</span><b id="duration"></b></div>
+</div>
+<p class="caption">Сумма затрат на оставшиеся шаги, включая найм. Время указано для последовательного развития без очередей, ускорений и ожидания ресурсов. Захват реликта в расчёт не входит.</p>
+<details><summary>Почему кнопка найма может быть недоступна</summary>
+<p class="note">Проверь Логово тригона и Совершенную связь. Если Шпилей несколько, открой второе улучшение там, где уже установлен маяк. Удерживай реликт до начала найма. Ключевая позиция с ромбом для этого не подходит.</p>
+<p class="note">Отметки относятся к текущему плану. Памятка работает локально и не читает сохранения. Если потеряно раннее здание, уже открытая технология остаётся отмеченной. Выбор провинции меняет только схему.</p></details>
+</div>
+</div>
 </section>
 <p class="tfoot">Расчёт по файлам кампании. Порядок покупок можно планировать из Сердца улья. Итог боя зависит от брони, оружия, подкреплений и действий противника. Планировщик работает локально и не меняет игру.</p>
 <noscript>Для расчёта включите JavaScript в браузере.</noscript>
@@ -178,6 +275,178 @@ get('route').addEventListener('click',event=>{
  next.focus()
 })
 render()
+const journeyData=[{"gaunt_hive":["Гнездо гаунтов",16,0,60],"warrior_hive":["Шпиль воинов",20,0,60],"hq_addon_1":["Синаптический маяк",30,0,90],"carnifex_hive":["Камера карнифексов",30,0,60],"xeno_hive":["Матка ксенотипов",35,0,60],"hq_addon_2":["Совершенная связь",50,0,100],"relic_hive":["Логово тригона",65,0,60],"trygon":["Тригон",0,600,90]},[{"site":"hive","name":"Сердце улья","starts":[[-96,96],[96,96],[-96,-96],[96,-96]],"relics":[[-80,0],[80,0]],"flags":[[-54,106],[54,106],[-108,54],[108,54],[36,35],[-36,30],[36,-30],[-36,-35],[-108,-54],[108,-54],[-54,-106],[54,-106]],"objectives":[[0,82],[0,0],[0,-82]],"walls":[76,77,78,79,80,83,84,108,109,110,169,170,171,172,173,201,202,203,204,205,210,212,213,214,237,238,244,261,277,278,280,281,282,293,294,312,313,314,325,326,333,342,344,345,366,376,377,385,386,387,388,389,390,402,408,409,414,419,420,421,422,423,426,434,449,450,459,477,478,481,482,483,508,509,510,513,514,515,540,541,542,545,546,564,573,574,589,597,600,601,602,603,604,609,614,615,621,633,634,635,636,637,638,646,647,657,678,679,681,690,697,698,709,710,711,729,730,741,742,743,745,746,762,779,785,786,809,810,811,813,818,819,820,821,822,850,851,852,853,854,913,914,915,939,940,943,944,945,946,947],"relief":"8656667558aed9997754676645766656866666666669bbcb997466675466666666466666666766aedb868755567666666646666666667659adda9866556666666666666666666697779cfc766675566666666666666666897877bdcb96865666666666566666669a6788988ceca65766666666556666667bbb9898676aeb8866666666658856669bbbbb76586669cea66566656679667699bbbbb96766666bdba6676665667798976bbbbb7a956669a8dbb94476654ba78678abbb99867666679bcc98656656ec976997799a856666447a9cabc665478bdc998688797663254465688adb9966658bceb67889647553016655666abb6984489bdbb67766762410124666667cbba6667999deb7666754112114576667bed9997666abbc76666642101426766776bbdb9844896bba66655661035574698876becb8566699bda886564452366797886899cdb874566cbac9a744666658a997799679ce65665689ccb97666676899bbba87687ab45667449bbd8a966659a7bbbbb6798977665666766abdb66666769bbbbb99676697665666566aec96668567bbbbb9666588566666666688bea6768989bbb76666665566666666756acec8898876a96666666566666666656869bcdb778798666666666666666665576667cfc9777966666666666666666666556689adda956766666666646666666765557868bdea667666666664666666664576664799bcbb9666666666686566675466764577999dea8557666568","routes":[[[[-96,96],[-85,1],[-80,0]],[[-96,96],[-85,1],[80,0]]],[[[96,96],[-15,1],[-80,0]],[[96,96],[91,35],[69,35],[61,25],[63,1],[80,0]]],[[[-96,-96],[-91,-35],[-69,-35],[-61,-25],[-63,1],[-80,0]],[[-96,-96],[17,1],[80,0]]],[[[96,-96],[85,1],[-80,0]],[[96,-96],[85,1],[80,0]]]]},{"site":"pool","name":"Бассейн биомассы","starts":[[-96,96],[96,96],[-96,-96],[96,-96]],"relics":[[-7,92],[7,-92]],"flags":[[-54,106],[54,106],[108,62],[-108,54],[36,31],[-40,24],[40,-24],[-36,-31],[108,-54],[-108,-62],[-54,-106],[54,-106]],"objectives":[[-80,0],[0,0],[80,0]],"walls":[43,83,140,141,172,173,181,263,264,268,272,273,275,276,279,280,322,323,324,325,326,327,328,329,334,335,336,337,338,339,344,345,346,347,353,354,355,356,357,358,359,360,361,366,367,368,369,370,371,376,377,378,379,385,388,389,392,408,412,413,434,458,459,478,490,491,510,513,532,533,545,564,565,589,610,611,615,631,634,635,638,644,645,646,647,652,653,654,655,656,657,662,663,664,665,666,667,668,669,670,676,677,678,679,684,685,686,687,688,689,694,695,696,697,698,699,700,701,743,744,747,748,750,751,755,759,760,842,850,851,882,883,940,980],"relief":"eedddddeefeddccddeffeddccddeeeeddedddddddefeddddcdeffeddddddddddddedddddddefedddccdefeeddddddddddddedddddddeeeedccddeffeddddddddddddedddddddeefecbcddeefedcddddddddddedddddddeefecacddeefedcddddddddddedddddddeeeddccddefeeddcdddddddddeddddddeedddccbbdeedddcbdddddddddddddddddeeddccbcdeedddcbcdddddddcbbbbbbbbbbbaa99aabbbbaa99abcccbaa876666777787677677887777667788777554344445555444444555544444455554544434444444433333544444444455544444444555554400001555444331134344544441110100112445555444001000344544443421111003444454444444455544544444445544444444554444444454444544444445544443444300110124355444542000100554444444311000011155444543321133554444100014444444555444544444445554444334345444444454444555444445555434444555543444455554777766778777766677788765677778876bbbbbbbbbbbaa99aabbbba999abcccba9edddddddeedccccccdeedcccccddddddceddddddeeedcccbbceeddcccdddddddddedddddddeeeddccddeeeeddddddddddddedddddddeefecccddeededcddddddddddedddddddeefeccdddeeeedcddddddddddedddddddeeeddccddeffeddddddddddddedddddddeeeedccceeeeeedcdddddddddeddddddeeeeedccdeeeeeedcdddddddddeedddddeefeddccddeffeddccddeeeedd","routes":[[[[-96,96],[-7,92]],[[-96,96],[-73,51],[-61,51],[-49,-29],[-45,-29],[-31,-77],[-13,-77],[7,-92]]],[[[96,96],[13,99],[-7,92]],[[96,96],[73,51],[45,51],[29,17],[31,-29],[35,-29],[35,-53],[21,-53],[13,-91],[7,-92]]],[[[-96,-96],[-73,-51],[-45,-51],[-45,-19],[-51,-19],[-51,93],[-7,92]],[[-96,-96],[-13,-99],[7,-92]]],[[[96,-96],[73,-51],[61,-51],[49,29],[45,29],[31,77],[13,77],[-7,92]],[[96,-96],[7,-92]]]]},{"site":"spores","name":"Споровые поля","starts":[[-96,96],[96,96],[-96,-96],[96,-96]],"relics":[[0,96],[0,-96]],"flags":[[54,108],[-54,106],[-108,54],[108,54],[-20,30],[36,21],[-36,-21],[20,-30],[-108,-54],[108,-54],[54,-106],[-54,-108]],"objectives":[[88,28],[0,0],[-88,-28]],"walls":[77,82,83,109,138,139,146,170,171,172,173,178,202,203,212,213,215,232,234,235,244,245,247,264,266,267,270,271,274,275,276,277,293,298,299,301,302,303,307,308,309,314,330,331,333,340,341,346,360,362,363,372,373,386,404,405,407,417,436,437,445,449,452,453,472,473,477,484,485,493,500,501,504,505,518,519,522,523,530,538,539,546,550,551,570,571,574,578,586,587,606,616,618,619,637,650,651,660,661,663,677,682,683,690,692,693,709,714,715,716,720,721,722,724,725,730,746,747,748,749,752,753,756,757,759,776,778,779,788,789,791,808,810,811,820,821,845,850,851,852,853,877,884,885,914,940,941,946],"relief":"24677787531124688864211357877764245777777641125778874112467777776457777777752136789985223577777777577777777754346987886433577777777777777777776657a77798644777777777777777777777878ba78b9754787777777777777777877889bddeb8777787777777767777778976999aceeb88a878877777765678889a975788adeda878778aa88887555789aaa875767becba867578aaaa87554447aba8774447abaa78445478aba744422469a874534458a99854444679a8642212457897522224779864332257887642112456897422223589754441258877641012457aa753222479986542136888874112247aca874224678aa8532357aba864423359bbab96335789bb9544557acda7654457abbdda74568abcca755568bdfb87656789cddc987768bddcb97558abdeda7567779dedb988879cddcba7568bbcddb767678acddba87779bddbb97668bbddda866458abcdb956878acdda778677bdcba86435789acb7257676bdb8767457bbaa9743245789a87546567abc85554479998754234677887642235789a852334578877653457777777423357788742434577777764577777777412247888742324677777775677777777522248777754425777777776777777777653358777875326777777777777777777644579978a75446777777777677777778755789bdda7666787777777667777778975788aceda87767887777776678888aaa86679bdddb97668aaa888876","routes":[[[[-96,96],[-13,99],[0,96]],[[-96,96],[-89,19],[-61,19],[-37,-29],[-29,-29],[-25,-77],[-13,-77],[0,-96]]],[[[96,96],[29,99],[27,93],[13,93],[0,96]],[[96,96],[87,19],[77,19],[61,1],[47,-13],[29,-13],[13,-55],[0,-96]]],[[[-96,-96],[-87,-19],[-77,-19],[-61,-1],[-47,13],[-29,13],[-13,55],[0,96]],[[-96,-96],[-29,-99],[-27,-93],[-1,-95],[0,-96]]],[[[96,-96],[89,-19],[61,-19],[37,29],[29,29],[25,77],[13,77],[0,96]],[[96,-96],[13,-99],[0,-96]]]]},{"site":"ruins","name":"Мёртвый город","starts":[[-96,96],[96,96],[-96,-96],[96,-96]],"relics":[[-100,0],[100,0]],"flags":[[-54,106],[54,106],[-106,54],[108,54],[-34,44],[42,43],[-42,-43],[36,-44],[106,-54],[-110,-60],[-54,-106],[54,-106]],"objectives":[[6,54],[0,0],[-6,-54]],"walls":[8,9,10,16,17,18,23,24,25,28,29,30,32,64,76,77,82,83,96,108,109,114,115,140,141,172,173,204,205,212,213,214,215,231,236,237,244,245,246,247,255,268,269,273,274,279,280,281,282,287,295,296,300,301,305,306,311,312,313,314,323,324,327,328,343,344,345,346,353,354,355,356,359,360,367,368,386,387,388,389,390,391,392,393,394,395,398,399,404,405,406,407,411,412,414,415,417,418,419,420,421,422,423,424,425,426,427,430,431,434,436,437,438,439,442,443,444,446,447,577,578,579,580,581,583,584,585,586,587,588,592,593,596,597,598,599,600,601,602,603,606,607,609,610,611,612,613,615,616,617,618,619,620,622,623,624,625,628,629,630,631,632,633,634,635,637,638,639,645,646,648,649,664,665,666,667,669,670,672,704,722,723,728,729,736,743,744,745,754,755,756,757,758,759,775,776,777,782,783,786,787,788,789,790,791,800,808,809,814,815,818,819,831,832,841,842,846,847,850,851,863,864,882,883,908,909,910,911,914,915,940,941,942,943,946,947,1003,1004,1005,1012,1013],"relief":"cb98889aba8433222223348aba98889bcb9888889bb8444422343348ba9888889ba8888888ab8444433443359b98888888a988888889a9644444444468a988888889888888888aa743444334568a888888888988888888a9644444344558a988888889a88888889a8644334444468a98888888aa9888889ba7554224432469aa9888889bbaa9889bba7543223322358abba888abbccbaabbbba8433322223347abbbbbbbccdcbbcdbbbb7322310133237bbbbcdbbbdcbbbccbbba7322210122137abbbccbbbcbbcbbbcbb964211121112469bbbbbbcbbbccbbbcca875201221023469bcbbbccbbbccbbcccb974211221123469bcbbcccbbcbccccbcca7433212222248abbcccbcdccbcedcbddb7444212432258abcddcbdeddddedddddb8544333433468bcdeddddedeeddeeedcb9643443344458bdddeeeddeffddefeccca644443345458ceddefeddfeeeeeeeddc9644443444469cddeeeeeeedefeddeedb8654344433578bdeeddefedcefecdeeca8743244423568adeeddefdcddcbbbcdcb8543333333458bcdbbbbccdca98889abb7433322333348bba99889bcb8888888aa6333211332248a98888889b988888889974221112222479988888889888888888874112210123368888888888888888888874112210133358888888888888888888874211111122468888888888988888889864321122112578888888889a9888889a97542123321358999888889acb99889bbb8543333333458bbb98899bc","routes":[[[[-96,96],[-119,35],[-123,35],[-123,1],[-100,0]],[[-96,96],[-69,43],[-45,43],[-21,35],[-15,1],[100,0]]],[[[96,96],[83,43],[61,43],[29,35],[13,1],[-100,0]],[[96,96],[100,0]]],[[[-96,-96],[-123,-41],[-123,1],[-100,0]],[[-96,-96],[-73,-59],[-53,-59],[-29,-33],[-11,1],[100,0]]],[[[96,-96],[91,-35],[85,-35],[53,1],[-100,0]],[[96,-96],[107,-29],[105,1],[100,0]]]]},{"site":"wastes","name":"Заражённые пустоши","starts":[[-96,96],[96,96],[-96,-96],[96,-96]],"relics":[[0,90],[0,-90]],"flags":[[54,108],[-54,106],[-108,54],[108,54],[36,43],[-30,34],[30,-34],[-36,-43],[-108,-54],[108,-54],[54,-106],[-54,-108]],"objectives":[[-55,18],[0,0],[55,-18]],"walls":[18,19,45,46,95,127,138,139,148,159,168,169,170,171,172,204,208,209,214,215,240,241,246,247,276,277,305,308,309,313,324,326,327,328,329,343,356,358,359,360,361,386,387,394,395,396,397,410,411,418,419,426,427,428,429,442,443,447,479,481,522,546,574,578,580,581,594,595,596,597,600,604,605,612,613,622,626,627,628,629,636,637,643,644,647,662,663,664,665,676,679,694,695,696,697,714,715,746,747,776,777,782,783,788,789,808,809,814,815,818,823,844,852,853,876,884,885,974,975,978,979,994,995,996],"relief":"776666678876532112579abb9766555556666666689865320024689ba8666666666666666689975320024679a97666666665666666679a86421123578876666666665666666669ba6432224567666666666665666666679cd8543333566566666666665666666679aa86545645455556666666744666666668876557a7455564566666783345566666666666797666322456678994233466655567766698777311246789aa532346666765676669a965321125799aa65445668785346879ab97432323458899666766665434467566698532122555587679b855432365889bb6a86322347677667899976634445569ab6556433436666557896a666433343479aa9876545665544367858666643345667677666666666555468a966575311235678877766788665321689abb975331344666677767999786311579acea755443466556979759a98994114689ab976655566444444679acb89742146899887666776645322347bcfd8975313677767766799555531123589cc79764245666666679da9865433455456978765455666655699aba9853433456777666666666666656b9abbbb6321125666666666666666666679abba96422244666666666666666666569bbaa964334756666666666666666665689aaa975455556666666666766666665579999876666666666666666766666665568987777667876666666667876666654457776677779986556666667a86665544556655566899a98654555567","routes":[[[[-96,96],[-21,99],[0,90]],[[-96,96],[-13,-15],[-1,-89],[0,-90]]],[[[96,96],[29,99],[0,90]],[[96,96],[69,-51],[67,-85],[29,-85],[0,-90]]],[[[-96,-96],[-85,-47],[-73,29],[-61,29],[-29,45],[-17,91],[0,90]],[[-96,-96],[-29,-99],[0,-90]]],[[[96,-96],[79,-35],[13,13],[3,91],[0,90]],[[96,-96],[29,-99],[0,-90]]]]}]]
+const [catalog,atlas]=journeyData
+const layout=get('province')
+const glyphs=['А','Б']
+const region=get('plot')
+let turn=0, home=0, goal=0
+function locate([x,z]){
+ for(let i=0;i<turn;i++) [x,z]=[z,-x]
+ return [128+x,128-z]
+}
+function distance(path){
+ let sum=0
+ for(let j=1;j<path.length;j++) sum+=Math.hypot(path[j][0]-path[j-1][0],path[j][1]-path[j-1][1])
+ return Math.round(sum)
+}
+function contours(field){
+ const seg=[]
+ const height=Array.from(field,c=>parseInt(c,16))
+ for(let i=0;i<32;i++) for(let j=0;j<32;j++){
+  const index=i*33+j
+  const h=[height[index],height[index+1],height[index+34],height[index+33]]
+  const points=[[j,i],[j+1,i],[j+1,i+1],[j,i+1]]
+  for(let k=1.5;k<15;k+=2){
+   const crossings=[]
+   for(let p=0;p<4;p++){
+    const q=(p+1)%4
+    if((h[p]<k)===(h[q]<k)) continue
+    const f=(k-h[p])/(h[q]-h[p])
+    const [x,z]=points[p].map((s,axis)=>8*(s+(points[q][axis]-s)*f)-128)
+    crossings.push(locate([x,z]).map(a=>a.toFixed(2)).join(','))
+   }
+   for(let r=1;r<crossings.length;r+=2) seg.push('M'+crossings[r-1]+'L'+crossings[r])
+  }
+ }
+ return seg.join('')
+}
+function drawMap(){
+ const map=atlas[layout.selectedIndex]
+ let walls=''
+ map.walls.forEach(idx=>{
+  const [x,y]=locate([(idx%32)*8-124,Math.floor(idx/32)*8-124])
+  walls+='M'+(x-4)+' '+(y-4)+'h8v8h-8Z'
+ })
+ const points=map.flags.map(p=>{
+  const [x,y]=locate(p)
+  return '<circle cx="'+x+'" cy="'+y+'" r="1.95" fill="#b5d5df" stroke="#18131a" stroke-width=".7"/>'
+ }).join('')
+ const cores=map.objectives.map(p=>{
+  const [x,y]=locate(p)
+  return '<path d="M'+x+' '+(y-3.1)+'l3.1 3.1-3.1 3.1-3.1-3.1Z" fill="#301f1d" stroke="#edd2bd" stroke-width=".85"/>'
+ }).join('')
+ const defs='<defs><pattern id="grid-lines" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M0 32V0H32" stroke="#c08463" stroke-width=".45" opacity=".34" fill="none"/></pattern>'+
+ '<pattern id="stripes" patternUnits="userSpaceOnUse" width="3" height="3"><rect width="3" height="3" fill="#140f11"/><path d="M0 0L3 3" stroke="#724137" stroke-width=".5"/></pattern>'+
+ '<radialGradient id="topo"><stop stop-color="#533227"/><stop offset="1" stop-color="#231719"/></radialGradient></defs>'
+ const path=map.routes[home][goal]
+ const d='M'+path.map(p=>locate(p).join(',')).join('L')
+ get('map-grid').innerHTML=defs+'<rect width="256" height="256" fill="url(#topo)"/>'+
+  '<path d="'+contours(map.relief)+'" stroke="#d69470" stroke-width=".57" opacity=".35" fill="none"/>'+
+  '<rect width="256" height="256" fill="url(#grid-lines)"/>'+
+  '<path d="'+walls+'" fill="url(#stripes)" stroke="#623a31" stroke-width=".55"/>'+
+  '<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'" stroke="#33201e" stroke-width="3.9"/>'+
+  '<path d="'+d+'" stroke="#e9984c" stroke-width="2.1"/><path d="'+d+'" stroke="#ffe0a2" stroke-width="1.2" stroke-dasharray="2.6 3.7"/></g>'+points+cores
+ region.querySelectorAll('.pin').forEach(button=>{
+  const spawn=button.dataset.kind==='base', i=Number(button.dataset.index)
+  const [x,y]=locate((spawn?map.starts:map.relics)[i])
+  button.style.left=(x/2.56)+'%'
+  button.style.top=(y/2.56)+'%'
+  button.setAttribute('aria-pressed',String((spawn?home:goal)===i))
+  button.setAttribute('aria-label',(spawn?'Старт '+(i+1):'Реликт '+glyphs[i])+', '+(y<98?'вверху':y>158?'внизу':'посередине')+(x<98?' слева':x>158?' справа':' по центру'))
+ })
+ get('flight').textContent='Старт '+(home+1)+' → реликт '+glyphs[goal]+'  ·  около '+distance(path)+' м'
+}
+function selectNearest(){
+ const options=atlas[layout.selectedIndex].routes[home].map(distance)
+ goal=Number(options[1]<options[0])
+ drawMap()
+}
+function placePins(kind,n){
+ for(let i=0;i<n;i++){
+  const pin=document.createElement('button')
+  pin.className='pin'
+  pin.type='button'
+  pin.dataset.kind=kind
+  pin.dataset.index=i
+  pin.textContent=kind==='base'?i+1:glyphs[i]
+  pin.addEventListener('click',()=>{
+   if(kind==='base'){home=i;selectNearest()}
+   else{goal=i;drawMap()}
+  })
+  region.append(pin)
+ }
+}
+atlas.forEach(m=>layout.add(new Option(m.name,m.site)))
+layout.value='ruins'
+layout.addEventListener('change',selectNearest)
+get('rotate').addEventListener('click',()=>{turn=(turn+1)%4;drawMap()})
+placePins('base',4)
+placePins('relic',2)
+selectNearest()
+const steps=[['gaunt_hive','warrior_hive'],['hq_addon_1'],['carnifex_hive','xeno_hive'],['hq_addon_2'],['relic_hive']]
+const gates=['hold','slots','requisition','deployed']
+const rows=steps.map((choices,i)=>{
+ const row=document.createElement('div')
+ row.className='stage-row'
+ const label=document.createElement('label')
+ const check=document.createElement('input')
+ check.type='checkbox'
+ check.id='done'+i
+ const name=document.createElement('span')
+ const price=document.createElement('span')
+ price.className='stage-price'
+ const branch=document.createElement('select')
+ branch.id='branch'+i
+ branch.setAttribute('aria-label',i===0?'Первое здание':'Здание после маяка')
+ choices.forEach(key=>branch.add(new Option(catalog[key][0],key)))
+ function fill(){
+  const [title,influence,,seconds]=catalog[branch.value]
+  check.setAttribute('aria-label',title+' уже есть')
+  name.textContent=title
+  price.textContent=influence+' ед. влияния · '+seconds+' с'
+  row.dataset.key=branch.value
+ }
+ fill()
+ label.append(check)
+ if(choices.length===1) {
+  label.append(name)
+  row.append(label,price)
+ }else{
+  const group=document.createElement('div')
+  group.className='branch-group'
+  group.append(check,branch)
+  row.append(group,price)
+ }
+ get('track').append(row)
+ check.addEventListener('change',plan)
+ branch.addEventListener('change',()=>{check.checked=false;fill();plan()})
+ return {row,check,branch,fill}
+})
+function plan(){
+ const [first,beacon,second,link,warren]=rows.map(t=>t.check.checked)
+ const [hold,slots,cash,deployed]=gates.map(id=>get(id).checked)
+ const needed=[!link&&!beacon&&!first,!link&&!beacon,!link&&!second,!link,!warren]
+ const bill=deployed?[]:rows.filter((t,i)=>needed[i]).map(t=>catalog[t.row.dataset.key]).concat([catalog.trygon])
+ const amount=col=>bill.reduce((sum,t)=>sum+t[col],0)
+ get('influence').textContent=amount(1)
+ get('bill').textContent=amount(2)
+ const seconds=amount(3)
+ get('duration').textContent=seconds>=60?Math.floor(seconds/60)+' мин '+(seconds%60?seconds%60+' с':''):seconds+' с'
+ const next=needed.indexOf(true)
+ const act=(title,how)=>{get('suggest').textContent=title;get('how').textContent=how}
+ if(deployed){
+  act('Тригон уже в армии','Второй Тригон недоступен. Используй «Подземный ход», чтобы пройти под препятствиями и сбить врагов с ног.')
+ }else if(next>=0){
+  const messages=[
+   'Выбери Флот-улей на орбите и высади одно из двух зданий первой ступени.',
+   'Выбери Шпиль улья и установи Синаптический маяк.',
+   'Высади одно из двух зданий второй ступени через Флот-улей на орбите.',
+   'Вернись к Шпилю улья, в котором уже есть маяк. Установи второе улучшение.',
+   'Выбери Флот-улей на орбите и высади логово. Оно добавит 5 мест поддержки.']
+  act(catalog[rows[next].row.dataset.key][0],messages[next])
+ }else if(!hold) act('Захвати реликт','На схеме выбери А или Б. Логова недостаточно. Для найма нужен один реликт под твоим контролем.')
+ else if(!slots) act('Освободи 4 места поддержки','Проверь лимит поддержки. Его повышают Логово тригона, Камера карнифексов и Матка ксенотипов.')
+ else if(!cash) act('Накопи 600 реквизиции','Это отдельный ресурс. Влияние, потраченное на здания и исследования, в цену найма не входит.')
+ else act('Найми Тригона','Выбери Логово тригона. По отмеченным условиям найм доступен. Базовое время — 90 секунд.')
+}
+gates.forEach(id=>get(id).addEventListener('change',plan))
+get('restart').addEventListener('click',()=>{
+ rows.forEach(t=>{t.check.checked=false;t.branch.selectedIndex=0;t.fill()})
+ gates.forEach(id=>{get(id).checked=false})
+ plan()
+})
+plan()
 </script>
 </body>
 </html>

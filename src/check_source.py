@@ -26,6 +26,7 @@ ai16.py
 air15.py
 apex18.py
 artwork.py
+audit_campaign_hp.py
 audit_geometry15.py
 audit_models182.py
 audit_necrons182.py
@@ -146,6 +147,7 @@ test_elite17.py
 test_escort15.lua
 test_escort16.lua
 test_flag17.py
+test_campaign_hp.py
 test_health13.py
 test_hive14.lua
 test_hq17.lua

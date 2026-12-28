@@ -114,6 +114,7 @@
 !/src/air15.py
 !/src/apex18.py
 !/src/artwork.py
+!/src/audit_campaign_hp.py
 !/src/audit_geometry15.py
 !/src/audit_models182.py
 !/src/audit_necrons182.py
@@ -220,6 +221,7 @@
 !/src/test_damage15.py
 !/src/test_elite17.py
 !/src/test_flag17.py
+!/src/test_campaign_hp.py
 !/src/test_health13.py
 !/src/test_nest17.py
 !/src/test_retinue17.py

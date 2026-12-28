@@ -182,6 +182,8 @@ def build(data):
     loadout = sub(read(data, "attrib/sbps/races/guard/guard_squad_guardsmen.rgd"), 0xe5e5a333)
     require(g._string(sub(loadout, 0x885f1978)[0x5abb4d2b]) ==
             r"ebps\races\guard\troops\guard_infantry_guardsmen.lua", "Guardsman changed")
+    guardsman = read(data, "attrib/ebps/races/guard/troops/guard_infantry_guardsmen.rgd")
+    require(number(sub(guardsman, b.HEALTH), b.HP) == 160, "Update the GUARD.md example")
     scenario = (data / "scar/winconditions/K5Brood.scar").read_bytes()
     require(scenario.count(b'K5Port_Deploy("guard_squad_guardsmen",4,') == 2 and
             scenario.count(b'K5Port_Deploy("guard_squad_guardsmen",5,') == 1, "Port fixture changed")

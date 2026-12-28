@@ -1,10 +1,12 @@
 #pragma once
 #include "session19.hpp"
+#include <array>
 
 namespace vc::session19 {
-// Read only the host's own K5 terrain. Neither paths nor map data come from packets.
+// Read only local K5 terrain. Neither paths nor map data come from packets.
 class Terrain20 {
     Str cells;
+    std::array<uint8_t,33*33> levels{};
     uint32_t site;
     static uint32_t cell(uint32_t x) {
         // floor((128 + (x-127) * 126/127) / 2), with no rounding at cell edges.
@@ -24,6 +26,17 @@ public:
         };
         descend("FOLDSCEN",2004);
         descend("FOLDWSTC",2001);
+        // Original K5 heightfield covers -256..256 m. Sample only the
+        // centre square of the playable area. It is never a path predicate.
+        auto world=in.tail;
+        descend("FOLDTERR",2000);
+        descend("FOLDTFAC",2000);
+        descend("FOLDCHAN",2001);
+        descend("DATAHMAP",2000);
+        expect(in.number()==257 && in.number()==257 && in.tail.size()==257*257,"unexpected K5 elevation");
+        for(int j=0;j<33;++j) for(int i=0;i<33;++i)
+            levels[j*33+i]=uint8_t(in.tail[(64+j*4)*257+64+i*4]);
+        in.tail=world;
         descend("FOLDMSTC",2000);
         descend("FOLDPFDR",2001);
         descend("DATAPRMP",2000);
@@ -32,6 +45,7 @@ public:
         for(auto c:in.tail) expect(c==0 || c==1 || c==3 || c==5 || c==7,"unknown clearance");
         cells=Str(in.tail);
     }
+    const auto& elevation() const { return levels; }
     uint32_t territory() const { return site; }
     bool open(uint32_t x,uint32_t z) const {
         return x<255 && z<255 && cells[cell(z)*128+cell(x)]!=0;

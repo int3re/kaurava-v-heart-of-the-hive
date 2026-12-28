@@ -185,11 +185,14 @@ function Test20_Check(site,rounds)
     end
     assert(site==world.site and not next(world.groups) and not next(world.egroups))
     if site==34 then
-        assert(#log==rounds+3)
+        assert(#log==rounds+6)
         verify(1,"tyranids_squad_termagant",SCMD_Move,2,9)
         verify(2,"k5_tyranids_squad_warrior",SCMD_AttackMove,123,77)
         for i=0,rounds-1 do verify(i+3,"tyranids_squad_warrior",SCMD_Move,i%255,12) end
         verify(rounds+3,"k5_tyranids_squad_warrior",SCMD_Stop)
+        verify(rounds+4,"tyranids_squad_warrior",SCMD_AttackMove,190,70)
+        verify(rounds+5,"tyranids_squad_genestealer",SCMD_AttackMove,190,70)
+        verify(rounds+6,"k5_tyranids_squad_warrior",SCMD_AttackMove,190,70)
     else
         assert(#log==1)
         verify(1,"k5_tyranids_squad_warrior",SCMD_Move,0,254)

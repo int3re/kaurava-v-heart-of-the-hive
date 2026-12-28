@@ -5,6 +5,7 @@
 #include <winsock2.h>
 #include <ws2tcpip.h>
 #include "movie21.hpp"
+#include "panel25.hpp"
 #include "save22.hpp"
 #ifdef K5_WITH_LUA
 #include "battle20.hpp"
@@ -155,7 +156,7 @@ struct Messages {
     Peer remote;
     Socket socket;
     int outstanding=0;
-    bool armed=false,drop=false,duplicate=false;
+    bool armed=false,drop=false,duplicate=false,rejectQueue=false;
     Str buffered;
     Peer sender;
     size_t maps=0,maxCompact=0;
@@ -179,6 +180,7 @@ struct Messages {
             check(s.find(hex("Relic Chunky"))==Str::npos,"resent map");
             maxCompact=std::max(maxCompact,s.size());
         }
+        if(rejectQueue) { rejectQueue=false; return k_EResultFail; }
         if(drop) { drop=false; return k_EResultOK; }
         if(delay) std::this_thread::sleep_for(std::chrono::milliseconds(delay));
         socket.put(s);
@@ -211,6 +213,8 @@ void pumpOne(TestUI& ui,vc::party21::Movie& movie,Messages& net,
 }
 
 #include "test_save22.hpp"
+#include "test_controls25.hpp"
+#include "test_board25.hpp"
 
 #ifdef K5_WITH_LUA
 struct SimWorld {
@@ -279,7 +283,7 @@ void host(const Str& build,const std::filesystem::path& fixtures,int rounds) {
         ui.update(++stamp);
         check(globe.paint(ui.view()) && ep.publish(),"publish");
     };
-    pipe.buffered="JOIN24 "+invite(leader.parties());
+    pipe.buffered="JOIN25 "+invite(leader.parties());
     pipe.sender=other; tick(); pipe.sender=b;
     check(!ep.ready() && pipe.maps==0,"map disclosure");
     tick(); tick();
@@ -409,6 +413,14 @@ void host(const Str& build,const std::filesystem::path& fixtures,int rounds) {
     world.run("Test23_Captured");
 #endif
     sample(4);
+    check(!ep.combat().token,"host gained a guest cursor");
+    for(uint32_t id:{1u,3u,5u}) {
+        tick();
+        check(moves.back().action==Action::AttackMove && moves.back().squad==id &&
+              moves.back().x==190 && moves.back().z==70,"wrong group member");
+    }
+    check(leader.view().rows.at(2).sequence==1 && leader.view().rows.at(3).sequence==2 &&
+          leader.view().rows.at(5).sequence==3,"guest altered host unit or lost group order");
     check(!leader.prepare(summary(),next) && leader.finish() && !save.begin(leader),"finish"); publish();
 #ifdef K5_WITH_LUA
     check(!world.battle.refresh() && world.battle.release(),"city release");
@@ -443,9 +455,15 @@ void host(const Str& build,const std::filesystem::path& fixtures,int rounds) {
     check(leader.spawn({1,4},1),"recruit");
 #endif
     publish();
+#ifdef K5_WITH_LUA
+    auto recruited=world.battle.sample();
+    check(recruited && recruited->units.size()==1 && ep.publishArmy(*recruited),"first recruit not visible");
+#else
+    check(ep.publishArmy({{{1,4,125,133,1260,1260}},{},{4600,6500}}),"first recruit");
+#endif
     tick();
     check(moves.back().sequence==1 && moves.back().squad==1 && moves.back().z==254,"new battle order");
-    check(leader.view().starts==2 && moves.size()==size_t(rounds)+4 && pipe.maps==4,"unexpected final state");
+    check(leader.view().starts==2 && moves.size()==size_t(rounds)+7 && pipe.maps==4,"unexpected final state");
 #ifdef K5_WITH_LUA
     check(world.battle.release(),"masts release");
     world.run("Test20_Check",35,rounds);
@@ -531,8 +549,26 @@ void guest(const Str& build,unsigned short port,int rounds) {
                       "1 0 0 4 2 1","1 0 0 1 4 0","1 0 0 1 1 2"})
         rejected([&]{p.receive(a,stub+corrupt);});
     check(p.sampleNumber()==1 && p.tyrant().hp==5000 && p.points().size()==5 && p.canCapture(3,127,127),"invalid reading committed");
-    pipe.duplicate=true;
-    check(ep.order(5,123,77,Action::AttackMove),"spawned squad");
+    Board25 board;
+    Viewport25 vp(1920,1061);
+    auto draw=[&]{return board.display(ep.combat());};
+    check(!ep.pick(ep.combat().token,2) && board.press(ep,draw(),vp,vp.project(680,290)) &&
+          ep.combat().chosen==Ids25{5},"guest cursor");
+    auto staleToken=ep.combat().token;
+    pipe.rejectQueue=true;
+    check(ep.orders(staleToken,15,28,Action::Move).failed==1 && !p.waiting(5) &&
+          !ep.orders(staleToken,15,28,Action::Move).sent,"transport refusal wedged the next input");
+    check(board.direct(ep,draw(),vp,vp.cell(123,77),true).sent==1,"spawned squad");
+    // Run three client frames without incoming messages. Host drops the
+    // first reply. The third frame must send a duplicate without a UI click.
+    auto quiet=[&](uint64_t time){
+        ui.tick(time,[](const Move&){return false;});
+        check(ep.ready() && p.waiting(5) && !pipe.armed,"idle retry");
+    };
+    quiet(stamp);
+    quiet(stamp+749);
+    stamp+=750;
+    quiet(stamp);
     tick();
     check(p.view().rows.at(5).sequence==1,"lost ack");
     tick();
@@ -543,6 +579,8 @@ void guest(const Str& build,unsigned short port,int rounds) {
         check(ep.order(1,i%255,12),"march"); tick();
         check(p.view().rows.at(1).sequence==uint64_t(i+1),"unexpected confirmation");
     }
+    const auto leftCursor=ep.combat().token;
+    check(ep.combat().chosen==Ids25{5},"selection lost after wound");
     Str previous=p.view().line(p.parties(),true);
     pipe.socket.put("reconnect");
     ui.connectionLost();
@@ -561,18 +599,29 @@ void guest(const Str& build,unsigned short port,int rounds) {
     tick();
     check(p.sampleNumber()==3 && p.army().size()==4 && p.army().back().hp==1802 &&
           p.army().back().maximum==2520 && p.tyrant().hp==5201 && p.tyrant().maximum==6500,"resumed sample");
-    check(ep.order(5,0,0,Action::Stop),"after resume"); tick();
+    check(ep.combat().chosen.empty() && !ep.pick(leftCursor,5) && ep.pick(ep.combat().token,5) &&
+          ep.orders(ep.combat().token,0,0,Action::Stop).sent==1,"after resume"); tick();
     check(p.view().rows.at(5).sequence==2,"lost progress");
-    check(ep.order(3,127,127,Action::Capture),"initial capture unavailable");
+    check(board.press(ep,draw(),vp,vp.project(690,239)) &&
+          board.direct(ep,draw(),vp,vp.cell(128,126)).sent==1,"initial capture unavailable");
     tick();
     check(p.takeRefusal()==3 && p.view().rows.at(3).sequence==0,"hidden flag granted");
     pipe.duplicate=true;
-    check(ep.order(3,127,127,Action::Capture),"retry visible flag"); tick();
+    check(board.direct(ep,draw(),vp,vp.cell(127,127)).sent==1,"retry visible flag"); tick();
     check(p.view().rows.at(3).sequence==1 && p.points().at(1).owner==0,"receipt forced ownership");
     tick();
     check(p.sampleNumber()==4 && !p.tyrant().visible() && p.army().back().hp==1260 &&
           p.army().back().maximum==1260 && p.points().at(1).owner==1 && !p.canCapture(3,127,127),
           "missing observed ownership");
+    check(!ep.orders(ep.combat().token,127,127,Action::Capture).sent &&
+          board.drag(ep,draw(),vp,vp.cell(254,0),vp.cell(0,254)) && ep.combat().chosen==Ids25{1,3,5},"group selection");
+    const auto oldBattle=ep.combat().token;
+    check(board.direct(ep,draw(),vp,vp.cell(190,70),true).sent==3 &&
+          ep.combat().pending==Ids25{1,3,5} && !ep.orders(oldBattle,190,70,Action::AttackMove).sent,
+          "group send");
+    tick(); tick(); tick();
+    check(ep.combat().pending.empty() && p.view().rows.at(1).sequence==uint64_t(rounds)+1 &&
+          p.view().rows.at(5).sequence==3,"group confirmation");
     tick(); check(p.army().empty() && p.points().empty() && !p.tyrant().visible() && p.view().phase==Phase::AwaitingGame && !ep.order(1,1,1),"unconfirmed map");
     tick();
     check(ui.view().page==Page::Joining && ep.connected() && ui.blocksTurns(),"guest confirmation");
@@ -589,7 +638,11 @@ void guest(const Str& build,unsigned short port,int rounds) {
           !ep.order(0,0,254) && !ep.order(1,0,254),"commander granted control in empty army");
     rejected([&]{p.receive(a,oldSample);});
     tick();
-    check(ep.order(1,0,254),"second fight"); tick();
+    check(!ep.pick(ep.combat().token,1),"grant before first recruit sample");
+    tick();
+    check(p.sampleNumber()==6 && ep.combat().chosen.empty() && ep.combat().mine==Ids25{1} &&
+          !ep.pick(oldBattle,1) && ep.pick(ep.combat().token,1) &&
+          board.direct(ep,draw(),vp,vp.cell(0,254)).sent==1,"second fight"); tick();
     check(p.view().starts==2 && p.view().rows.at(1).sequence==1 && moves.empty(),"client state diverged");
     check(join.detach(),"guest movie return");
     pipe.socket.put("done");
@@ -598,6 +651,7 @@ void guest(const Str& build,unsigned short port,int rounds) {
 }
 
 #ifdef K5_WITH_LUA
+#include "test_render25.hpp"
 #include "test_points23.hpp"
 #include "test_vitality24.hpp"
 void terrainTest(const Str& build,const std::filesystem::path& fixtures,const std::filesystem::path& maps) {
@@ -609,6 +663,15 @@ void terrainTest(const Str& build,const std::filesystem::path& fixtures,const st
         Terrain20 grid(stem,data);
         check(grid.territory()==expected++ && !grid.open(255,0),"wrong territory or edge");
         rejected([&]{ Terrain20 bad(stem,vc::Bytes(data).substr(0,data.size()-1)); });
+        const auto h=data.find("DATAHMAP");
+        check(h!=Str::npos && h+28+257*257<=data.size(),"no heights");
+        for(int i=0;i<1089;++i) {
+            const auto idx=(64+4*(i/33))*257+64+4*(i%33);
+            check(grid.elevation()[i]==uint8_t(data[h+28+idx]),"wrong height axis");
+        }
+        auto badHeight=data;
+        badHeight[h+20]=0;
+        rejected([&]{ Terrain20 bad(stem,badHeight); });
         const auto at=data.find("DATAPRMP");
         check(at!=Str::npos && at+60+16384<=data.size(),"no grid");
         unsigned count=0,xBad=0,zBad=0,xGood=0,zGood=0;
@@ -622,7 +685,7 @@ void terrainTest(const Str& build,const std::filesystem::path& fixtures,const st
         }
         check(count && count<65025,"no terrain variation");
         blocked+=count;
-        points.test(build,fixtures,grid,data);
+        points.test(build,fixtures,grid,data,stem);
         if(grid.territory()!=34) continue;
         Link link{300,a,b,build,"tyranids_race"};
         Leader leader(link,readFile(fixtures/"first.cmp"));
@@ -798,6 +861,8 @@ int main(int argc,char** argv) {
             return 0;
         }
 #endif
+        if(mode=="board" && argc==3) { board25Test(); return 0; }
+        if(mode=="controls" && argc==4) { controls25Test(build,std::filesystem::u8path(argv[3])); return 0; }
         if(mode=="menu" && argc==4) { menuTest(build,std::filesystem::u8path(argv[3])); return 0; }
         if(mode=="soak" && argc==4) { soak(build,std::filesystem::u8path(argv[3])); return 0; }
         check(argc==5,"arguments");

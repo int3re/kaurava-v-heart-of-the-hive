@@ -29,7 +29,7 @@
 
 В разделе [«Модели»](docs/TEST.md#модели-отрядов) выберите фракцию и откройте «Войска» или «Здания». Видны ссылки из игровых описаний и версии High и Definitive из локальных архивов. Просмотр не меняет графику или сохранения. [Сравнение моделей некронов](docs/NECRONS.md).
 
-В [приложении 1.5](docs/TEST.md#совместимость-сборок) можно сверить версии игры, кампании и подключённых модулей на двух компьютерах. В [прототипе 0.24](native/VITALITY24-RU.md) напарник получает здоровье Тирана и своих отрядов. Управление командиром остаётся у ведущего. Проверены [захват точек](native/CAPTURE23-RU.md) и [загрузка сохранений](native/SAVE22-RU.md). [Меню](native/FRONT21-RU.md) и [управление отрядами](native/CONTROL20-RU.md) проходят испытания вне игры. **Кооператив из меню кампании пока недоступен.** Если заметите ошибку, откройте `START.html` из архива и сохраните отчёт.
+В [приложении 1.5](docs/TEST.md#совместимость-сборок) можно сверить версии игры, кампании и подключённых модулей на двух компьютерах. В [прототипе 0.25](native/CONTROL25-RU.md) напарник выбирает свои отряды рамкой и отдаёт групповые приказы. Тиран остаётся у ведущего. [Панель на карте Мёртвого города](docs/images/board25.png), [захват точек](native/CAPTURE23-RU.md) и [восстановление кампании](native/SAVE22-RU.md) проверены на стенде с двумя локальными процессами. **Кооператив из меню кампании пока недоступен.** Если заметите ошибку, откройте `START.html` из архива и сохраните отчёт.
 
 [Установка и отключение мода](docs/TEST.md) · [Проверки 0.18.7](docs/QA-0.18.7.md) · [Приложение и код](updater/README.md) · [Карта штурма](docs/map.html) · [Галерея](docs/gallery.md) · [История версий](docs/CHANGELOG.md)
 
@@ -144,7 +144,7 @@ Launcher 1.5 can update itself and the campaign. If you have 1.0–1.3, close it
 2. Extract all four files together. Open `K5-Setup.exe` and choose **Установить** (Install). A fresh install downloads about 101 MB of dependencies. The installer is unsigned. If Windows warns you, stop and verify the checksum. Keep Windows protection enabled.
 3. Launch the game, choose **Mods → Kaurava V - Heart of the Hive** and restart if prompted. Start a new **Soulstorm** campaign as the Tyranids.
 
-This preview supports single-player only. All nine strongholds passed launch and tactical save/load checks. A full campaign clear is still unverified. Explore the [Blender gallery](docs/gallery.md) or download the [tactical map](docs/map.html) and open it locally.
+This preview supports single-player only. The [group controls prototype](native/CONTROL25-RU.md) runs in an offline test harness. All nine strongholds passed launch and tactical save/load checks. A full campaign clear is still unverified. Explore the [Blender gallery](docs/gallery.md) or download the [tactical map](docs/map.html) and open it locally.
 
 ---
 

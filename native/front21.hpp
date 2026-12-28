@@ -267,7 +267,8 @@ public:
     template<class Sink>
     void tick(uint64_t now,Sink&& orders) {
         if(page!=Page::Waiting && page!=Page::Joining && page!=Page::Linked) return;
-        if(!ep.tick(std::forward<Sink>(orders)) && (ep.leader() || ep.partner())) connectionLost();
+        if((!ep.tick(std::forward<Sink>(orders)) || !ep.receipts(now)) &&
+           (ep.leader() || ep.partner())) connectionLost();
         update(now);
     }
 };

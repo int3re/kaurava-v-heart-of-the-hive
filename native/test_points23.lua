@@ -66,7 +66,18 @@ function Test23_Layout(site)
     Test20_Setup(site)
     scene.army={make("genestealer"),make("warrior"),make("carnifex"),make("spinegaunt"),
                 make("lictor"),make("hive_guard"),make("ripperswarm")}
+    local hero=make("hive_tyrant_hg_dxp3")
+    hero.hp,hero.maximum=4275,5000
+    table.insert(scene.army,hero)
     scene.flags={}
+    return true
+end
+-- Illustrative values exercise the health renderer. They never change the mod.
+function Test25_Place(id,encoded)
+    local unit=assert(scene.army[id])
+    local hp={{3470,4640},{3040,3780},{7220,10000},{300,650},{820,2100},{2900,3100},{380,500}}
+    unit.x,unit.z=encoded%255-127,math.floor(encoded/255)-127
+    unit.hp,unit.maximum=hp[id][1],hp[id][2]
     return true
 end
 function Test23_Marker(encoded,kind)

@@ -10,7 +10,7 @@ HERE = Path(__file__).resolve().parent
 FLAGS = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 
-def test(executable, rounds, corpus=None, build=None, maps=None, recorded=None, data=None):
+def test(executable, rounds, corpus=None, build=None, maps=None, recorded=None, data=None, diagrams=False):
     if not 1 <= rounds <= 1000:
         raise ValueError("use 1..1000 rounds")
     if not build:
@@ -45,6 +45,16 @@ def test(executable, rounds, corpus=None, build=None, maps=None, recorded=None, 
         if menu.returncode or not menu.stdout.startswith('MENU OK launchers=3 guards=6 '):
             raise RuntimeError('Campaign frontend failed: '+menu.stderr)
         print(menu.stdout.strip(),flush=True)
+        controls = subprocess.run([executable,'controls',build,folder],capture_output=True,
+                                  text=True,timeout=30,creationflags=FLAGS)
+        if controls.returncode or controls.stdout.strip() != "GROUP OK events=4096 owned=6 capture=1 rejoin=1 enqueue=1":
+            raise RuntimeError("Selection model failed: "+controls.stderr)
+        print(controls.stdout.strip(),flush=True)
+        board = subprocess.run([executable,'board',build],capture_output=True,
+                               text=True,timeout=30,creationflags=FLAGS)
+        if board.returncode or board.stdout.strip() != "BOARD OK viewports=10 cells=650250 hard-locks=10":
+            raise RuntimeError("Board projection failed: "+board.stderr)
+        print(board.stdout.strip(),flush=True)
         if maps:
             for site in range(31,36):
                 (folder/f'{site}.cmp').write_bytes(bytes.fromhex(strategy(site)))
@@ -55,6 +65,16 @@ def test(executable, rounds, corpus=None, build=None, maps=None, recorded=None, 
                     or 'CAPTURE OK sites=5 markers=85 flags=60 objectives=15 relics=10 retries=85' not in terrain.stdout):
                 raise RuntimeError('Terrain test failed: '+terrain.stderr)
             print(terrain.stdout.strip(),flush=True)
+            files = [f"board{i}.svg" for i in range(31, 36)]
+            files += [f"board34-{suffix}.svg" for suffix in ("full", "last", "empty")]
+            for name in files:
+                diagram = (folder/name).read_bytes()
+                if not diagram.startswith(b"<svg ") or not diagram.endswith(b"</svg>"):
+                    raise RuntimeError("Bad tactical diagram")
+                if diagrams:
+                    with (executable.parent/name).open("xb") as output:
+                        output.write(diagram)
+            print("PAINT OK maps=5 diagrams=8 cells=325125", flush=True)
         if data:
             cases = runpy.run_path(str(HERE / 'test_vitality24.py'))['generate'](data)
             (folder/'health24.txt').write_text(cases,encoding='ascii')
@@ -85,7 +105,7 @@ def test(executable, rounds, corpus=None, build=None, maps=None, recorded=None, 
                         host.kill()
                 output, err = host.communicate(timeout=10)
                 if (host.returncode or guest.returncode or
-                        not output.startswith(f"HOST OK starts=2 moves={rounds+4} maps=4 ") or
+                        not output.startswith(f"HOST OK starts=2 moves={rounds+7} maps=4 ") or
                         guest.stdout.strip()!='GUEST OK starts=2 connection=4 last=1'):
                     raise RuntimeError('Host: '+err+' Guest: '+guest.stderr)
                 print(output.strip())
@@ -138,7 +158,8 @@ if __name__ == '__main__':
     parser.add_argument('--corpus',type=Path)
     parser.add_argument('--build')
     parser.add_argument('--maps', type=Path)
+    parser.add_argument('--diagrams',action='store_true',help='Keep local SVG diagrams next to the QA executable')
     parser.add_argument('--recorded',type=Path,help='Optional local K5 .cmp with Tyranid territory 32')
     parser.add_argument('--data',type=Path,help='Private staged KauravaNative/Mod/Data for 0.18.5 or later')
     args = parser.parse_args()
-    test(args.exe.resolve(),args.rounds,args.corpus,args.build,args.maps,args.recorded,args.data)
+    test(args.exe.resolve(),args.rounds,args.corpus,args.build,args.maps,args.recorded,args.data,args.diagrams)

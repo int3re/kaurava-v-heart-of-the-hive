@@ -8,7 +8,8 @@ param(
     [string]$MapDirectory,
     [string]$StagedData,
     [string]$Recorded,
-    [ValidatePattern('^[0-9a-f]{64}$')][string]$Build
+    [ValidatePattern('^[0-9a-f]{64}$')][string]$Build,
+    [switch]$Mutations
 )
 $ErrorActionPreference='Stop'
 $sdk=(Resolve-Path -LiteralPath $SdkRoot).Path
@@ -21,7 +22,7 @@ if($LuaSource){
 }
 if($MapDirectory){
     if(!$LuaSource){throw 'Map checks need the Lua adapter'}
-    $extra+=@('--maps',(Resolve-Path -LiteralPath $MapDirectory).Path)
+    $extra+=@('--maps',(Resolve-Path -LiteralPath $MapDirectory).Path,'--diagrams')
 }
 if($StagedData){
     if(!$LuaSource){throw 'Health checks need the Lua adapter'}
@@ -67,6 +68,10 @@ try {
     & python -B "$native/test-network19.py" "$lab/loop19.exe" --rounds $Rounds @extra
     if($LASTEXITCODE){throw 'Diagnostic failure'}
     if($LuaSource){Write-Output 'SCAR OK actions=move,attack-move,stop,capture,neutralize empty-start=1 denial=1 duplicate=1'}
+    if($Mutations){
+        & python -B "$native/test_mutants25.py" "$owners" "$lab/ownership.obj"
+        if($LASTEXITCODE){throw 'Controls fault checks failed'}
+    }
 } finally {
     Pop-Location
 }

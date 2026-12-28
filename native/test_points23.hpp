@@ -54,7 +54,7 @@ struct Layout23 {
         check(result.size()==17,"unexpected strategic point count");
         return result;
     }
-    void test(const Str& build,const std::filesystem::path& fixtures,const Terrain20& grid,vc::Bytes data) {
+    void test(const Str& build,const std::filesystem::path& fixtures,const Terrain20& grid,vc::Bytes data,const Str& stem) {
         const auto site=grid.territory();
         const auto prefix=std::to_string(site);
         const auto layout=markers(data);
@@ -69,6 +69,33 @@ struct Layout23 {
         check(world.battle.beginMapped(readFile(fixtures/(prefix+".sav")),4,grid),"capture layout");
         const auto submit=world.battle.receiver();
         peer.receive(a,leader.publish());
+        Selection25 cursor;
+        Board25 board;
+        Viewport25 vp(1920,1061);
+        auto redraw=[&]{ return board.display(cursor.frame(&peer)); };
+        Panel25 panel;
+        Driver25 input{peer,cursor,{}};
+        check(!panel.open(stem,data.substr(0,20)) && panel.open(stem,data),"load local diagram");
+        auto pointCommand=[&](uint32_t id,uint32_t x,uint32_t z,Intent25 expected) {
+            Svg25 rows,preview;
+            const auto select=panel.draw(input,rows,vp);
+            check(panel.down(input,select,vp.project(690,182+54*((id-1)/2))) &&
+                  !panel.down(input,select,vp.project(690,182)),"point squad pick");
+            redraw();
+            auto pt=vp.cell(x,z);
+            auto aim=board.target(vp,pt,false,&grid);
+            check(aim.intent==expected && aim.cell.x==x && aim.cell.z==z && aim.action(),
+                  "point missing from cursor");
+            const auto image=panel.draw(input,preview,vp,pt);
+            auto label=expected==Intent25::Neutralize?"Снять вражеский флаг":"Захватить";
+            check(image && preview.out.find(label)!=Str::npos,"point hint");
+            auto batch=panel.direct(input,image,pt);
+            check(batch.sent==1 && peer.waiting(id) && input.messages.size()==1 &&
+                  !panel.direct(input,image,pt).sent,"missing tactical point command");
+            auto wire=std::move(input.messages.front());
+            input.messages.clear();
+            return wire;
+        };
         auto sample=[&]{
             auto scene=world.battle.sample();
             check(scene && scene->units.size()==7 && scene->points.size()==layout.size(),"incomplete map");
@@ -77,6 +104,40 @@ struct Layout23 {
         // A lictor can remove a hostile flag. Another unit has to claim it.
         const auto x=Marker::cell(layout.front().x), z=Marker::cell(layout.front().z);
         world.run("Test23_Occupy",1); sample();
+        arrange25(world,grid,peer.points());
+        sample();
+        auto relic=std::find_if(peer.points().begin(),peer.points().end(),[](const auto& p) {
+            return p.kind==3 && !p.owner;
+        });
+        check(relic!=peer.points().end(),"missing neutral relic");
+        auto targetPixel=vp.cell(relic->x,relic->z);
+        Svg25 initial,changed,blocked,selectAll,lastImage,diagram;
+        auto oldSize=panel.draw(input,initial,Viewport25(1024,768));
+        auto active=panel.draw(input,changed,vp);
+        check(active && oldSize!=active && !panel.down(input,oldSize,vp.project(690,236)) &&
+              panel.down(input,active,vp.project(690,236)),"panel resize");
+        active=panel.draw(input,blocked,vp,targetPixel);
+        check(blocked.out.find("Нужен другой отряд")!=Str::npos &&
+              !panel.direct(input,active,targetPixel).sent && input.messages.empty(),"invalid capture moved brood");
+        check(panel.down(input,active,vp.cell(0,254)) &&
+              panel.outline(active,vp.cell(254,0)) && panel.up(input,active,vp.cell(254,0)) &&
+              input.combat().chosen==Ids25{1,3,5,7},"panel rectangle");
+        active=panel.draw(input,selectAll,vp);
+        check(panel.down(input,active,vp.cell(0,254)),"focus anchor");
+        panel.blur();
+        check(!panel.up(input,active,vp.cell(254,0)) &&
+              !panel.direct(input,active,targetPixel).sent,"input after losing focus");
+        auto pos=[&](int i){auto unit=peer.army().at(i);return vp.cell(unit.x,unit.z);};
+        auto one=pos(0),five=pos(4);
+        active=panel.draw(input,lastImage,vp);
+        check(panel.down(input,active,one) && panel.up(input,active,one),"select a squad");
+        Svg25 add;
+        active=panel.draw(input,add,vp);
+        check(panel.down(input,active,five,true) && panel.up(input,active,five) && redraw(),
+              "extend diagram selection");
+        active=panel.draw(input,diagram,vp,targetPixel);
+        check(active && diagram.out.find("Захватить реликт")!=Str::npos,"relic cursor");
+        render25(board,grid,fixtures,diagram,board.target(vp,targetPixel,false,&grid));
         check(peer.canNeutralize(5,x,z) && peer.canNeutralize(7,x,z) && !peer.canNeutralize(1,x,z)
               && !peer.canCapture(5,x,z) && !peer.canCapture(7,x,z),"neutralisation capability mismatch");
         auto stale=peer.move(5,x,z,Action::Neutralize);
@@ -84,7 +145,7 @@ struct Layout23 {
         peer.receive(a,leader.receive(b,stale,submit));
         check(peer.takeRefusal()==5 && peer.view().applied==0,"neutral target accepted");
         world.run("Test23_Occupy",1); sample();
-        auto order=peer.move(5,x,z,Action::Neutralize);
+        auto order=pointCommand(5,x,z,Intent25::Neutralize);
         peer.receive(a,leader.receive(b,order,submit));
         check(peer.view().applied==1 && peer.points().front().owner==3,"forced neutral flag");
         world.run("Test23_Neutralized"); sample();
@@ -108,7 +169,7 @@ struct Layout23 {
                     check(!peer.takeRefusal() && leader.view().applied==1,"late refusal ran twice");
                 }
             }
-            auto packet=code();
+            auto packet=pointCommand(1,target.x,target.z,Intent25::Capture);
             auto first=leader.receive(b,packet,submit);
             auto duplicate=leader.receive(b,packet,submit);
             check(first==duplicate && leader.view().applied==i+2,"duplicate capture");
@@ -118,6 +179,9 @@ struct Layout23 {
             world.run("Test23_Confirm",point.encoded(),point.kind);
             sample();
             check(!peer.canCapture(1,target.x,target.z) && peer.points()[i].owner==1,"unconfirmed capture");
+            redraw();
+            check(board.target(vp,vp.cell(target.x,target.z),false,&grid).intent==Intent25::Occupied,
+                  "captured point still clickable");
             rejected([&]{code();});
             if(point.kind==1) ++flags;
             else if(point.kind==2) ++objectives;

@@ -9,7 +9,7 @@ namespace vc::session19 {
 using namespace lab17;
 constexpr size_t MaxPacket = 448 * 1024;
 constexpr size_t MaxMap = 64 * 1024;
-constexpr int Channel = 0x4b3524;
+constexpr int Channel = 0x4b3525;
 
 inline void word(Str& dst, size_t n) {
     expect(n<=UINT32_MAX,"section length");
@@ -51,13 +51,13 @@ inline Str strategy(Bytes input) {
 // not an access token and never an executable command.
 inline Str invite(const Link& l) {
     l.validate();
-    return "+k5join24 "+std::to_string(l.session)+" "+std::to_string(l.host)+" "+
+    return "+k5join25 "+std::to_string(l.session)+" "+std::to_string(l.host)+" "+
            std::to_string(l.guest)+" "+l.build;
 }
 inline Link accepted(Peer authenticatedHost, Peer self, const Str& localBuild, const Str& text) {
     expect(text.size()<256,"invite too long");
     Fields f(text);
-    f.token("+k5join24");
+    f.token("+k5join25");
     Link l{f.wide(),f.wide(),f.wide(),f.word(),"tyranids_race"};
     f.end();
     expect(l.host==authenticatedHost && l.guest==self && l.build==localBuild &&
@@ -177,13 +177,23 @@ public:
         expect(packet.size()<=MaxPacket,"too much state for transport");
         return packet;
     }
-    // All non-local traffic is restricted to these three guest messages.
+    // Only the invited peer can send join, resume, receipt or order messages.
     // A missing receiver cannot acknowledge a battle order.
     Str receive(Peer sender,const Str& wire,const Submit& submit) {
         expect(sender==link.guest && wire.size()<=320,"unexpected guest");
-        if(wire=="JOIN24 "+invite(link)) return publish();
+        if(wire=="JOIN25 "+invite(link)) return publish();
         Fields f(wire);
         auto type=f.word();
+        if(type=="RESUME25") {
+            // The guest may detect the broken connection before the host.
+            // Retire that generation once. A duplicate must not kick a newer one.
+            const auto previous=f.wide();
+            expect(previous && previous<=view().connection &&
+                   "RESUME25 "+std::to_string(previous)+" "+invite(link)==wire,"bad rejoin");
+            if(previous==view().connection && ready())
+                expect(lost(sender,previous),"cannot retire old generation");
+            return publish();
+        }
         if(type=="ACK17") {
             auto ack=readReceipt(f);
             expect(encode(ack)==wire && ack.session==link.session &&
@@ -244,8 +254,13 @@ public:
 class Partner {
     Link link;
     std::unique_ptr<Guest> sim;
-    uint64_t floor=1,attempt=0;
-    std::map<uint32_t,Str> pending;
+    uint64_t floor=1,attempt=0,retired=0;
+    struct Demand {
+        Str wire;
+        std::optional<uint64_t> start;
+        unsigned retries=0;
+    };
+    std::map<uint32_t,Demand> pending;
     std::optional<uint32_t> refused;
     Army units;
     Points23 targets;
@@ -308,14 +323,56 @@ public:
     bool canNeutralize(uint32_t id,uint32_t x,uint32_t z) const {
         return pointOrder(id,x,z,Action::Neutralize);
     }
+    bool waiting(uint32_t id) const { return pending.count(id)!=0; }
+    template<class Send>
+    bool enqueue(uint32_t id,uint32_t x,uint32_t z,Action action,Send&& send) {
+        const bool repeat=waiting(id);
+        const auto packet=move(id,x,z,action);
+        if(send(packet)) return true;
+        // A transport failure before enqueue has no host receipt to wait for.
+        // On failed retransmission keep the already issued intent intact.
+        if(!repeat) {
+            Fields fields(packet);
+            fields.token("TRY20"); fields.wide(); fields.token("MOVE17");
+            const auto o=readOrder(fields);
+            expect(sim->decline(o),"new local intent was lost");
+            pending.erase(id);
+        }
+        return false;
+    }
+    // Run after processing incoming packets. Time is the client's monotonic
+    // clock in ms. A retry is byte-for-byte identical, including attempt and
+    // sequence. A refusal by the transport does not erase the first attempt.
+    // False means no receipt after four retries. Re-pair, never forge an ACK.
+    template<class Send> bool service(uint64_t now,Send&& send) {
+        size_t budget=32;
+        for(auto& item:pending) {
+            auto& demand=item.second;
+            if(!demand.start) { demand.start=now; continue; }
+            const auto sent=*demand.start;
+            if(now<sent || now-sent<(uint64_t(750)<<demand.retries)) continue;
+            if(demand.retries>=4) return false;
+            if(!budget) continue;
+            --budget;
+            send(demand.wire);
+            demand.start=now;
+            ++demand.retries;
+        }
+        return true;
+    }
     uint64_t sampleNumber() const { return sample; }
     std::optional<uint32_t> takeRefusal() {
         auto result=refused; refused.reset(); return result;
     }
-    Str join() const { return "JOIN24 "+invite(link); }
+    Str join() const {
+        return retired?"RESUME25 "+std::to_string(retired)+" "+invite(link):"JOIN25 "+invite(link);
+    }
     // Retain the last accepted generation across a reconnect.
     void lost() {
-        if(sim) floor=view().connection+(ready()?1:0);
+        if(sim) {
+            retired=view().connection;
+            floor=retired+(ready()?1:0);
+        }
         sim.reset(); resetCommands();
     }
     Str receive(Peer sender,const Str& wire) {
@@ -346,7 +403,7 @@ public:
             f.token("NO20"); f.token("TRY20"); f.wide(); f.token("MOVE17");
             auto o=readOrder(f);
             auto it=pending.find(o.squad);
-            if(it!=pending.end() && "NO20 "+it->second==wire && sim->decline(o)) {
+            if(it!=pending.end() && "NO20 "+it->second.wire==wire && sim->decline(o)) {
                 pending.erase(it);
                 refused=o.squad;
             }
@@ -376,8 +433,9 @@ public:
             expect(pointOrder(id,x,z,action),"point or squad unavailable");
         auto order=sim->issue(id,goal(x,z,action));
         auto it=pending.find(id);
-        if(it!=pending.end()) return it->second;
-        return pending.emplace(id,"TRY20 "+std::to_string(++attempt)+" "+order).first->second;
+        if(it!=pending.end()) return it->second.wire;
+        Demand demand{"TRY20 "+std::to_string(++attempt)+" "+order,{},0};
+        return pending.emplace(id,std::move(demand)).first->second.wire;
     }
 };
 } // namespace vc::session19

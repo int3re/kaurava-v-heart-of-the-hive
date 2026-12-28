@@ -72,6 +72,16 @@
 !/native/test_vitality24.py
 !/native/test_vitality24.hpp
 !/native/VITALITY24-RU.md
+!/native/controls25.hpp
+!/native/board25.hpp
+!/native/test_board25.hpp
+!/native/paint25.hpp
+!/native/panel25.hpp
+!/native/test_render25.hpp
+!/native/test_diagrams25.py
+!/native/test_mutants25.py
+!/native/test_controls25.hpp
+!/native/CONTROL25-RU.md
 !/docs/
 /docs/*
 !/docs/*.md
@@ -243,6 +253,7 @@
 !/updates/launcher.json
 !/docs/images/dashboard.png
 !/docs/images/app.svg
+!/docs/images/board25.png
 
 # Never publish local build or test inputs.
 .env*

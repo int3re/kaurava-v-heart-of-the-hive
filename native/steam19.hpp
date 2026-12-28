@@ -1,5 +1,5 @@
 #pragma once
-#include "session19.hpp"
+#include "controls25.hpp"
 #include <steam/steam_api.h>
 
 // Bridge for a future game-side adapter. The game owns the Steamworks
@@ -28,6 +28,7 @@ class SteamEndpoint {
     SteamNetworkingIdentity target;
     std::unique_ptr<Leader> host;
     std::unique_ptr<Partner> guest;
+    Selection25 selection;
     bool enabled=false;
     bool send(const Str& packet) {
         if(!enabled || packet.empty() || packet.size()>MaxPacket) return false;
@@ -35,6 +36,7 @@ class SteamEndpoint {
                     k_nSteamNetworkingSend_Reliable,Channel)==k_EResultOK;
     }
     void reset() {
+        selection.clear();
         host.reset(); guest.reset(); enabled=false; remote=0; target.Clear();
     }
     struct Release { void operator()(Message* m) const { m->Release(); } };
@@ -92,6 +94,7 @@ public:
         if(!enabled) return;
         if(host) host->lost(remote,host->view().connection);
         if(guest) guest->lost();
+        selection.clear();
         enabled=false;
         net.CloseChannelWithUser(target,Channel);
     }
@@ -110,10 +113,28 @@ public:
         try { return send(host->observe(scene)); }
         catch(const std::invalid_argument&) { return false; }
     }
+    // Only the guest has a tactical cursor. Events carry the painted frame's
+    // local token. The host still checks each individual command and target.
+    Frame25 combat() { return selection.frame(ready()?guest.get():nullptr); }
+    bool pick(uint64_t token,uint32_t squad,bool extend=false) {
+        return selection.pick(ready()?guest.get():nullptr,token,squad,extend);
+    }
+    bool box(uint64_t token,uint32_t x,uint32_t z,uint32_t u,uint32_t v,bool extend=false) {
+        return selection.box(ready()?guest.get():nullptr,token,x,z,u,v,extend);
+    }
+    Dispatch25 orders(uint64_t token,uint32_t x,uint32_t z,Action action) {
+        return selection.issue(ready()?guest.get():nullptr,token,x,z,action,
+            [this](const Str& msg){return send(msg);});
+    }
     bool order(uint32_t squad,uint32_t x,uint32_t z,Action action=Action::Move) {
         if(!ready() || !guest) return false;
-        try { return send(guest->move(squad,x,z,action)); }
+        try { return guest->enqueue(squad,x,z,action,[this](const Str& msg){return send(msg);}); }
         catch(const std::invalid_argument&) { return false; }
+    }
+    // Call on the same thread, after tick. No retry loop on the host.
+    bool receipts(uint64_t now) {
+        return !guest || !ready() ||
+               guest->service(now,[this](const Str& msg){return send(msg);});
     }
     // Run on the simulation thread. Return false on rejection before enqueue.
     // The sink must enqueue synchronously, without re-entering this object.
@@ -133,6 +154,7 @@ public:
             Str answer;
             try {
                 answer=host?host->receive(from,wire,onMove):guest->receive(from,wire);
+                if(guest) selection.observe(guest.get());
             } catch(const std::invalid_argument&) { continue; }
             if(!answer.empty() && !send(answer)) return false;
         }

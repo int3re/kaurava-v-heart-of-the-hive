@@ -5,6 +5,9 @@ SCMD_Move=20
 SCMD_AttackMove=30
 SCMD_Stop=40
 local world={}
+function Camera_GetInputEnabled() return world.input~=false end
+function CPath_IsPlaying() return world.track or false end
+function Event_IsRunning(fn) return fn==world.activeEvent end
 local function actor(name)
     return {name="tyranids_squad_"..name,owner=71}
 end
@@ -147,7 +150,11 @@ end
 function Command_Squad(p,g,cmd) assert(cmd==SCMD_Stop) record(p,g,cmd) end
 function Command_SquadPos(p,g,cmd,pos)
     assert(cmd==SCMD_Move or cmd==SCMD_AttackMove)
-    assert(math.abs(pos.x)<=126 and math.abs(pos.z)<=(world.square and 126 or 94) and pos.y==5)
+    if world.width then
+        assert(math.abs(pos.x)<=world.width-2 and math.abs(pos.z)<=world.depth-2 and pos.y==5)
+    else
+        assert(math.abs(pos.x)<=126 and math.abs(pos.z)<=(world.square and 126 or 94) and pos.y==5)
+    end
     record(p,g,cmd,pos)
 end
 
@@ -223,5 +230,74 @@ function Test20_Reject()
     world.site=35 assert(not attempt()) world.site=34
     assert(not K5Control20_Release(2))
     assert(K5Control20_Release(1) and not attempt() and #world.log==0)
+    return true
+end
+
+-- Full campaign fixture. Playable units are separate from intro actors.
+function Test26_Setup(site,siege)
+    Test23_Layout(site)
+    if siege==1 then K5Brood=nil end
+    EVENTS={}
+    for _,k in ipairs({"NIS_Intro","NIS_Opening","NIS_Victory","NIS_Closing","NIS_Outro","Intel"}) do
+        EVENTS[k]=function() return k end
+    end
+    table.insert(world.army,actor("k5nis_termagant"))
+    return true
+end
+function Test26_Shape(x,z)
+    world.width=x
+    world.depth=z
+    return true
+end
+function Test26_Area(mode)
+    local k={"NIS_Intro","NIS_Opening","NIS_Victory","NIS_Closing","NIS_Outro","Intel"}
+    world.input=(mode~=1)
+    world.track=(mode==2)
+    world.activeEvent=EVENTS[k[mode-2]]
+    return true
+end
+function Test26_Point(kind,x,z)
+    local names={"strategic_point_flag","strategic_objective_struct","relic_struct"}
+    table.insert(world.flags,{kind=assert(names[kind]),x=x,z=z})
+    return true
+end
+function Test26_Soldier(id,x,z)
+    assert(Test25_Place(id,0))
+    local actor=world.army[id]
+    actor.x=x
+    actor.z=z
+    return true
+end
+function Test26_BadPosition(case)
+    local target=case<=3 and world.army[1] or world.flags[1]
+    if case<=3 and not world.okX then world.okX=target.x end
+    if case>3 and not world.okZ then world.okZ=target.z end
+    local broken={0/0,1/0,-1/0}
+    if case<=3 then
+        target.x=broken[case]
+    else
+        world.army[1].x=world.okX
+        target.z=broken[case-3] or world.okZ
+    end
+    return true
+end
+function Test26_Capture(index)
+    local receipt=world.captures[index]
+    local flag=world.flags[index]
+    assert(#world.captures==index and receipt.actor==world.army[1])
+    assert(flag==receipt.point and flag.owner==nil)
+    flag.owner=71
+    return true
+end
+function Test26_Move(_,x,z)
+    local entry=assert(world.log[#world.log])
+    assert(entry.actor==world.army[1] and entry.cmd==SCMD_AttackMove)
+    assert(math.abs(x-entry.pos.x)<0.0001 and math.abs(z-entry.pos.z)<0.0001)
+    return true
+end
+function Test26_Finished(n,moves)
+    assert(#world.captures==n and #world.log==moves)
+    assert(not next(world.groups) and not next(world.egroups))
+    for _,e in ipairs(world.flags) do assert(e.owner==71) end
     return true
 end

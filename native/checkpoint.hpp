@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <utility>
 #include "coop/types.h"
+#include "catalog26.hpp"
 
 namespace vc {
 enum class Campaign { Tartarus, WinterAssault, DarkCrusade, Soulstorm, KauravaV };
@@ -198,7 +199,6 @@ inline bool hasTable(Bytes cfg, Bytes key) {
     }
     return false;
 }
-enum class BattleSchema { Tables, RaceSetup, PlayerBase };
 struct Mission {
     Bytes marker; // Required table for province battles, first NIS role for strongholds.
     uint32_t target=UINT32_MAX;
@@ -208,28 +208,10 @@ inline Mission k5Mission(Bytes id) {
     constexpr Bytes prefix="DATA:Scenarios\\SP\\";
     if(id.substr(0,prefix.size())!=prefix) return {};
     id.remove_prefix(prefix.size());
-    if(id=="4p_k5_cistern") return {"K5Hive",31};
-    if(id=="4p_k5_terraces") return {"K5Delta",32};
-    if(id=="4p_k5_glasshouse") return {"K5Delta",33};
-    if(id=="4p_k5_breakwater") return {"K5Port",34};
-    if(id=="4p_k5_masts") return {"K5Masts",35};
-    // These are also ordinary Soulstorm maps. Accept only the two .ter
-    // names and their uppercase save spellings, and require K5Landing below.
-    if(id=="8P_Morholt_Range" || id=="8P_MORHOLT_RANGE") return {"K5Landing",23};
-    if(id=="8P_Jalaganda_Lowlands" || id=="8P_JALAGANDA_LOWLANDS") return {"K5Landing",3};
-    // DXP3 kaurava.map order and MissionFileAttacking names from its .ter files.
-    // These are the nine first assaults, never the multiplayer or replay maps.
-    using Kind=BattleSchema;
-    if(id=="Stronghold_Imperial_Guard" || id=="STRONGHOLD_IMPERIAL_GUARD") return {"hormagaunt",0,Kind::RaceSetup};
-    if(id=="Stronghold_Sisters" || id=="STRONGHOLD_SISTERS") return {"termagant",1,Kind::PlayerBase};
-    if(id=="Stronghold_Space_Marines" || id=="STRONGHOLD_SPACE_MARINES") return {"hormagaunt",6,Kind::PlayerBase};
-    if(id=="Stronghold_Ork" || id=="STRONGHOLD_ORK") return {"hormagaunt",10,Kind::PlayerBase};
-    if(id=="Stronghold_Tau" || id=="STRONGHOLD_TAU") return {"genestealer",14,Kind::RaceSetup};
-    if(id=="Stronghold_Eldar" || id=="STRONGHOLD_ELDAR") return {"termagant",18,Kind::RaceSetup};
-    if(id=="Stronghold_Necron" || id=="STRONGHOLD_NECRON") return {"termagant",22,Kind::PlayerBase};
-    if(id=="Stronghold_Chaos_Marines" || id=="STRONGHOLD_CHAOS_MARINES") return {"hormagaunt",24,Kind::PlayerBase};
-    if(id=="Stronghold_Dark_Eldar" || id=="STRONGHOLD_DARK_ELDAR") return {"termagant",30,Kind::RaceSetup};
-    return {};
+    auto index=site26(id,false);
+    if(index>=fields26.size()) return {};
+    const auto& row=fields26[index];
+    return {row.marker,index,row.schema};
 }
 // Relic writes table braces and scalar assignments on separate lines.
 // Read just the top-level, unambiguous fields used by the local K5 scripts.

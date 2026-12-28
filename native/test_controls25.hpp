@@ -6,8 +6,8 @@ void controls25Test(const Str& build,const std::filesystem::path& fixtures) {
     Link link{251,a,b,build,"tyranids_race"};
     Leader leader(link,map);
     auto oldProtocol=invite(link);
-    check(oldProtocol.rfind("+k5join25 ",0)==0 && Channel==0x4b3525,"unversioned invitation");
-    oldProtocol.replace(0,9,"+k5join24");
+    check(oldProtocol.rfind("+k5join26 ",0)==0 && Channel==0x4b3526,"unversioned invitation");
+    oldProtocol.replace(0,9,"+k5join25");
     bool oldRejected=false;
     try { accepted(a,b,build,oldProtocol); } catch(const std::invalid_argument&) {oldRejected=true;}
     check(oldRejected,"previous protocol accepted");
@@ -140,7 +140,7 @@ void controls25Test(const Str& build,const std::filesystem::path& fixtures) {
     check(!peer.waiting(1) && peer.takeRefusal()==1,"missed deferred refusal");
 
     // Simulate one-sided loss. The guest saw a timeout but no failure event
-    // reached the host. A delayed duplicate of RESUME25 cannot drop it again.
+    // reached the host. A delayed duplicate of RESUME26 cannot drop it again.
     check(command(Action::Move,35,57).sent==1,"missing timeout order");
     once=out.front();
     out.clear();
@@ -161,7 +161,7 @@ void controls25Test(const Str& build,const std::filesystem::path& fixtures) {
         return false;
     };
     check(malformed(a,reentry) && malformed(b,reentry+"!") &&
-          malformed(b,"RESUME25 500 "+invite(link)) && leader.ready() &&
+          malformed(b,"RESUME26 500 "+invite(link)) && leader.ready() &&
           leader.view().connection==connection,"forged resume");
     auto hello=leader.receive(b,reentry,{});
     check(!leader.ready() && leader.view().connection==connection+1 &&

@@ -68,12 +68,16 @@ public:
         battle=0;
         return true;
     }
-    bool begin(Bytes save,uint32_t slot,uint32_t halfX,uint32_t halfZ) {
+private:
+    bool bind(Bytes save,uint32_t slot,uint32_t halfX,uint32_t halfZ,bool mapped) {
         if(battle || !host.ready() || host.view().phase!=Phase::Map || host.view().starts>=1000000) return false;
         auto map=mapOnly(host.view().raw);
         if(!matchesKauravaBattle(map,inspect(save,Campaign::KauravaV))) return false;
         const auto token=uint32_t(host.view().starts+1);
-        if(!acceptedCall("K5Control20_Bind",{slot,map.target,token,halfX,halfZ})) return false;
+        const auto& field=detail::fields26[map.target];
+        if(!mapped && map.target<31) return false;
+        const auto layout=mapped?(field.schema==detail::BattleSchema::Tables?1u:2u):0u;
+        if(!acceptedCall("K5Control20_Bind",{slot,map.target,token,halfX,halfZ,layout})) return false;
         battle=token;
         try {
             std::vector<Unit> units;
@@ -82,8 +86,14 @@ public:
         release();
         return false;
     }
+public:
+    // The old unmapped adapter is limited to the five original K5 fixtures.
+    bool begin(Bytes save,uint32_t slot,uint32_t halfX,uint32_t halfZ) {
+        return bind(save,slot,halfX,halfZ,false);
+    }
     bool beginMapped(Bytes save,uint32_t slot,Terrain20 grid) {
-        if(mapOnly(host.view().raw).target!=grid.territory() || !begin(save,slot,128,128)) return false;
+        if(mapOnly(host.view().raw).target!=grid.territory() ||
+           !bind(save,slot,grid.halfX(),grid.halfZ(),true)) return false;
         terrain=std::move(grid);
         return true;
     }
@@ -154,6 +164,10 @@ public:
             return true;
         };
         Scene24 next;
+        lua_getfield(L,-1,"held");
+        if(!lua_isnil(L,-1) && !lua_isboolean(L,-1)) return {};
+        next.held=lua_toboolean(L,-1)!=0;
+        lua_pop(L,1);
         if(!number(next.tyrant.hp) || !number(next.tyrant.maximum) || !next.tyrant.header()) return {};
         while(index<int(count)) {
             Reading r{};
@@ -166,6 +180,7 @@ public:
         auto flags=points();
         if(!flags) return {};
         next.points=std::move(*flags);
+        if(next.held && (next.tyrant.visible() || !next.units.empty() || !next.points.empty())) return {};
         return next;
     }
     Submit receiver() { return [this](const Move& m){return submit(m);}; }

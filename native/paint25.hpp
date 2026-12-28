@@ -13,9 +13,7 @@ constexpr uint32_t none=0x1000000, canvas=0x100e13, frame=0x251d25, field=0x241d
     red=0x9f2939, selected=0x491e29, coral=0xff7d74, cyan=0x77c8d7, hp=0x9ec8a5;
 enum Align { left, centre, right };
 inline const char* place(uint32_t id) {
-    constexpr const char* area[]={"Сердце улья","Бассейн биомассы","Споровые поля",
-                                  "Мёртвый город","Заражённые пустоши"};
-    return id>=31 && id<=35?area[id-31]:"Боевой участок";
+    return id<detail::fields26.size()?detail::fields26[id].title:"Боевой участок";
 }
 inline const char* brood(uint32_t kind) {
     constexpr const char* names[]={"Отряд","Термаганты","Гормоганты","Генокрады","Воины",
@@ -80,7 +78,7 @@ class Relief25 {
     uint32_t site;
     std::vector<Rect25> areas;
     std::vector<std::pair<Pixel25,Pixel25>> lines;
-    // Interpolate on 8 m samples. Tessellate each square around its own
+    // Interpolate on the local grid. Tessellate each square around its own
     // average so saddle points always connect on the same side of the hill.
     void contours(const Terrain20& map) {
         const auto& h=map.elevation();
@@ -89,8 +87,9 @@ class Relief25 {
         if(lo==hi) return;
         struct Vertex {double x,y,height;};
         auto vertex=[&](int i,int j) {
-            double unit=16.*127/126;
-            return Vertex{293.+(i-16)*unit,333.-(j-16)*unit,double(h[j*33+i])};
+            const double scale=254./(16.*map.span());
+            return Vertex{293.+(i-16)*scale*map.halfX(),333.-(j-16)*scale*map.halfZ(),
+                          double(h[j*33+i])};
         };
         auto segment=[&](Vertex a,Vertex b,Vertex c,double cut) {
             Pixel25 cross[3];
@@ -144,13 +143,17 @@ template<class G>
 bool paint25(const Board25& board,G& g,const Relief25* relief=nullptr,Target25 aim={}) {
     using namespace ink25;
     const auto& f=board.view();
-    if(!board.token() || (relief && relief->province()!=f.province)) return false;
+    if(!board.token() || f.province>=detail::fields26.size() ||
+       (relief && relief->province()!=f.province)) return false;
+    const auto& shape=detail::fields26[f.province];
     g.rect({0,0,1000,680},canvas);
     g.rect({0,0,1000,4},red);
     g.rect({0,4,1000,1},border);
     g.label(38,25,"КАУРАВА V     /     ФЛОТ-УЛЕЙ «МОЛОХ»",12,bone,left,true);
-    g.label(37,61,place(f.province),28,white,left,true);
-    g.label(548,59,relief?"ТАКТИЧЕСКАЯ КАРТА":"СХЕМА БЕЗ РЕЛЬЕФА",12,muted,right,true);
+    g.label(37,61,place(f.province),f.province>=31?28:25,white,left,true);
+    auto scale=std::to_string(2*shape.halfX)+" × "+std::to_string(2*shape.halfZ)+" м";
+    g.label(548,59,relief?(f.province>=31?Str("ТАКТИЧЕСКАЯ КАРТА"):scale):Str("СХЕМА БЕЗ РЕЛЬЕФА"),
+            12,muted,right,true);
     g.rect({36,76,514,514},canvas,border,1);
     g.beginField();
     g.rect({38,78,510,510},field);
@@ -168,6 +171,21 @@ bool paint25(const Board25& board,G& g,const Relief25* relief=nullptr,Target25 a
         auto gr=i==6?rule:grid;
         g.line(38+d,78,38+d,588,gr,1);
         g.line(38,78+d,548,78+d,gr,1);
+    }
+    // Mask the unused part of the 255x255 canvas after contours and grid.
+    // The test for inside() and these edges use the same integer intervals.
+    if(shape.halfX!=shape.halfZ) {
+        const auto radius=std::max(shape.halfX,shape.halfZ)-2;
+        const int edge=2*(127-int((std::min(shape.halfX,shape.halfZ)-2)*127/radius));
+        if(shape.halfX>shape.halfZ) {
+            g.rect({38,78,510,edge},canvas);g.rect({38,588-edge,510,edge},canvas);
+            g.line(38,77+edge,548,77+edge,border,1);
+            g.line(38,588-edge,548,588-edge,border,1);
+        } else {
+            g.rect({38,78,edge,510},canvas);g.rect({548-edge,78,edge,510},canvas);
+            g.line(37+edge,78,37+edge,588,border,1);
+            g.line(548-edge,78,548-edge,588,border,1);
+        }
     }
     auto cell=[](const auto& unit) {return Viewport25::logical(unit.x,unit.z);};
     for(const auto& p:f.points) {
@@ -196,6 +214,11 @@ bool paint25(const Board25& board,G& g,const Relief25* relief=nullptr,Target25 a
         int size=number.size()==1?12:number.size()==2?11:8;
         g.label(at.x,at.y+size/3,number,size,white,centre,true);
     }
+    if(f.held) {
+        g.rect({177,305,232,56},canvas,border,1);
+        for(int x:{201,211}) g.rect({x,324,5,18},bone);
+        g.label(311,339,"Приказы на паузе",16,white,centre,true);
+    }
     g.endField();
     for(int i:{-1,1}) for(int j:{-1,1}) {
         int x=293+i*257,y=333+j*257;
@@ -214,10 +237,10 @@ bool paint25(const Board25& board,G& g,const Relief25* relief=nullptr,Target25 a
         auto life=health(f.tyrant.hp,f.tyrant.maximum);
         g.label(598,70,life,19,white,left,true);
         meter(g,{598,81,343,5},f.tyrant.hp,f.tyrant.maximum);
-    } else g.label(598,75,"Нет данных о здоровье",15,dim);
+    } else g.label(598,75,f.held?"Статус скрыт на время сцены":"Нет данных о здоровье",15,dim);
     const auto count=f.mine.size();
     const auto end=std::min(count,board.offset()+Board25::pageSize);
-    Str range=std::to_string(count);
+    Str range=f.held?"—":std::to_string(count);
     if(count>Board25::pageSize) {
         range=std::to_string(board.offset()+1);
         if(end>board.offset()+1) range+="–"+std::to_string(end);
@@ -230,8 +253,8 @@ bool paint25(const Board25& board,G& g,const Relief25* relief=nullptr,Target25 a
     const auto rows=board.roster();
     if(rows.empty()) {
         g.rect({580,161,380,319},frame,rule,1);
-        g.label(770,316,"Пока нет своих отрядов",17,white,centre,true);
-        g.label(770,346,"Здесь появится первый доступный выводок.",14,muted,centre);
+        g.label(770,316,f.held?"Сюжетная сцена":"Пока нет своих отрядов",17,white,centre,true);
+        g.label(770,346,f.held?"После сцены снова выберите отряды.":"Здесь появится первый доступный выводок.",14,muted,centre);
     }
     int row=0;
     for(const auto& unit:rows) {
@@ -250,12 +273,19 @@ bool paint25(const Board25& board,G& g,const Relief25* relief=nullptr,Target25 a
         if(pending) g.label(946,y+39,"ОТПРАВЛЕНО",11,gold,right,true);
         meter(g,{647,y+33,pending?185:299,4},unit.hp,unit.maximum);
     }
-    g.label(580,499,"Выбрано отрядов  "+std::to_string(f.chosen.size()),14,bone,left,true);
+    if(!f.held) g.label(580,499,"Выбрано отрядов  "+std::to_string(f.chosen.size()),14,bone,left,true);
     auto ready=f.chosen.size();
     for(auto id:f.chosen) if(f.pending.count(id)) --ready;
     if(!f.pending.empty()) g.label(960,499,"Ждут ответа  "+std::to_string(f.pending.size()),13,gold,right);
     button(g,Board25::all,"Выбрать всех",count>0);
     button(g,Board25::stop,"Остановить",ready>0,true);
+    if(f.held) {
+        g.line(37,636,961,636,rule,1);
+        g.label(580,581,"Управление вернётся после сцены.",15,bone,left,true);
+        g.label(580,606,"Приказы до начала сцены не повторятся.",14,muted);
+        g.label(38,661,"Связь с ведущим сохраняется.",14,muted);
+        return true;
+    }
     g.label(580,579,"ПКМ",13,bone,left,true);
     g.label(653,579,hint(f,aim),14,hintColor,left,aim.intent!=Intent25::None);
     g.label(580,606,"A + ПКМ",13,bone,left,true);

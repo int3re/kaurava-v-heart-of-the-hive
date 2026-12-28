@@ -8,6 +8,7 @@ param(
     [string]$MapDirectory,
     [string]$StagedData,
     [string]$Recorded,
+    [string]$GameDirectory,
     [ValidatePattern('^[0-9a-f]{64}$')][string]$Build,
     [switch]$Mutations
 )
@@ -27,6 +28,21 @@ if($MapDirectory){
 if($StagedData){
     if(!$LuaSource){throw 'Health checks need the Lua adapter'}
     $extra+=@('--data',(Resolve-Path -LiteralPath $StagedData).Path)
+}
+if($GameDirectory){
+    if(!$StagedData -or !$Build){throw 'Campaign fields need staged data, Lua and the matching build marker'}
+    $game=(Resolve-Path -LiteralPath $GameDirectory).Path
+    $data=(Resolve-Path -LiteralPath $StagedData).Path
+    if(!(Test-Path -LiteralPath "$game/DXP3/DXP3Data.sga" -PathType Leaf)){throw 'Missing local DE campaign'}
+    $destination=[IO.Path]::GetFullPath($Output).TrimEnd('\')+'\'
+    foreach($protected in @($game,$data)){
+        if($destination.StartsWith($protected.TrimEnd('\')+'\',[StringComparison]::OrdinalIgnoreCase)){
+            throw 'Test output must be outside the game and staged data'
+        }
+    }
+    $fieldOptions=@()
+    if($MapDirectory){$fieldOptions+='--diagrams'}
+    if($Corpus){$fieldOptions+=@('--corpus',(Resolve-Path -LiteralPath $Corpus).Path)}
 }
 if($Recorded){$extra+=@('--recorded',(Resolve-Path -LiteralPath $Recorded).Path)}
 if($Corpus){$extra+=@('--corpus',(Resolve-Path -LiteralPath $Corpus).Path)}
@@ -68,9 +84,17 @@ try {
     & python -B "$native/test-network19.py" "$lab/loop19.exe" --rounds $Rounds @extra
     if($LASTEXITCODE){throw 'Diagnostic failure'}
     if($LuaSource){Write-Output 'SCAR OK actions=move,attack-move,stop,capture,neutralize empty-start=1 denial=1 duplicate=1'}
+    if($GameDirectory){
+        & python -B "$native/test_fields26.py" "$lab/loop19.exe" "$game" "$data" $Build @fieldOptions
+        if($LASTEXITCODE){throw 'Campaign field checks failed'}
+    }
     if($Mutations){
         & python -B "$native/test_mutants25.py" "$owners" "$lab/ownership.obj"
         if($LASTEXITCODE){throw 'Controls fault checks failed'}
+        if($GameDirectory){
+            & python -B "$native/test_faults26.py" "$sdk" "$owners" "$lua" "$lab/loop19.exe" "$game" "$data" $Build
+            if($LASTEXITCODE){throw 'Campaign field fault checks failed'}
+        }
     }
 } finally {
     Pop-Location

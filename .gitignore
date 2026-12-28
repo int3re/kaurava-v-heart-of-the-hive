@@ -82,6 +82,11 @@
 !/native/test_mutants25.py
 !/native/test_controls25.hpp
 !/native/CONTROL25-RU.md
+!/native/catalog26.hpp
+!/native/test_fields26.hpp
+!/native/test_fields26.py
+!/native/test_faults26.py
+!/native/FIELDS26-RU.md
 !/docs/
 /docs/*
 !/docs/*.md
@@ -257,6 +262,7 @@
 !/docs/images/dashboard.png
 !/docs/images/app.svg
 !/docs/images/board25.png
+!/docs/images/scene26.png
 
 # Never publish local build or test inputs.
 .env*

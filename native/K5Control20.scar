@@ -7,8 +7,25 @@ function K5Control20_Integer(n,lo,hi)
     return type(n)=="number" and n>=lo and n<=hi and n==math.floor(n)
 end
 
+-- Simulation thread only. Do not send orders or publish the moving actors
+-- while a mission takes the camera. Ordinary radio events may continue.
+function K5Control26_Playable(s)
+    if type(Camera_GetInputEnabled)~="function" or Camera_GetInputEnabled()~=true or
+       type(CPath_IsPlaying)~="function" or CPath_IsPlaying()~=false then return false end
+    if not s.siege then return true end
+    if type(EVENTS)~="table" or type(Event_IsRunning)~="function" then return false end
+    for _,key in ipairs({"NIS_Intro","NIS_Opening","NIS_Closing","NIS_Outro","NIS_Victory"}) do
+        local fn=EVENTS[key]
+        if type(fn)=="function" and Event_IsRunning(fn)~=false then return false end
+    end
+    return true
+end
+
 function K5Control20_Player(s)
-    if not K5Brood or K5Brood.active or MetaMap_IsCoop()~=false or
+    -- Scripted headquarters do not load the K5Brood skirmish condition.
+    -- Only an authenticated local first-assault binding permits its absence.
+    if not (s.siege and K5Brood==nil) and (type(K5Brood)~="table" or K5Brood.active) then return end
+    if MetaMap_IsCoop()~=false or
        MetaMap_GetPlayerRaceName()~="tyranids_race" or
        MetaMap_GetDefendingTerritoryIndex()~=s.site then return end
     local h
@@ -24,11 +41,20 @@ function K5Control20_Player(s)
     return h
 end
 
-function K5Control20_Bind(slot,site,battle,halfX,halfZ)
+function K5Control20_Bind(slot,site,battle,halfX,halfZ,layout)
     if K5Control20.active or not K5Control20_Integer(slot,0,7) or
        not K5Control20_Integer(site,0,35) or not K5Control20_Integer(battle,1,1000000) or
        not K5Control20_Integer(halfX,8,4096) or not K5Control20_Integer(halfZ,8,4096) then return false end
-    local s={slot=slot,site=site,battle=battle,x=halfX-2,z=halfZ-2,groups={},last=0}
+    if layout==nil then layout=0 end
+    if not K5Control20_Integer(layout,0,2) then return false end
+    local forts={[0]=true,[1]=true,[6]=true,[10]=true,[14]=true,[18]=true,[22]=true,[24]=true,[30]=true}
+    if (forts[site]==true)~=(layout==2) then return false end
+    local s={slot=slot,site=site,battle=battle,x=halfX-2,z=halfZ-2,groups={},last=0,siege=layout==2}
+    s.axisX,s.axisZ=s.x,s.z
+    if layout~=0 then
+        local radius=math.max(s.x,s.z)
+        s.axisX,s.axisZ=radius,radius
+    end
     local p=K5Control20_Player(s)
     if not p then return false end
     s.owner=Player_GetID(p)
@@ -111,6 +137,7 @@ function K5Control20_Roster(battle)
     local p=K5Control20_Player(s)
     if not p then return end
     local ids={}
+    local playable=K5Control26_Playable(s)
     for id=1,s.last do
         local key=s.groups[id]
         if key then
@@ -133,6 +160,7 @@ function K5Control20_Roster(battle)
             end
         end
     end
+    if not playable then return ids end
     local army=Player_GetSquads(p)
     for i=1,SGroup_CountSpawned(army) do
         local sq=SGroup_GetSpawnedSquadAt(army,i)
@@ -163,6 +191,15 @@ end
 
 -- Health and positions are sampled independently of command receipts.
 -- Missing squads (for example embarked broods) do not reveal a position.
+-- Do this before clamping. math.min/max can turn a NaN into a map corner.
+function K5Control26_Position(pos)
+    if type(pos.x)~="number" or type(pos.z)~="number" or
+       not (pos.x>=-4096 and pos.x<=4096 and pos.z>=-4096 and pos.z<=4096) then
+        error("invalid tactical coordinates")
+    end
+    return true
+end
+
 function K5Control20_Cell(value,span)
     return math.max(0,math.min(254,math.floor(127.5+value*127/span)))
 end
@@ -190,6 +227,7 @@ function K5Control20_Sample(battle)
     if not s.active or s.battle~=battle then return end
     local p=K5Control20_Player(s)
     if not p then return end
+    if not K5Control26_Playable(s) then return {0,0,held=true} end
     local out={K5Control24_Tyrant(s,p)}
     for id=1,s.last do
         local key=s.groups[id]
@@ -202,12 +240,12 @@ function K5Control20_Sample(battle)
                 local hp=kind and not Squad_IsAttached(sq) and K5Control24_Life(s,sq)
                 if hp then
                     local point=Squad_GetPosition(sq)
-                    if point then
+                    if point and K5Control26_Position(point) then
                         local current,maximum=K5Control24_Health(sq,hp)
                         table.insert(out,id)
                         table.insert(out,kind)
-                        table.insert(out,K5Control20_Cell(point.x,s.x))
-                        table.insert(out,K5Control20_Cell(point.z,s.z))
+                        table.insert(out,K5Control20_Cell(math.min(s.x,math.max(-s.x,point.x)),s.axisX))
+                        table.insert(out,K5Control20_Cell(math.min(s.z,math.max(-s.z,point.z)),s.axisZ))
                         table.insert(out,current)
                         table.insert(out,maximum)
                     end
@@ -227,7 +265,7 @@ function K5Control20_Submit(battle,id,action,x,z)
        not K5Control20_Integer(z,0,254) then return false end
     local p=K5Control20_Player(s)
     local key=s.groups[id]
-    if not p or not key or not SGroup_Exists(key) then return false end
+    if not p or not key or not SGroup_Exists(key) or not K5Control26_Playable(s) then return false end
     local g=SGroup_FromName(key)
     if SGroup_Count(g)~=1 or SGroup_CountSpawned(g)~=1 then return false end
     local sq=SGroup_GetSpawnedSquadAt(g,1)
@@ -244,7 +282,8 @@ function K5Control20_Submit(battle,id,action,x,z)
     if action==1 then cmd=SCMD_AttackMove end
     if cmd==nil then return false end
     local pos=Player_GetStartPosition(p)
-    pos.x=(x-127)*s.x/127
-    pos.z=(z-127)*s.z/127
+    if math.abs(x-127)*s.axisX>127*s.x or math.abs(z-127)*s.axisZ>127*s.z then return false end
+    pos.x=(x-127)*s.axisX/127
+    pos.z=(z-127)*s.axisZ/127
     return Command_SquadPos(p,g,cmd,pos)~=false
 end

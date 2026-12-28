@@ -9,7 +9,7 @@ namespace vc::session19 {
 using namespace lab17;
 constexpr size_t MaxPacket = 448 * 1024;
 constexpr size_t MaxMap = 64 * 1024;
-constexpr int Channel = 0x4b3525;
+constexpr int Channel = 0x4b3526;
 
 inline void word(Str& dst, size_t n) {
     expect(n<=UINT32_MAX,"section length");
@@ -51,13 +51,13 @@ inline Str strategy(Bytes input) {
 // not an access token and never an executable command.
 inline Str invite(const Link& l) {
     l.validate();
-    return "+k5join25 "+std::to_string(l.session)+" "+std::to_string(l.host)+" "+
+    return "+k5join26 "+std::to_string(l.session)+" "+std::to_string(l.host)+" "+
            std::to_string(l.guest)+" "+l.build;
 }
 inline Link accepted(Peer authenticatedHost, Peer self, const Str& localBuild, const Str& text) {
     expect(text.size()<256,"invite too long");
     Fields f(text);
-    f.token("+k5join25");
+    f.token("+k5join26");
     Link l{f.wide(),f.wide(),f.wide(),f.word(),"tyranids_race"};
     f.end();
     expect(l.host==authenticatedHost && l.guest==self && l.build==localBuild &&
@@ -112,6 +112,7 @@ struct Scene24 {
     Army units;
     Points23 points;
     Vitality24 tyrant;
+    bool held=false;
 };
 inline bool captureKind23(uint32_t kind) {
     return (kind>=1 && kind<=5) || kind==12;
@@ -121,12 +122,13 @@ inline void validatePoint23(const Point23& p,const Point23* previous) {
     expect(p.x<255 && p.z<255 && p.kind>=1 && p.kind<=3 && p.owner<=3 && p.locked<=1 &&
            (!previous || previous->cell()<p.cell()),"invalid or ambiguous capture point");
 }
-inline Str armyFrame(const Snapshot& s,Peer session,uint64_t sample,const Army& units,const Points23& points={},Vitality24 tyrant={}) {
+inline Str armyFrame(const Snapshot& s,Peer session,uint64_t sample,const Army& units,const Points23& points={},Vitality24 tyrant={},uint64_t gate=0,bool held=false) {
+    expect(gate<=sample && (!held || (gate && units.empty() && points.empty() && !tyrant.visible())),"bad cinematics");
     expect(tyrant.header(),"bad commander observation");
     expect(s.phase==Phase::Fight && units.size()<=s.rows.size() && sample,"no active army");
     std::ostringstream result;
-    result<<"ARMY24 "<<session<<' '<<s.connection<<' '<<s.revision<<' '<<s.fight<<' '<<sample
-          <<' '<<tyrant.hp<<' '<<tyrant.maximum<<' '<<units.size();
+    result<<"ARMY26 "<<session<<' '<<s.connection<<' '<<s.revision<<' '<<s.fight<<' '<<sample
+          <<' '<<gate<<' '<<unsigned(held)<<' '<<tyrant.hp<<' '<<tyrant.maximum<<' '<<units.size();
     uint32_t previous=0;
     for(const auto& r:units) {
         validateReading(s,r,previous);
@@ -147,7 +149,8 @@ inline Str armyFrame(const Snapshot& s,Peer session,uint64_t sample,const Army& 
 class Leader {
     Link link;
     Host sim;
-    uint64_t sample=0;
+    uint64_t sample=0,gate=0;
+    bool held=false;
     // Attempts differ from accepted sequence numbers. A late copy of a refused
     // order must never start moving the unit when it becomes available again.
     std::map<uint32_t,uint64_t> denied;
@@ -166,9 +169,13 @@ public:
     bool ready() const { return sim.paired(); }
     Str observe(const Scene24& scene) {
         expect(ready() && sample<UINT64_MAX,"no current battle");
-        auto packet=armyFrame(view(),link.session,sample+1,scene.units,scene.points,scene.tyrant);
+        // Tag orders with the last input transition. Even if the guest misses
+        // both edges of a cutscene, an older click must stay on the old side.
+        const auto nextGate=scene.held==held?gate:sample+1;
+        auto packet=armyFrame(view(),link.session,sample+1,scene.units,scene.points,scene.tyrant,nextGate,scene.held);
         expect(packet.size()<=MaxPacket,"army frame too large");
         ++sample;
+        gate=nextGate; held=scene.held;
         return packet;
     }
     // Send full campaign data only for initial pairing, a new map or a rejoin.
@@ -181,15 +188,15 @@ public:
     // A missing receiver cannot acknowledge a battle order.
     Str receive(Peer sender,const Str& wire,const Submit& submit) {
         expect(sender==link.guest && wire.size()<=320,"unexpected guest");
-        if(wire=="JOIN25 "+invite(link)) return publish();
+        if(wire=="JOIN26 "+invite(link)) return publish();
         Fields f(wire);
         auto type=f.word();
-        if(type=="RESUME25") {
+        if(type=="RESUME26") {
             // The guest may detect the broken connection before the host.
             // Retire that generation once. A duplicate must not kick a newer one.
             const auto previous=f.wide();
             expect(previous && previous<=view().connection &&
-                   "RESUME25 "+std::to_string(previous)+" "+invite(link)==wire,"bad rejoin");
+                   "RESUME26 "+std::to_string(previous)+" "+invite(link)==wire,"bad rejoin");
             if(previous==view().connection && ready())
                 expect(lost(sender,previous),"cannot retire old generation");
             return publish();
@@ -200,28 +207,29 @@ public:
                    ack.connection==view().connection && ack.role==1,"wrong confirmation");
             if(!ready()) expect(sim.confirm(sender,ack),"confirmation rejected");
         } else {
-            expect(type=="TRY20" && ready(),"unexpected command");
-            auto attempt=f.wide();
+            expect(type=="TRY26" && ready(),"unexpected command");
+            auto attempt=f.wide(),issued=f.wide();
             f.token("MOVE17");
             auto o=readOrder(f);
             expect(o.role==1 && o.session==link.session && o.connection==view().connection &&
-                   attempt && "TRY20 "+std::to_string(attempt)+" "+encode(o)==wire,"bad order");
+                   attempt && "TRY26 "+std::to_string(attempt)+" "+std::to_string(issued)+" "+encode(o)==wire,"bad order");
             auto last=denied.find(o.squad);
-            if(last!=denied.end() && attempt<=last->second) return "NO20 "+wire;
+            if(last!=denied.end() && attempt<=last->second) return "NO26 "+wire;
             bool refused=false;
             dispatch(o,sender,[&](const Move& m){
-                refused=!submit || !submit(m);
+                refused=held || issued!=gate || !submit || !submit(m);
                 return !refused;
             });
             if(refused) {
                 denied[o.squad]=attempt;
-                return "NO20 "+wire;
+                return "NO26 "+wire;
             }
             // Duplicate or stale order: return current state without executing it.
         }
         return publish();
     }
     bool localMove(uint32_t id,uint32_t x,uint32_t z,const Submit& submit,Action action=Action::Move) {
+        if(held) return false;
         auto item=view().rows.find(id);
         if(item==view().rows.end()) return {};
         const auto& row=item->second;
@@ -238,6 +246,8 @@ public:
     bool begin(Bytes battle,uint32_t slot,const std::vector<Unit>& roster) {
         if(!sim.start(link.host,view().serial,battle,slot,roster)) return false;
         denied.clear();
+        // Observation numbers increase across battles in this session.
+        gate=0; held=false;
         return true;
     }
     bool spawn(Unit unit,uint32_t role) { return sim.produced(view().serial,unit,role); }
@@ -265,15 +275,19 @@ class Partner {
     Army units;
     Points23 targets;
     Vitality24 commander;
-    uint64_t sample=0;
-    void resetCommands() { pending.clear(); refused.reset(); units.clear(); targets.clear(); commander={}; sample=0; }
+    uint64_t sample=0,gate=0;
+    bool held=false;
+    void resetCommands() { pending.clear(); refused.reset(); units.clear(); targets.clear(); commander={}; sample=0; gate=0; held=false; }
     void updateArmy(const Str& wire) {
         const auto& s=view();
         Fields f(wire);
-        f.token("ARMY24");
+        f.token("ARMY26");
         expect(s.phase==Phase::Fight && f.wide()==link.session && f.wide()==s.connection &&
                f.wide()==s.revision && f.wide()==s.fight,"old army frame");
-        auto index=f.wide();
+        auto index=f.wide(),nextGate=f.wide();
+        auto lock=f.number();
+        expect(lock<=1 && nextGate<=index && ((nextGate==gate && bool(lock)==held) || nextGate>sample),
+               "inconsistent input transition");
         Vitality24 nextCommander{f.number(),f.number()};
         expect(nextCommander.header(),"bad commander observation");
         auto count=f.number();
@@ -293,6 +307,8 @@ class Partner {
             nextPoints.push_back(point);
         }
         f.end();
+        expect(!lock || (next.empty() && nextPoints.empty() && !nextCommander.visible()),"cinematic data leak");
+        gate=nextGate; held=lock!=0;
         units=std::move(next);
         targets=std::move(nextPoints);
         commander=nextCommander;
@@ -333,7 +349,7 @@ public:
         // On failed retransmission keep the already issued intent intact.
         if(!repeat) {
             Fields fields(packet);
-            fields.token("TRY20"); fields.wide(); fields.token("MOVE17");
+            fields.token("TRY26"); fields.wide(); fields.wide(); fields.token("MOVE17");
             const auto o=readOrder(fields);
             expect(sim->decline(o),"new local intent was lost");
             pending.erase(id);
@@ -361,11 +377,13 @@ public:
         return true;
     }
     uint64_t sampleNumber() const { return sample; }
+    bool cinematic() const { return held; }
+    uint64_t gateNumber() const { return gate; }
     std::optional<uint32_t> takeRefusal() {
         auto result=refused; refused.reset(); return result;
     }
     Str join() const {
-        return retired?"RESUME25 "+std::to_string(retired)+" "+invite(link):"JOIN25 "+invite(link);
+        return retired?"RESUME26 "+std::to_string(retired)+" "+invite(link):"JOIN26 "+invite(link);
     }
     // Retain the last accepted generation across a reconnect.
     void lost() {
@@ -393,17 +411,17 @@ public:
             sim=std::move(fresh); resetCommands();
             return ack;
         }
-        if(ready() && wire.rfind("ARMY24 ",0)==0) {
+        if(ready() && wire.rfind("ARMY26 ",0)==0) {
             updateArmy(wire);
             return {};
         }
-        if(ready() && wire.rfind("NO20 ",0)==0) {
+        if(ready() && wire.rfind("NO26 ",0)==0) {
             expect(wire.size()<=325,"oversized refusal");
             Fields f(wire);
-            f.token("NO20"); f.token("TRY20"); f.wide(); f.token("MOVE17");
+            f.token("NO26"); f.token("TRY26"); f.wide(); f.wide(); f.token("MOVE17");
             auto o=readOrder(f);
             auto it=pending.find(o.squad);
-            if(it!=pending.end() && "NO20 "+it->second.wire==wire && sim->decline(o)) {
+            if(it!=pending.end() && "NO26 "+it->second.wire==wire && sim->decline(o)) {
                 pending.erase(it);
                 refused=o.squad;
             }
@@ -425,7 +443,7 @@ public:
         return {};
     }
     Str move(uint32_t id,uint32_t x,uint32_t z,Action action=Action::Move) {
-        expect(ready(),"guest not ready");
+        expect(ready() && !held,"guest not ready");
         expect(attempt<UINT64_MAX,"attempts exhausted");
         // A retry is the original intent until the host answers. The host
         // still checks the point against the current world, including fog.
@@ -434,7 +452,7 @@ public:
         auto order=sim->issue(id,goal(x,z,action));
         auto it=pending.find(id);
         if(it!=pending.end()) return it->second.wire;
-        Demand demand{"TRY20 "+std::to_string(++attempt)+" "+order,{},0};
+        Demand demand{"TRY26 "+std::to_string(++attempt)+" "+std::to_string(gate)+" "+order,{},0};
         return pending.emplace(id,std::move(demand)).first->second.wire;
     }
 };

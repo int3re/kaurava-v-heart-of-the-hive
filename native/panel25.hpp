@@ -14,6 +14,13 @@ class Panel25 {
     std::optional<Relief25> relief;
     uint64_t counter=0,painted=0;
     bool valid(uint64_t image) const {return image && painted==image && area && grid;}
+    bool margin(Pixel25 pt) const {
+        const auto cell=area->hit(pt);
+        return cell && !grid->inside(cell->x,cell->z);
+    }
+    bool interactive(uint64_t image,Pixel25 pt) const {
+        return valid(image) && !board.view().held && !margin(pt);
+    }
     uint64_t refresh() {
         expect(counter<UINT64_MAX,"panel generation exhausted");
         return painted=++counter;
@@ -55,25 +62,25 @@ public:
         return !painted || previous!=drawn?refresh():painted;
     }
     std::optional<Rect25> outline(uint64_t image,Pixel25 end) const {
-        return valid(image)?gesture.outline(board,*area,end):std::nullopt;
+        return interactive(image,end)?gesture.outline(board,*area,end):std::nullopt;
     }
     template<class Endpoint>
     bool down(Endpoint& ep,uint64_t image,Pixel25 pt,bool shift=false) {
-        if(!valid(image)) return false;
+        if(!interactive(image,pt)) { gesture.cancel(); return false; }
         bool accepted=gesture.down(board,ep,board.token(),*area,pt,shift);
         if(accepted && !gesture.held()) painted=0;
         return accepted;
     }
     template<class Endpoint>
     bool up(Endpoint& ep,uint64_t image,Pixel25 pt) {
-        if(!valid(image)) { gesture.cancel();return false; }
+        if(!interactive(image,pt)) { gesture.cancel(); return false; }
         auto used=gesture.up(board,ep,board.token(),*area,pt);
         if(used) painted=0;
         return used;
     }
     template<class Endpoint>
     Dispatch25 direct(Endpoint& ep,uint64_t image,Pixel25 pt,bool attack=false) {
-        if(!valid(image)) return {};
+        if(!interactive(image,pt)) { gesture.cancel(); return {}; }
         gesture.cancel();
         auto sent=board.direct(ep,board.token(),*area,pt,attack,&*grid);
         if(sent.sent || sent.failed) painted=0;

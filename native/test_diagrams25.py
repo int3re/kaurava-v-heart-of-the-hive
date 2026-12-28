@@ -10,10 +10,13 @@ BOUNDS = """
 """
 
 
-def check(root):
+def check(root, fields=False):
     from playwright.sync_api import sync_playwright
-    names = [f"board{site}" for site in range(31, 36)]
-    names.extend("board34-" + state for state in ("empty", "last", "full"))
+    if fields:
+        names = [f"field26-{site}" for site in range(36)] + ["field26-scene"]
+    else:
+        names = [f"board{site}" for site in range(31, 36)]
+        names.extend("board34-" + state for state in ("empty", "last", "full"))
     count = 0
     with sync_playwright() as pw:
         browser = pw.chromium.launch(headless=True)
@@ -46,4 +49,6 @@ def check(root):
 
 
 if __name__ == "__main__":
-    check(Path(sys.argv[1]).resolve(strict=True))
+    if len(sys.argv) not in (2,3) or (len(sys.argv)==3 and sys.argv[2]!="--fields"):
+        raise SystemExit("Pass local test output directory, optionally --fields")
+    check(Path(sys.argv[1]).resolve(strict=True), len(sys.argv)==3)

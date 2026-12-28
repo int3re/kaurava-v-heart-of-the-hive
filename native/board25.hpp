@@ -134,7 +134,7 @@ public:
     Target25 target(const Viewport25& vp,Pixel25 pt,bool attack=false,const Terrain20* grid=nullptr) const {
         const auto dest=vp.hit(pt);
         if(!dest || !frame.token || frame.chosen.empty() ||
-           (grid && grid->territory()!=frame.province)) return {};
+           (grid && (grid->territory()!=frame.province || !grid->inside(dest->x,dest->z)))) return {};
         const bool busy=std::all_of(frame.chosen.begin(),frame.chosen.end(),
                                    [&](auto id){return frame.pending.count(id)!=0;});
         // An explicit attack-move can be aimed at terrain next to a point.

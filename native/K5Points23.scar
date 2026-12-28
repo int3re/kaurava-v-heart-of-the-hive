@@ -42,9 +42,9 @@ function K5Points23_Read(s,p)
         if Player_CanSeeEntity(p,e)==true and Entity_IsStrategicPoint(e)==true then
             local kind=K5Points23_Types[Entity_GetBlueprintName(e)]
             local pos=Entity_GetPosition(e)
-            if kind and pos and pos.x>=-s.x and pos.x<=s.x and pos.z>=-s.z and pos.z<=s.z then
-                local x=K5Control20_Cell(pos.x,s.x)
-                local z=K5Control20_Cell(pos.z,s.z)
+            if kind and pos and K5Control26_Position(pos) and pos.x>=-s.x and pos.x<=s.x and pos.z>=-s.z and pos.z<=s.z then
+                local x=K5Control20_Cell(pos.x,s.axisX)
+                local z=K5Control20_Cell(pos.z,s.axisZ)
                 local cell=x+255*z
                 if visible[cell]~=nil then
                     -- Ambiguity must never select whichever point was scanned last.
@@ -76,6 +76,7 @@ function K5Points23_Sample(battle)
     if not s.active or s.battle~=battle then return end
     local p=K5Control20_Player(s)
     if not p then return end
+    if not K5Control26_Playable(s) then return {} end
     local visible,order=K5Points23_Read(s,p)
     if not visible then return end
     local out={}

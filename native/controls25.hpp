@@ -13,13 +13,14 @@ struct Frame25 {
     Army squads;
     Points23 points;
     Ids25 mine,chosen,pending;
+    bool held=false;
 };
 struct Dispatch25 {
     // Sent means enqueued. Only a later state from the host acknowledges it.
     uint32_t sent=0,busy=0,failed=0;
 };
 class Selection25 {
-    using Scope=std::tuple<Peer,Peer,Peer,uint64_t,uint64_t,uint64_t,uint64_t,uint64_t>;
+    using Scope=std::tuple<Peer,Peer,Peer,uint64_t,uint64_t,uint64_t,uint64_t,uint64_t,uint64_t>;
     std::optional<Scope> scope;
     uint64_t stamp=0,sample=0,serial=0,context=0;
     uint32_t province=UINT32_MAX;
@@ -59,7 +60,7 @@ public:
         }
         const auto& s=p->view();
         const auto& link=p->parties();
-        Scope next{link.session,link.host,link.guest,s.connection,s.revision,s.fingerprint,s.fight,s.starts};
+        Scope next{link.session,link.host,link.guest,s.connection,s.revision,s.fingerprint,s.fight,s.starts,p->gateNumber()};
         if(!scope || *scope!=next) {
             clear();
             province=mapOnly(s.raw).target;
@@ -84,6 +85,7 @@ public:
         Frame25 result;
         if(!scope) return result;
         result.token=stamp; result.battle=context; result.province=province;
+        result.held=p->cinematic();
         result.tyrant=p->tyrant();
         result.squads=p->army(); result.points=p->points(); result.pending=waiting;
         for(const auto& r:result.squads) if(owned(*p,r.id)) {

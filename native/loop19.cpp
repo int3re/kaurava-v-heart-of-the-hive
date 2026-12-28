@@ -283,7 +283,7 @@ void host(const Str& build,const std::filesystem::path& fixtures,int rounds) {
         ui.update(++stamp);
         check(globe.paint(ui.view()) && ep.publish(),"publish");
     };
-    pipe.buffered="JOIN25 "+invite(leader.parties());
+    pipe.buffered="JOIN26 "+invite(leader.parties());
     pipe.sender=other; tick(); pipe.sender=b;
     check(!ep.ready() && pipe.maps==0,"map disclosure");
     tick(); tick();
@@ -375,7 +375,7 @@ void host(const Str& build,const std::filesystem::path& fixtures,int rounds) {
     pipe.delay=0;
     check(pipe.socket.get()=="reconnect","rejoin requested");
     uint64_t before=leader.view().applied;
-    auto obsolete="TRY20 2001 "+encode(Order{100,leader.view().connection,leader.view().revision,leader.view().fingerprint,
+    auto obsolete="TRY26 2001 0 "+encode(Order{100,leader.view().connection,leader.view().revision,leader.view().fingerprint,
                             1,5,4,leader.view().rows.at(5).epoch,2,goal(4,4)});
     ui.connectionLost();
     check(globe.paint(ui.view()) && ui.blocksTurns(),"must not advance while waiting");
@@ -542,6 +542,15 @@ void guest(const Str& build,unsigned short port,int rounds) {
         rejected([&]{ p.receive(a,corrupted); });
     }
     rejected([&]{ p.receive(a,"ARMY23"+batch.substr(6)); });
+    rejected([&]{ p.receive(a,"ARMY24"+batch.substr(6)); });
+    const auto sceneFields=batch.find(" 2 0 0 321 400 ");
+    check(sceneFields!=Str::npos,"missing control epoch");
+    for(auto fields:{"3 0","1 0","0 1","2 1","2 2","2 -1","2 nan"}) {
+        auto corrupted=batch;
+        corrupted.replace(sceneFields+3,3,fields);
+        rejected([&]{ p.receive(a,corrupted); });
+    }
+    check(!p.cinematic() && p.gateNumber()==0,"bad scene frame committed");
     rejected([&]{ p.receive(a,batch.substr(0,batch.size()-2)); });
     auto stub=armyFrame(p.view(),100,2,p.army());
     stub.pop_back();
@@ -654,6 +663,7 @@ void guest(const Str& build,unsigned short port,int rounds) {
 #include "test_render25.hpp"
 #include "test_points23.hpp"
 #include "test_vitality24.hpp"
+#include "test_fields26.hpp"
 void terrainTest(const Str& build,const std::filesystem::path& fixtures,const std::filesystem::path& maps) {
     unsigned blocked=0,total=0;
     Layout23 points;
@@ -852,6 +862,7 @@ int main(int argc,char** argv) {
         Str mode=argv[1],build=argv[2];
         if(mode=="audit") { audit(build); return 0; }
 #ifdef K5_WITH_LUA
+        if(mode=="field26" && argc==3) { field26(build);return 0; }
         if(mode=="vitality" && argc==4) {
             vitality24(build,std::filesystem::u8path(argv[3]));
             return 0;

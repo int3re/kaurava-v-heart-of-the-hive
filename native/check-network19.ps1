@@ -40,9 +40,10 @@ if($GameDirectory){
             throw 'Test output must be outside the game and staged data'
         }
     }
-    $fieldOptions=@()
+    $duetOptions=@()
+    if($Corpus){$duetOptions+=@('--corpus',(Resolve-Path -LiteralPath $Corpus).Path)}
+    $fieldOptions=$duetOptions
     if($MapDirectory){$fieldOptions+='--diagrams'}
-    if($Corpus){$fieldOptions+=@('--corpus',(Resolve-Path -LiteralPath $Corpus).Path)}
 }
 if($Recorded){$extra+=@('--recorded',(Resolve-Path -LiteralPath $Recorded).Path)}
 if($Corpus){$extra+=@('--corpus',(Resolve-Path -LiteralPath $Corpus).Path)}
@@ -75,6 +76,10 @@ try {
         & lib.exe /nologo @obj /OUT:lua51.lib
         if($LASTEXITCODE){throw 'Lua archive failed'}
         $libs+=@('lua51.lib','/DK5_WITH_LUA',"/external:I$lua")
+        & cl.exe @opt "/external:I$lua" /c "$native/campaign27.cpp"
+        if($LASTEXITCODE){throw 'Campaign client build failed'}
+        & lib.exe /nologo steam19.obj ownership.obj campaign27.obj /OUT:K5Campaign.lib
+        if($LASTEXITCODE){throw 'Static campaign library creation failed'}
         $scripts="$native/../src"
         if(!(Test-Path -LiteralPath "$scripts/K5Brood.scar")){$scripts="$native/../kaurava-native"}
         Copy-Item -LiteralPath "$scripts/K5Brood.scar","$native/K5Control20.scar","$native/K5Points23.scar","$native/test_world20.lua","$native/test_points23.lua" -Destination $lab
@@ -87,6 +92,10 @@ try {
     if($GameDirectory){
         & python -B "$native/test_fields26.py" "$lab/loop19.exe" "$game" "$data" $Build @fieldOptions
         if($LASTEXITCODE){throw 'Campaign field checks failed'}
+        & python -B "$native/test_campaign27.py" "$lab/loop19.exe" "$game" "$data" $Build
+        if($LASTEXITCODE){throw 'Campaign lifecycle failed'}
+        & python -B "$native/test_duet27.py" "$lab/loop19.exe" "$data" $Build @duetOptions
+        if($LASTEXITCODE){throw 'Two-process campaign checks failed'}
     }
     if($Mutations){
         & python -B "$native/test_mutants25.py" "$owners" "$lab/ownership.obj"
@@ -94,6 +103,8 @@ try {
         if($GameDirectory){
             & python -B "$native/test_faults26.py" "$sdk" "$owners" "$lua" "$lab/loop19.exe" "$game" "$data" $Build
             if($LASTEXITCODE){throw 'Campaign field fault checks failed'}
+            & python -B "$native/test_faults27.py" "$sdk" "$owners" "$lua" "$lab/loop19.exe" "$game" "$data" $Build
+            if($LASTEXITCODE){throw 'Campaign lifecycle fault checks failed'}
         }
     }
 } finally {

@@ -26,7 +26,10 @@ class SteamEndpoint {
     Friends& friends;
     Peer local,remote;
     SteamNetworkingIdentity target;
-    std::unique_ptr<Leader> host;
+    // The local battle may still have Lua groups to release after Steam
+    // removes the session. A lease keeps only the old state alive, never
+    // its right to receive orders, and is dropped after release.
+    std::shared_ptr<Leader> host;
     std::unique_ptr<Partner> guest;
     Selection25 selection;
     bool enabled=false;
@@ -46,6 +49,8 @@ public:
         expect(me.IsValid() && me.BIndividualAccount(),"own Steam identity required");
     }
     Leader* leader() { return host.get(); }
+    std::shared_ptr<Leader> lease() const { return host; }
+    void blur() { selection.clear(); }
     Partner* partner() { return guest.get(); }
     bool connected() const { return enabled; }
     bool ready() const { return enabled && (host?host->ready():guest && guest->ready()); }
@@ -55,7 +60,7 @@ public:
     bool inviteFriend(Peer who,uint64_t session,const Str& build,Bytes map) {
         if(host || guest || local==who || !isFriend(friends,who)) return false;
         Link l{session,local,who,build,"tyranids_race"};
-        auto engine=std::make_unique<Leader>(l,map);
+        auto engine=std::make_shared<Leader>(l,map);
         Str code=invite(l);
         if(code.size()>=k_cchMaxRichPresenceValueLength ||
            !friends.InviteUserToGame(CSteamID(who),code.c_str())) return false;

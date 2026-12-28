@@ -215,6 +215,7 @@ public:
     bool start(Peer from,uint64_t serial,Bytes battle,uint32_t army,const std::vector<Unit>& units) {
         if(serial!=s.serial || !connected || from!=link.host || machine.phase()!=Phase::Map || army==UINT32_MAX ||
            units.size()>4096 || (units.empty() && !link.tactical)) return false;
+        if(map.sites.at(31).owner!=10) return false;
         auto cp=inspect(battle,Campaign::KauravaV);
         if(!matchesKauravaBattle(map,cp) || !cp.digest) return false;
         std::set<uint32_t> seen;

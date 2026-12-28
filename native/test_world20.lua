@@ -40,7 +40,19 @@ function Player_GetStartPosition(p) return {x=42,y=5,z=37} end
 function SGroup_Exists(key) return world.groups[key]~=nil end
 function SGroup_FromName(key) return assert(world.groups[key]) end
 function SGroup_CreateIfNotFound(key) world.groups[key]=world.groups[key] or {key=key} end
-function SGroup_Destroy(g) world.groups[g.key]=nil end
+function SGroup_Destroy(g)
+    if world.failDestroy then world.failDestroy=false error("test release interruption") end
+    world.groups[g.key]=nil
+end
+function Test27_DelayRelease()
+    world.failDestroy=true
+    return true
+end
+function Test27_Releasing()
+    local s=K5Control20
+    return s.active and s.releasing and K5Control20_Player(s)==nil and
+           not K5Control20_Submit(s.battle,2,2,0,0)
+end
 function SGroup_Add(g,sq) table.insert(g,sq.actor) end
 function SGroup_ContainsSquad(g,sq)
     for _,a in ipairs(g) do if a==sq.actor then return true end end
@@ -293,6 +305,22 @@ function Test26_Move(_,x,z)
     local entry=assert(world.log[#world.log])
     assert(entry.actor==world.army[1] and entry.cmd==SCMD_AttackMove)
     assert(math.abs(x-entry.pos.x)<0.0001 and math.abs(z-entry.pos.z)<0.0001)
+    return true
+end
+function Test27_OneStop()
+    return #world.log==1 and world.log[1].cmd==SCMD_Stop and world.log[1].actor==world.army[1]
+end
+function Test27_InBattle(moves,captures)
+    assert(#world.log==moves and #world.captures==captures)
+    return true
+end
+function Test27_Release()
+    return not K5Control20.active and not next(world.groups) and not next(world.egroups)
+end
+function Test27_Replace()
+    local dead=table.remove(world.army,1)
+    for _,g in pairs(world.groups) do if g[1]==dead then table.remove(g) end end
+    table.insert(world.army,actor("warrior"))
     return true
 end
 function Test26_Finished(n,moves)

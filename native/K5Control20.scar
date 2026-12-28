@@ -22,6 +22,7 @@ function K5Control26_Playable(s)
 end
 
 function K5Control20_Player(s)
+    if s.releasing then return end
     -- Scripted headquarters do not load the K5Brood skirmish condition.
     -- Only an authenticated local first-assault binding permits its absence.
     if not (s.siege and K5Brood==nil) and (type(K5Brood)~="table" or K5Brood.active) then return end
@@ -67,7 +68,9 @@ end
 function K5Control20_Release(battle)
     local s=K5Control20
     if not s.active or s.battle~=battle then return false end
-    s.active=false
+    -- Keep the cleanup handle if a group destroy fails under lua_pcall.
+    -- No further observations, orders or second bind can use this state.
+    s.releasing=true
     K5Points23_Release(s)
     for id=1,s.last do
         local key=s.groups[id]
@@ -220,6 +223,14 @@ function K5Control24_Tyrant(s,p)
         end
     end
     return current,limit
+end
+
+-- Poll the input edge each simulation step, even between streamed samples.
+-- Nil represents a lost context, different from a valid cinematic hold.
+function K5Control27_Held(battle)
+    local s=K5Control20
+    if not s.active or s.battle~=battle or not K5Control20_Player(s) then return end
+    return not K5Control26_Playable(s)
 end
 
 function K5Control20_Sample(battle)

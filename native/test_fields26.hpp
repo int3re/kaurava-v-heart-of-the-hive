@@ -16,7 +16,7 @@ Str large26(vc::Bytes data) {
     }
     return out;
 }
-void coordinates26(SimWorld& world,const char* name,int id,double x,double z) {
+void coordinates26(LocalLua27& world,const char* name,int id,double x,double z) {
     auto L=world.state.get();
     check(lua_gettop(L)==0,"unbalanced stack");
     lua_getglobal(L,name);

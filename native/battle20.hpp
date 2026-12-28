@@ -61,6 +61,7 @@ public:
     Battle20(const Battle20&)=delete;
     Battle20& operator=(const Battle20&)=delete;
     // Explicit release before the host disposes its VM or leaves a battle.
+    bool bound() const { return battle!=0; }
     bool release() {
         if(!battle) return true;
         if(!acceptedCall("K5Control20_Release",{battle})) return false;
@@ -149,6 +150,11 @@ public:
     }
     // One observation on the host simulation thread. A rejected SCAR read
     // must not clear a partner's last valid squad, commander or point data.
+    std::optional<bool> held() {
+        Stack frame(L);
+        if(!live() || !call("K5Control27_Held",{battle}) || !lua_isboolean(L,-1)) return {};
+        return lua_toboolean(L,-1)!=0;
+    }
     std::optional<Scene24> sample() {
         Stack frame(L);
         if(!live() || !call("K5Control20_Sample",{battle}) || !lua_istable(L,-1)) return {};

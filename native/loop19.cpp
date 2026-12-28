@@ -8,13 +8,14 @@
 #include "panel25.hpp"
 #include "save22.hpp"
 #ifdef K5_WITH_LUA
-#include "battle20.hpp"
+#include "campaign27.hpp"
 extern "C" {
 #include <lualib.h>
 #include <lauxlib.h>
 }
 #endif
 #include <iostream>
+#include <deque>
 #include <fstream>
 #include <thread>
 #include <chrono>
@@ -217,10 +218,9 @@ void pumpOne(TestUI& ui,vc::party21::Movie& movie,Messages& net,
 #include "test_board25.hpp"
 
 #ifdef K5_WITH_LUA
-struct SimWorld {
+struct LocalLua27 {
     std::unique_ptr<lua_State,decltype(&lua_close)> state{luaL_newstate(),lua_close};
-    Battle20 battle;
-    explicit SimWorld(Leader& leader):battle(state.get(),leader) {
+    LocalLua27() {
         auto L=state.get();
         luaL_openlibs(L);
         for(auto path:{"test_world20.lua","test_points23.lua","K5Brood.scar","K5Points23.scar","K5Control20.scar"})
@@ -239,6 +239,10 @@ struct SimWorld {
         check(lua_toboolean(L,-1)!=0,name);
         lua_pop(L,1);
     }
+};
+struct SimWorld : LocalLua27 {
+    Battle20 battle;
+    explicit SimWorld(Leader& leader):battle(state.get(),leader) {}
 };
 #endif
 
@@ -664,6 +668,8 @@ void guest(const Str& build,unsigned short port,int rounds) {
 #include "test_points23.hpp"
 #include "test_vitality24.hpp"
 #include "test_fields26.hpp"
+#include "test_campaign27.hpp"
+#include "test_duet27.hpp"
 void terrainTest(const Str& build,const std::filesystem::path& fixtures,const std::filesystem::path& maps) {
     unsigned blocked=0,total=0;
     Layout23 points;
@@ -863,6 +869,14 @@ int main(int argc,char** argv) {
         if(mode=="audit") { audit(build); return 0; }
 #ifdef K5_WITH_LUA
         if(mode=="field26" && argc==3) { field26(build);return 0; }
+        if(mode=="campaign27" && argc==3) { campaign27(build);return 0; }
+        if((mode=="duet-host" || mode=="duet-guest") && argc==5) {
+            WSADATA wsa{};
+            check(WSAStartup(MAKEWORD(2,2),&wsa)==0,"Winsock");
+            duet27(build,std::filesystem::u8path(argv[3]),mode=="duet-host",argv[4]);
+            WSACleanup();
+            return 0;
+        }
         if(mode=="vitality" && argc==4) {
             vitality24(build,std::filesystem::u8path(argv[3]));
             return 0;

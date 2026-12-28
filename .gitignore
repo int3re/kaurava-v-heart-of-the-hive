@@ -87,6 +87,14 @@
 !/native/test_fields26.py
 !/native/test_faults26.py
 !/native/FIELDS26-RU.md
+!/native/campaign27.hpp
+!/native/campaign27.cpp
+!/native/test_campaign27.hpp
+!/native/test_campaign27.py
+!/native/test_duet27.hpp
+!/native/test_duet27.py
+!/native/test_faults27.py
+!/native/CAMPAIGN27-RU.md
 !/docs/
 /docs/*
 !/docs/*.md

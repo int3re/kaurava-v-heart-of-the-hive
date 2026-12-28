@@ -46,6 +46,11 @@ def verify(sdk, owners, lua, exe, game, data, build):
     require(dimensions[:2] == (512, 256), "Need rectangular fixture")
     packet = exercise(site, stem, payload, dimensions)
     expected = f"FIELD26 OK {site} {len(dimensions[4])} 0"
+    probes(sdk, owners, lua, exe, game, data, build, "field26", packet, expected, SCAR, NATIVE)
+    print(f"FIELD FAULTS OK baseline=1 native={len(NATIVE)} scar={len(SCAR)}", flush=True)
+
+
+def probes(sdk, owners, lua, exe, game, data, build, mode, packet, expected, scripts, headers):
     lab = exe.parent
     require(not lab.is_relative_to(game) and not lab.is_relative_to(data), "Need an isolated output directory")
     with tempfile.TemporaryDirectory(prefix="fields-", dir=lab) as folder:
@@ -62,7 +67,7 @@ def verify(sdk, owners, lua, exe, game, data, build):
                    str(lab/"lua51.lib"), "/Fe:probe.exe"]
             subprocess.run(cmd, check=True, cwd=work, creationflags=FLAGS, timeout=100)
 
-        for key, name, old, new, error in (("base", None, "", "", ""), *SCAR, *NATIVE):
+        for key, name, old, new, error in (("base", None, "", "", ""), *scripts, *headers):
             if name:
                 path = work / name
                 original = path.read_text("utf8")
@@ -70,7 +75,7 @@ def verify(sdk, owners, lua, exe, game, data, build):
                 path.write_bytes(original.replace(old, new).encode("utf-8"))
             if not name or name.endswith(".hpp"):
                 compile_local()
-            result = subprocess.run([work/"probe.exe", "field26", build], input=packet, cwd=work,
+            result = subprocess.run([work/"probe.exe", mode, build], input=packet, cwd=work,
                                     capture_output=True, creationflags=FLAGS, timeout=45)
             if (result.returncode != int(bool(name)) or result.stderr.decode("utf8").strip() != error
                     or result.stdout.decode("utf8").strip() != ("" if name else expected)):
@@ -78,8 +83,7 @@ def verify(sdk, owners, lua, exe, game, data, build):
                                    f"{result.stdout!r} {result.stderr!r}")
             if name:
                 path.write_bytes(original.encode("utf-8"))
-            print("FIELD PROBE OK", key, flush=True)
-    print(f"FIELD FAULTS OK baseline=1 native={len(NATIVE)} scar={len(SCAR)}", flush=True)
+            print(mode, "PROBE OK", key, flush=True)
 
 
 if __name__ == "__main__":

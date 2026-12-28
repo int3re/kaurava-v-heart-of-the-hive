@@ -124,7 +124,8 @@ def layout(mods,data,width,height):
     (data/scripts).parent.mkdir(exist_ok=True,parents=True)
     (data/scripts).write_text(src,'latin1')
 def build(mods,data):
-    ini=(mods.parent/'Local.ini').read_text('latin1')
+    config=mods.parent/'Local.ini'
+    ini=config.read_text('latin1') if config.is_file() else ''
     def setting(key,fallback):
         match=re.search(r'(?mi)^'+key+r'=(\d+)',ini)
         return int(match[1]) if match else fallback

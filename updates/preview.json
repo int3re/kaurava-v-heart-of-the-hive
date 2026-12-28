@@ -2,7 +2,7 @@
  "release": {
   "channel": "int3re/kaurava-v-heart-of-the-hive",
   "schema": 1,
-  "marker": "0.18.5 preview",
+  "marker": "0.18.6 preview",
   "sources": {
    "0.16.0 preview": [
     "0.16.0 preview",
@@ -43,21 +43,26 @@
     "0.18.4-preview.1",
     "603dc9142a2d5da1943b7e89a5b81792fe55efea79f994df3f53e81ae7f3e533",
     "f28cb640810be607d019a136217ab8a612be2507defd8ae3f39e534b2d8e48b5"
+   ],
+   "0.18.5 preview": [
+    "0.18.5-preview.1",
+    "25f4f07d2adfb5cc5562f112e943213a3c18a170092fddd35d8af3156f728296",
+    "13be58ecd0438d6c98243930a2c9574245700d6b0e0818001025bf43cb233b5c"
    ]
   },
   "index": {
-   "bytes": 368764144,
+   "bytes": 368766378,
    "files": [
     {
      "file": "k5-build.txt",
-     "item": "15e6bf7e6e985c6dc46c52f131bf64e44007ebce68125ecc3a0b2b8aa6ea3a0c",
-     "sha": "15e6bf7e6e985c6dc46c52f131bf64e44007ebce68125ecc3a0b2b8aa6ea3a0c",
+     "item": "ff6d46d8bf71a1ef1282030ff64b49a08c6b1e0e35e3485d5bbe46710a2b9bbd",
+     "sha": "ff6d46d8bf71a1ef1282030ff64b49a08c6b1e0e35e3485d5bbe46710a2b9bbd",
      "size": 16
     },
     {
      "file": "KauravaNative.module",
-     "item": "2c179bc1460f0a53d69a4b9a2eb04775577f26131c98d28e7666ecbd01a00ef6",
-     "sha": "2c179bc1460f0a53d69a4b9a2eb04775577f26131c98d28e7666ecbd01a00ef6",
+     "item": "8bf8792e6cd206340c3fbea26d0ba0f9abcd446cd6c48c3cf2eb2b0fe2d17d1c",
+     "sha": "8bf8792e6cd206340c3fbea26d0ba0f9abcd446cd6c48c3cf2eb2b0fe2d17d1c",
      "size": 455
     },
     {
@@ -1538,9 +1543,9 @@
       "art/ui/swf/commanderscreen.gfx",
       "cc0a389f83dd5de96ea5828c5e1a8691b553fef1a024e8368fdf5950b3406aa7"
      ],
-     "item": "05e66a2cfb92c3c686017dcdc34324e41040303a052b4c2671f29258214ebacf",
-     "sha": "b7c46726fa6948e4543407cae023584b0cc097735aa45a48c8ac3ac076496cb0",
-     "size": 50903
+     "item": "7a7b42cb1c4fe2f8487e7c9f36fb59ecb07325b71a2cae85a7658fb7d228c5f0",
+     "sha": "0c4df90891f25b2afe92910194b30f374298e628df93a6c1a9668d0cbdc2b367",
+     "size": 50671
     },
     {
      "file": "Mod/Data/art/ui/swf/icons/background_loss_tyranids_race.dds",
@@ -2110,9 +2115,9 @@
       "art/ui/swf/wargear.gfx",
       "abe4afcbccc7d4d350107fc29011c5ec0bda1ab64c0112517ed0b2abb824c474"
      ],
-     "item": "70fadeea3b79bdda0d465a086f92406df00409a976ca1e9f52c2e7df9479c2a4",
-     "sha": "995119b5df35c5174541627c327d87069705835d75a7c48940c2de08505d6a86",
-     "size": 48442
+     "item": "0736a45bbf5410835772f769024444f86e823e749f74babb20ec3afc816adad3",
+     "sha": "2f797571c7dabde1478cf94bec2a4dcfacaa2442f1aab4198b535836e13d8814",
+     "size": 48224
     },
     {
      "file": "Mod/Data/art/ui/victoryscreens/k5defeat.dds",
@@ -2987,8 +2992,8 @@
       "attrib/ebps/races/tyranids/structures/tyranids_warrior_hive.rgd",
       "8cb68a6a15b02b13a0ab4f2a337c5e987a6e272870ecd1904126133b545dbe01"
      ],
-     "item": "0af3d8735b89212e88b2802bdb6fbf1f205f05f04a7b328c3390250813a6a96d",
-     "sha": "c8aa2d4edea9c6b4955a11779a6609f06b014e60a643b6eee73de2fbe40b6860",
+     "item": "c00a489f03dd98bbe222f6b11652f0d2fc251cfb4392f428d47232c1994f42d4",
+     "sha": "2f74274d052b4d9c3c5258c3f05a27b4ab9bd5b4cc482811a11555d544106cd1",
      "size": 168252
     },
     {
@@ -3746,9 +3751,9 @@
       "attrib/research/tyranids_hivetyrant_carapace_research.rgd",
       "f2b324fd5068efe32e89d89fed85eca47adfbcae5115efd2578aab3893ebdd69"
      ],
-     "item": "6f322695041290944521d677daf57ebfa109d1d6ea83ea46b9d0447be704bfff",
-     "sha": "d8ca68e7e9170c21d9d1e1949c4da8d0abac5380367d1ae687b3a57ecd7507e1",
-     "size": 18316
+     "item": "df42a51d99f8e9975c40db2e7421a554626ad791e16d76195ad5bb2f07f09dab",
+     "sha": "72352448f3f78fad370d1664da14dc20d0798d76953a65986594397f2a4d6058",
+     "size": 17908
     },
     {
      "file": "Mod/Data/attrib/research/tyranids_hivetyrant_implant_research.rgd",
@@ -3922,9 +3927,9 @@
       "attrib/research/tyranids_warrior_leaping_research.rgd",
       "a37951a1a54d8e0e233e850c4c70678135b559f9aa0303126f52f1e4d3a53549"
      ],
-     "item": "f9eab00844b4e620fac8252637306cbc6a8e08e68d56be53416f1b7548c66e0a",
-     "sha": "000b5347cbab43ed8341ebbf5d9dbd2d7bd49b9c4733feecc043a4989f38e71d",
-     "size": 18076
+     "item": "966ed671354f2b0d52a5601e2f376894285b8cd8fa2235016684cc624ebe4f46",
+     "sha": "2b09c9bbb99037bd5c6275f1450c273e7f7f7d43314de1e49937c56c88ef524f",
+     "size": 17964
     },
     {
      "file": "Mod/Data/attrib/research/tyranids_xeno_upgrade_research_1.rgd",
@@ -3947,6 +3952,12 @@
      "item": "4ff1819241e46413f934bd652f5f15a56bc646a1a7863ad6a1d9a41a6c2f8c85",
      "sha": "0d7d2d613d35e916c875b60acca56053ae59c56f45db50369f333f638f72a502",
      "size": 18280
+    },
+    {
+     "file": "Mod/Data/attrib/research/tyranids_zz_skirmish_plating_research.rgd",
+     "item": "d8ca68e7e9170c21d9d1e1949c4da8d0abac5380367d1ae687b3a57ecd7507e1",
+     "sha": "d8ca68e7e9170c21d9d1e1949c4da8d0abac5380367d1ae687b3a57ecd7507e1",
+     "size": 18316
     },
     {
      "file": "Mod/Data/attrib/sbps/races/chaos/k5_chaos_marine_squad.rgd",
@@ -6508,15 +6519,15 @@
     },
     {
      "file": "Mod/Locale/English/K5.ucs",
-     "item": "dcba0b3e6d37bd576998827cd0b9ad84b0965b915eed32372d59e1a95b18a2be",
-     "sha": "dcba0b3e6d37bd576998827cd0b9ad84b0965b915eed32372d59e1a95b18a2be",
-     "size": 87620
+     "item": "c5f97eb97ec7094d4555e39914e18b6b80bace33b07c3418a696d8118d0fbd7c",
+     "sha": "c5f97eb97ec7094d4555e39914e18b6b80bace33b07c3418a696d8118d0fbd7c",
+     "size": 87646
     },
     {
      "file": "Mod/Locale/Russian/K5.ucs",
-     "item": "2fd56bf6c4aa38f54614157af64e54543d631fb745700c1a974472245d759b0d",
-     "sha": "2fd56bf6c4aa38f54614157af64e54543d631fb745700c1a974472245d759b0d",
-     "size": 82240
+     "item": "e47cf8e5aeceea45ceeabf9b12fb9737e6d52288e72a189a6505f7c74b9d0ce5",
+     "sha": "e47cf8e5aeceea45ceeabf9b12fb9737e6d52288e72a189a6505f7c74b9d0ce5",
+     "size": 82242
     },
     {
      "file": "Mod/Movies/DOWMissions/NIS/k5_intro.lua",
@@ -6551,18 +6562,18 @@
    ],
    "format": 1,
    "name": "KauravaNative",
-   "payload": "00bd0538ed92e7ba907b76aed107d795490c70771d263efd23830ccba573992b",
-   "version": "0.18.5-preview.1"
+   "payload": "444cbed5edeac50445132bde6946fe51ee10a8b34b66a8dbce2821f406bacece",
+   "version": "0.18.6-preview.1"
   },
-  "index_sha": "25f4f07d2adfb5cc5562f112e943213a3c18a170092fddd35d8af3156f728296",
-  "title": "Баланс роя в кампании",
+  "index_sha": "28141d4ceb6c0ce9cd977816203d0a44d2c2a3d36d388eea11b7001d470d8097",
+  "title": "Снаряжение и баланс роя",
   "notes": [
-   "На лёгкой у Тирана теперь 5 000 ОЗ вместо 6 250.",
-   "У крупных существ меньше бонус к здоровью.",
-   "Гаргульи стоят 300 влияния, Карнифекс — 850."
+   "Панцирь Тирана даёт +30 % здоровья только ему.",
+   "Защита воинов даёт отрядам бонус к ОЗ один раз.",
+   "Бросок ускоряет Воинов на 10 %, Тирана на 8 %."
   ],
-  "size": 384127088,
-  "sha256": "3af967da06fde0ef9c34476a76250e8fee2eb25db825f5a57e7069ae84f897d6"
+  "size": 384130554,
+  "sha256": "a37a7ccb4d77e690ab87b0ac8342595c03fc35fbfc45c7f3022d21f0615d9e3d"
  },
- "signature": "1c00ebd6db72086b3d7516f5dad62d0f31cd616232ec6565e923ebbcef3bb4aef98ab1390604fecb8abfbfaa6707c96861c18e639ae4e446f395076ff76ce605"
+ "signature": "19fc7587f8b413c2282cd86e3b80fe9d8580a431c9aa35adf855d16fa87ae086d81538d31344da78a3fa5e72210e842ba0af60d93c1b868e127438eaa204aa05"
 }

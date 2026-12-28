@@ -10,6 +10,7 @@ import re
 import struct
 
 import battle_gear12 as gear
+import brood186
 from biomorphs import slots
 from world3d import chunk, parts, integer, string, header, pack, walk
 
@@ -65,10 +66,25 @@ def strings(lang):
             for i,v in enumerate(items)}
 
 
+def _strings_for(data,lang):
+    text=strings(lang)
+    if not brood186.present(data):
+        return text
+    # Keep these short enough for the native detail panel.
+    if lang=="Russian":
+        text.update({18145060:"Тиран получает на 30 % больше здоровья.",
+                     18145067:"Воинам и Пожирателям недр +33 % ОЗ. Урон по Тирану в ближнем бою -6 %.",
+                     18145068:"Воины движутся на 10 % быстрее, Тиран на 8 %."})
+    elif lang=="English":
+        text.update({18145067:"Warriors and Raveners gain 33% health. The Tyrant takes 6% less melee damage.",
+                     18145068:"Warriors move 10% faster. The Tyrant moves 8% faster."})
+    return text
+
+
 def _localize(data, lang):
     path=data.parent/"Locale"/lang/"K5.ucs"
     lines=path.read_bytes().decode("utf16").splitlines(keepends=True)
-    wanted=strings(lang)
+    wanted=_strings_for(data,lang)
     for i,line in enumerate(lines):
         key=line.partition("\t")[0]
         if key.isdigit() and int(key) in wanted:
@@ -302,7 +318,7 @@ def _check_data(data):
     assert len(items)==10 and race.CommanderName==gear.SQUAD+gear.SUFFIX
     for lang in ("Russian","English"):
         content=(data.parent/"Locale"/lang/"K5.ucs").read_text("utf16").splitlines()
-        for code,value in strings(lang).items():
+        for code,value in _strings_for(data,lang).items():
             assert [x for x in content if x.startswith(f"{code}\t")]==[f"{code}\t{value}"]
     front=_tracks((data/PREVIEW).read_bytes(),True)
     battle=_tracks((data/gear.CONTROLLER).read_bytes(),False)
@@ -321,7 +337,7 @@ def _check_data(data):
 
     visual=[]
     for i,entry in enumerate(items):
-        assert entry.Research=="tyranids_"+RESEARCH[i]+"_research"
+        assert entry.Research==brood186.name(RESEARCH[i])
         assert entry.Icon==44+i and entry.AIVictoriesRequired==i+1
         assert entry.Name==f"$181450{20+i}" and entry.Description==f"$181450{50+i}"
         assert entry.Specification==f"$181450{60+i}"
@@ -335,12 +351,17 @@ def _check_data(data):
         assert (number,plus)==((3,2),(5,1),(8,1),(9,1),(10,1),(4,1),(8,2),(9,2),(10,2),(4,2))[i]
         visual.append((number,int(plus)))
         if i>=6:
-            # All original modifiers must remain byte-identical, including
-            # stacked bonuses for different weapon types.
+            # Preserve the selected campaign template and both hero rows.
             added=list(_extra(data,LAYERS[i-6]))
             baseline=_entries((gear.DEP/path.relative_to(data)).read_bytes())
-            assert sorted(gear._pack(row) for row in rows)==sorted(
-                [gear._pack(row) for _,row in gear._modifier_rows(baseline)]+list(map(gear._pack,added)))
+            original=[row for _,row in gear._modifier_rows(baseline)]
+            if i==8 and brood186.present(data):
+                assert len(original)==2
+                for item in original:
+                    assert gear._name(item)==brood186.SPEED
+                    assert item[gear.VALUE]==(0,struct.pack("<f",1.5))
+                    item[gear.VALUE]=0,struct.pack("<f",1.1)
+            assert sorted(gear._pack(row) for row in rows)==sorted(map(gear._pack,original+added))
             assert len(hero)==2
     clips=[slots[j][2] for j in range(6)]+["vis_"+tag for tag,*_ in LAYERS]
     assert len(set(clips))==10

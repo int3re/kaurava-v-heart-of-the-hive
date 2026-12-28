@@ -2,7 +2,7 @@
 from qa_native import *
 import locale7,routes7
 import zlib,struct
-BROODS_WITH_CHITIN=('0.18.1 preview','0.18.2 preview','0.18.3 preview','0.18.4 preview','0.18.5 preview')
+BROODS_WITH_CHITIN=('0.18.1 preview','0.18.2 preview','0.18.3 preview','0.18.4 preview','0.18.5 preview','0.18.6 preview')
 def rewards():
     ids=seq(lua(sp/'kaurava.map').Races)
     costs={}
@@ -59,11 +59,16 @@ def check7():
     import roles16
     cast={data/roles16.SBPS/(dst+'.rgd') for _,dst in roles16.roles()}
     assert len(cast)==13 and cast<=set(rgds) and not cast&scenery
-    balanced=(base/'k5-build.txt').read_text('ascii').strip()=='0.18.5 preview'
+    version=(base/'k5-build.txt').read_text('ascii').strip()
+    balanced=version in ('0.18.5 preview','0.18.6 preview')
+    split=version=='0.18.6 preview'
+    if split:
+        import qa_brood186
+        qa_brood186.check(data)
     if balanced:
         import qa_balance185
         qa_balance185.check(data)
-    assert len(set(rgds)-scenery-cast)==248+int(balanced), (len(rgds),len(scenery))
+    assert len(set(rgds)-scenery-cast)==248+int(balanced)+int(split), (len(rgds),len(scenery))
     if (base/'k5-build.txt').read_text('ascii').strip() in ('0.9 preview','0.10 preview','0.11 preview','0.12 preview','0.13 preview','0.14 preview','0.15 preview','0.15.1 preview','0.15.2 preview','0.15.3 preview','0.16.0 preview','0.17.0 preview','0.17.1 preview',*BUILDS_18):
         import invasion9
         assert {f.stem for f in scenery}=={model for bio in invasion9.biomes for model in bio[-1]}|{'relichive'}
@@ -84,8 +89,8 @@ def check7():
         import menu17,choice17
         menu17.check(data)
         marker=(base/'k5-build.txt').read_text('ascii').strip()
-        choice17.check(mods,data,grounded=marker in ('0.18.4 preview','0.18.5 preview'))
-        if marker in ('0.18.4 preview','0.18.5 preview'):
+        choice17.check(mods,data,grounded=marker in ('0.18.4 preview','0.18.5 preview','0.18.6 preview'))
+        if marker in ('0.18.4 preview','0.18.5 preview','0.18.6 preview'):
             import qa_strike184
             qa_strike184.check(Path(os.environ["GAME"]),mods,data)
         import gear17,carapace7
@@ -94,7 +99,7 @@ def check7():
         if marker=='0.18.2 preview':
             import qa_orbit182
             qa_orbit182.check(data)
-        if marker in ('0.18.3 preview','0.18.4 preview','0.18.5 preview'):
+        if marker in ('0.18.3 preview','0.18.4 preview','0.18.5 preview','0.18.6 preview'):
             import qa_orbit183
             qa_orbit183.check(data)
         import retinue17,elite17,flag17

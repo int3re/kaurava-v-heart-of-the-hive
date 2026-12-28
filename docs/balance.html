@@ -27,21 +27,43 @@ li .who{font-weight:600;display:block}li .where{font-size:13px;color:var(--tan)}
 summary{cursor:pointer;color:var(--gold);font-weight:600;padding:14px 0 5px}details>p{margin:3px 0}
 @media(max-width:940px){.grid{grid-template-columns:1fr}section{padding:20px}main{max-width:680px}header{gap:20px}}
 @media(max-width:480px){section{padding:16px 13px}li{grid-template-columns:14px 1fr auto auto;gap:6px}li .price{min-width:36px;font-size:16px}li button{padding:5px 8px}#levels{width:100%;gap:3px}#levels button{padding:9px 3px;flex:1;font-size:14px}.numbers{font-size:13px}.numbers b{font-size:15px}.unit .row{gap:4px}small{font-size:10px;letter-spacing:1px}.summary .big{font-size:25px}li .who{font-size:14px}li .where{font-size:12px}}
+#brood{margin-top:20px}.gear{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.gear label{padding:10px 12px;border:1px solid #533a32;background:#171213;line-height:1.35}
+.gear label:has(input:checked){color:var(--bone);border-color:#b98752;background:#40231c}
+.gear input{flex-shrink:0}.gear span,.stat span{display:block;color:var(--tan);font-size:13px;margin-top:3px}
+.matrix{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;align-items:flex-start}
+.stat .big{font-size:31px;color:var(--gold);line-height:1.3}
+#brood-note{margin-top:14px;max-width:95ch}
+@media(max-width:940px){.gear,.matrix{grid-template-columns:1fr 1fr}.stat .big{font-size:26px}}
+@media(max-width:500px){.gear{grid-template-columns:1fr;gap:6px}.gear label{padding:8px 11px}.stat .big{font-size:23px}.stat span{font-size:12px}.matrix{gap:10px}}
+.peers{width:100%;margin:12px 0;border-collapse:collapse;font-size:14px}
+.peers td,.peers th{text-align:right;font-weight:400;padding:6px;border-bottom:1px solid #493128}
+.peers th:first-child{text-align:left}.peers thead{color:var(--tan)}
+.peers tbody tr:first-child{color:var(--gold);background:#401c1570}
+.peers td{white-space:nowrap} .peers caption{text-align:left;color:var(--tan);font-size:13px;margin-bottom:8px}
+@media(max-width:480px){.peers{font-size:13px}.peers td,.peers th{padding:5px 3px}}
 </style>
 </head>
 <body>
 <main>
 <header>
-<div><div class="kicker">Каурава V &nbsp; / &nbsp; Сердце улья &nbsp; / &nbsp; 0.18.5</div><h1>Баланс роя</h1></div>
+<div><div class="kicker">Каурава V &nbsp; / &nbsp; Сердце улья &nbsp; / &nbsp; 0.18.6</div><h1>Баланс роя</h1></div>
 <div id="levels" role="group" aria-label="Сложность кампании"><button aria-pressed="true">Лёгкая</button><button aria-pressed="false">Обычная</button><button aria-pressed="false">Высокая</button></div>
 </header>
 <div class="grid">
 <section>
-<div class="row"><h2>Здоровье</h2><small>0.18.4 &nbsp; → &nbsp; 0.18.5</small></div>
-<p>Очки здоровья одного существа. Длина полосы показывает, сколько осталось от прежнего запаса.</p>
-<label><input type="checkbox" id="armour"> Хитиновый панцирь у Тирана (+30%)</label>
+<div class="row"><h2>Здоровье</h2><small>0.18.4 &nbsp; → &nbsp; 0.18.6</small></div>
+<p>У одного существа без снаряжения. Полоса показывает долю от прежнего запаса здоровья.</p>
+
 <div id="units" class="units" aria-live="polite"></div>
-<p class="note">Без других улучшений и временных эффектов. Тиран восстанавливает 2,5 ОЗ/с вместо 4. Его урон остался прежним.</p>
+<p class="note">Тиран восстанавливает 2,5 ОЗ/с вместо 4. Его урон остался прежним.</p>
+<details id="compare"><summary>Здоровье командиров других рас</summary>
+<table class="peers"><caption>Один командир за игрока, без снаряжения и свиты</caption>
+<thead><tr><th scope="col">Командир</th><th scope="col">ОЗ</th><th scope="col">ОЗ/с</th></tr></thead>
+<tbody id="peers"></tbody></table>
+<p class="note">Значения из файлов кампании. Дробные ОЗ в игре могут округляться. У Гвардии здесь учтён только капитан. Броня, способности, огневая мощь и сопровождение влияют на исход боя отдельно.</p>
+</details>
 <details><summary>Где найти Тригона</summary><p class="note">Захватите реликвию. Бойца можно вырастить в Логове тригона. Биотитан Иерофант в этот выпуск не входит.</p></details>
 </section>
 <section>
@@ -60,6 +82,24 @@ summary{cursor:pointer;color:var(--gold);font-weight:600;padding:14px 0 5px}deta
 <p class="note">Сердце улья приносит 100, каждая взятая провинция ещё 25. Между победами учитывается одна выплата. Если хватает только после следующей выплаты, она включается в расчёт. Потерь, соседних фронтов и других расходов здесь нет.</p></details>
 </section>
 </div>
+<section id="brood" aria-labelledby="brood-title">
+<div class="row"><h2 id="brood-title">Снаряжение Тирана и Воинов</h2><small>0.18.6</small></div>
+<p>Выберите улучшения и сравните их действие. Сложность меняется вверху страницы.</p>
+<div class="gear">
+<label><input type="checkbox" id="armour" checked><strong>Хитиновый панцирь<span>Тиран · +30 % здоровья</span></strong></label>
+<label><input type="checkbox" id="plate" checked><strong>Защита воинов<span>Отряды · +⅓ здоровья</span></strong></label>
+<label><input type="checkbox" id="rage"><strong>Ярость воинов<span>Воины · +50 % скорости</span></strong></label>
+<label><input type="checkbox" id="leap"><strong>Бросок воинов<span>Воины · +10 % скорости</span></strong></label>
+</div>
+<div class="matrix" aria-live="polite">
+<div class="stat"><strong>Тиран Улья</strong><output for="armour" class="big" id="tyrantHp"></output><span id="armour-note"></span></div>
+<div class="stat"><strong>Один Воин</strong><output for="plate" class="big" id="warriorHp"></output><span id="plate-note"></span></div>
+<div class="stat"><strong>Четыре Воина</strong><output for="plate" class="big" id="fourHp"></output><span>Все при полном здоровье</span></div>
+<div class="stat"><strong>Скорость Воинов</strong><output for="rage leap" class="big" id="warriorSpeed"></output><span id="speed-note"></span></div>
+</div>
+<p class="note" id="brood-note"></p>
+<details><summary>Как действуют улучшения вместе</summary><p class="note">У брони разные цели. «Защита воинов» добавляет треть здоровья Воинам и Пожирателям недр. «Хитиновый панцирь» усиливает только Тирана. Для двух ускорений перемножаем 1,50 и 1,10. Получается 1,65 от исходной скорости Воинов. Показаны здоровье и скорость без прочих исследований и временных эффектов. Некоторые улучшения также меняют урон и обнаружение.</p></details>
+</section>
 <p class="tfoot">Расчёт по файлам кампании. Порядок покупок можно планировать из Сердца улья. Итог боя зависит от брони, оружия, подкреплений и действий противника. Планировщик работает локально и не меняет игру.</p>
 <noscript>Для расчёта включите JavaScript в браузере.</noscript>
 </main>
@@ -71,11 +111,40 @@ let level=0
 const levels=Array.from(get('levels').children)
 const troops=[['Тиран Улья',2500,2000,[1,1,1]],['Термагант',180,180,[.90,1,1]],['Воин',600,600,[.84,.95,1]],['Карнифекс',5000,5000,[.8,.9,1]],['Тригон',8000,8000,[.8,.9,1]]]
 const route=[['Споровые поля','Термаганты',225,125],['Бассейн биомассы','Воины',475,275],['Мёртвый город','Генокрады',275,225],['Заражённые пустоши','Пожиратели недр',350,325]]
+const commanders=[
+ ['Тиран Улья',2000,2.5],['Босс орков',2000,2],['Командор Космодесанта',1875,2],
+ ['Лорд некронов',1800,2],['Архонт тёмных эльдар',1800,3],['Лорд Хаоса',1630,2],['Канонисса',1500,2],
+ ['Провидица эльдар',1310,2],['Командир Тау',1000,2],['Капитан Гвардии',435,2]
+]
+function renderPeers(scale){
+ const show=n=>num(Math.floor(n))+(n%1?',5':'')
+ get('peers').innerHTML=commanders.map(([name,hp,regen])=>
+   '<tr><th scope="row">'+name+'</th><td>'+show(hp*scale)+'</td><td>'+show(regen)+'</td></tr>').join('')
+}
+function renderGear(){
+ const active=id=>get(id).checked
+ const hp=(base,bonus)=>Math.round(base*bonus)
+ const tyrant=hp([5000,4000,2000][level],active('armour')?1.3:1)
+ const warrior=hp([1260,1140,600][level],active('plate')?1.33333:1)
+ const haste=(active('rage')?1.50:1)*(active('leap')?1.10:1)
+ get('tyrantHp').textContent=num(tyrant)+' ОЗ'
+ get('warriorHp').textContent=num(warrior)+' ОЗ'
+ get('fourHp').textContent=num(warrior*4)+' ОЗ'
+ get('warriorSpeed').textContent='×'+haste.toFixed(2).replace('.',',')
+ get('armour-note').textContent=active('plate')?'В ближнем бою урон по Тирану −6 %':'Без снижения урона в ближнем бою'
+ get('plate-note').textContent=active('plate')?'Бонус применяется один раз':'Без «Защиты воинов»'
+ get('speed-note').textContent=active('leap')?'Тиран движется на 8 % быстрее':'Тиран движется с обычной скоростью'
+ const names=['лёгкая','обычная','высокая']
+ const tips=active('plate')?'Даже с обоими панцирями отряд получает один бонус к здоровью.':'Панцирь Тирана не увеличивает здоровье отряда.'
+ get('brood-note').textContent='Сложность — '+names[level]+'. '+tips+' Здоровье округлено до целого. Указана расчётная скорость на ровном участке.'
+}
 function render(){
+ renderGear()
  levels.forEach((b,i)=>b.setAttribute('aria-pressed',String(level===i)))
  const scale=[2.5,2,1][level]
+ renderPeers(scale)
  get('units').innerHTML=troops.map(([name,old,base,ratio],i)=>{
-    const k=scale*(i===0&&get('armour').checked?1.3:1)
+    const k=scale
     const a=Math.round(k*old),b=Math.round(base*k*ratio[level])
     return '<div class="unit"><div class="row"><strong>'+name+'</strong><span class="numbers">'+num(a)+' &nbsp;→&nbsp; <b>'+num(b)+'</b></span></div><div class="bar" aria-hidden="true"><div style="width:'+100*b/a+'%"></div></div></div>'
  }).join('')
@@ -97,7 +166,7 @@ function render(){
  get('cash').textContent='Остаток после каждой покупки по очереди — '+history.join(' → ')+'.'
 }
 levels.forEach((b,i)=>b.addEventListener('click',()=>{level=i;render()}))
-get('armour').addEventListener('change',render)
+document.querySelectorAll('.gear input').forEach(box=>box.addEventListener('change',renderGear))
 get('route').addEventListener('click',event=>{
  const button=event.target.closest('button')
  if(!button||button.disabled)return

@@ -122,6 +122,11 @@ def check(data):
         fields = damage15._PANELS[movie][1]
         import balance185
         before, after = (4010, 5200) if (data / balance185.TUNING).is_file() else (5010, 6500)
+        import brood186
+        if brood186.present(data):
+            # One personal health row on Normal, while Tyranid-only UI damage
+            # overrides still follow the same callbacks as the stock HUD.
+            before, after = 4002, 5200
         for race in ("tyranids_race", "guard_race", "tau_race"):
             for melee in (0, "0", "0.0", "71-78", 73, "—"):
                 for ranged in (0, "0", "0.0", 87, "—"):

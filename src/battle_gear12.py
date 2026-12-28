@@ -294,8 +294,10 @@ def check(data):
     assert race.CommanderName == SQUAD + SUFFIX
     gear = seq(race.WarGear)
     assert len(gear) == 10
+    import brood186
     for key, wanted in EXTENSIONS.items():
-        raw = _read(_research(data, key).read_bytes())
+        source = brood186.SKIRMISH if key==brood186.CARAPACE and brood186.present(data) else key
+        raw = _read(_research(data, source).read_bytes())
         entries = _table(_table(raw)[MODIFIERS][1])
         effects = [(_name(row), _string(row[TARGET]), struct.unpack_from("<f", row[VALUE][1])[0])
                    for _, row in _modifier_rows(entries)]

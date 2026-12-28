@@ -14,7 +14,7 @@ base=Path(os.environ['K5_OUTPUT']).resolve()
 data=base/'Mod/Data'
 sp=data/'scenarios/sp'
 root=Path(__file__).parent
-BUILDS_18=('0.18.0 preview','0.18.1 preview','0.18.2 preview','0.18.3 preview','0.18.4 preview','0.18.5 preview')
+BUILDS_18=('0.18.0 preview','0.18.1 preview','0.18.2 preview','0.18.3 preview','0.18.4 preview','0.18.5 preview','0.18.6 preview')
 def fresh():
     vm=LuaRuntime(encoding='latin1',register_eval=False, register_builtins=False)
     vm.execute('io=nil os=nil package=nil debug=nil require=nil loadfile=nil dofile=nil python=nil')

@@ -13,6 +13,7 @@ import struct
 import numpy as np
 
 import battle_gear12 as rgd
+import brood186
 import gfx
 import locale7
 from world3d import chunk, integer, pack, parts, s, string, vals, walk
@@ -240,7 +241,20 @@ def _gear(data, race):
         override = data / path.relative_to(rgd.DEP)
         expected = effects(path.read_bytes())
         seen = effects(override.read_bytes()) if override.is_file() else expected
-        assert seen == expected, path.stem
+        if brood186.present(data) and path.stem==brood186.name(brood186.CARAPACE):
+            assert effects(rgd._research(data,brood186.SKIRMISH).read_bytes())==expected
+            assert not seen
+        elif brood186.present(data) and path.stem==brood186.name(brood186.LEAP):
+            edited=Counter()
+            for item,count in expected.items():
+                row=dict(item)
+                assert rgd._name(row)==brood186.SPEED and rgd._string(row[rgd.TARGET]) in brood186.WARRIORS
+                assert row[rgd.VALUE]==(0,struct.pack("<f",1.5))
+                row[rgd.VALUE]=0,struct.pack("<f",1.1)
+                edited[tuple(row.items())]+=count
+            assert seen==edited
+        else:
+            assert seen == expected, path.stem
         research[path.stem] = seen
     matched = {}
     for entry in purchases:
@@ -250,7 +264,9 @@ def _gear(data, race):
         matched[entry.Research] = {unit for unit, names in bindings.items() if affected & names}
     assert matched["tyranids_warrior_adrenal_glands_research"] >= {"warrior", "ravener"}
     assert matched["tyranids_warrior_ext_carapace_research"] == {"warrior", "ravener"}
-    assert matched["tyranids_warrior_leaping_research"] == {"warrior"}
+    assert matched[brood186.name(brood186.LEAP)] == {"warrior"}
+    if brood186.present(data):
+        assert not matched[brood186.name(brood186.CARAPACE)]
     assert matched["tyranids_hormagaunt_adrenal_glands_research"] == {"hormagaunt", "termagant"}
     script = (data / "scar/winconditions/K5Brood.scar").read_text("ascii")
     ids = re.findall(r'"(\w+)"', re.search(r"K5Gear\s*=\s*K5Gear\s+or\s*\{.*?research=\{(.*?)\}", script, re.S)[1])

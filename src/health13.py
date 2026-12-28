@@ -58,14 +58,16 @@ def _ranges(data):
         root = gear._table(gear._read(gear._research(data, key).read_bytes()))
         return list(_health_rows(gear._table(root[gear.MODIFIERS][1])))
 
-    personal = research("hivetyrant_carapace")
+    import brood186
+    split=brood186.present(data)
+    personal = research(brood186.CARAPACE)
     warriors = research("warrior_ext_carapace")
     target = gear.TITAN + gear.SUFFIX
     multiplier, = [v for k, v in personal if k == target]
     assert all(k != target for k, _ in warriors)
-    assert len(personal) == 5 and len(warriors) == 3 and multiplier == 1.3
+    assert len(personal) == (1 if split else 5) and len(warriors) == 3 and multiplier == 1.3
     assert all(1 <= v < 2 for _, v in personal + warriors)
-    # The unmodified UI reports 4010 on Normal with the five carapace
+    # For 0.18.5 the unmodified UI reports 4010 on Normal with five carapace
     # modifiers (4000 + 5 * 2). The three warrior modifiers must not buff
     # the hero. Accept either rounding direction at fractional difficulties.
     result = []

@@ -75,6 +75,9 @@ def generate(data):
         require('Research="' + research + '"' in race)
         entries = read("attrib/research/" + research + ".rgd")
         armor.append(health_modifiers(g._table(entries[g.MODIFIERS][1])))
+    if (data/"attrib/research/tyranids_zz_skirmish_plating_research.rgd").is_file():
+        require(set(armor[0]) == {"tyranids_hive_tyrant_hg_dxp3"})
+        require(not armor[0].keys() & armor[1].keys())
     out = []
     for level, expected in ((EASY, 5000), (NORMAL, 4000), (HARD, 2000)):
         buffs = health_modifiers(g._table(tuning[level][1]))

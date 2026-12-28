@@ -33,14 +33,14 @@ def edit(s,k,v):
     if not n:raise ValueError(k)
     return s
 if base.exists() and not (base/'k5-build.txt').exists(): raise FileExistsError(base)
-write(base/'k5-build.txt','0.18.5 preview\n')
+write(base/'k5-build.txt','0.18.6 preview\n')
 write(base/'KauravaNative.module','''[global]
 UIName = Kaurava V - Heart of the Hive
 Description = Soulstorm - The invasion of Kaurava V by Hive Fleet Moloch
 DllName = DXP3Mod
 Playable = 1
 ModFolder = Mod
-ModVersion = 0.18.5
+ModVersion = 0.18.6
 TextureFE =
 TextureIcon =
 RuntimeMode = 3
@@ -55,6 +55,7 @@ RequiredMod.6 = WXP
 RequiredMod.7 = W40k
 ''')
 texts={0:'Тираниды',1:'Флот-улей «Молох»',2:'Сердце улья',3:'Бассейн биомассы',4:'Споровые поля',5:'Мёртвый город',6:'Заражённые пустоши',7:'Каурава V',8:'Споры осели на поверхности пятого мира. Рой пробивается к порталам на другие планеты.',9:'Рой захватил провинцию.',10:'Рой отступил. Синаптическая связь ослабла.',11:'Разрушение синаптических узлов остановило вторжение.',12:'Мутация флота-улья'}
+import brood186
 gear=[('hivetyrant_carapace','Хитиновый панцирь'),('hivetyrant_adrenal','Адреналиновые железы'),('hivetyrant_implant','Имплант-атака'),('hivetyrant_warp_field','Варп-поле'),('hivetyrant_toxic_miasma','Ядовитые миазмы'),('hivetyrant_wings','Крылья'),('warrior_adrenal_glands','Ярость воинов'),('warrior_ext_carapace','Защита воинов'),('warrior_leaping','Бросок воинов'),('hormagaunt_adrenal_glands','Адреналин гормогантов')]
 story(texts)
 import delta13
@@ -249,6 +250,7 @@ import carapace7
 carapace7.build(mods,data)
 battle_gear12.build(data)
 balance185.build(data)
+brood186.build(data)
 import health13
 health13.build(data)
 elite17.build(data)

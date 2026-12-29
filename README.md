@@ -2,24 +2,38 @@
 
 # Каурава V · Сердце улья
 
-**0.18.8 preview.1 · Полное здоровье противника** · Одиночная кампания *Soulstorm* для *Warhammer 40,000: Dawn of War – Definitive Edition*
+**0.19.0 preview.1 · Живой фронт** · Одиночная кампания *Soulstorm* для *Warhammer 40,000: Dawn of War – Definitive Edition*
 
-[![Скачать приложение для Windows x64, EXE, 50 МБ](docs/images/app.svg)](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.5/Kaurava-V.exe) [![Скачать архив мода для Windows x64, ZIP, 384 МБ](docs/images/download.svg)](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.8-preview.1/Kaurava-V-Heart-of-the-Hive-0.18.8-preview.1-Win64.zip)
+[![Скачать приложение для Windows x64, EXE, 50 МБ](docs/images/app.svg)](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.6/Kaurava-V.exe) [![Скачать архив мода для Windows x64, ZIP, 390 МБ](docs/images/download.svg)](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.19.0-preview.1/Kaurava-V-Heart-of-the-Hive-0.19.0-preview.1-Win64.zip)
 
-[Лаунчер 1.5 с автообновлением](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.5/Kaurava-V.exe) · [SHA-256 приложения](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.5/Kaurava-V.exe.sha256) · [Установочный ZIP](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.8-preview.1/Kaurava-V-Heart-of-the-Hive-0.18.8-preview.1-Win64.zip) · [SHA-256 архива](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.8-preview.1/Kaurava-V-Heart-of-the-Hive-0.18.8-preview.1-Win64.zip.sha256) · [Релиз](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/tag/v0.18.8-preview.1) · [English](#english)
+[Лаунчер 1.6 с автообновлением](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.6/Kaurava-V.exe) · [SHA-256 приложения](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.6/Kaurava-V.exe.sha256) · [Установочный ZIP](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.19.0-preview.1/Kaurava-V-Heart-of-the-Hive-0.19.0-preview.1-Win64.zip) · [SHA-256 архива](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.19.0-preview.1/Kaurava-V-Heart-of-the-Hive-0.19.0-preview.1-Win64.zip.sha256) · [Релиз](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/tag/v0.19.0-preview.1) · [English](#english)
+
+Начните в Сердце улья, отрежьте пути эвакуации Гвардии в Мёртвом городе и прорвитесь к вратам через заражённые провинции. **Unification не требуется.** [Ход разработки кооператива](docs/QA-0.19.0.md#кооперативный-прототип).
+
+| [Каурава V и восемь маршрутов](docs/images/routes19.jpg) | [Иерофант в бою](docs/images/titan19.jpg) |
+| --- | --- |
+| [![Пять провинций на карте атаки](docs/images/routes19.jpg)](docs/images/routes19.jpg) | [![Иерофант с двумя биопушками](docs/images/titan19.jpg)](docs/images/titan19.jpg) |
+
+**Новое в этом выпуске**
+
+* [Тервигон](docs/MOTHER19.md) приводит два выводка термагантов. На поздних этапах кампании можно вырастить [биотитана Иерофанта](docs/TITANUNIT19.md).
+* [Живые структуры](docs/FRONT19.md) соединяются и лечат раненых. При ручной обороне [20 провинций](docs/BASE19.md) можно вернуть часть построек и исследований.
+* Успех эвакуации Гвардии в Мёртвом городе меняет бой в Пустошах. Исправлены камера при подлёте, герб и пути на карте штурма.
+
+[Снимки и проверки выпуска](docs/QA-0.19.0.md) · [Что изменилось](docs/CHANGELOG.md) · [Инструкция для друга](docs/TEST.md)
 
 ## Как запустить
 
 1. Установите **Dawn of War — Definitive Edition** в Steam, запустите её один раз и выйдите. Оставьте 3 ГБ свободного места на диске профиля Windows. Unification не требуется.
-2. Скачайте **[Kaurava-V.exe](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.5/Kaurava-V.exe)** и нажмите **«Установить»**. Приложение само загрузит архив кампании и при необходимости ещё около 101 МБ компонентов. Если кампания уже установлена, вы увидите её версию. Можно нажать **«Сверить файлы»**.
+2. Скачайте **[Kaurava-V.exe](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.6/Kaurava-V.exe)** и нажмите **«Установить»**. Приложение само загрузит архив кампании и при необходимости ещё около 101 МБ компонентов. Если кампания уже установлена, вы увидите её версию. Можно нажать **«Сверить файлы»**.
 3. Нажмите **«Играть»**. В игре откройте **Моды → Kaurava V - Heart of the Hive**. При запросе подтвердите перезапуск.
 4. Выберите **Кампания → Soulstorm → Новая кампания → Тираниды → Начать**. Сохраняйтесь в новом слоте. Совместимость старых сохранений с этим выпуском пока не проверена.
 
-[![Приложение Kaurava V с Тираном Улья, кнопкой запуска и переключателем обновлений](docs/images/dashboard.png)](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.5/Kaurava-V.exe)
+[![Приложение Kaurava V с Тираном Улья, кнопкой запуска и переключателем обновлений](docs/images/dashboard.png)](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.6/Kaurava-V.exe)
 
-**Если уже установлена версия 1.4**, откройте лаунчер и нажмите «Обновления». С включённым автообновлением он сам установит 1.5 и перезапустится после выхода из игры. [Установка без подключения к GitHub](docs/TEST.md#установка-без-сети).
+**Если уже установлена версия 1.4 или 1.5**, откройте лаунчер и нажмите «Обновления». С включённым автообновлением он сам установит 1.6 и перезапустится после выхода из игры. [Установка без подключения к GitHub](docs/TEST.md#установка-без-сети).
 
-**Уже есть лаунчер 1.0–1.3?** Один раз закройте старое приложение и запустите [Kaurava-V.exe версии 1.5](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.5/Kaurava-V.exe) из папки с правом записи. Сохранения и установленная кампания останутся на месте.
+**Уже есть лаунчер 1.0–1.3?** Один раз закройте старое приложение и запустите [Kaurava-V.exe версии 1.6](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.6/Kaurava-V.exe) из папки с правом записи. Сохранения и установленная кампания останутся на месте.
 
 Оставьте **«Автообновление»** включённым. Лаунчер проверяет себя и кампанию при открытии и каждые 30 минут, пока окно открыто или свёрнуто. После выхода из игры он обновится и перезапустится сам, затем проверит кампанию. **«Обновления»** запускает проверку вручную. [Управление обновлениями и откат](docs/TEST.md#автообновление).
 
@@ -29,9 +43,9 @@
 
 В разделе [«Модели»](docs/TEST.md#модели-отрядов) выберите фракцию и откройте «Войска» или «Здания». Видны ссылки из игровых описаний и версии High и Definitive из локальных архивов. Просмотр не меняет графику или сохранения. [Сравнение моделей некронов](docs/NECRONS.md).
 
-В [приложении 1.5](docs/TEST.md#совместимость-сборок) можно сверить версии игры, кампании и подключённых модулей на двух компьютерах. В [прототипе 0.27](native/CAMPAIGN27-RU.md) напарник остаётся в сеансе при смене территорий. На стенде два клиента сверили пять состояний стратегической карты по записям двух боёв. Панель распознаёт [36 карт первых атак](native/FIELDS26-RU.md) и [приостанавливает управление во время сцен](docs/images/scene26.png). Напарник [выбирает свои отряды рамкой](native/CONTROL25-RU.md) и отдаёт групповые приказы. Тиран остаётся у ведущего. [Панель на карте Мёртвого города](docs/images/board25.png), [захват точек](native/CAPTURE23-RU.md) и [восстановление кампании](native/SAVE22-RU.md) проверены на стенде с двумя локальными процессами. **Кооператив из меню кампании пока недоступен.** Если заметите ошибку, откройте `START.html` из архива и сохраните отчёт.
+В [лаунчере 1.6](docs/TEST.md#совместимость-сборок) можно сверить версии игры, кампании и подключённых модулей. Для отчёта об ошибке откройте файл START.html из архива. [Разделение отрядов](native/BRIDGE34-RU.md), [приглашения](native/STEAM33-RU.md) и [панель напарника](docs/images/coop35.png) проверяются на стенде. **Приглашение из кампании в этом выпуске недоступно.**
 
-[Установка и отключение мода](docs/TEST.md) · [Проверки 0.18.8](docs/QA-0.18.8.md) · [Приложение и код](updater/README.md) · [Карта штурма](docs/map.html) · [Галерея](docs/gallery.md) · [История версий](docs/CHANGELOG.md)
+[Установка и отключение мода](docs/TEST.md) · [Проверки 0.19.0](docs/QA-0.19.0.md) · [Приложение и код](updater/README.md) · [Карта штурма](docs/map.html) · [Галерея](docs/gallery.md) · [История версий](docs/CHANGELOG.md)
 
 ## Как начинается кампания
 
@@ -73,14 +87,14 @@
 
 ## Как открыть Тригона
 
-На поле боя у роя есть **Тригон**. Он перемещается под землёй и использует биоэлектрический разряд. В лоре у Тиранидов также есть [биотитан Иерофант](https://www.warhammer-community.com/en-gb/articles/llriqh0y/faction-focus-titans/). Иерофант в 0.18.8 отсутствует.
+На поле боя у роя есть **Тригон**. Он перемещается под землёй и использует биоэлектрический разряд. В версии 0.19.0 его Логово также позволяет вырастить [Иерофанта](docs/TITANUNIT19.md). Удерживайте три вражеские крепости, дайте Логову созреть рядом с двумя постройками и после этого уничтожьте 40 врагов. У Тригона и биотитана разные условия найма.
 
 1. Постройте **Гнездо гаунтов** или **Шпиль воинов**. В **Шпиле улья** выберите **Синаптический маяк**.
 2. Постройте **Камеру карнифексов** или **Матку ксенотипов**. В том же Шпиле улья выберите **Совершенную связь**.
 3. Через **Флот-улей на орбите** разместите **Логово тригона**. Оно даёт 5 мест поддержки.
 4. Удерживайте один **реликт** и оставьте **4 свободных места поддержки**. Закажите Тригона в логове за 600 реквизиции. Базовое время найма — 90 секунд. В армии может быть один Тригон. На лёгкой сложности у него ожидается 16 000 ОЗ до дополнительных эффектов.
 
-[Скачайте полевой атлас](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.8-preview.1/balance.html) и откройте файл в браузере. В разделе **Путь к Тригону** выберите карту, старт и реликт. Отметьте готовые здания и улучшения, чтобы увидеть следующий шаг. Расчёт основан на данных мода. Отряды и укрепления из текущего боя на схеме не отображаются.
+[Скачайте полевой атлас 0.18.8](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.8-preview.1/balance.html) и откройте файл в браузере. В разделе **Путь к Тригону** выберите карту, старт и реликт. Отметьте готовые здания и улучшения, чтобы увидеть следующий шаг. Расчёт основан на данных мода. Отряды и укрепления из текущего боя на схеме не отображаются.
 
 ## Что ждёт за вратами
 
@@ -130,7 +144,7 @@
 
 В репозитории доступны [код кампании](src/), [установщик](installer/), [инструкции для разработчиков](docs/SOURCE.md) и [прототип распределения отрядов](native/README-RU.md). Предыдущие испытания описаны в отчётах о [штурме улья](docs/QA-0.15.md), [сохранениях](docs/QA-0.15.1.md), [гарнизоне](docs/QA-0.15.2.md) и [высадке через врата](docs/QA-0.15.3.md).
 
-**В разработке** · [Что проверено в 0.19.0](docs/QA-0.19.0.md) · [Сборка и автоматическая очистка](docs/STORAGE19.md). Кнопки скачивания по-прежнему ведут к выпуску 0.18.8 для одиночной игры.
+[Испытания версии 0.19.0](docs/QA-0.19.0.md) · [Сборка и автоматическая очистка](docs/STORAGE19.md) · [Стенд совместной игры](native/LAB19-RU.md)
 
 Для игры нужна собственная установка **Dawn of War – Definitive Edition** с *Soulstorm* и модули `Tyranids`, `Tyranids_Art` и `FreeUI`. Кнопка «Установить» загружает недостающие зависимости. Существующий совместимый комплект с Objective Points можно оставить. Штатные модули `DXP3`, `DXP2`, `WXP` и `W40k` берутся из игры. Unification для этого проекта не требуется.
 
@@ -140,17 +154,17 @@
 
 **Kaurava V — Heart of the Hive** is a fan-made single-player campaign project for *Dawn of War – Definitive Edition: Soulstorm*. Begin in a mining district overrun by Hive Fleet Moloch and face the Imperial Guard across four neighbouring provinces.
 
-[Download the Windows updater](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.5/Kaurava-V.exe) · **[Download the Windows x64 installer and campaign (ZIP, 384 MB)](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.8-preview.1/Kaurava-V-Heart-of-the-Hive-0.18.8-preview.1-Win64.zip)** · [SHA-256](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.8-preview.1/Kaurava-V-Heart-of-the-Hive-0.18.8-preview.1-Win64.zip.sha256)
+[Download the Windows updater](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.6/Kaurava-V.exe) · **[Download the Windows x64 installer and campaign (ZIP, 390 MB)](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.19.0-preview.1/Kaurava-V-Heart-of-the-Hive-0.19.0-preview.1-Win64.zip)** · [SHA-256](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.19.0-preview.1/Kaurava-V-Heart-of-the-Hive-0.19.0-preview.1-Win64.zip.sha256)
 
-Enemies now have full base health on Easy. Both sides retain ×1 difficulty damage on all three levels. Player health bonuses, armour and equipment are unchanged. The new Russian and English tooltips show the base multipliers. Start a fresh battle from the campaign map to test. Verification in the game is pending.
+**0.19.0 preview.1** adds the Tervigon and Hierophant, links the evacuation of the Dead City to the Wastes, and carries parts of your base into manual defence across 20 provinces. See the [test report and gameplay screenshots](docs/QA-0.19.0.md). Start a new campaign in a separate save slot. Story text is primarily in Russian. Unification is not required.
 
-Launcher 1.5 can update itself and the campaign. If you have 1.0–1.3, close it and run the [new launcher](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.5/Kaurava-V.exe) once from a writable folder. Keep automatic updates enabled to receive future releases. The launcher waits until the game is closed and restarts itself. The standalone ZIP remains available.
+Launcher 1.6 can update itself and the campaign. If you have 1.0–1.3, close it and run the [new launcher](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.6/Kaurava-V.exe) once from a writable folder. Keep automatic updates enabled to receive future releases. The launcher waits until the game is closed and restarts itself. The standalone ZIP remains available.
 
 1. Launch the Steam version of Definitive Edition once, then close it. Allow 3 GB of free space on the Windows profile drive.
 2. Extract all four files together. Open `K5-Setup.exe` and choose **Установить** (Install). A fresh install downloads about 101 MB of dependencies. The installer is unsigned. If Windows warns you, stop and verify the checksum. Keep Windows protection enabled.
 3. Launch the game, choose **Mods → Kaurava V - Heart of the Hive** and restart if prompted. Start a new **Soulstorm** campaign as the Tyranids.
 
-This preview supports single-player only. The [group controls prototype](native/CONTROL25-RU.md) runs in an offline test harness. All nine strongholds passed launch and tactical save/load checks. A full campaign clear is still unverified. Explore the [Blender gallery](docs/gallery.md) or download the [tactical map](docs/map.html) and open it locally.
+This preview supports single-player only. The [co-op prototype](native/BRIDGE34-RU.md) uses a test harness. Steam invites from the campaign and a complete multiplayer playthrough remain unverified. Explore the [Blender gallery](docs/gallery.md) or download the [tactical map](docs/map.html) and open it locally.
 
 ---
 

@@ -4,9 +4,9 @@
     "channel": "int3re/kaurava-v-heart-of-the-hive",
     "kind": "launcher",
     "platform": "windows-x64",
-    "version": "1.5",
-    "size": 49965243,
-    "sha256": "c47f1457fd1a750f075be5f6e71ea7472d4893c96fd016d01cde00e3df9e663f"
+    "version": "1.6",
+    "size": 50002561,
+    "sha256": "0a1a144248d8098530838122140310e781d7b34af8d33296d69df4605c505592"
   },
-  "signature": "f4f0821bfd28f5a49485096b801cabbc9a7c816460c34a18190a86450dd82a15691e4dae2a4b8f3385aa67170bf873c0495159f62dd6e916ad98695e5d4ead08"
+  "signature": "1aab81cce06ca4f3d02765c133162cbe48735789cd6fc7b9eea6faf52d8b1cb8f8618523a2acf82ec6942e5c500126cf25d68799b958d0e35f86fab3ed50e103"
 }

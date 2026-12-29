@@ -57,6 +57,12 @@ void validate(const Frame25& f) {
     expect(contains(observed,f.mine) && contains(f.mine,f.chosen) &&
            contains(observed,f.pending),"unobserved actor");
     const Point23* last=nullptr;
+    expect(f.contacts.size()<=MaxContacts35 && (!f.held || f.contacts.empty()),"invalid contacts");
+    const Contact35* previousContact=nullptr;
+    for(const auto& item:f.contacts) {
+        validateContact35(item,previousContact);
+        previousContact=&item;
+    }
     for(const auto& p:f.points) { validatePoint23(p,last); last=&p; }
 }
 } // namespace
@@ -194,7 +200,7 @@ Draw30 Scene30::update(Frame25 next,uint64_t now) {
         paths.swap(visible);
         frame=std::move(next);
     }
-    View30 view{stream,frame.battle,frame.token,frame.province,frame.tyrant,{},{}};
+    View30 view{stream,frame.battle,frame.token,frame.province,frame.tyrant,{},{},{}};
     view.actors.reserve(paths.size());
     for(const auto& row:frame.squads) {
         auto path=paths.find(row.id);
@@ -205,6 +211,12 @@ Draw30 Scene30::update(Frame25 next,uint64_t now) {
         if(!terrain->field().inside(p.x,p.z)) continue;
         const auto x=terrain->metres(p.x),z=terrain->metres(p.z);
         view.points.push_back({p,{x,terrain->height(x,z),z}});
+    }
+    // Replace every frame. No interpolation or stable ids for hostile units.
+    for(const auto& p:frame.contacts) {
+        if(!terrain->field().inside(p.x,p.z)) continue;
+        const auto x=terrain->metres(p.x),z=terrain->metres(p.z);
+        view.contacts.push_back({p.kind,{x,terrain->height(x,z),z}});
     }
     if(!surface.replace(*terrain,view)) { hide(); return Draw30::Invalid; }
     return Draw30::Visible;

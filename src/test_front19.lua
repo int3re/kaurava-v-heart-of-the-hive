@@ -72,6 +72,30 @@ function verifyFront19()
         K5Front_Update19({building(2,0,0,1)},now)
         assert(table.getn(events)==i+bonus)
     end
+    -- The starting HQ can have a larger id than a free garrison or an
+    -- auxiliary hive. Prior infestation belongs to the confirmed HQ only.
+    reset()
+    local original=building(35,-90,-90,1)
+    original.bp="tyranids_hq"
+    local replacement=building(1,63,75,1)
+    K5Film_BaseRestore19(35,3,original.id)
+    assert(K5Film_BaseCapture19(35)==3,"lost the previous result before the first sample")
+    K5Front_Update19({replacement,original},now)
+    assert(#events==3 and events[1].pos.x==-78 and events[1].pos.z==-85,"incorrect HQ")
+    now=now+8
+    K5Front_Update19({replacement},now)
+    assert(#events==3,"scars transferred to a second HQ")
+    reset()
+    K5Film_BaseRestore19(35,3,false)
+    K5Front_Update19({replacement},now)
+    assert(#events==0,"ambiguous HQ")
+    reset()
+    K5Film_BaseRestore19(35,3)
+    K5Front_Update19({original},now)
+    assert(#events==3)
+    now=now+8
+    K5Front_Update19({replacement},now)
+    assert(#events==3,"unbound legacy scars")
     reset()
     for _,v in ipairs({-1,7,1.3,"6",false}) do K5Film_BaseRestore19(35,v) assert(K5Front19.old==nil) end
     K5Film_BaseRestore19(34,5) assert(K5Front19.old==nil)

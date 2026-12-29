@@ -150,8 +150,13 @@ def _assemble(mod,dest,game,mods):
                 b=diff
                 seen[src[0]]+=1
             else:
-                if rel.endswith('.scar') and 'K5Brood.scar' not in rel:
-                    raise ValueError('raw scenario '+rel)
+                if rel.lower().endswith('.scar'):
+                    if rel == 'Mod/Data/scar/K5Coop19.scar':
+                        from src import runtime19
+                        if b != runtime19.script():
+                            raise ValueError('unexpected battle API data')
+                    elif rel != 'Mod/Data/scar/winconditions/K5Brood.scar':
+                        raise ValueError('raw scenario '+rel)
                 seen["new"]+=1
             rec['item']=digest(b)
             add(out,rec['item'],b)

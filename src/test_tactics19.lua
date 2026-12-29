@@ -1,6 +1,6 @@
 -- A fresh Lua 5.1 VM is used for each scenario. Simulate DE groups by name,
 -- fog of war, production, and replacement handles after loading a battle.
-local start,tick
+local start,tick,restore
 local cpu,human,players,objects,plans
 local visible=true
 local groups,buildings={},{}
@@ -23,12 +23,14 @@ function print(s)
     if string.find(s,"K5T19 disabled",1,true) then failed=s end
 end
 function Scar_AddInit(f) if f==K5T19_Init then start=f end end
-function Scar_AddLoad(f) end
+function Scar_AddLoad(f) if f==K5T19_Load then restore=f end end
+function Rule_Exists(f) return f==tick end
 function Rule_AddInterval(f,seconds)
     assert(f==K5T19_Tick and not tick and seconds==4)
     tick=f
 end
 function Rule_Remove(f) assert(f==tick) tick=nil end
+function World_IsGameOver() return config.over==true end
 function World_GetPlayerCount() return #players end
 function World_GetPlayerAt(i) return assert(players[i+1]) end
 function Cpu_IsCpuPlayer(p) return p.cpu end
@@ -197,6 +199,46 @@ function testTactics19(case,site,ordinary,race,hq,heavy,line,priority)
     local beast=squad(human,"tyranids_squad_carnifex",-96,-36)
     local function backup()
         return squad(cpu,heavy,-94,-80),squad(cpu,line,-95,-83)
+    end
+    if case=="finished" or case=="exit" then
+        backup()
+        config.over=case=="finished"
+        begin()
+        step(36)
+        config.over=true -- The result can precede player/army teardown.
+        step(48)
+        quiet()
+        assert(not tick)
+        return true
+    end
+    if case=="resume" or case=="resume_exit" or case=="resume_moved" then
+        backup()
+        begin()
+        step(40)
+        local state=K5Tactics19
+        assert(state.calls==1 and state.ordered and calls.ordered==1 and #calls.move==2)
+        tick=nil -- state and named groups survived, timer did not
+        if case=="resume_exit" then config.over=true end
+        if case=="resume_moved" then config.site=35 end
+        assert(restore,"missing tactical load callback")
+        restore()
+        restore()
+        assert((tick~=nil)==(case=="resume"))
+        step(80)
+        assert(K5Tactics19==state and calls.ordered==1 and #calls.move==2)
+        if case=="resume" then
+            visible=false
+            step(4)
+            visible=true
+            step(4)
+            assert(state.calls==2 and #calls.move==4 and calls.ordered==1)
+            config.over=true
+            step(4)
+            config.over=false
+            restore()
+            assert(state.done and not tick)
+        end
+        return true
     end
     if case=="all_maps" then
         local first=backup()

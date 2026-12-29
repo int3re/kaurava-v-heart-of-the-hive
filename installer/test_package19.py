@@ -233,17 +233,18 @@ class Package(unittest.TestCase):
             if fail == 'abort':
                 raise KeyboardInterrupt
 
-        modules = {m + '.pyc' for m in ('setup_core', 'deps16', 'legacy16', 'rotation19',
-                                         'jobs19', 'disabled19', 'channel', 'bundle')}
+        from updater.test_archive19 import reader, sample
+        modules = sample()
         if fail == 'missing':
-            modules.remove('rotation19.pyc')
+            del modules['rotation19.pyc']
         if fail == 'dev':
-            modules.add('workspace19.pyc')
-        def extract(name):
-            return b'oops' if fail == 'broken' and name == 'rotation19.pyc' else importlib.util.MAGIC_NUMBER
-        fake = SimpleNamespace(CArchiveReader=lambda exe: SimpleNamespace(toc=modules, extract=extract))
+            modules['workspace19.pyc'] = b'dev'
+        if fail == 'broken':
+            modules['rotation19.pyc'] = b'oops'
+        # The lightweight packaging interpreter lacks the updater's crypto
+        # dependency. The updater environment tests the real signed feed.
         with patch.object(launcher.child19, 'run', pretend), \
-                patch.dict(sys.modules, {'PyInstaller.archive.readers': fake}):
+                reader(modules), patch.object(launcher,'_feed'):
             launcher.build(self.root, self.root / 'icon.ico', self.out)
 
     def test_launcher_failure_keeps_previous_binary(self):

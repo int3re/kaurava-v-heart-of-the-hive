@@ -20,7 +20,10 @@ class Battle20 {
     };
     bool call(const char* name,std::initializer_list<uint32_t> args) {
         if(!lua_checkstack(L,16)) return false;
-        lua_getglobal(L,name);
+        // The game exports the 5.0 table API. The globals pseudo-index is
+        // supplied by the actual target headers, never by the 5.1 test VM.
+        lua_pushstring(L,name);
+        lua_rawget(L,LUA_GLOBALSINDEX);
         if(!lua_isfunction(L,-1)) return false;
         for(auto n:args) lua_pushnumber(L,n);
         return lua_pcall(L,int(args.size()),1,0)==0;
@@ -29,10 +32,34 @@ class Battle20 {
         Stack frame(L);
         return call(name,args) && lua_isboolean(L,-1) && lua_toboolean(L,-1);
     }
-    bool read(uint32_t slot,std::vector<Unit>& units) {
+    // Both the game and reference VM expose lua_next and lua_rawget. They
+    // disagree on the array length ABI and on the result for a sparse array.
+    // A truncated roster would silently retire squads still on the field.
+    size_t arrayCount(size_t limit,bool withHeld=false) {
         Stack frame(L);
-        if(!call("K5Control20_Roster",{battle}) || !lua_istable(L,-1)) return false;
-        const size_t count=lua_objlen(L,-1);
+        const int table=frame.top;
+        size_t count=0,last=0;
+        lua_pushnil(L);
+        while(lua_next(L,table)) {
+            if(lua_type(L,-2)==LUA_TNUMBER) {
+                const double key=lua_tonumber(L,-2);
+                if(!(key>=1 && key<=double(limit)) || key!=double(size_t(key)) ||
+                   lua_type(L,-1)!=LUA_TNUMBER || ++count>limit) return limit+1;
+                last=std::max(last,size_t(key));
+            } else {
+                if(!withHeld || lua_type(L,-2)!=LUA_TSTRING || !lua_isboolean(L,-1)) return limit+1;
+                lua_pushliteral(L,"held");
+                if(!lua_rawequal(L,-1,-3)) return limit+1;
+                lua_pop(L,1);
+            }
+            lua_pop(L,1);
+        }
+        return count==last?count:limit+1;
+    }
+    bool read(uint32_t slot,std::vector<Unit>& units,const char* operation="K5Control20_Roster") {
+        Stack frame(L);
+        if(!call(operation,{battle}) || !lua_istable(L,-1)) return false;
+        const size_t count=arrayCount(4096);
         if(count>4096) return false;
         for(int i=1;i<=int(count);++i) {
             lua_rawgeti(L,-1,i);
@@ -62,6 +89,20 @@ public:
     Battle20& operator=(const Battle20&)=delete;
     // Explicit release before the host disposes its VM or leaves a battle.
     bool bound() const { return battle!=0; }
+    enum class Selection { Allowed, Partner, Unavailable };
+    // Called by the engine before a *stock* order to the live selection.
+    // A mixed order is denied as a whole. Never replay it after reconnecting.
+    Selection selected() {
+        std::vector<Unit> units;
+        if(!live() || !read(host.view().slot,units,"K5Control34_Selected")) return Selection::Unavailable;
+        const auto& rows=host.view().rows;
+        for(const auto& selectedUnit:units) {
+            const auto row=rows.find(selectedUnit.id);
+            if(row==rows.end() || !row->second.active) return Selection::Unavailable;
+            if(row->second.owner) return Selection::Partner;
+        }
+        return Selection::Allowed;
+    }
     bool release() {
         if(!battle) return true;
         if(!acceptedCall("K5Control20_Release",{battle})) return false;
@@ -128,7 +169,7 @@ public:
     std::optional<Points23> points() {
         Stack frame(L);
         if(!live() || !call("K5Points23_Sample",{battle}) || !lua_istable(L,-1)) return {};
-        const size_t count=lua_objlen(L,-1);
+        const size_t count=arrayCount(256*5);
         if(count%5 || count>256*5) return {};
         Points23 next;
         int index=0;
@@ -148,6 +189,32 @@ public:
         }
         return next;
     }
+    // Intel is supplementary. Missing or invalid visibility must clear
+    // previous contacts, while the rest of a valid frame remains useful.
+    Contacts35 contacts() {
+        Stack frame(L);
+        if(!live() || !call("K5Intel35_Sample",{battle}) || !lua_istable(L,-1)) return {};
+        const size_t count=arrayCount(MaxContacts35*3);
+        if(count%3 || count>MaxContacts35*3) return {};
+        Contacts35 next;
+        int index=0;
+        while(index<int(count)) {
+            uint32_t values[3];
+            for(auto& out:values) {
+                lua_rawgeti(L,-1,++index);
+                const double n=lua_tonumber(L,-1);
+                if(lua_type(L,-1)!=LUA_TNUMBER || !(n>=0 && n<=254) || n!=uint32_t(n)) return {};
+                out=uint32_t(n);
+                lua_pop(L,1);
+            }
+            Contact35 contact{values[0],values[1],values[2]};
+            try { validateContact35(contact,next.empty()?nullptr:&next.back()); }
+            catch(const std::invalid_argument&) { return {}; }
+            if(terrain && !terrain->inside(contact.x,contact.z)) return {};
+            next.push_back(contact);
+        }
+        return next;
+    }
     // One observation on the host simulation thread. A rejected SCAR read
     // must not clear a partner's last valid squad, commander or point data.
     std::optional<bool> held() {
@@ -158,19 +225,20 @@ public:
     std::optional<Scene24> sample() {
         Stack frame(L);
         if(!live() || !call("K5Control20_Sample",{battle}) || !lua_istable(L,-1)) return {};
-        const size_t count=lua_objlen(L,-1);
+        const size_t count=arrayCount(2+4096*6,true);
         if(count<2 || (count-2)%6 || count>2+4096*6) return {};
         int index=0;
         auto number=[&](uint32_t& out) {
             lua_rawgeti(L,-1,++index);
-            const auto n=lua_tonumber(L,-1);
+            const double n=lua_tonumber(L,-1);
             if(lua_type(L,-1)!=LUA_TNUMBER || !(n>=0 && n<=UINT32_MAX) || n!=uint32_t(n)) return false;
             out=uint32_t(n);
             lua_pop(L,1);
             return true;
         };
         Scene24 next;
-        lua_getfield(L,-1,"held");
+        lua_pushliteral(L,"held");
+        lua_rawget(L,-2);
         if(!lua_isnil(L,-1) && !lua_isboolean(L,-1)) return {};
         next.held=lua_toboolean(L,-1)!=0;
         lua_pop(L,1);
@@ -186,6 +254,7 @@ public:
         auto flags=points();
         if(!flags) return {};
         next.points=std::move(*flags);
+        if(!next.held) next.contacts=contacts();
         if(next.held && (next.tyrant.visible() || !next.units.empty() || !next.points.empty())) return {};
         return next;
     }

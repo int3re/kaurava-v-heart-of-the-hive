@@ -173,7 +173,8 @@ def _remove(slot, parent):
         # Preflight the complete tree before removing the first file. Never
         # use recursive deletes on roots supplied by a caller or a test.
         files, folders = [], []
-        stack = [_extended(data)]
+        tree = _extended(data)
+        stack = [tree]
         while stack:
             folder = stack.pop()
             _simple(folder)
@@ -181,6 +182,13 @@ def _remove(slot, parent):
             with os.scandir(folder) as listing:
                 for e in listing:
                     node = Path(e.path)
+                    if folder != tree and os.path.normcase(e.name) == ".k5-child":
+                        # Parallel tools can hold separate leases in nested
+                        # directories. Match the original (non-extended)
+                        # spelling used by child19 when it stamped the file.
+                        # A single active or unrecognized lease protects the
+                        # whole session, including already visited siblings.
+                        child19.ensure_idle(data / folder.relative_to(tree))
                     if e.is_dir(follow_symlinks=False):
                         _simple(node)
                         stack.append(node)
@@ -189,7 +197,7 @@ def _remove(slot, parent):
                         files.append((node, info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns))
         _verify(slot, parent)
         for node, volume, number, size, updated in files:
-            if _extended(data) not in node.parents:
+            if tree not in node.parents:
                 raise ValueError(f"Outside the session: {node}")
             info = _simple(node, directory=False)
             if (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns) != (volume, number, size, updated):

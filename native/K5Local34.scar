@@ -1,0 +1,41 @@
+-- Called on the campaign thread just before committing a local stock order.
+-- Sampling the current selection never changes it and never grants a squad.
+-- Nil asks the authority to defer this order until a valid tick is available.
+function K5Control34_Selected(battle)
+    local s=K5Control20
+    if not s.active or s.battle~=battle or type(Misc_IsSquadSelected)~="function" then return end
+    local p=K5Control20_Player(s)
+    if not p or not K5Control26_Playable(s) then return end
+    local army=Player_GetSquads(p)
+    local count=SGroup_CountSpawned(army)
+    if not K5Control20_Integer(count,0,4096) then return end
+    local selected={}
+    for i=1,count do
+        local sq=SGroup_GetSpawnedSquadAt(army,i)
+        if K5Control20_Types[Squad_GetBlueprintName(sq)] then
+            local chosen=Misc_IsSquadSelected(sq)
+            if type(chosen)~="boolean" then return end
+            if chosen then
+                if not K5Control20_Eligible(s,sq) then return end
+                local found=false
+                for id=1,s.last do
+                    local name=s.groups[id]
+                    if name then
+                        if not SGroup_Exists(name) then return end
+                        local group=SGroup_FromName(name)
+                        if SGroup_ContainsSquad(group,sq) then
+                            if found or SGroup_Count(group)~=1 or SGroup_CountSpawned(group)~=1 then return end
+                            table.insert(selected,id)
+                            found=true
+                        end
+                    end
+                end
+                -- New broods must be assigned by Roster first. Never choose a
+                -- default seat based on local frame timing.
+                if not found then return end
+            end
+        end
+    end
+    table.sort(selected)
+    return selected
+end

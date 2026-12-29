@@ -55,6 +55,12 @@ def test(executable, rounds, corpus=None, build=None, maps=None, recorded=None, 
         if board.returncode or board.stdout.strip() != "BOARD OK viewports=10 cells=650250 hard-locks=10":
             raise RuntimeError("Board projection failed: "+board.stderr)
         print(board.stdout.strip(),flush=True)
+        intel = subprocess.run([executable,'intel35',build,folder],capture_output=True,
+                               text=True,timeout=30,creationflags=FLAGS)
+        if intel.returncode or intel.stdout.strip() != ("INTEL35 OK limit=128 kinds=2 malformed=1 held=1 "
+                                                        "empty=1 lost=1 rejoin=1 finish=1"):
+            raise RuntimeError("Contact protocol failed: "+intel.stderr+intel.stdout)
+        print(intel.stdout.strip(),flush=True)
         if maps:
             for site in range(31,36):
                 (folder/f'{site}.cmp').write_bytes(bytes.fromhex(strategy(site)))

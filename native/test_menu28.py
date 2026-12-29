@@ -93,6 +93,11 @@ def tape(game=None, data=None, saved=None):
     if game:
         first = SGA(game / "DXP3/DXP3Data.sga").read("art/ui/swf/metamap_mainmenu.gfx")
         second = (data / "art/ui/swf/metamap.gfx").read_bytes()
+        if b"K5Focus32\0" in second:
+            import party32
+            installed = (data / party32.MAIN).read_bytes()
+            require(party32.unpatch(installed, True) == first, "unexpected Kaurava V main menu")
+            second = party32.unpatch(second, False)
     else:
         first, second = qa_party21.fixture(True), qa_party21.fixture(False)
     stock = fixture["strategy"](0xffffffff) if saved is None else saved.hex()

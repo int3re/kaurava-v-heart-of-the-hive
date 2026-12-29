@@ -157,6 +157,7 @@ retinue17.py
 roles16.py
 routes7.py
 russian.py
+runtime19.py
 selection.py
 sga.py
 shared17.py
@@ -251,11 +252,14 @@ def check_source():
             compile(text, name, "exec", dont_inherit=True)
             external = {"numpy", "lupa", "bpy", "mathutils"}
             if name == "native.py":
-                for module in ("workspace19.py", "child19.py", "build19.py", "render_assets19.py"):
+                for module in ("workspace19.py", "child19.py", "build19.py", "render_assets19.py",
+                               "native/party28.py", "native/party32.py"):
                     helper = ROOT.parent / module
                     require(helper.is_file() and not helper.is_symlink(), "Missing build helper " + module)
                     compile(helper.read_text("utf-8"), module, "exec", dont_inherit=True)
                 external.add("workspace19")
+            if name in ("native.py","qa_native.py"):
+                external.add("party32")
             if name == "colony15.py":
                 external.add("render_assets19")
             if name == "qa_guard187.py":

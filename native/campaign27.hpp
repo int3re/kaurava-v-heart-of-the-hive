@@ -245,6 +245,11 @@ public:
         broadcast();
         return true;
     }
+    Battle20::Selection selected(Turn27 mark) {
+        if(inside || !current() || !matches(mark) || !fresh || paused || sampled!=mark.connection)
+            return Battle20::Selection::Unavailable;
+        return battle->selected();
+    }
     bool finish(Turn27 mark) {
         if(inside || !current()) return false;
         if(ending) {

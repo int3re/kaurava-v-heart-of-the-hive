@@ -23,6 +23,10 @@ OWNER = """
 import os, subprocess as sp, sys, threading, time
 import child19, workspace19
 with workspace19.session("interrupted") as files:
+    (files / "earlier").write_bytes(b"keep")
+    if sys.argv[2] == "nested":
+        files = files / "workers" / "guest"
+        files.mkdir(parents=True)
     def abandon():
         while not (files / "ready").exists():
             time.sleep(.01)
@@ -79,17 +83,22 @@ def normal(files):
     marker.unlink()
 
 
-def orphan(root):
-    files = root / "temp/interrupted/files"
+def orphan(root, nested=False):
+    base = root / "temp/interrupted/files"
+    files = base / "workers/guest" if nested else base
+    sibling = base / "earlier"
     marker = files / ".k5-child"
-    owner = sp.run([sys.executable, "-B", "-c", OWNER, WORKER], cwd=HERE, timeout=20)
+    owner = sp.run([sys.executable, "-B", "-c", OWNER, WORKER, "nested" if nested else "root"],
+                   cwd=HERE, timeout=20)
     try:
         require(owner.returncode == 47 and (files / "ready").exists())
+        stamp = (base.parent / ".session").read_bytes()
         reject(child.Busy, child.ensure_idle, files)
         reject(child.Busy, child.run, files, PY + ["pass"])
         reject(work.Busy, work.session("interrupted").__enter__)
         require(marker.is_file())
         require(work.recover() == [] and (files / "ready").exists())
+        require(sibling.read_bytes() == b"keep" and (base.parent / ".session").read_bytes() == stamp)
     finally:
         if files.is_dir():
             (files / "release").touch()
@@ -105,6 +114,8 @@ def orphan(root):
     original = marker.read_bytes()
     marker.write_bytes(original + b"bad")
     reject(ValueError, child.ensure_idle, files)
+    reject(ValueError, work.session("interrupted").__enter__)
+    require(sibling.read_bytes() == b"keep" and (base.parent / ".session").read_bytes() == stamp)
     marker.write_bytes(original)
     copy = files / "copy"
     os.link(marker, copy)
@@ -120,7 +131,7 @@ def orphan(root):
         marker.unlink()
         copy.rename(marker)
     child.ensure_idle(files)
-    require(work.recover() == ["interrupted"] and not files.parent.exists())
+    require(work.recover() == ["interrupted"] and not base.parent.exists())
 
 
 def main():
@@ -130,9 +141,10 @@ def main():
             with work.session("normal") as files:
                 normal(files)
             orphan(root)
+            orphan(root, nested=True)
             with work.session("interrupted") as fresh:
                 require(not list(fresh.iterdir()))
-    print("child19: normal, failures, timeout, hard exit, live orphan, recovery, tampering OK")
+    print("child19: normal, failures, timeout, hard exit, root and nested orphans, recovery, tampering OK")
 
 
 if __name__ == "__main__":

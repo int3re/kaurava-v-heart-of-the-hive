@@ -58,10 +58,15 @@ function SGroup_ContainsSquad(g,sq)
     for _,a in ipairs(g) do if a==sq.actor then return true end end
     return false
 end
-function SGroup_Count(g) return #g end
-function SGroup_CountSpawned(g) return #g end
+function SGroup_Count(g) return table.getn(g) end
+function SGroup_CountSpawned(g) return table.getn(g) end
 function SGroup_GetSpawnedSquadAt(g,i) return {actor=assert(g[i])} end
 function Squad_GetBlueprintName(sq) return sq.actor.name end
+function Misc_IsSquadSelected(sq) return sq.actor.chosen==true end
+function Test34_Choose(a,b)
+    for i,unit in ipairs(world.army) do unit.chosen=i==a or i==b end
+    return true
+end
 function Squad_IsAttached(sq) return sq.actor.attached or false end
 function Squad_GetHealth(sq) return sq.actor.hp or 1000 end
 function Squad_GetHealthMax(sq) return sq.actor.maximum or 1000 end
@@ -84,7 +89,7 @@ function Test24_Setup()
     for _,name in ipairs(names) do
         table.insert(world.army,{name=name,owner=71})
     end
-    return #world.army==32
+    return table.getn(world.army)==32
 end
 function Test24_Unit(id,milli)
     local unit=assert(world.army[id+1])
@@ -105,8 +110,8 @@ function Test24_Fault(n)
     hero.hp,hero.maximum,hero.owner=1.5,5000,71
     first.hp,first.maximum,first.owner=0.25,504,71
     if n==1 then hero.hp=0/0
-    elseif n==2 then hero.maximum=math.huge
-    elseif n==3 then first.hp=math.huge
+    elseif n==2 then hero.maximum=1/0
+    elseif n==3 then first.hp=1/0
     elseif n==4 then first.maximum=0
     elseif n==5 then first.maximum="504"
     elseif n==6 then hero.hp=0
@@ -126,7 +131,7 @@ function Test20_Shuffle()
     return true
 end
 function Test20_Count(total)
-    assert(#world.log==total)
+    assert(table.getn(world.log)==total)
     for _,order in ipairs(world.log) do
         assert(order.actor.name=="tyranids_squad_warrior" or order.actor.name=="tyranids_squad_genestealer")
     end
@@ -156,7 +161,7 @@ function Squad_GetWorldOwner(sq) return sq.actor.owner==nil end
 function Squad_GetPlayerOwner(sq) return {id=assert(sq.actor.owner)} end
 
 local function record(p,g,cmd,pos)
-    assert(#g==1 and p.id==71 and g[1].owner==71)
+    assert(table.getn(g)==1 and p.id==71 and g[1].owner==71)
     table.insert(world.log,{cmd=cmd,pos=pos,actor=g[1]})
 end
 function Command_Squad(p,g,cmd) assert(cmd==SCMD_Stop) record(p,g,cmd) end
@@ -175,7 +180,7 @@ function Test20_Square()
     return true
 end
 function Test20_GridResult()
-    assert(#world.log==2 and world.log[1].cmd==SCMD_AttackMove and world.log[2].cmd==SCMD_Stop)
+    assert(table.getn(world.log)==2 and world.log[1].cmd==SCMD_AttackMove and world.log[2].cmd==SCMD_Stop)
     return true
 end
 function Test20_Reinforce()
@@ -204,16 +209,16 @@ function Test20_Check(site,rounds)
     end
     assert(site==world.site and not next(world.groups) and not next(world.egroups))
     if site==34 then
-        assert(#log==rounds+6)
+        assert(table.getn(log)==rounds+6)
         verify(1,"tyranids_squad_termagant",SCMD_Move,2,9)
         verify(2,"k5_tyranids_squad_warrior",SCMD_AttackMove,123,77)
-        for i=0,rounds-1 do verify(i+3,"tyranids_squad_warrior",SCMD_Move,i%255,12) end
+        for i=0,rounds-1 do verify(i+3,"tyranids_squad_warrior",SCMD_Move,math.mod(i,255),12) end
         verify(rounds+3,"k5_tyranids_squad_warrior",SCMD_Stop)
         verify(rounds+4,"tyranids_squad_warrior",SCMD_AttackMove,190,70)
         verify(rounds+5,"tyranids_squad_genestealer",SCMD_AttackMove,190,70)
         verify(rounds+6,"k5_tyranids_squad_warrior",SCMD_AttackMove,190,70)
     else
-        assert(#log==1)
+        assert(table.getn(log)==1)
         verify(1,"k5_tyranids_squad_warrior",SCMD_Move,0,254)
     end
     return true
@@ -228,7 +233,7 @@ function Test20_Reject()
     world.human=true assert(not bind()) world.human=false
     assert(not K5Control20_Bind(4,35,1,128,96))
     assert(bind() and not bind())
-    assert(#K5Control20_Roster(1)==4)
+    assert(table.getn(K5Control20_Roster(1))==4)
     assert(not K5Control20_Submit(2,1,0,50,100))
     assert(not K5Control20_Submit(1,1,0,-1,100))
     assert(not K5Control20_Submit(1,1,0,255,100))
@@ -236,12 +241,12 @@ function Test20_Reject()
     assert(not K5Control20_Submit(1,1,2,1,0))
     assert(not K5Control20_Submit(1,1,5,0,0))
     local first=world.army[3]
-    first.owner=70 assert(not attempt() and #K5Control20_Sample(1)==20) first.owner=71
+    first.owner=70 assert(not attempt() and table.getn(K5Control20_Sample(1))==20) first.owner=71
     first.attached=true assert(not attempt()) first.attached=false
     world.dead=true assert(not attempt()) world.dead=false
     world.site=35 assert(not attempt()) world.site=34
     assert(not K5Control20_Release(2))
-    assert(K5Control20_Release(1) and not attempt() and #world.log==0)
+    assert(K5Control20_Release(1) and not attempt() and table.getn(world.log)==0)
     return true
 end
 
@@ -296,22 +301,22 @@ end
 function Test26_Capture(index)
     local receipt=world.captures[index]
     local flag=world.flags[index]
-    assert(#world.captures==index and receipt.actor==world.army[1])
+    assert(table.getn(world.captures)==index and receipt.actor==world.army[1])
     assert(flag==receipt.point and flag.owner==nil)
     flag.owner=71
     return true
 end
 function Test26_Move(_,x,z)
-    local entry=assert(world.log[#world.log])
+    local entry=assert(world.log[table.getn(world.log)])
     assert(entry.actor==world.army[1] and entry.cmd==SCMD_AttackMove)
     assert(math.abs(x-entry.pos.x)<0.0001 and math.abs(z-entry.pos.z)<0.0001)
     return true
 end
 function Test27_OneStop()
-    return #world.log==1 and world.log[1].cmd==SCMD_Stop and world.log[1].actor==world.army[1]
+    return table.getn(world.log)==1 and world.log[1].cmd==SCMD_Stop and world.log[1].actor==world.army[1]
 end
 function Test27_InBattle(moves,captures)
-    assert(#world.log==moves and #world.captures==captures)
+    assert(table.getn(world.log)==moves and table.getn(world.captures)==captures)
     return true
 end
 function Test27_Release()
@@ -324,7 +329,7 @@ function Test27_Replace()
     return true
 end
 function Test26_Finished(n,moves)
-    assert(#world.captures==n and #world.log==moves)
+    assert(table.getn(world.captures)==n and table.getn(world.log)==moves)
     assert(not next(world.groups) and not next(world.egroups))
     for _,e in ipairs(world.flags) do assert(e.owner==71) end
     return true

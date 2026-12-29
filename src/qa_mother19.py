@@ -16,6 +16,7 @@ CASES = """
     grant_denied not_research charge_denied capfull battle replaced id_change
     site_change dead stolen other duplicate no_pos defeated now_coop finished
     reload lost_script lost_marker rebuy no_create post_spawn_error
+    interval interval_exit interval_moved interval_owner
 """.split()
 
 

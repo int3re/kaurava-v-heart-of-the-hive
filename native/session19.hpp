@@ -107,12 +107,40 @@ struct Point23 {
     bool available() const { return !locked && (!owner || owner==3); }
 };
 using Points23=std::vector<Point23>;
+// Each observation is a visible cell, never a persistent enemy identity or
+// an order target. Kind 1 marks a mobile contact, kind 2 a structure.
+struct Contact35 {
+    uint32_t x,z,kind;
+    uint32_t cell() const { return x+255*z; }
+};
+using Contacts35=std::vector<Contact35>;
+constexpr size_t MaxContacts35=128;
+inline void validateContact35(const Contact35& item,const Contact35* previous) {
+    expect(item.x<255 && item.z<255 && (item.kind==1 || item.kind==2) &&
+           (!previous || previous->cell()<item.cell()),"invalid or ambiguous visible contact");
+}
+inline Str contactFields35(const Contacts35& contacts) {
+    // Omission means an empty replacement, not a delta. Keep an observation
+    // with no visible opponents byte-identical to the original ARMY26 frame.
+    if(contacts.empty()) return {};
+    expect(contacts.size()<=MaxContacts35,"too many visible contacts");
+    std::ostringstream result;
+    result<<" C35 "<<contacts.size();
+    const Contact35* last=nullptr;
+    for(const auto& item:contacts) {
+        validateContact35(item,last);
+        result<<' '<<item.x<<' '<<item.z<<' '<<item.kind;
+        last=&item;
+    }
+    return result.str();
+}
 // The shared commander is observation-only. No grant, command target or position.
 struct Scene24 {
     Army units;
     Points23 points;
     Vitality24 tyrant;
     bool held=false;
+    Contacts35 contacts{};
 };
 inline bool captureKind23(uint32_t kind) {
     return (kind>=1 && kind<=5) || kind==12;
@@ -122,8 +150,10 @@ inline void validatePoint23(const Point23& p,const Point23* previous) {
     expect(p.x<255 && p.z<255 && p.kind>=1 && p.kind<=3 && p.owner<=3 && p.locked<=1 &&
            (!previous || previous->cell()<p.cell()),"invalid or ambiguous capture point");
 }
-inline Str armyFrame(const Snapshot& s,Peer session,uint64_t sample,const Army& units,const Points23& points={},Vitality24 tyrant={},uint64_t gate=0,bool held=false) {
-    expect(gate<=sample && (!held || (gate && units.empty() && points.empty() && !tyrant.visible())),"bad cinematics");
+inline Str armyFrame(const Snapshot& s,Peer session,uint64_t sample,const Army& units,const Points23& points={},
+                     Vitality24 tyrant={},uint64_t gate=0,bool held=false,const Contacts35& contacts={}) {
+    expect(gate<=sample && (!held || (gate && units.empty() && points.empty() &&
+           contacts.empty() && !tyrant.visible())),"bad cinematics");
     expect(tyrant.header(),"bad commander observation");
     expect(s.phase==Phase::Fight && units.size()<=s.rows.size() && sample,"no active army");
     std::ostringstream result;
@@ -143,6 +173,7 @@ inline Str armyFrame(const Snapshot& s,Peer session,uint64_t sample,const Army& 
         result<<' '<<p.x<<' '<<p.z<<' '<<p.kind<<' '<<p.owner<<' '<<p.locked;
         prev=&p;
     }
+    if(!contacts.empty()) result<<contactFields35(contacts);
     return result.str();
 }
 
@@ -172,7 +203,8 @@ public:
         // Tag orders with the last input transition. Even if the guest misses
         // both edges of a cutscene, an older click must stay on the old side.
         const auto nextGate=scene.held==held?gate:sample+1;
-        auto packet=armyFrame(view(),link.session,sample+1,scene.units,scene.points,scene.tyrant,nextGate,scene.held);
+        auto packet=armyFrame(view(),link.session,sample+1,scene.units,scene.points,scene.tyrant,
+                              nextGate,scene.held,scene.contacts);
         expect(packet.size()<=MaxPacket,"army frame too large");
         ++sample;
         gate=nextGate; held=scene.held;
@@ -274,10 +306,14 @@ class Partner {
     std::optional<uint32_t> refused;
     Army units;
     Points23 targets;
+    Contacts35 sightings;
     Vitality24 commander;
     uint64_t sample=0,gate=0;
     bool held=false;
-    void resetCommands() { pending.clear(); refused.reset(); units.clear(); targets.clear(); commander={}; sample=0; gate=0; held=false; }
+    void resetCommands() {
+        pending.clear(); refused.reset(); units.clear(); targets.clear(); sightings.clear();
+        commander={}; sample=0; gate=0; held=false;
+    }
     void updateArmy(const Str& wire) {
         const auto& s=view();
         Fields f(wire);
@@ -306,11 +342,25 @@ class Partner {
             validatePoint23(point,nextPoints.empty()?nullptr:&nextPoints.back());
             nextPoints.push_back(point);
         }
+        Contacts35 nextContacts;
+        if(!f.in.eof()) {
+            const std::streamoff offset=f.in.tellg();
+            expect(offset>0 && size_t(offset)<wire.size(),"invalid contact section");
+            f.token("C35");
+            auto n=f.number();
+            expect(!lock && n && n<=MaxContacts35,"invalid visible contact count");
+            nextContacts.reserve(n);
+            for(uint32_t i=0;i<n;++i) nextContacts.push_back({f.number(),f.number(),f.number()});
+            // The common encoder checks bounds, kinds and strict cell order
+            // before a single field of this observation is committed.
+            expect(contactFields35(nextContacts)==Bytes(wire).substr(size_t(offset)),"noncanonical contacts");
+        }
         f.end();
         expect(!lock || (next.empty() && nextPoints.empty() && !nextCommander.visible()),"cinematic data leak");
         gate=nextGate; held=lock!=0;
         units=std::move(next);
         targets=std::move(nextPoints);
+        sightings=std::move(nextContacts);
         commander=nextCommander;
         sample=index;
     }
@@ -322,6 +372,7 @@ public:
     const Army& army() const { return units; }
     Vitality24 tyrant() const { return commander; }
     const Points23& points() const { return targets; }
+    const Contacts35& contacts() const { return sightings; }
     bool pointOrder(uint32_t id,uint32_t x,uint32_t z,Action action) const {
         if(action!=Action::Capture && action!=Action::Neutralize) return false;
         if(!ready() || view().phase!=Phase::Fight || x>=255 || z>=255) return false;
@@ -428,9 +479,9 @@ public:
             return {};
         }
         expect(sim && wire.rfind("STATE17 ",0)==0,"missing campaign invitation");
-        auto revision=view().revision;
+        auto revision=view().revision,starts=view().starts;
         sim->receive(sender,wire+" "+hex(view().raw));
-        if(view().revision!=revision || view().phase!=Phase::Fight) resetCommands();
+        if(view().revision!=revision || view().starts!=starts || view().phase!=Phase::Fight) resetCommands();
         else {
             units.erase(std::remove_if(units.begin(),units.end(),[&](const Reading& unit){
                 return !view().rows.at(unit.id).active;

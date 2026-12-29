@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Каурава V · Сердце улья · Памятка 0.19.0-preview.1</title>
+<style>
+:root{color-scheme:dark;--paper:#f8eadd;--muted:#c9b9b2;--brass:#e8bc83;--rim:#59413d;--blood:#ff9c88}
+*{box-sizing:border-box}
+body{margin:0;background:#100e10;color:var(--paper);font:16px/1.6 "Segoe UI",sans-serif}
+main,header,footer{max-width:1120px;padding-inline:clamp(20px,5vw,60px);margin:auto}
+header{position:relative;overflow:hidden;border-bottom:1px solid var(--rim);padding-block:26px 35px;background:radial-gradient(ellipse at 87% -28%,#702a2aab,transparent 58%),linear-gradient(140deg,#130f11,#211519)}
+header:after{content:"V";color:#ecb57812;font:430px/.9 Georgia,serif;position:absolute;top:-35px;right:60px;pointer-events:none}
+header>*{position:relative;z-index:1}
+.ribbon,nav,.stats,.pair{display:flex;flex-wrap:wrap;gap:12px}
+.ribbon{align-items:center;justify-content:space-between;font-size:13px;letter-spacing:1.6px;color:var(--muted)}
+mark{color:var(--brass);background:#20191e;padding:4px 10px;border:1px solid #855b46;font-weight:600;letter-spacing:1px}
+h1,h2,h3{font-family:Georgia,serif;font-weight:400;line-height:1.1;margin:0}
+h1{font-size:clamp(44px,7vw,84px);letter-spacing:-.04em;margin:26px 0 6px}
+.subtitle{letter-spacing:.23em;font-size:clamp(14px,3vw,20px);color:var(--brass);text-transform:uppercase}
+p,li{color:var(--muted);max-width:80ch}
+p{margin:12px 0 0}
+strong{color:var(--paper);font-weight:600}
+nav{margin-top:24px}
+a{color:var(--brass);text-decoration-thickness:1px;text-underline-offset:4px}
+a:hover,a:focus-visible{color:#fff}
+nav a{font-size:14px;border:1px solid var(--rim);border-radius:3px;padding:6px 14px;text-decoration:none;background:#171214}
+nav a:hover,nav a:focus-visible{background:#402125;border-color:var(--brass)}
+section{padding:34px 0;border-bottom:1px solid var(--rim)}
+h2{font-size:clamp(26px,4vw,36px);margin:0 0 18px}
+h2 span{color:var(--brass);display:inline-block;font:600 14px "Segoe UI",sans-serif;letter-spacing:2px;vertical-align:middle;margin-right:15px}
+h3{font-size:25px}
+.pair{gap:20px;align-items:stretch}
+article{flex:1 1 340px;min-width:0;background:linear-gradient(160deg,#261b1f,#191517);border:1px solid #513539;padding:24px}
+ol{margin:15px 0 0;padding-left:23px}
+li{padding-left:5px;margin:6px 0}
+li::marker{font-weight:bold;color:var(--brass)}
+aside{margin-top:22px;border-left:3px solid #af6458;padding:15px 20px;background:#23181a;color:var(--muted)}
+aside b{color:var(--blood)}
+code{color:#f6d8bd;font-size:.95em;overflow-wrap:anywhere}
+figure{margin:0 0 20px}
+img{display:block;width:100%;height:auto;aspect-ratio:60/41;object-fit:contain;background:#111014}
+figcaption{font-size:13px;color:var(--muted);margin:6px 0 0}
+.stats{gap:8px;margin:14px 0}
+.stats span{color:var(--brass);padding:4px 9px;border:1px solid var(--rim);font-size:14px}
+details{margin-top:14px;border:1px solid var(--rim);background:#1b1618;padding:14px 18px}
+summary{cursor:pointer;color:var(--brass);font-weight:600}
+footer{padding-block:28px 40px;color:var(--muted);font-size:14px}
+@media(max-width:550px){article{padding:18px}nav{gap:7px}nav a{padding:5px 10px}header:after{right:-85px}section{padding:26px 0}}
+</style>
+</head>
+<body>
+<header id="top">
+<div class="ribbon"><span>DAWN OF WAR &nbsp; / &nbsp; DEFINITIVE EDITION</span><mark>0.19.0-preview.1</mark></div>
+<h1>Каурава V</h1>
+<div class="subtitle">Сердце улья</div>
+<p><strong>Soulstorm · Тираниды · Одиночная кампания</strong></p>
+<p>Предварительная версия для Windows x64. В игре проверены первый штурм, награда, сохранение и возвращение в бой. Кооператив пока недоступен. Начните новую кампанию в отдельном слоте.</p>
+<nav aria-label="Разделы памятки">
+<a href="#setup">Установка</a><a href="#first">Первый штурм</a><a href="#brood">Новые биоформы</a><a href="#help">Помощь и откат</a>
+</nav>
+</header>
+<main>
+<section id="setup">
+<h2><span>01</span>Подготовка к вторжению</h2>
+<p>Закройте игру и лаунчер. Сверьте SHA-256 исходного ZIP с суммой от автора. Распакуйте <strong>все четыре файла</strong> в отдельную папку. Оставьте <code>K5-Setup.exe</code> рядом с <code>Heart-of-the-Hive.k5</code>.</p>
+<p>Тестовый установщик не подписан. При предупреждении Windows остановитесь и проверьте источник архива. Не отключайте защиту.</p>
+<div class="pair" style="margin-top:20px">
+<article>
+<h3>Стоит версия 0.18.8</h3>
+<ol>
+<li>В <strong>K5-Setup.exe</strong> нажмите «Проверить». Установщик сверит прежнюю кампанию и общие компоненты.</li>
+<li>Если файлы целы, нажмите <strong>«Установить»</strong>. При обновлении с полной 0.18.8 интернет не требуется.</li>
+<li>Запишите имя резервной копии в <code>KauravaV-Backups</code> из окна установщика. Повторите проверку.</li>
+</ol>
+</article>
+<article>
+<h3>Первая установка</h3>
+<ol>
+<li>Запустите Definitive Edition один раз через Steam и закройте. Оставьте около 3 ГБ свободного места на диске профиля.</li>
+<li>В <strong>K5-Setup.exe</strong> выберите папку с <code>W40k.exe</code> и нажмите «Установить».</li>
+<li>Для Tyranid Mod 0.5b3, FreeUI 2.78 и инструментов понадобится загрузить около 101 МБ. При наличии <a href="#cache">локального кэша</a> можно обойтись без сети.</li>
+</ol>
+</article>
+</div>
+<aside><b>Лаунчер 1.5 и новее</b> сверяет версию с подписанным списком обновлений. Если в нём ещё указан прежний выпуск, проверьте 0.19.0 через <strong>K5-Setup.exe</strong> из этого ZIP. Сохраните прежнюю партию в отдельном слоте.</aside>
+</section>
+<section id="first">
+<h2><span>02</span>Первый штурм</h2>
+<p>Запустите игру через Steam. В меню «Моды» включите <strong>Kaurava V - Heart of the Hive</strong>. Подтвердите перезапуск, если он потребуется. Откройте «Кампания» → Soulstorm → новая кампания → Тираниды.</p>
+<ol>
+<li><strong>Перехватите колонну.</strong> Атакуйте Мёртвый город. Проследите за медицинской машиной. При последующем штурме Заражённых пустошей у ретрансляторов может появиться эвакуированный отряд.</li>
+<li><strong>Соедините очаги заражения.</strong> Разместите две постройки на расстоянии от 12 до 30 игровых единиц. После созревания между ними должна появиться смола, на которой восстанавливаются раненые бойцы.</li>
+<li><strong>Подготовьте оборону.</strong> Оставьте возле старта несколько достроенных зданий и победите уничтожением штабов. Сохраните игру на стратегической карте. При следующей обороне той же обычной провинции проверьте возвращение части базы. Перенос базы не действует в крепостях.</li>
+</ol>
+</section>
+<section id="brood">
+<h2><span>03</span>Новые биоформы</h2>
+<div class="pair">
+<article>
+<figure><img src="../../docs/images/tervigon19.png" alt="Модель Тервигона с выводковой сумкой"><figcaption>Предварительный рендер модели в Blender</figcaption></figure>
+<h3>Тервигон</h3>
+<div class="stats"><span>520 реквизиции</span><span>3 поддержки</span><span>60 секунд</span></div>
+<p>Дважды улучшите штаб и постройте улей карнифексов. Пятая ячейка открывает найм Тервигона в обычном бою.</p>
+<p>Через 75 секунд после выхода остановите его вне боя. Оставьте два свободных места пехоты. Первый выводок даёт шесть термагантов, второй созревает ещё через 75 секунд.</p>
+</article>
+<article>
+<figure><img src="../../docs/images/hierophant19.png" alt="Модель Иерофанта с двумя биопушками"><figcaption>Предварительный рендер модели в Blender</figcaption></figure>
+<h3>Иерофант</h3>
+<div class="stats"><span>950 реквизиции</span><span>5 поддержки</span><span>100 секунд</span></div>
+<p>Удерживайте три вражеские крепости. Дайте Логову тригона созреть рядом с двумя постройками. Затем уничтожьте 40 врагов.</p>
+<p>Во второй ячейке Логова можно вырастить одного биотитана за бой. Ведите перед ним пехоту для разведки. Вплотную к противнику биопушки замолкают.</p>
+</article>
+</div>
+</section>
+<section id="help">
+<h2><span>04</span>Помощь и откат</h2>
+<details id="cache" open>
+<summary>Установка без сети и ошибка HTTP 403</summary>
+<p>При чистой установке нажмите «Выбрать локальный кэш…» и укажите папку с четырьмя проверенными файлами. Если у вас <code>K5-Cache.zip</code>, распакуйте его отдельно.</p>
+<p><code>Tyranid_Mod_v0.5b3.exe</code> или <code>tyr.bin</code>, <code>FreeUI_2.78.rar</code> или <code>freeui.bin</code>, а также <code>7zr.exe</code> и <code>7z2606-x64.exe</code>. Они не входят в ZIP кампании. Самостоятельно запускать их не нужно.</p>
+</details>
+<details>
+<summary>Как вернуться к прежней кампании</summary>
+<ol>
+<li>Отключите автообновление в лаунчере, иначе он предложит новую версию при следующем запуске. Переключитесь на базовую игру, закройте её и лаунчер. В установщике 0.19.0 выберите «Убрать мод…».</li>
+<li>Откройте в проводнике <code>%APPDATA%\Relic Entertainment\Dawn of War\KauravaV-Backups</code>. Найдите сохранённую при обновлении папку <code>before-0.19.0-from-0.18.8-…</code>.</li>
+<li>Только если <code>Mods\KauravaNative</code> отсутствует, скопируйте папку <code>KauravaNative</code> из прежней копии в <code>Mods</code>. При отсутствии резервной копии используйте обычный установщик 0.18.8.</li>
+<li>Проверьте файлы установщиком 0.18.8. Продолжайте игру в прежнем слоте сохранения.</li>
+</ol>
+</details>
+<details>
+<summary>Что указать в отчёте об ошибке</summary>
+<p>Приложите снимок без личных данных. Укажите версию 0.19.0-preview.1, сложность, провинцию, атаку или оборону, последовательность действий и результат. Ошибку установщика можно скопировать из его окна.</p>
+</details>
+</section>
+</main>
+<footer>Полная инструкция находится в READ-ME.txt рядом с этой страницей. &nbsp; <a href="#top">Наверх ↑</a></footer>
+</body>
+</html>

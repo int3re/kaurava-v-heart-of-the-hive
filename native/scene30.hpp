@@ -34,12 +34,14 @@ struct Actor30 {
     bool mine,selected,pending;
 };
 struct Mark30 { Point23 point; Spot30 position; };
+struct Echo35 { uint32_t kind; Spot30 position; };
 struct View30 {
     uint64_t stream,battle,token;
     uint32_t province;
     Vitality24 tyrant; // no commander position is transmitted
     std::vector<Actor30> actors;
     std::vector<Mark30> points;
+    std::vector<Echo35> contacts;
 };
 struct Surface30 {
     // Synchronous replace, not append. Drop every absent instance immediately.

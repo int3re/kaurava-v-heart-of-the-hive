@@ -1,0 +1,228 @@
+"""Tiny, offline tests. No PyInstaller build, game, profile, signing key or installer execution."""
+from contextlib import ExitStack
+from hashlib import sha256
+import importlib.util
+import json
+import os
+from pathlib import Path
+import sys
+import unittest
+from unittest.mock import patch
+import warnings
+import zipfile
+
+import candidate19 as c
+
+
+def put(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open('xb') as f:
+        f.write(data)
+    return path
+
+
+def sample(folder):
+    b = c.bundle
+    raw = {'k5-build.txt': c.MARKER.encode('ascii') + b'\n',
+           'KauravaNative.module': ('UIName = ' + b.TITLE + '\nDllName = DXP3Mod\nModVersion = 0.19.0\n').encode(),
+           'Mod/Data/scar/K5Coop19.scar': b'passive',
+           'Mod/Data/scar/winconditions/K5Brood.scar': b'brood',
+           'Mod/Data/scenarios/sp/kaurava.map': b'map'}
+    maps = ('art/ui/swf/metamap.gfx', 'art/ui/swf/metamap_mainmenu.gfx')
+    for rel in (b.MENU, b.REINFORCE, b.AUTORESOLVE, *maps, *b.NPC):
+        raw['Mod/Data/' + rel] = rel.encode()
+    rows = []
+    folder.mkdir()
+    pack = folder / b.PACK
+    with zipfile.ZipFile(pack, 'x') as out:
+        for name, value in raw.items():
+            ident = b.digest(value)
+            out.writestr(ident, value)
+            record = dict(file=name, size=len(value), item=ident, sha=ident)
+            rel = name.removeprefix('Mod/Data/')
+            if rel in b.SPECIAL:
+                record['input'] = [*b.SPECIAL[rel], ident]
+            elif rel in maps:
+                record['input'] = ['DXP3', rel, ident]
+            rows.append(record)
+    meta = dict(files=rows, version=c.VERSION, name=b.MOD, format=1,
+                payload=c.digest(pack), bytes=pack.stat().st_size)
+    put(folder / 'build.json', json.dumps(meta).encode('ascii'))
+    return meta
+
+
+class FakeArchive:
+    def __init__(self, resources):
+        self.toc = {key.replace('/', '\\'): path.read_bytes() for key, path in resources.items()}
+        for name in c.MODULES:
+            self.toc[name + '.pyc'] = importlib.util.MAGIC_NUMBER
+        self.toc.update({'setup_app': b'x', '_tcl_data/init.tcl': b'tcl', '_tk_data/tk.tcl': b'tk'})
+
+    def extract(self, name):
+        return self.toc[name]
+
+
+class Candidate(unittest.TestCase):
+    def setUp(self):
+        stack = ExitStack()
+        self.addCleanup(stack.close)
+        job = stack.enter_context(c.work.session('test-candidate19'))
+        parent = c.work.initialize(job / 'sandbox')
+        self.parent = parent
+        stack.enter_context(patch.dict(os.environ, K5_WORK_ROOT=str(parent)))
+        self.tmp = stack.enter_context(c.work.session('qualification', base=parent))
+        self.payload = self.tmp / 'release'
+        self.index = sample(self.payload)
+        self.output = self.tmp / 'result'
+        self.assets = self.tmp / 'assets'
+        put(self.assets / 'setup.ico', b'icon')
+        put(self.assets / 'setup_core.py', b'never import this file')
+        self.repo = self.tmp / 'repo'
+        for name in c.PICTURES:
+            put(self.repo / 'docs/images' / name, b'preview')
+        stack.enter_context(patch.object(c, 'REPO', self.repo))
+        self.resources = c.resources(self.payload, self.assets)
+        self.calls = []
+        stack.enter_context(patch.object(c.child19, 'run', side_effect=self.child))
+
+    def child(self, tmp, args, *, cwd, check, env):
+        self.calls.append(args)
+        self.assertTrue(check)
+        self.assertEqual(tmp, self.parent / 'temp' / c.JOB / 'files')
+        self.assertEqual(cwd, tmp)
+        for key in c.work.TEMP_VARS:
+            self.assertEqual(Path(env[key]), tmp)
+        self.assertTrue(Path(env['PYINSTALLER_CONFIG_DIR']).is_relative_to(tmp))
+        self.assertEqual(args[:3], [sys.executable, '-B', '-I'])
+        if args[3] == '-m':
+            self.assertEqual(args[4], 'PyInstaller')
+            self.assertEqual(Path(args[-1]), c.HERE / 'setup_app.py')
+            self.assertNotIn(str(self.assets / 'setup_core.py'), args)
+            self.assertIn('--debug=noarchive', args)
+            for name in ('rotation19', 'disabled19', 'jobs19'):
+                self.assertIn(name, args)
+            for key, path in self.resources.items():
+                self.assertIn(str(path) + ':' + str(Path(key).parent), args)
+            put(tmp / 'dist' / c.ENTRIES[0], b'fake setup')
+        else:
+            self.assertEqual(args[3], '-c')
+            self.assertEqual(Path(args[-3]), tmp / 'dist' / c.ENTRIES[0])
+            c.check_archive(FakeArchive(self.resources), self.resources)
+
+    def build(self):
+        return c.build(self.payload, self.assets, self.output)
+
+    def cleared(self):
+        self.assertFalse((self.parent / 'temp' / c.JOB).exists())
+        self.assertEqual(Path(os.environ['TEMP']), self.tmp)
+
+    def test_roundtrip_and_existing_output(self):
+        path = self.build()
+        self.assertEqual(set(self.output.iterdir()), {path, self.output / (c.NAME + '.sha256')})
+        receipt = (self.output / (c.NAME + '.sha256')).read_text('ascii')
+        self.assertEqual(receipt, sha256(path.read_bytes()).hexdigest() + '  ' + c.NAME + '\n')
+        with zipfile.ZipFile(path) as z:
+            self.assertEqual(z.namelist(), list(c.ENTRIES))
+            self.assertEqual(z.read(c.bundle.PACK), (self.payload / c.bundle.PACK).read_bytes())
+            text = z.read('START.html').decode('utf-8-sig')
+            self.assertEqual(text.count('data:image/png;base64,'), 2)
+            self.assertNotIn('../../docs/', text)
+            self.assertIn('0.19.0-preview.1', z.read('READ-ME.txt').decode('utf-8-sig'))
+        with self.assertRaises(ValueError):
+            self.build()
+        self.assertEqual(len(self.calls), 2)
+        self.cleared()
+
+    def test_ownership(self):
+        for out in (self.parent / 'current', self.payload, self.tmp / 'extra/child'):
+            with self.assertRaises(ValueError):
+                c.build(self.payload, self.assets, out)
+        with patch.dict(os.environ, TEMP=str(self.tmp.parent)):
+            with self.assertRaises(ValueError):
+                self.build()
+        self.assertFalse(self.calls)
+        self.cleared()
+
+    def test_missing_campaign_screen(self):
+        manifest = self.payload / 'build.json'
+        for path in (c.bundle.REINFORCE, c.bundle.AUTORESOLVE,
+                     'art/ui/swf/metamap.gfx', 'art/ui/swf/metamap_mainmenu.gfx', 'scar/K5Coop19.scar'):
+            with self.subTest(path=path):
+                rows = [r for r in self.index['files'] if r['file'] != 'Mod/Data/' + path]
+                manifest.write_text(json.dumps({**self.index, 'files': rows}), 'ascii')
+                with self.assertRaisesRegex(ValueError, 'Missing (DXP3 campaign screen|passive campaign module)'):
+                    self.build()
+        self.assertFalse(self.calls)
+        self.cleared()
+
+    def test_bad_payload_and_header(self):
+        manifest = self.payload / 'build.json'
+        manifest.write_text(json.dumps({**self.index, 'version': '0.18.8-preview.1'}), 'ascii')
+        with self.assertRaises(ValueError):
+            self.build()
+        pack = self.payload / c.bundle.PACK
+        with warnings.catch_warnings(), zipfile.ZipFile(pack, 'a') as z:
+            warnings.simplefilter('ignore', UserWarning)
+            z.writestr(z.namelist()[0], b'duplicate')
+        self.index.update(bytes=pack.stat().st_size, payload=c.digest(pack))
+        manifest.write_text(json.dumps(self.index), 'ascii')
+        with self.assertRaisesRegex(ValueError, 'duplicate data'):
+            self.build()
+        self.assertFalse(self.calls)
+        self.cleared()
+
+    def test_archive_members(self):
+        for name in ['config\\FreeUI.module', 'jobs19.pyc', 'disabled19.pyc', 'rotation19.pyc',
+                     'setup_app', 'build.json', '_tk_data/tk.tcl']:
+            archive = FakeArchive(self.resources)
+            del archive.toc[name]
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                c.check_archive(archive, self.resources)
+        for name in ('build.json', 'setup_core.pyc', 'child19.pyc'):
+            archive = FakeArchive(self.resources)
+            archive.toc[name] = b'stale'
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                c.check_archive(archive, self.resources)
+
+    def test_windows_64_gui(self):
+        dos = b'MZ' + bytes(58) + (64).to_bytes(4, 'little')
+        pe = b'PE\x00\x00\x64\x86' + bytes(18) + b'\x0b\x02' + bytes(66) + b'\x02\x00'
+        sample_exe = put(self.tmp / 'header.bin', dos + pe)
+        c.check_windows_x64(sample_exe)
+        for damaged in (pe[:5], pe[:-2] + b'\x03\x00', pe[:4] + b'\x4c\x01' + pe[6:]):
+            sample_exe.write_bytes(dos + damaged)
+            with self.assertRaises(ValueError):
+                c.check_windows_x64(sample_exe)
+
+    def test_duplicate_and_content_change(self):
+        members = [self.assets / 'setup.ico'] * len(c.ENTRIES)
+        archive = self.tmp / c.NAME
+        c.write_zip(archive, members)
+        with self.assertRaisesRegex(ValueError, 'digest mismatch'):
+            c.verify_zip(archive, [(4, '0' * 64)] * len(members))
+        with warnings.catch_warnings(), zipfile.ZipFile(archive, 'a') as z:
+            warnings.simplefilter('ignore', UserWarning)
+            z.writestr(c.bundle.PACK, b'duplicate')
+        with self.assertRaisesRegex(ValueError, 'duplicate ZIP'):
+            c.verify_zip(archive, [])
+
+    def test_cancel_failure_retry(self):
+        for exc in (KeyboardInterrupt, RuntimeError):
+            with patch.object(c, 'verify_zip', side_effect=exc), self.assertRaises(exc):
+                self.build()
+            self.assertFalse(self.output.exists())
+            self.cleared()
+        self.assertTrue(self.build().exists())
+        self.cleared()
+
+    def test_index_changed_while_freezing(self):
+        def changed(*args):
+            (self.payload / 'build.json').write_bytes(b'changed')
+        with patch.object(c, 'freeze', side_effect=changed), self.assertRaisesRegex(ValueError, 'changed'):
+            self.build()
+        self.assertFalse(self.output.exists())
+        self.cleared()
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -38,7 +38,12 @@ function K5HQ17_Status()
     local bases={guard_race="guard_hq",ork_race="ork_hq",tau_race="tau_hq",
         chaos_marine_race="chaos_hq",space_marine_race="space_marine_hq",
         sisters_race="sisters_hq",dark_eldar_race="dark_eldar_hq",eldar_race="eldar_hq"}
-    if not bases[foe] then return end
+    -- A mobile Monolith must keep the stock victory rule. Take a read-only
+    -- snapshot before the stock loop so outposts can see a confirmed win.
+    local mobile=foe=="necron_race"
+    if mobile then
+        if type(PlayerProfile_GetVar)~="function" or MetaMap_IsCoop()~=false then return end
+    elseif not bases[foe] then return end
     local paired=MetaMap_IsCoop()
     if paired==true then
         local h,g=K5Brood_Players()
@@ -47,6 +52,7 @@ function K5HQ17_Status()
     local state=K5HQ17
     if state and state.site==site and state.foe==foe and (state.settle or 0)>0 then
         state.settle=state.settle-1
+        if mobile then return end
         return {wait=true}
     end
     local home={bp="tyranids_hq"}
@@ -74,6 +80,7 @@ function K5HQ17_Status()
     -- A slot may be temporarily absent during the starting deployment.
     -- Do not let the stock one-team test confuse that with a defeated army.
     if not home.player or not enemy.player then
+        if mobile then return end
         if not state or state.site~=site or not (state.homeSeen and state.enemySeen) then
             return {wait=true}
         end
@@ -82,6 +89,20 @@ function K5HQ17_Status()
     if humans~=(paired and 2 or 1) or home.team==enemy.team or Player_IsAllied(home.player,enemy.player) then return end
     local exceptions=_Annihilate.g_annihilate_exceptions
     if type(exceptions)~="table" then return end
+    if mobile then
+        if not state or state.site~=site or state.foe~=foe or state.team~=home.team or state.otherTeam~=enemy.team then
+            if not Player_HasBuildingsExcept(home.player,exceptions) or
+               not Player_HasBuildingsExcept(enemy.player,exceptions) then return end
+            K5HQ17={site=site,foe=foe,team=home.team,otherTeam=enemy.team,homeSeen=true,enemySeen=true}
+        end
+        local watch={}
+        for i=0,count-1 do
+            if members[i] then watch[i]=Player_GetID(World_GetPlayerAt(i)) end
+        end
+        -- No numeric keys. CheckAnnihilate will evaluate the original rule
+        -- for every slot, even while the Monolith is moving.
+        return {watch=watch}
+    end
     if not state or state.site~=site or state.foe~=foe or state.team~=home.team or state.otherTeam~=enemy.team then
         state={site=site,foe=foe,team=home.team,otherTeam=enemy.team,settle=0}
         K5HQ17=state

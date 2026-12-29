@@ -20,7 +20,7 @@ void coordinates26(LocalLua27& world,const char* name,int id,double x,double z) 
     auto L=world.state.get();
     check(lua_gettop(L)==0,"unbalanced stack");
     lua_getglobal(L,name);
-    lua_pushinteger(L,id);lua_pushnumber(L,x);lua_pushnumber(L,z);
+    lua_pushnumber(L,id);lua_pushnumber(L,x);lua_pushnumber(L,z);
     if(lua_pcall(L,3,1,0)) throw std::runtime_error(lua_tostring(L,-1));
     check(lua_toboolean(L,-1)!=0,name);
     lua_pop(L,1);

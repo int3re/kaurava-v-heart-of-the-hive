@@ -28,6 +28,11 @@ function MetaMap_GetDefenderRaceIndex() if defend then return 9 else return 4 en
 function MetaMap_GetTerritoryOwnerRaceIndex(index)
     if index==31 then return scenario=="capital" and 4 or 9 end
     if outpost then
+        if outpost.sites then
+            for i,id in ipairs(outpost.sites) do
+                if index==id then return string.sub(mask,i,i)=="1" and 9 or 4 end
+            end
+        end
         if index==site and defend then return 9 end
         return 4
     end
@@ -148,6 +153,7 @@ local function start(isDefence,index,holdings,name)
     end
     human=side(23,1,T,x,z,"tyranids_hq")
     bot=side(88,2,G,enemyX,enemyZ,"guard_hq")
+    if G=="necron_race" then bot.entities[1].name="monolith" end
     players={human,bot}
     if defend or scenario=="reverse_slots" then players={bot,human} end
     local n=index-31
@@ -557,7 +563,9 @@ function testBases19(case,index)
     end
     assertRestored(6)
     assert(#addons==(case=="stock_tech" and 0 or 2))
-    if case~="film_error" then assert(K5Front19.old==d.level) end
+    if case~="film_error" then
+        assert(K5Front19.old==d.level and K5Front19.hqID==human.entities[1].uid)
+    end
     assert(human.entities[1].hp==(case=="no_hp_api" and 100 or 74))
     for _,e in ipairs(made) do
         for i,k in ipairs(kinds) do
@@ -693,6 +701,34 @@ end
 
 -- Two independent VMs exchange only the compact profile string. All fixture
 -- coordinates are independently read from the local .sgb entity records.
+function testOutpostMobile19(map,case,saved,before,after)
+    map.sites={17,19,20,21}
+    outpost=map
+    G="necron_race"
+    if case=="guard" then G="guard_race" end
+    writes,readsProfile,profile=0,0,saved or ""
+    local defending=case=="defence" or case=="loss"
+    start(defending,map.site,before,"normal")
+    assert(K5Base17 and K5Base17.ready and K5Base17.bank==3)
+    assertRestored(defending and 1 or 0)
+    if not defending then build(human,kinds[1],map.x,map.z).hp=69 end
+    if G=="necron_race" then
+        bot.entities[1].moving=true
+        step()
+        build(bot,"necron_generator",map.foe[1]+4,map.foe[2])
+        table.remove(bot.entities,1)
+        step()
+        assert(not winner and not over and writes==0)
+    end
+    if case=="loss" then lose() else win() end
+    local plan=assert(K5Base17_Decode(profile))
+    assert(writes==1 and plan.mask==after)
+    for i=1,4 do
+        assert((#plan.plots[i]>0)==(string.sub(after,i,i)=="1"))
+    end
+    return profile
+end
+
 function testOutpost19(map,case,saved)
     outpost=map
     writes,readsProfile,profile=0,0,saved or ""

@@ -235,7 +235,9 @@ keys=re.findall(r'"([^"]+)"',re.search(r'(?s)Territories\s*=\s*\{(.*?)--\[\[',ma
 assert keys[-5:]==[t[0] for t in territories]
 landing=Path(__file__).with_name('K5Landing.scar').read_text('ascii')
 landing=re.sub(r'@(\w+)@',lambda m:str(keys.index(m[1])),landing)
-scar=Path(__file__).with_name('K5Brood.scar').read_text('ascii')
+import runtime19
+runtime19.install(data)
+scar=runtime19.attach(Path(__file__).with_name('K5Brood.scar').read_text('ascii'))
 evac=Path(__file__).with_name('K5Evac.scar').read_text('ascii')
 port=Path(__file__).with_name('K5Port.scar').read_text('ascii').replace('@K5_Ruins@',str(keys.index('K5_Ruins')))
 masts=Path(__file__).with_name('K5Masts.scar').read_text('ascii')
@@ -336,6 +338,10 @@ titan19.build(data)
 siege19.build(data)
 titanunit19.build(data)
 siege19.tune(data)
+sys.path.insert(0,str(Path(__file__).resolve().parents[1] / 'native'))
+import party32
+if set(party32.install(game,data)) != set(party32.FILES):
+    raise ValueError("Both original campaign screens must be adapted on a clean build")
 movies=base/'Mod/Movies'
 # The campaign resolves names in Movies. W40k_PlayMovie resolves DOWMissions/NIS.
 clip='movie = "k5_intro.webm"\naudio = "speech/nis/k5_intro"\nmaintainAspect = '

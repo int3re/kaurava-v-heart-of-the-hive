@@ -166,7 +166,7 @@ function K5S19_Wire(s,t,r)
 end
 
 function K5S19_Quiet(s,r)
-    if r.caption then return false end
+    if r.caption or (K5Siege19 and K5Siege19.line) then return false end
     if s.site==@K5_Ruins@ then
         -- Release freezes the city clock. Allow the last voice to finish
         -- even when the last defender died during its six-second slot.

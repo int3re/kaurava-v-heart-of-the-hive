@@ -115,6 +115,7 @@ def gate_frontiers(sprite):
     assert not fading_in and seen=={b'enabled',b'disappear',b'disabled',b'appear',b'settled','zoom'}
     return bytes(out)
 def lookups(d):
+    from elite17 import expand_resets
     # Prepend independent short return paths. No change to the stock switch branch offsets.
     pool=d[5:3+I(d[1:])].split(b'\0')
     prefix={b'GetCommanderIcon':'commander_icon_',b'GetAttackArrow':'attack_arrow_',b'GetAIArrow':'ai_arrow_',b'GetTerritoryStrengthIcon':'TS_'}
@@ -140,7 +141,7 @@ def lookups(d):
     replacements.append((a,b'\x96\x02\x00\x04\x02'+push(10)+b'\x49\x12\x9d\x02\x00'+u(len(body))+body))
     for a,ext in sorted(replacements,reverse=True):
         d=d[:a-2]+u(I(d[a-2:])+len(ext))+ext+d[a:]
-    return d
+    return expand_resets(d,'ClearAttackArrows')
 def patch():
     import routes7
     b=get('metamap')

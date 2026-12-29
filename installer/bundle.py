@@ -55,6 +55,7 @@ def rebuild(source,delta,size):
 
 MENU = "art/ui/screens/mainmenu.screen"
 REINFORCE = "art/ui/swf/reinforcescreen.gfx"
+AUTORESOLVE = "art/ui/swf/autoresolve.gfx"
 POINT_WHE = frozenset("art/ebps/environment/gameplay/" + name + ".whe"
                       for name in ("strategic_point", "strategic_objective", "relic"))
 NPC = {"attrib/ebps/races/npc/structures/k5_queen_nest.rgd":
@@ -64,6 +65,7 @@ NPC = {"attrib/ebps/races/npc/structures/k5_queen_nest.rgd":
 POINT_WHM = frozenset(path[:-4]+".whm" for path in POINT_WHE)
 POINT_OP = "art/ebps/environment/gameplay/strategic_point_op.whe"
 SPECIAL = {MENU: ("Engine", MENU), REINFORCE: ("DXP3", REINFORCE),
+           AUTORESOLVE: ("DXP3", AUTORESOLVE),
            **{name: ("DXP3WHM", name) for name in POINT_WHE},
            **{name: ("W40KWHM", name) for name in POINT_WHM},
            **{name: ("T", src) for name, src in NPC.items()}}

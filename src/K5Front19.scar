@@ -30,17 +30,21 @@ K5Front19=K5Front19 or {}
 
 function K5Film_BaseCapture19(site)
     local f=K5Front19
-    if site~=f.site or not f.sample or not f.level then return 0 end
-    local dt=World_GetGameTime()-f.sample
+    local stamp=f.sample or f.restoredAt
+    if site~=f.site or not stamp then return 0 end
+    local dt=World_GetGameTime()-stamp
     if dt<0 or dt>5 then return 0 end
-    return f.level
+    -- An immediate victory can fall between restoration and the first tick.
+    return f.level or f.old or 0
 end
 
-function K5Film_BaseRestore19(site,level)
+function K5Film_BaseRestore19(site,level,hqID)
     if type(level)~="number" or level<0 or level>6 or math.floor(level)~=level or
        MetaMap_GetDefendingTerritoryIndex()~=site or not K5HQ17_Ordinary(site) or
        MetaMap_GetDefenderRaceName()~="tyranids_race" or MetaMap_IsCoop()~=false then return end
-    K5Front19={site=site,old=level}
+    -- False indicates an ambiguous or missing starting HQ. Nil is a save
+    -- from before the ID was recorded, so bind it on the next live sample.
+    K5Front19={site=site,old=level,hqID=hqID,restoredAt=World_GetGameTime()}
 end
 
 function K5Front_Mark19(a,x,z,variant,level)
@@ -96,11 +100,12 @@ function K5Front_Update19(sites,now)
         slot=a.slot
         peak=math.max(peak,a.level)
         if a.bp=="tyranids_hq" or a.bp=="tyranids_hq_sp_dxp3" or a.bp=="tyranids_hq_sp_dxp3_player" then
-            if not hq or hq.id>a.id then hq=a end
+            if (f.hqID==nil or f.hqID==a.id) and (not hq or hq.id>a.id) then hq=a end
         end
     end
     f.level=peak
     f.sample=now
+    if hq and f.hqID==nil and f.old then f.hqID=hq.id end
     local mark=not f.paint or now-f.paint>=8
     if mark then
         f.paint=now

@@ -129,4 +129,5 @@ def patch(raw, key):
     )
     for offset, insertion in reversed(edits):
         text = text[:offset] + insertion + text[offset:]
-    return text.encode("latin1")
+    import runtime19
+    return runtime19.attach(text).encode("latin1")

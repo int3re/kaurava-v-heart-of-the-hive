@@ -62,4 +62,13 @@ def exercise(sp,keys,trial):
                 raise AssertionError(f"Outside the hive, province {site}, {label}") from exc
             cases+=1
     assert cases==96
+    maps=dict(fixtures(sp,keys))
+    record=None
+    for site,mode,before,after in ((17,"guard","0000","1000"),(19,"mobile","1000","1100"),
+                                   (17,"defence","1100","1100"),(21,"guard","1100","1101"),
+                                   (20,"mobile","1101","1111"),(19,"loss","1111","1011"),
+                                   (17,"defence","1011","1011")):
+        vm=trial()
+        record=vm.globals().testOutpostMobile19(vm.execute(maps[site]),mode,record,before,after)
+        cases+=1
     return cases

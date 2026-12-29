@@ -1,6 +1,6 @@
 -- Each case has a new Lua VM. Mirror the save game's named groups, restore
 -- scalar SCAR state, and issue fresh handles for the same player after load.
-local start,tick,problem
+local start,tick,problem,onload
 local human,enemy,players
 local groups,tech,paid={},{},{}
 local site,strong,coop,over,task
@@ -20,6 +20,8 @@ function print(s)
     if type(s)=="string" and string.find(s,"K5Mother19 disabled",1,true) then problem=s end
 end
 function Scar_AddInit(fn) if fn==K5M19_Init then start=fn end end
+function Scar_AddLoad(fn) if fn==K5M19_Load then onload=fn end end
+function Rule_Exists(fn) return fn==tick end
 function Rule_AddInterval(fn,secs) assert(not tick and secs==3 and fn==K5M19_Tick) tick=fn end
 function Rule_Remove(fn) assert(fn==tick) tick=nil end
 function MetaMap_IsCoop() return coop end
@@ -189,6 +191,18 @@ function testMother19(case,territory,enabled)
     elseif case=="now_coop" then coop=true
     elseif case=="finished" then over=true
     elseif case=="reload" then reload(true)
+    elseif case=="interval" or case=="interval_exit" or case=="interval_moved" or case=="interval_owner" then
+        tick=nil
+        reload(true)
+        if case=="interval_exit" then over=true end
+        if case=="interval_moved" then site=35 end
+        if case=="interval_owner" then human.id=21 end
+        assert(onload,"missing brood mother load callback")
+        onload()
+        onload()
+        assert(K5Mother19.elapsed==72 and born==0)
+        if case~="interval" then assert(not tick) return true end
+        assert(tick==K5M19_Tick)
     end
     if case=="id_change" or case=="site_change" or case=="dead" or case=="stolen" or
        case=="other" or case=="duplicate" or case=="no_pos" or case=="defeated" or
@@ -206,6 +220,12 @@ function testMother19(case,territory,enabled)
     end
     assert(count==1 and born==1 and tech[first] and not tech[last])
     if case=="reload" then reload(true)
+    elseif case=="interval" then
+        tick=nil
+        reload(true)
+        onload()
+        onload()
+        assert(tick==K5M19_Tick and K5Mother19.elapsed==0 and K5Mother19.used)
     elseif case=="lost_script" then reload(false)
     elseif case=="lost_marker" then
         tech[first]=nil
@@ -223,6 +243,7 @@ function testMother19(case,territory,enabled)
     wait(1)
     assert(count==2 and born==2 and current==14 and tech[last] and not tick)
     reload(true)
+    if case=="interval" then onload() assert(not tick) end
     wait(300)
     hire()
     current=0

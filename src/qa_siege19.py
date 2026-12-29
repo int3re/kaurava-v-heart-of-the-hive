@@ -6,13 +6,16 @@ from lupa.lua51 import LuaRuntime
 import siege19
 
 
-def verify(scar):
+def verify(scar, *, integrated=False):
     vm=LuaRuntime(register_eval=False, register_builtins=False)
     vm.execute("io=nil os=nil package=nil debug=nil require=nil loadfile=nil dofile=nil python=nil print=function() end")
     vm.execute(Path(__file__).with_name("test_siege19.lua").read_bytes())
     vm.execute(scar)
     assert vm.globals().verifySiege19()==534
     print("SIEGE PASS | 512 ownership combinations, 22 controls, no scripted spawns")
+    if integrated:
+        assert vm.globals().verifySiegeRadio19()
+        print("SIEGE RADIO PASS | mission, scene, letterbox, last grant, timeout and exit")
 
 
 def check(data,scar):
@@ -26,7 +29,7 @@ def check(data,scar):
            Path(__file__).with_name("K5Resin.scar").read_text("ascii")]
     for item in parts:
         assert item.strip() in raw
-    verify("\n".join(parts))
+    verify(raw, integrated=True)
     for tech in siege19.TECH:
         root=g._table(g._read((data/"attrib/research"/(tech+".rgd")).read_bytes()))
         assert not list(g._modifier_rows(g._table(root[g.MODIFIERS][1])))

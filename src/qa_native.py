@@ -206,7 +206,13 @@ def check_scar():
     assert not meta.exclusive and not meta.always_on and not meta.victory_condition
     scar=(rules/'K5Brood.scar').read_text('ascii')
     if (base/'k5-build.txt').read_text('ascii').strip()=='0.19.0 preview':
-        import qa_adapt19,qa_front19,qa_tactics19
+        import qa_adapt19,qa_front19,qa_tactics19,runtime19
+        runtime19.check(data)
+        sys.path.insert(0,str(root.resolve().parent / 'native'))
+        import party32
+        screens=party32.prepare(Path(os.environ["GAME"]),data)
+        assert all((data/key).read_bytes()==movie for key,movie in screens.items())
+        print("CAMPAIGN MENU PASS - 2 original DXP3 movies, reversible bindings, 5 provinces")
         qa_adapt19.check(data,scar)
         qa_front19.check(scar)
         qa_tactics19.check(data,scar)
@@ -228,7 +234,7 @@ def check_scar():
         import qa_hq17
         assert qa_hq17.check(mods,data)==158
         import qa_base17
-        assert qa_base17.check(mods,data)==384
+        assert qa_base17.check(mods,data)==398
         if (base/'k5-build.txt').read_text('ascii').strip() in ('0.17.1 preview',*BUILDS_18):
             import qa_resin18
             qa_resin18.check(data,scar)

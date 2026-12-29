@@ -10,7 +10,8 @@ namespace ink25 {
 constexpr uint32_t none=0x1000000, canvas=0x100e13, frame=0x251d25, field=0x241d24,
     grid=0x392c31, stone=0x5b4746, rule=0x514047, border=0x826550,
     dim=0x978c8d, muted=0xc6b6aa, white=0xfff1de, bone=0xf5c080, gold=0xffcd6f,
-    red=0x9f2939, selected=0x491e29, coral=0xff7d74, cyan=0x77c8d7, hp=0x9ec8a5;
+    red=0x9f2939, selected=0x491e29, coral=0xff7d74, cyan=0x77c8d7, hp=0x9ec8a5,
+    amber=0xffac54;
 enum Align { left, centre, right };
 inline const char* place(uint32_t id) {
     return id<detail::fields26.size()?detail::fields26[id].title:"Боевой участок";
@@ -30,6 +31,52 @@ template<class G> void meter(G& g,Rect25 r,uint32_t now,uint32_t maximum) {
     if(now && maximum) {
         r.w=std::max(1,int(int64_t(r.w)*now/maximum));
         g.rect(r,now*4<maximum?coral:(now*2<maximum?gold:hp));
+    }
+}
+// A flag or a numbered squad can hide a contact in close combat. Keep the
+// actual centre for ordering and put the warning on either side of the stack.
+inline int clearance35(const Frame25& f,const Contact35& c) {
+    int space=0;
+    auto reserve=[&](const auto& other,int radius) {
+        int dx=2*std::abs(int(c.x)-int(other.x)),dy=2*std::abs(int(c.z)-int(other.z));
+        if(dx*dx+dy*dy<=radius*radius) space=std::max(space,radius+dy);
+    };
+    for(const auto& p:f.points) reserve(p,p.kind==3?12:p.kind==2?8:6);
+    // At most seven cells fit under the largest selection ring. Avoid a
+    // selection-tree lookup for every distant squad on a crowded field.
+    for(const auto& r:f.squads) {
+        if(std::abs(int(c.x)-int(r.x))<=7 && std::abs(int(c.z)-int(r.z))<=7)
+            reserve(r,f.chosen.count(r.id)?15:11);
+    }
+    return space;
+}
+// Two open chevrons for a mobile force, solid battlements for a building.
+// The dark keyline keeps both silhouettes distinct on roads and contour lines.
+template<class G> void contact(G& g,int x,int y,uint32_t kind,int space=0) {
+    if(space) {
+        for(int side:{-1,1}) {
+            const int nearY=y+side*(space+2),farY=y+side*(space+6);
+            if(kind==1) {
+                for(int pass=0;pass<2;++pass) for(int dx:{-6,6})
+                    g.line(x+dx,farY,x,nearY,pass?amber:canvas,pass?2:5);
+            } else {
+                g.rect({x-8,std::min(nearY,farY)-1,16,7},canvas);
+                g.rect({x-6,nearY-1,12,2},amber);
+                for(int dx:{-6,-1,4}) g.rect({x+dx,std::min(nearY,farY),2,4},amber);
+            }
+        }
+        return;
+    }
+    if(kind==1) {
+        for(int pass=0;pass<2;++pass) for(int row:{-5,0}) {
+            for(int side:{-1,1})
+                g.line(x+side*6,y+row,x,y+row+5,pass?amber:canvas,pass?3:6);
+        }
+    } else {
+        g.rect({x-8,y-7,16,14},canvas);
+        g.rect({x-6,y-2,12,7},amber);
+        for(int dx:{-6,-1,4}) g.rect({x+dx,y-5,2,4},amber);
+        g.rect({x-2,y+1,4,4},canvas);
     }
 }
 template<class G> void point(G& g,int x,int y,const Point23& p) {
@@ -55,7 +102,12 @@ template<class G> void button(G& g,Rect25 r,const Str& text,bool active,bool acc
 inline Str hint(const Frame25& f,Target25 aim) {
     switch(aim.intent) {
     case Intent25::Move:return "Идти к указанному месту";
-    case Intent25::AttackMove:return "Идти с атакой";
+    case Intent25::AttackMove:
+        switch(contactKind35(f,aim.cell)) {
+        case 1:return "Идти с атакой к позиции врага";
+        case 2:return "Идти с атакой к зданию";
+        default:return "Идти с атакой";
+        }
     case Intent25::Neutralize:return "Снять вражеский флаг";
     case Intent25::Occupied:return "Точка уже у союзников";
     case Intent25::Blocked:return "Цель недоступна";
@@ -188,6 +240,12 @@ bool paint25(const Board25& board,G& g,const Relief25* relief=nullptr,Target25 a
         }
     }
     auto cell=[](const auto& unit) {return Viewport25::logical(unit.x,unit.z);};
+    // Plot only this observation. No tracks survive fog, scene locks or a
+    // reconnect. Capture markers, cursor and allied squads remain on top.
+    for(const auto& item:f.contacts) {
+        auto at=cell(item);
+        contact(g,at.x,at.y,item.kind,clearance35(f,item));
+    }
     for(const auto& p:f.points) {
         auto at=cell(p);
         point(g,at.x,at.y,p);
@@ -224,11 +282,18 @@ bool paint25(const Board25& board,G& g,const Relief25* relief=nullptr,Target25 a
         int x=293+i*257,y=333+j*257;
         g.line(x,y,x-13*i,y,bone,2); g.line(x,y,x,y-13*j,bone,2);
     }
-    point(g,45,612,{0,0,1,0,0}); g.label(58,617,"Точка",13,muted);
-    point(g,123,612,{0,0,2,0,0}); g.label(138,617,"Цель",13,muted);
-    point(g,206,612,{0,0,3,0,0}); g.label(225,617,"Реликт",13,muted);
-    g.ring(308,612,7,red,coral,1); g.label(323,617,"Мой отряд",13,white);
-    g.rect({432,605,14,14},0x164254,cyan,1); g.label(456,617,"У ведущего",13,white);
+    const int key=f.contacts.empty()?612:602;
+    point(g,45,key,{0,0,1,0,0}); g.label(58,key+5,"Точка",13,muted);
+    point(g,123,key,{0,0,2,0,0}); g.label(138,key+5,"Цель",13,muted);
+    point(g,206,key,{0,0,3,0,0}); g.label(225,key+5,"Реликт",13,muted);
+    g.ring(308,key,7,red,coral,1); g.label(323,key+5,"Мой отряд",13,white);
+    g.rect({432,key-7,14,14},0x164254,cyan,1); g.label(456,key+5,"У ведущего",13,white);
+    if(!f.contacts.empty()) {
+        g.label(38,628,"ПРОТИВНИК",11,bone,left,true);
+        contact(g,123,623,1); g.label(138,628,"Отряд",13,white);
+        contact(g,206,623,2); g.label(225,628,"Строение",13,white);
+        g.label(548,628,"Видимых позиций  "+std::to_string(f.contacts.size()),13,muted,right);
+    }
     g.line(564,25,564,618,rule,1);
     g.rect({580,22,380,78},frame,rule,1);
     g.label(598,44,"ТИРАН УЛЬЯ",13,bone,left,true);

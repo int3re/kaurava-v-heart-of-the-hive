@@ -14,6 +14,7 @@ struct Frame25 {
     Points23 points;
     Ids25 mine,chosen,pending;
     bool held=false;
+    Contacts35 contacts{};
 };
 struct Dispatch25 {
     // Sent means enqueued. Only a later state from the host acknowledges it.
@@ -88,6 +89,7 @@ public:
         result.held=p->cinematic();
         result.tyrant=p->tyrant();
         result.squads=p->army(); result.points=p->points(); result.pending=waiting;
+        result.contacts=p->contacts();
         for(const auto& r:result.squads) if(owned(*p,r.id)) {
             result.mine.insert(r.id);
             if(selected.count(r.id)) result.chosen.insert(r.id);

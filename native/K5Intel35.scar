@@ -1,0 +1,175 @@
+-- Passive, one-tick host observation. The engine owns Player_GetEntities
+-- groups. Never clear, retain or destroy them, even on a failed reading.
+local function K5Intel35_Owned(entity,owner)
+    if Entity_GetWorldOwner(entity)~=false then return false end
+    local p=Entity_GetPlayerOwner(entity)
+    if not p or Player_GetID(p)~=owner then return false end
+    local hp=Entity_GetHealth(entity)
+    return type(hp)=="number" and hp>0 and hp<=100000000
+end
+
+local function K5Intel35_Troop(q,owner)
+    if not q or Squad_GetWorldOwner(q)~=false then return false end
+    local p=Squad_GetPlayerOwner(q)
+    if not p or Player_GetID(p)~=owner then return false end
+    local hp=Squad_GetHealth(q)
+    return type(hp)=="number" and hp>0 and hp<=100000000
+end
+
+local function K5Intel35_Key(q)
+    if type(Squad_GetGameID)=="function" then return Squad_GetGameID(q) or q end
+    return q
+end
+
+-- A mobile patrol can see the target even when Player_GetEntities returns
+-- only its HQ. Keep the two observer lists separate and share a single limit.
+local function K5Intel35_Direct(eyes,obs,query,target)
+    if type(query)~="function" then return false end
+    for i=1,table.getn(obs) do
+        if eyes.left<=0 then return false end
+        eyes.left=eyes.left-1
+        if query(obs[i],target)==true then
+            obs[1],obs[i]=obs[i],obs[1]
+            return true
+        end
+    end
+    return false
+end
+
+local function K5Intel35_Sees(p,e,eyes)
+    if Player_CanSeeEntity(p,e)~=true then return false end
+    return K5Intel35_Direct(eyes,eyes.troops,Squad_CanSeeEntity,e) or
+           K5Intel35_Direct(eyes,eyes,Entity_CanSeeEntity,e)
+end
+
+local function K5Intel35_Kind(e,owner,models)
+    if not K5Intel35_Owned(e,owner) then return end
+    local squad=Entity_HasSquad(e)
+    if squad==true then
+        local q=Entity_GetSquad(e)
+        if not q or Squad_IsInfiltrated(q)~=false or Squad_GetWorldOwner(q)~=false then return end
+        local player=Squad_GetPlayerOwner(q)
+        if player and Player_GetID(player)==owner and Entity_IsStrategicPoint(e)==false
+           and Entity_IsBuilding(e)==false then
+            models[K5Intel35_Key(q)]=true
+            return 1
+        end
+    elseif squad==false and Entity_IsStrategicPoint(e)==false and Entity_IsBuilding(e)==true then
+        return 2
+    end
+end
+
+local function K5Intel35_Mark(s,p,cells,order,pos,kind)
+    if not pos or type(pos.x)~="number" or type(pos.z)~="number" or
+       not (pos.x>=-s.x and pos.x<=s.x and pos.z>=-s.z and pos.z<=s.z) or
+       Player_CanSeePosition(p,pos)~=true then return end
+    local cell=K5Control20_Cell(pos.x,s.axisX)+255*K5Control20_Cell(pos.z,s.axisZ)
+    if not cells[cell] then table.insert(order,cell) end
+    if not cells[cell] or kind==2 then cells[cell]=kind end
+end
+
+local function K5Intel35_Read(s,p,count)
+    if not K5Control26_Playable(s) or type(Player_CanSeeEntity)~="function" or
+       type(Entity_CanSeeEntity)~="function" or type(Player_CanSeePosition)~="function" or
+       type(Player_GetEntities)~="function" or type(Player_IsAllied)~="function" or
+       type(Squad_IsInfiltrated)~="function" then return {} end
+    local group=Player_GetEntities(p)
+    if not group then return {} end
+    local n=EGroup_CountSpawned(group)
+    if not K5Control20_Integer(n,0,4096) then return {} end
+    local eyes={left=32768,troops={}}
+    for i=1,n do
+        local actor=EGroup_GetSpawnedEntityAt(group,i)
+        if actor and K5Intel35_Owned(actor,s.owner) then table.insert(eyes,actor) end
+    end
+    if type(Player_GetSquads)=="function" then
+        local army=Player_GetSquads(p)
+        local size=army and SGroup_CountSpawned(army)
+        if not K5Control20_Integer(size,0,4096) then return {} end
+        for i=1,size do
+            local q=SGroup_GetSpawnedSquadAt(army,i)
+            if K5Intel35_Troop(q,s.owner) then table.insert(eyes.troops,q) end
+        end
+    end
+    if not eyes[1] and not eyes.troops[1] then return {} end
+    local cells,order={},{}
+    for slot=0,count-1 do
+        local other=World_GetPlayerAt(slot)
+        local id=other and Player_GetID(other)
+        if slot~=s.slot and K5Control20_Integer(id,0,2147483647) and id~=s.owner and
+           Cpu_IsCpuPlayer(other)==true and Player_IsAlive(other)==true and
+           Player_IsAllied(p,other)==false and Player_IsAllied(other,p)==false then
+            local models={}
+            group=Player_GetEntities(other)
+            if not group then return {} end
+            n=EGroup_CountSpawned(group)
+            if not K5Control20_Integer(n,0,4096) then return {} end
+            for i=1,n do
+                local e=EGroup_GetSpawnedEntityAt(group,i)
+                if e and K5Intel35_Sees(p,e,eyes) then
+                    local kind=K5Intel35_Kind(e,id,models)
+                    if kind then K5Intel35_Mark(s,p,cells,order,Entity_GetPosition(e),kind) end
+                end
+                if eyes.left<=0 then return {} end
+            end
+            -- DE may omit combat squads from the entity list entirely.
+            -- A partial sighting can never disclose a squad's centre. An
+            -- already represented model also suppresses the extra marker.
+            if eyes.troops[1] and type(Player_CanSeeSquad)=="function" and
+               type(Squad_CanSeeSquad)=="function" then
+                local army=Player_GetSquads(other)
+                local size=army and SGroup_CountSpawned(army)
+                if not K5Control20_Integer(size,0,4096) then return {} end
+                for i=1,size do
+                    local q=SGroup_GetSpawnedSquadAt(army,i)
+                    if q and Player_CanSeeSquad(p,q,true)==true and
+                       K5Intel35_Direct(eyes,eyes.troops,Squad_CanSeeSquad,q) and
+                       Squad_IsInfiltrated(q)==false and K5Intel35_Troop(q,id) and
+                       not models[K5Intel35_Key(q)] then
+                        K5Intel35_Mark(s,p,cells,order,Squad_GetPosition(q),1)
+                    end
+                    if eyes.left<=0 then return {} end
+                end
+            end
+        end
+    end
+    table.sort(order)
+    local out={}
+    for i=1,math.min(128,table.getn(order)) do
+        local cell=order[i]
+        local z=math.floor(cell/255)
+        table.insert(out,cell-255*z)
+        table.insert(out,z)
+        table.insert(out,cells[cell])
+    end
+    return out
+end
+
+local function K5Intel35_Context(s,battle)
+    if type(s)~="table" or s.active~=true or s.releasing or s.battle~=battle or
+       not K5Control20_Integer(battle,1,1000000) or not K5Control20_Integer(s.slot,0,7) or
+       not K5Control20_Integer(s.site,0,35) or not K5Control20_Integer(s.owner,0,2147483647) or
+       not K5Control20_Integer(s.x,6,4094) or not K5Control20_Integer(s.z,6,4094) then return nil end
+    local radius=math.max(s.x,s.z)
+    if not ((s.axisX==s.x and s.axisZ==s.z) or (s.axisX==radius and s.axisZ==radius)) then return nil end
+    local count=World_GetPlayerCount()
+    if not K5Control20_Integer(count,s.slot+1,8) or
+       (type(World_IsGameOver)=="function" and World_IsGameOver()~=false) then return nil end
+    return K5Control20_Player(s),count
+end
+
+function K5Intel35_Sample(battle)
+    local s=K5Control20
+    -- An unavailable vision query must clear the previous sighting rather
+    -- than leave a ghost contact. The native caller also uses lua_pcall.
+    if type(pcall)=="function" then
+        local context,p,count=pcall(K5Intel35_Context,s,battle)
+        if not context or not p then return nil end
+        local ok,value=pcall(K5Intel35_Read,s,p,count)
+        if not ok then return {} end
+        return value
+    end
+    local p,count=K5Intel35_Context(s,battle)
+    if not p then return nil end
+    return K5Intel35_Read(s,p,count)
+end

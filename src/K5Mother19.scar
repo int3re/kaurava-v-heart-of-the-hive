@@ -3,7 +3,7 @@
 -- An absent script leaves the Carnifex Hive button hidden.
 function K5M19_Host()
     if not K5Brood or K5Brood.active~=false or MetaMap_IsCoop()~=false or
-       MetaMap_GetPlayerRaceName()~="tyranids_race" or World_IsGameOver() then return end
+       MetaMap_GetPlayerRaceName()~="tyranids_race" or World_IsGameOver()~=false then return end
     local site=MetaMap_GetDefendingTerritoryIndex()
     if not K5HQ17_Ordinary(site) or MetaMap_IsTerritoryStronghold(site)~=false then return end
     local att,def=MetaMap_GetAttackerRaceName(),MetaMap_GetDefenderRaceName()
@@ -111,9 +111,22 @@ function K5M19_Init()
        type(Player_GetMaxSquadCap)~="function" or type(Player_GetCurrentSquadCap)~="function" or
        type(SGroup_ContainsSquad)~="function" or type(SGroup_Clear)~="function" or
        CT_SquadCap==nil or SQUADSTATEID_Idle==nil or RS_Complete==nil then return end
-    local ok,host=pcall(K5M19_Host)
+    local ok,host,site=pcall(K5M19_Host)
     if not ok or not host then return end
-    K5Mother19={elapsed=0}
+    K5Mother19={elapsed=0,id=Player_GetID(host),site=site}
     Rule_AddInterval(K5M19_Tick,3)
 end
 Scar_AddInit(K5M19_Init)
+
+-- Keep the existing elapsed time, mother group and spent research markers.
+-- Do nothing on old saves with no state or if DE already restored the rule.
+function K5M19_Load()
+    local s=K5Mother19
+    if type(s)~="table" or s.done or type(Rule_Exists)~="function" or
+       Rule_Exists(K5M19_Tick) then return end
+    local ok,host,site=pcall(K5M19_Host)
+    if ok and host and site==s.site and Player_GetID(host)==s.id then
+        Rule_AddInterval(K5M19_Tick,3)
+    end
+end
+if type(Scar_AddLoad)=="function" then Scar_AddLoad(K5M19_Load) end

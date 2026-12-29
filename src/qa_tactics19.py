@@ -31,7 +31,7 @@ CASES = """
     other_site hidden stale wiped distant hero film orbital late_join swapped short_req short_power cap
     hq_tech busy pending unfinished no_queue collision not_here refuse broken lost move_interrupted loaded
     transfer lost_sight jammed blocked expired autocannon laser no_weapon old_weapon reject_weapon poor
-    foreign_layout bounded horde idle_only
+    foreign_layout bounded horde idle_only finished exit resume resume_exit resume_moved
 """.split()
 HEAVIES = ["tyranids_squad_" + name for name in (
     "carnifex", "carnifex_khazi", "carnifex_skiller", "carnifex_uber", "trygon"

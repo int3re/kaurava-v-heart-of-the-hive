@@ -66,6 +66,17 @@ struct Target25 {
     }
 };
 
+// Enemy observations carry no world handles. A large glyph may span several
+// cells, but it never attracts a click aimed at the neighbouring terrain.
+inline uint32_t contactKind35(const Frame25& frame,Cell25 cell) {
+    if(!frame.token || frame.held || cell.x>=255 || cell.z>=255) return 0;
+    const auto index=cell.x+255*cell.z;
+    const auto& contacts=frame.contacts;
+    auto it=std::lower_bound(contacts.begin(),contacts.end(),index,
+        [](const Contact35& c,uint32_t key){return c.cell()<key;});
+    return it!=contacts.end() && it->cell()==index?it->kind:0;
+}
+
 // The UI never initiates a session or updates a capture marker on its own.
 // Give each local guest surface its own Board25 and discard it on teardown.
 class Board25 {
@@ -80,15 +91,41 @@ class Board25 {
         auto x=int64_t(a.x)-b.x,y=int64_t(a.y)-b.y;
         return x*x+y*y;
     }
+    static bool validContacts(const Frame25& f) {
+        if(f.contacts.empty()) return true;
+        if(!f.token || f.held || f.contacts.size()>MaxContacts35 ||
+           f.province>=detail::fields26.size()) return false;
+        const auto& shape=detail::fields26[f.province];
+        const auto span=std::max(shape.halfX,shape.halfZ)-2;
+        auto inside=[&](uint32_t at,uint32_t half) {
+            return (at>127?at-127:127-at)*span<=(half-2)*127;
+        };
+        const Contact35* previous=nullptr;
+        try {
+            for(const auto& item:f.contacts) {
+                validateContact35(item,previous);
+                if(!inside(item.x,shape.halfX) || !inside(item.z,shape.halfZ)) return false;
+                previous=&item;
+            }
+        } catch(const std::invalid_argument&) { return false; }
+        return true;
+    }
 public:
     static constexpr int pageSize=6;
     static constexpr Rect25 line(int i) {return {580,161+i*54,380,49};}
     static constexpr Rect25 prev{858,118,46,34},next{914,118,46,34};
     static constexpr Rect25 all{580,507,183,43},stop{777,507,183,43};
     uint64_t display(Frame25 now) {
+        // A malformed list must not leave the previous enemy positions on
+        // screen. The regular allied roster and capture commands stay usable.
+        if(!validContacts(now)) now.contacts.clear();
         if(!now.token || now.battle!=frame.battle) first=0;
         if(first>=now.mine.size()) first=now.mine.empty()?0:((now.mine.size()-1)/pageSize)*pageSize;
-        if(now.token!=frame.token) change();
+        if(now.token!=frame.token || now.battle!=frame.battle || now.province!=frame.province ||
+           now.held!=frame.held ||
+           !std::equal(now.contacts.begin(),now.contacts.end(),frame.contacts.begin(),frame.contacts.end(),
+                 [](const Contact35& a,const Contact35& b){return a.cell()==b.cell() && a.kind==b.kind;}))
+            change();
         frame=std::move(now);
         return frame.token?paint:0;
     }
@@ -133,7 +170,7 @@ public:
     }
     Target25 target(const Viewport25& vp,Pixel25 pt,bool attack=false,const Terrain20* grid=nullptr) const {
         const auto dest=vp.hit(pt);
-        if(!dest || !frame.token || frame.chosen.empty() ||
+        if(!dest || !frame.token || frame.held || frame.chosen.empty() ||
            (grid && (grid->territory()!=frame.province || !grid->inside(dest->x,dest->z)))) return {};
         const bool busy=std::all_of(frame.chosen.begin(),frame.chosen.end(),
                                    [&](auto id){return frame.pending.count(id)!=0;});
@@ -164,7 +201,9 @@ public:
         }
         if(grid && !grid->open(dest->x,dest->z)) return {Intent25::Blocked,*dest};
         if(busy) return {Intent25::Busy,*dest};
-        return {attack?Intent25::AttackMove:Intent25::Move,*dest};
+        // Same order as explicit A + right click. The snapshot affects the
+        // verb only. No snap to a moving unit, retargeting or target ID.
+        return {(attack || contactKind35(frame,*dest))?Intent25::AttackMove:Intent25::Move,*dest};
     }
     template<class Endpoint>
     bool select(Endpoint& ep,uint64_t drawn,const Viewport25& vp,Pixel25 pt,bool extend=false) {

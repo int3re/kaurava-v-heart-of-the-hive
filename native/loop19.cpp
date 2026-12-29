@@ -215,15 +215,35 @@ void pumpOne(TestUI& ui,vc::party21::Movie& movie,Messages& net,
 
 #include "test_save22.hpp"
 #include "test_controls25.hpp"
+#include "test_intel35.hpp"
 #include "test_board25.hpp"
 
 #ifdef K5_WITH_LUA
 struct LocalLua27 {
-    std::unique_ptr<lua_State,decltype(&lua_close)> state{luaL_newstate(),lua_close};
+    static lua_State* create() {
+#if defined(LUA_VERSION_NUM) && LUA_VERSION_NUM >= 501
+        return luaL_newstate();
+#else
+        return lua_open();
+#endif
+    }
+    std::unique_ptr<lua_State,decltype(&lua_close)> state{create(),lua_close};
     LocalLua27() {
         auto L=state.get();
+        check(L!=nullptr,"no reference Lua state");
+#if defined(LUA_VERSION_NUM) && LUA_VERSION_NUM >= 501
         luaL_openlibs(L);
+#else
+        for(auto opener:{luaopen_base,luaopen_table,luaopen_string,luaopen_math}) {
+            opener(L);
+            lua_settop(L,0);
+        }
+#endif
+#ifdef K5_PACKED_SCAR34
+        for(auto path:{"test_world20.lua","test_points23.lua","K5Brood.scar","K5Coop19.scar"})
+#else
         for(auto path:{"test_world20.lua","test_points23.lua","K5Brood.scar","K5Points23.scar","K5Control20.scar"})
+#endif
             if(luaL_loadfile(L,path) || lua_pcall(L,0,0,0)) throw std::runtime_error(lua_tostring(L,-1));
         run("Test20_Reject");
         run("Test23_Reject");
@@ -233,8 +253,8 @@ struct LocalLua27 {
         auto L=state.get();
         check(lua_gettop(L)==0,"leaked stack values");
         lua_getglobal(L,name);
-        lua_pushinteger(L,a1);
-        lua_pushinteger(L,a2);
+        lua_pushnumber(L,a1);
+        lua_pushnumber(L,a2);
         if(lua_pcall(L,2,1,0)) throw std::runtime_error(lua_tostring(L,-1));
         check(lua_toboolean(L,-1)!=0,name);
         lua_pop(L,1);
@@ -665,18 +685,21 @@ void guest(const Str& build,unsigned short port,int rounds) {
 
 #ifdef K5_WITH_LUA
 #include "test_render25.hpp"
+#include "test_contact35.hpp"
 #include "test_points23.hpp"
 #include "test_vitality24.hpp"
 #include "test_fields26.hpp"
 #include "test_campaign27.hpp"
 #include "test_duet27.hpp"
 void terrainTest(const Str& build,const std::filesystem::path& fixtures,const std::filesystem::path& maps) {
+    contact35Test();
     unsigned blocked=0,total=0;
     Layout23 points;
     uint32_t expected=31;
     for(const Str stem:{"4p_k5_cistern","4p_k5_terraces","4p_k5_glasshouse","4p_k5_breakwater","4p_k5_masts"}) {
         const auto data=readFile(maps/(stem+".sgb"));
         Terrain20 grid(stem,data);
+        contact35Test(grid,build,fixtures,data);
         check(grid.territory()==expected++ && !grid.open(255,0),"wrong territory or edge");
         rejected([&]{ Terrain20 bad(stem,vc::Bytes(data).substr(0,data.size()-1)); });
         const auto h=data.find("DATAHMAP");
@@ -887,6 +910,7 @@ int main(int argc,char** argv) {
         }
 #endif
         if(mode=="board" && argc==3) { board25Test(); return 0; }
+        if(mode=="intel35" && argc==4) { intel35Test(build,std::filesystem::u8path(argv[3]));return 0; }
         if(mode=="controls" && argc==4) { controls25Test(build,std::filesystem::u8path(argv[3])); return 0; }
         if(mode=="menu" && argc==4) { menuTest(build,std::filesystem::u8path(argv[3])); return 0; }
         if(mode=="soak" && argc==4) { soak(build,std::filesystem::u8path(argv[3])); return 0; }

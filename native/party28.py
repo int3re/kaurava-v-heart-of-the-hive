@@ -13,9 +13,9 @@ ACTIONS = ("AskLeave", "Keep", "Leave")
 EXTRA = ("K5Exit", "K5Confirm")
 
 
-def _extra(menu, device, start, state=""):
+def _extra(menu, device, start, state="", *, plates=p.Plates):
     p.require(state in ("", "Exit", "Confirm"), "unknown menu state")
-    skin = p.Plates(menu, device=device)
+    skin = plates(menu, device=device)
     skin.next = start
     exit_button = p.Clip(skin, "Exit", (410, 52))
     exit_button.button(0, 0, 204, 40, "Покинуть сеанс" if menu else "Играть одному", "AskLeave")

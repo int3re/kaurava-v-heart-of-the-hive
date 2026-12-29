@@ -55,7 +55,7 @@ function K5T19_Dist(a,b)
 end
 
 function K5T19_Context()
-    if not K5Brood or K5Brood.active~=false or MetaMap_IsCoop()~=false or
+    if World_IsGameOver()~=false or not K5Brood or K5Brood.active~=false or MetaMap_IsCoop()~=false or
        MetaMap_GetPlayerRaceName()~="tyranids_race" or
        MetaMap_GetAttackerRaceName()~="tyranids_race" then return end
     local site=MetaMap_GetDefendingTerritoryIndex()
@@ -314,6 +314,8 @@ function K5T19_Battery(s,cpu,home,reserves)
 end
 
 function K5T19_Step(s)
+    -- Results and retreat can leave both armies alive for the final ticks.
+    if World_IsGameOver()~=false then return false end
     s.clock=s.clock+4
     if s.clock<40 then return true end
     local human,cpu=K5T19_Sides(s)
@@ -360,3 +362,16 @@ function K5T19_Init()
     Rule_AddInterval(K5T19_Tick,4)
 end
 Scar_AddInit(K5T19_Init)
+
+-- A saved interval normally survives loading. Restore only a missing timer,
+-- never a new order allowance, target or squad. Each tick rechecks both IDs.
+function K5T19_Load()
+    local s=K5Tactics19
+    if type(s)~="table" or s.done or type(Rule_Exists)~="function" or
+       Rule_Exists(K5T19_Tick) then return end
+    local ok,site,foe=pcall(K5T19_Context)
+    if ok and site and site==s.site and foe==s.foe then
+        Rule_AddInterval(K5T19_Tick,4)
+    end
+end
+if type(Scar_AddLoad)=="function" then Scar_AddLoad(K5T19_Load) end

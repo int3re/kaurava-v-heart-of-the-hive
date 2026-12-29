@@ -1,9 +1,10 @@
-local test
+local test,setup
 local access,spent="zz_k5_titan_access","zz_k5_titan_spent"
 local ttl="zz_k5_hierophant_squad"
 local race="tyranids_race"
 local hero={id=104}
 RS_Complete=3
+function import() end
 function Scar_AddInit() end
 function Scar_AddLoad() end
 function World_GetPlayerCount() return 1 end
@@ -13,6 +14,7 @@ function Player_GetRaceName(p) return race end
 function Player_IsAlive() return not test.lost end
 function Cpu_IsCpuPlayer() return test.cpu==true end
 function World_IsGameOver() return test.over==true end
+function W40k_IsLetterboxed() return test.boxed==true end
 function MetaMap_IsCoop() return test.coop==true end
 function MetaMap_GetAttackerRaceName() return test.def and "guard_race" or race end
 function MetaMap_GetDefenderRaceName() return test.def and race or "guard_race" end
@@ -41,13 +43,79 @@ function Player_GrantResearch(p,k)
     test.grants=test.grants+1
 end
 function W40k_ShowSystemMessage(msg)
+    if test.radio then
+        if test.caption then test.overlap=true end
+        table.insert(test.radio,msg)
+        test.caption=msg
+        return
+    end
     assert(not test.caption and string.match(msg,"^%$1814822[1-5]$"))
     test.caption=msg
     test.lines=test.lines+1
 end
+
+-- Run against the assembled rule so the captions come from the mission,
+-- including the case where the production marker finishes before the radio.
+function verifySiegeRadio19()
+    setup(7)
+    test.radio={}
+    K5Delta.t=10
+    K5D_Cue(0)
+    K5D_Radio()
+    assert(test.caption=="$18145360")
+    K5Siege19_Update(test.sites,10)
+    assert(not test.overlap and not K5Siege19.line and K5Siege19.waiting==18148221)
+    test.total=1020
+    K5Siege19_Update(test.sites,12)
+    assert(K5Siege19.waiting==18148222)
+    test.total=1040
+    K5Siege19_Update(test.sites,14)
+    assert(test.grants==1 and K5Siege19.waiting==18148223)
+    K5Delta.t=16
+    K5D_Radio()
+    assert(not test.caption)
+    test.boxed=true
+    K5Siege19_Update(test.sites,16)
+    assert(not test.caption)
+    test.boxed=false
+    K5Scenes19.caption="$18148100"
+    K5Siege19_Update(test.sites,18)
+    assert(not test.caption and K5Siege19.waiting==18148223)
+    K5Scenes19.caption=nil
+    K5Siege19_Update(test.sites,20)
+    assert(test.caption=="$18148223" and not K5Siege19.waiting)
+    assert(not K5S19_Quiet({site=32},{queue={},done=true,t=31,free=30}))
+    K5Siege19_Update(test.sites,28)
+    assert(not test.caption)
+    K5Masts.caption="$18145320"
+    test.squads={{owner=hero,bp=ttl}}
+    K5Siege19_Update(test.sites,30)
+    assert(K5Siege19.done and test.grants==2 and K5Siege19.waiting==18148225)
+    K5Masts.caption=nil
+    K5Siege19_Update(test.sites,32)
+    assert(test.caption=="$18148225" and K5Siege19.done and test.grants==2)
+    K5Siege19_Update(test.sites,40)
+    assert(not test.caption and #test.radio==3 and not test.overlap)
+    setup(7)
+    K5Port.caption="$18145314"
+    K5Siege19_Update(test.sites,2)
+    assert(K5Siege19.waiting==18148221)
+    for now=4,22,2 do K5Siege19_Update(test.sites,now) end
+    K5Port.caption=nil
+    K5Siege19_Update(test.sites,24)
+    assert(not test.caption and not K5Siege19.waiting)
+    test.boxed=true
+    test.total=1020
+    K5Siege19_Update(test.sites,26)
+    assert(K5Siege19.waiting==18148222)
+    test.over=true
+    K5Siege19_Update(test.sites,28)
+    assert(not K5Siege19 and not test.caption)
+    return true
+end
 function W40k_HideSystemMessage(label) assert(test.caption==label) test.caption=nil end
 
-local function setup(mask)
+setup=function(mask)
     K5Brood={active=false}
     K5Siege19=nil
     test={tech={},owner={},grants=0,lines=0,squads={},total=1000}

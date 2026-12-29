@@ -106,6 +106,31 @@ def flight_keys(label):
     # Both run for the same duration. Keep the end key exact on either path.
     frames=322
     return [(i/(frames-1),*transit(label,i/(frames-1))) for i in range(frames)]
+
+# Outward axes, respectively the stock DATACAMS view and our attack view.
+# The old straight push along the stock axis left Kaurava II behind V.
+# Orbit to the west instead. The last radius retains the same apparent size.
+OVERVIEW_BACK=unit((.041519156,.608760748,.792266692))
+ATTACK_BACK=unit((-.74,.31,.59))
+
+def zoom_pose(t):
+    u=t*t*(3-2*t)
+    def angles(start):
+        pitch=(1-u)*math.asin(start[1])+u*math.asin(ATTACK_BACK[1])
+        yaw=(1-u)*math.atan2(start[0],start[2])+u*math.atan2(ATTACK_BACK[0],ATTACK_BACK[2])
+        return pitch,yaw
+    # Ease the *scale* of the planet, not just its distance. Keep the
+    # planet's initial off-axis framing and centre it as the two axes align.
+    pitch,yaw=angles(front)
+    distance=math.dist(C,eye)**(1-u)*1.96**u
+    position=add(C,mul((sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch)),distance))
+    pitch,yaw=angles(OVERVIEW_BACK)
+    # Yaw about world Y, then pitch about local X. Unwrap at -pi so adjacent
+    # quaternions remain in the same hemisphere as the stock overview.
+    a,b=pitch/2,(yaw-pi)/2
+    rotation=(sin(a)*cos(b),cos(a)*sin(b),-sin(a)*sin(b),cos(a)*cos(b))
+    return position,rotation
+
 def anim(name,label,bbox,planet):
     if not planet and label in ('intro','outro'):
         keys=flight_keys(label)
@@ -122,14 +147,10 @@ def anim(name,label,bbox,planet):
     d+=integer(1)+string(name)+pack('IIIIff',2,0,0,1,0,0 if planet else 1)
     d+=integer(1)+string('camera01')
     if label in ('camera_in','camera_out'):
-        finish=add(C,mul((.0415,.6088,.7923),1.96))
-        def pos(t):
-            r=t*t*(3-2*t)
-            if label=='camera_out':r=1-r
-            return add(mul(eye,1-r),mul(finish,r))
-        d+=integer(31)+b''.join(pack('4f',q/30,*pos(q/30)) for q in range(31))
-        rot=(.00840189,-.94661557,.32130298,.02475354)
-        d+=integer(2)+pack('10f',0,*rot,1,*rot)
+        poses=[zoom_pose(i/30) for i in range(31)]
+        if label=='camera_out':poses.reverse()
+        for field,fmt in enumerate(('4f','5f')):
+            d+=integer(len(poses))+b''.join(pack(fmt,i/30,*pose[field]) for i,pose in enumerate(poses))
     else:d+=pack('II',0,0)
     return chunk('FOLDANIM',3,chunk('DATADATA',2,d,label)+chunk('DATAANBV',1,bbox,label),label)
 def whe(motions,c,r,planet):

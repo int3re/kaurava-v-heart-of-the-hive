@@ -5,11 +5,30 @@ function K5Siege19_Hide(s)
         pcall(W40k_HideSystemMessage,s.line)
         s.line=nil
     end
+    if s then s.waiting=nil end
+end
+
+-- Mission radio and the objective vignettes share the system-message area.
+-- Leave it to the speaker. Only the newest short siege notice can wait.
+function K5Siege19_Quiet()
+    if type(W40k_IsLetterboxed)=="function" then
+        local ok,boxed=pcall(W40k_IsLetterboxed)
+        if ok and boxed then return false end
+    end
+    return not ((K5Delta and not K5Delta.done and K5Delta.caption) or
+                (K5Port and not K5Port.finished and K5Port.caption) or
+                (K5Masts and not K5Masts.done and K5Masts.caption) or
+                (K5Scenes19 and K5Scenes19.caption))
 end
 
 function K5Siege19_Cue(s,line,now)
     K5Siege19_Hide(s)
     if type(W40k_ShowSystemMessage)=="function" and type(W40k_HideSystemMessage)=="function" then
+        if not K5Siege19_Quiet() then
+            s.waiting=line
+            s.deadline=now+20
+            return
+        end
         s.line="$"..line
         s.untilTime=now+7
         pcall(W40k_ShowSystemMessage,s.line)
@@ -48,8 +67,7 @@ end
 
 function K5Siege19_Step(sites,now)
     local s=K5Siege19
-    if s and s.line and (now>=s.untilTime or now<s.time) then K5Siege19_Hide(s) end
-    if s and s.done then return end
+    if s and s.done and not s.line and not s.waiting then return end
     if type(K5M19_Host)~="function" or type(K5M19_Mark)~="function" or
        type(K5Adapt_Atlas19)~="function" or type(Player_GrantResearch)~="function" or
        type(Stats_PlayerUnitsKilled)~="function" or type(Player_GetResearchState)~="function" or
@@ -67,6 +85,13 @@ function K5Siege19_Step(sites,now)
         s={owner=id,site=site,time=now}
         K5Siege19=s
     end
+    if s.line and (now>=s.untilTime or not K5Siege19_Quiet()) then
+        K5Siege19_Hide(s)
+    elseif s.waiting then
+        if now>=s.deadline then K5Siege19_Hide(s)
+        elseif K5Siege19_Quiet() then K5Siege19_Cue(s,s.waiting,now) end
+    end
+    if s.done then return end
     local a,b="zz_k5_titan_access","zz_k5_titan_spent"
     local open,spent=Player_GetResearchState(player,a),Player_GetResearchState(player,b)
     if type(open)~="number" or type(spent)~="number" or spent==RS_Complete then

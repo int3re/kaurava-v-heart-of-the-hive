@@ -594,7 +594,7 @@ function K5Base17_Restore(ctx,owned,occupied,main,plot,detail,state)
     state.pending=K5Base17_Tech(ctx.human,detail.tech,true)
     state.level=detail.level
     if type(K5Film_BaseRestore19)=="function" then
-        pcall(K5Film_BaseRestore19,ctx.site,detail.level)
+        pcall(K5Film_BaseRestore19,ctx.site,detail.level,state.hqID or false)
     end
     return restored
 end
@@ -709,6 +709,16 @@ function K5Base17_Poll(loss)
     if (s and not s.ready) or type(loss)~="table" or not K5HQ17 or
        type(PlayerProfile_GetVar)~="function" or type(PlayerProfile_SetVar)~="function" or
        type(Entity_CreateBuildingPosition)~="function" then return end
+    if K5HQ17.foe=="necron_race" then
+        if type(loss.watch)~="table" then return end
+        local observed={}
+        for i,id in pairs(loss.watch) do
+            local p=World_GetPlayerAt(i)
+            if Player_GetID(p)~=id then return end
+            observed[i]=Player_IsAlive(p)==false
+        end
+        loss=observed
+    end
     if s then
         local killed=false
         for i=0,World_GetPlayerCount()-1 do if loss[i]==true then killed=true break end end

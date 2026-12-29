@@ -10,7 +10,8 @@ def translated(path):
                 orig[i]=v
     result={}
     for file in ('race-ru.txt','combat-ru.txt'):
-        for line in Path(__file__).with_name(file).read_text('utf8').splitlines():
+        from inputs19 import PRIVATE
+        for line in (PRIVATE/file).read_text('utf8').splitlines():
             if not line: continue
             start,content=line.split(' ',1)
             for i,v in enumerate(content.split('|'),int(start)):

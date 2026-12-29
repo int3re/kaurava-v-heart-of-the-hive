@@ -50,7 +50,8 @@ def script(keys):
 def audio(sound):
     for key,_,_ in lines:
         dest=sound/('k5_hive_'+key+'.fda')
-        shutil.copyfile(here/'assets/hive15'/dest.name,dest)
+        from inputs19 import ASSETS
+        shutil.copyfile(ASSETS/'hive15'/dest.name,dest)
         dest.with_suffix('.rat').write_text('version = 9\npriority = 99\nvolume = 0.900000\n','ascii',newline='\r\n')
 
 

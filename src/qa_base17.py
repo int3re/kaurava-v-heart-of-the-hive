@@ -21,6 +21,13 @@ CASES = (
     "no_result", "demolish", "four", "cap",
 )
 
+EXTRA = (
+    "legacy", "invalid_b2", "codec", "higher_max", "already_hurt", "multiple", "busy",
+    "stock_tech", "partial_tech", "addon_error", "grant_error", "no_tech_api", "no_hp_api",
+    "missing_wing", "limit_late", "prebuilt", "occupied", "blocked", "short_write",
+    "film_error", "film_wrong",
+)
+
 
 def flags(sp, keys):
     import invasion9
@@ -62,27 +69,62 @@ def verify(sp,brood,tyr):
              common._function(player,"Player_HasBuildingsExcept"),
              common._function(util,"Util_CheckOneTeamLeft"),
              Path(__file__).with_name("test_base17.lua").read_bytes(), brood]
-    cases=[(case,idx) for idx in range(32,36) for case in ("normal","filter")]
-    cases.extend((case,34) for case in CASES)
+    cases=[("testBases17",case,idx) for idx in range(32,36) for case in ("normal","filter")]
+    cases.extend(("testBases17",case,34) for case in CASES)
+    cases.extend(("testBases19","upgrade",i) for i in range(32,36))
+    cases.extend(("testBases19",case,34) for case in EXTRA)
     total=0
     for name,source in (("Tyranids",tyr),("DXP3",dxp3.read(shared17.REL.as_posix()))):
         rule=shared17.patch(source)
-        for scenario in cases:
-            vm=LuaRuntime(unpack_returned_tuples=True)
+        def trial():
+            vm=LuaRuntime(unpack_returned_tuples=True, register_eval=False, register_builtins=False)
+            vm.execute("io=nil os=nil package=nil debug=nil require=nil loadfile=nil dofile=nil python=nil")
             for code in scripts:
                 vm.execute(code)
             vm.execute(rule)
+            return vm
+        for scenario in cases:
+            vm=trial()
             try:
-                vm.globals().testBases17(*scenario)
+                vm.globals()[scenario[0]](*scenario[1:])
             except Exception as exc:
                 raise AssertionError(f"{name} {scenario}") from exc
             total+=1
-    print(f"BASE PASS - {total} cases, both Annihilate rules, four SGB layouts, in-memory profile")
+        for order in ("normal", "reverse_slots", "wrong_guard"):
+            for mode in ("through", "destroyed", "blocked", "early"):
+                try:
+                    value=trial().globals().testBase19Front(mode,order,None)
+                    trial().globals().testBase19Front(mode,order,value)
+                except Exception as exc:
+                    raise AssertionError(f"{name} {order} {mode}") from exc
+                total+=1
+        import qa_outposts19
+        total+=qa_outposts19.exercise(sp,keys,trial)
+    print(f"BASE PASS - {total} cases, both Annihilate rules, twenty SGB layouts, in-memory profile")
     return total
 
 
 def check(mods,data):
     if (data/shared17.REL).read_bytes()!=shared17.patch(shared17._source(mods)):
         raise ValueError("Annihilate override differs from the verified rule")
-    return verify(data/"scenarios/sp",(data/"scar/winconditions/K5Brood.scar").read_bytes(),
-                  shared17._source(mods))
+    brood=(data/"scar/winconditions/K5Brood.scar").read_bytes()
+    vm=LuaRuntime(register_eval=False, register_builtins=False)
+    vm.execute("io=nil os=nil package=nil debug=nil require=nil loadfile=nil dofile=nil python=nil")
+    vm.execute(common._FIXTURE)
+    vm.execute(brood)
+    sim=vm.globals()
+    structures=data/"attrib/ebps/races/tyranids/structures"
+    types=list(sim.K5Base17_Types().values())
+    assert len(set(types))==len(types)==6
+    for bp in types:
+        assert (structures/(bp+".rgd")).is_file(),bp
+    allrefs=b"".join(p.read_bytes() for p in structures.glob("*.rgd"))
+    tech=["tyranids_"+name for name in sim.K5Base17_Research().values()]
+    gear={"tyranids_"+name+"_research" for name in sim.K5Gear.research.values()}
+    assert len(set(tech))==len(tech)==25 and not gear.intersection(tech)
+    assert "tyranids_zz_skirmish_plating_research" not in tech
+    for section,names in (("research",tech),("addons",("tyranids_hq_addon_1","tyranids_hq_addon_2"))):
+        for bp in names:
+            assert (data/"attrib"/section/(bp+".rgd")).is_file(),bp
+            assert (section+"\\"+bp+".lua").encode("ascii") in allrefs,bp
+    return verify(data/"scenarios/sp",brood,shared17._source(mods))

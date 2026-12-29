@@ -14,6 +14,12 @@ DATA = c.authenticate(RAW)
 
 
 class Tests(unittest.TestCase):
+    def test_minimum_supported_release(self):
+        self.assertEqual(c.FLOOR, DATA['index']['version'])
+        self.assertGreaterEqual(c.version(c.bundle.VERSION), c.version(c.FLOOR))
+        with self.assertRaises(ValueError):
+            c.authenticate(RAW, floor="9999.99.99-preview.1")
+
     def test_player_downloads(self):
         # A stale byte count or old release link makes a correct download
         # look corrupt. Compare the instructions against the signed feed.
@@ -107,6 +113,7 @@ class LocalRelease(unittest.TestCase):
         self.data = data
 
     def test_signed_newer_pair(self):
+        previous = c.bundle.VERSION, c.api.VERSION, c.bundle.BUILD_MARKERS, c.legacy16.SOURCES
         self.assertEqual((DATA, False), c.offline_release(DATA, self.base))
         self.zip.write_bytes(bytes(128))
         self.assertEqual((DATA, False), c.offline_release(DATA, self.base))
@@ -116,7 +123,8 @@ class LocalRelease(unittest.TestCase):
         self.assertEqual(found, self.data)
         self.assertIs(c.prefer(found, DATA), found)
         self.assertIs(c.prefer(DATA, found), found)
-        self.assertEqual(c.bundle.VERSION, DATA['index']['version'])
+        self.assertEqual(previous, (c.bundle.VERSION, c.api.VERSION,
+                                    c.bundle.BUILD_MARKERS, c.legacy16.SOURCES))
         # Same size is insufficient. Verify the archive before unpacking.
         empty = self.base / 'check'
         empty.mkdir()

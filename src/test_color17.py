@@ -138,4 +138,5 @@ if __name__ == "__main__":
     parser.add_argument("data", type=Path, help="existing full Mod/Data for read-only references")
     parser.add_argument("work", type=Path, help="directory for isolated temporary files")
     args = parser.parse_args()
-    run(Path(os.environ["APPDATA"]) / "Relic Entertainment/Dawn of War/Mods", args.data, args.work)
+    from inputs19 import mod_inputs
+    run(mod_inputs(), args.data, args.work)

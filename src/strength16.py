@@ -8,8 +8,11 @@ import re
 
 LOADER = Path("ai/races/raceloader.ai")
 CHAOS = Path("ai/races/chaos_marine_race/info/chaosunitstats.ai")
-# Only named campaign variants with an equivalent roster entry.
+# Existing AI threat bands for the new support and siege creatures.
+BROOD19 = {"zz_k5_tervigon_squad": "tyranids_squad_carnifex",
+           "zz_k5_hierophant_squad": "tyranids_squad_trygon"}
 PROFILES = {
+    **BROOD19,
     "ork_squad_fighta_bomba_noff_sp_dxp3": "ork_squad_fighta_bomba",
     "ork_squad_fighta_bomba_sp_dxp3": "ork_squad_fighta_bomba",
     "ork_squad_warboss_sp_dxp3_enemy": "ork_squad_warboss_advance_sp",
@@ -153,7 +156,9 @@ def check(mods, data):
     powers = vm.globals().UnitStrengths
     for alias, target in PROFILES.items():
         assert target in stock and powers[target] is not None, target
-        if not alias.startswith("k5_"):
+        if alias in BROOD19:
+            assert (data/"attrib/sbps/races/tyranids"/(alias+".rgd")).is_file(), alias
+        elif not alias.startswith("k5_"):
             assert alias in stock, alias
     before = dict(powers.items())
     vm.execute(_profiles())
@@ -166,4 +171,5 @@ def check(mods, data):
     powers.ork_squad_trukk_sp_dxp3 = 321
     vm.execute(_profiles())
     assert powers.ork_squad_trukk_sp_dxp3 == 321
+    assert powers.zz_k5_hierophant_squad == 1000 and powers.zz_k5_tervigon_squad == 490
     print("AI PROFILE PASS -", len(PROFILES), "campaign aliases, retained overrides, DXP3 cultist gear")

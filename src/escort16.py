@@ -17,6 +17,7 @@ _HOOK = """function K5Escort_Roster(p,awards)
     if MetaMap_GetPlayerRaceName()~=race or MetaMap_IsCoop()~=false or
        MetaMap_GetAttackerRaceName()~=race or Cpu_IsCpuPlayer(p)~=false or
        Player_GetRaceName(p)~=race then return end
+    if type(K5Adapt_Apply19)=="function" then pcall(K5Adapt_Apply19,p) end
     -- Suppress a second sweep even if a custom win condition loaded K5Brood.
     K5Escort.checked=true
     K5Escort.scheduled=true
@@ -91,7 +92,8 @@ def _helpers():
             ["Cost", "Apply", "Drop", "Expire", "Add"] or
             "Scar_AddInit" in common or "Player_GetSquads" in common):
         raise ValueError("Check the K5Escort common helpers before patching strongholds")
-    return common + _HOOK
+    import adapt19
+    return adapt19.script(adapt19.stock_order()) + "\n" + common + _HOOK
 
 
 def patch(raw, key):

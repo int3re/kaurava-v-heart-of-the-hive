@@ -253,5 +253,6 @@ if __name__ == "__main__":
     parser.add_argument("work", type=Path, help="temporary test directory")
     parser.add_argument("--texconv", type=Path)
     args = parser.parse_args()
-    run(Path(os.environ["GAME"]), Path(os.environ["APPDATA"]) / "Relic Entertainment/Dawn of War/Mods",
+    from inputs19 import mod_inputs
+    run(Path(os.environ["GAME"]), mod_inputs(),
         args.data, args.work, args.texconv)

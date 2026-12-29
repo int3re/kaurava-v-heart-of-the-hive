@@ -7,12 +7,12 @@ The temporary package contains selected files, not a distribution.
 from pathlib import Path
 from unittest.mock import patch
 from contextlib import ExitStack
-from tempfile import TemporaryDirectory
 import argparse
-import hashlib
+import os
 import random
 import shutil
 import struct
+import sys
 import zipfile
 
 import bundle
@@ -20,6 +20,9 @@ import deps16
 import legacy16
 import make_payload
 import setup_core as api
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import workspace19
 
 
 def reject(fn):
@@ -110,7 +113,7 @@ def _sample(game, mods, stage, overlay, root):
     return index, payload
 
 
-def test_update(game, mods, baseline, reference, stage, overlay, work, release=None):
+def test_update(game, mods, baseline, reference, stage, overlay, work=None, release=None):
     if not __debug__:
         raise RuntimeError("run with Python assertions enabled")
     if (stage / "k5-build.txt").read_text("ascii").strip() not in bundle.BUILD_MARKERS:
@@ -136,13 +139,16 @@ def test_update(game, mods, baseline, reference, stage, overlay, work, release=N
     assert legacy16.verify(baseline, lambda _: None, source_marker) == count
     assert api.valid(game)
     print("Reference PASS -", source_marker, count, "files. Cross-version mismatch rejected.", flush=True)
-    for source in (game, mods, baseline, stage, *([release] if release else [])):
-        assert not work.resolve().is_relative_to(source.resolve())
-    work.mkdir(parents=True, exist_ok=True)
-    with TemporaryDirectory(prefix="Обновление K5 ", dir=api.long_path(work.resolve())) as temp, ExitStack() as stack:
+    # Keep positional work compatible. Unmarked explicit locations receive
+    # their own private child. Never enroll or clean a supplied source tree.
+    base = work.absolute() if work is not None else workspace19.root()
+    for source in (game, mods, baseline, stage, overlay, release):
+        if source is not None and base.resolve().is_relative_to(source.resolve()):
+            raise ValueError("Keep package scratch outside the release and source trees")
+    with workspace19.session("package", base=base) as temp, ExitStack() as stack:
         stack.enter_context(patch.object(deps16, "prepare", side_effect=AssertionError("unexpected dependency preparation")))
         stack.enter_context(patch.object(api.subprocess, "run", side_effect=AssertionError("unexpected process launch")))
-        profile = api.long_path(Path(temp) / "Тест длинного пути с пробелами и кириллицей" / api.PROFILE)
+        profile = api.long_path(temp / "Тест длинного пути с пробелами и кириллицей" / api.PROFILE)
         assert profile.resolve() == profile and profile != mods.parent
         target = profile / "Mods"
         target.mkdir(parents=True)
@@ -237,7 +243,9 @@ def test_update(game, mods, baseline, reference, stage, overlay, work, release=N
             calls.append(1)
             if not dest.exists():
                 blocked()
-        reject(lambda: run(stop=collision))
+        with patch.object(api, "rotate_backups") as rotation:
+            reject(lambda: run(stop=collision))
+            rotation.assert_not_called()
         assert len(calls) >= 3 and legacy16.verify(dest, report, source_marker) == count
         original = api.verify_files
         failed = []
@@ -246,31 +254,50 @@ def test_update(game, mods, baseline, reference, stage, overlay, work, release=N
                 failed.append(1)
                 raise ValueError("simulated failure after activation")
             return original(index, folder, report)
-        with patch.object(api, "verify_files", interrupt):
+        with patch.object(api, "verify_files", interrupt), patch.object(api, "rotate_backups") as rotation:
             reject(run)
+            rotation.assert_not_called()
         assert failed and legacy16.verify(dest, report, source_marker) == count
-        assert list(profile.glob("K5-rollback-*/KauravaNative/k5-build.txt"))
+        assert not list(profile.glob("K5-rollback-*")) and not list(profile.glob("K5-stage-*"))
         unchanged()
         print("Rollback PASS - interruption before publication and after activation", flush=True)
-        message = run()
+        completed = []
+        rotate = api.rotate_backups
+        def checked_rotation(folder, reporter, *, keep, dry_run, stop):
+            assert folder == profile and not dry_run
+            assert api.verify_files(index, dest, report) == len(index["files"])
+            result = rotate(folder, reporter, keep=keep, dry_run=dry_run, stop=stop)
+            completed.append((keep, result))
+            return result
+        with patch.object(api, "rotate_backups", checked_rotation):
+            message = run()
         assert source_version in message and bundle.VERSION in message and "KauravaV-Backups" in message
         backups = list((profile / "KauravaV-Backups").glob("before-*/KauravaNative"))
         assert len(backups) == 1 and legacy16.verify(backups[0], report, source_marker) == count
+        (kept, result), = completed
+        assert kept == backups[0] and result["kept"] == kept.parent.name and not result["removed"]
+        assert rotate(profile, report)["kept"] == kept.parent.name
         assert backups[0].parent.name.startswith(f"before-{bundle.VERSION.split('-')[0]}-from-{source_version}-")
         assert str(len(index["files"])) in run("verify")
         assert "Готово" in run()
         run("remove")
         assert not dest.exists() and backups[0].is_dir()
+        paused, = (profile / "KauravaV-Backups").glob("disabled-*/KauravaNative")
+        before_resume = paused.lstat()
         assert "Установлено" in run()
+        assert os.path.samestat(before_resume, dest.lstat()) and not paused.parent.exists()
         assert api.verify_files(index, dest, report) == len(index["files"])
+        assert legacy16.verify(kept, report, source_marker) == count
         unchanged()
         print("Update PASS - verified full legacy backup, idempotent install, archive, restore, sentinel files unchanged", flush=True)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    for key in ("game", "mods", "baseline", "reference", "stage", "work"):
+    for key in ("game", "mods", "baseline", "reference", "stage"):
         parser.add_argument(key, type=Path)
+    parser.add_argument("work", type=Path, nargs="?", help="optional scratch parent, defaults to K5_WORK_ROOT")
+    parser.add_argument("--work", "-work", dest="work_override", type=Path)
     parser.add_argument("--overlay", type=Path)
     parser.add_argument("--release", type=Path, help="existing full build.json and payload directory")
     parser.add_argument("--also", type=Path, nargs=2, metavar=("BASELINE","REFERENCE"),
@@ -278,6 +305,10 @@ if __name__ == "__main__":
                         help="test a further baseline and index pair, repeat for each extra release")
     parser.add_argument("--all-sources", action="store_true", help="require every supported baseline")
     args = parser.parse_args()
+    if args.work_override is not None:
+        if args.work is not None:
+            parser.error("Pass either positional work or --work")
+        args.work = args.work_override
     versions = [(args.baseline,args.reference), *args.also]
     markers = {legacy16.installed_marker(b) for b, _ in versions}
     if None in markers or len(markers) != len(versions):

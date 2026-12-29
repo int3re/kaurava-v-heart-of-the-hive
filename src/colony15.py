@@ -1,7 +1,6 @@
 """Blender 4.5 / Kaurava V. Offline study of the playable citadel, no game access.
 
-blender --background --factory-startup --python-exit-code 1 --python colony15.py -- --source terrain --view nest
-blender --background --factory-startup --python-exit-code 1 --python colony15.py -- --source build --view nest colony
+Start through render_assets19.py colony with --scene-root and --blender.
 
 Use --draft for framing. The full scene comes from the actual SGB placements,
 height grid, road plates, and private WHM aliases. Industrial remains, spores,
@@ -15,12 +14,11 @@ from mathutils import Vector
 from math import sin,cos,pi
 
 ROOT=Path(__file__).resolve().parent
-sys.path.insert(0,str(ROOT))
 sys.dont_write_bytecode=True
+sys.path[:0]=[str(ROOT.parent),str(ROOT)]
+from render_assets19 import context
+V,BUILD,OUT=context('colony',Path(__file__).absolute())
 import remesh15
-V=ROOT.parent/'local/kaurava/film-engine/v15'
-OUT=V/'colony'
-OUT.mkdir(exist_ok=True,parents=True)
 parser=argparse.ArgumentParser()
 parser.add_argument('--source',choices=['auto','terrain','build','snapshot'],default='auto')
 parser.add_argument('--view',nargs='+',choices=['nest','colony','rift','mouth','node','court'],default=['nest'])
@@ -30,17 +28,14 @@ parser.add_argument('--height',type=int)
 parser.add_argument('--samples',type=int)
 parser.add_argument('--device',choices=['CPU','OPTIX','CUDA'],default='CPU')
 parser.add_argument('--threads',type=int,default=8)
-parser.add_argument('--tag',default='')
 args=parser.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else [])
-if not all(c.isalnum() or c in '-_' for c in args.tag):raise ValueError('Unsafe tag')
-BUILD=V/'build/KauravaNative/Mod/Data'
 WHM=Path('art/ebps/races/tyranids/structures')
 FINAL=V/'preview/finaltextures/materials.json'
 if args.source=='auto':
     args.source='build' if (BUILD/WHM/'k5nursery.whm').is_file() and FINAL.exists() else 'terrain'
 if args.source=='snapshot':
     import hashlib
-    snapshot=OUT/'updated'
+    snapshot=V/'colony/updated'
     for path,sha in json.loads((snapshot/'id.json').read_text('utf8')).items():
         if hashlib.sha256((snapshot/path).read_bytes()).hexdigest()!=sha:
             raise RuntimeError('Staged model or texture changed: '+path)
@@ -48,7 +43,7 @@ if args.source=='snapshot':
     FINAL=snapshot/'textures/materials.json'
 live=args.source in ('build','snapshot')
 DATA=BUILD if live else V/'terrain/Data'
-NEST=DATA/WHM/'k5nursery.whm' if live else V/'prior/KauravaNative/Mod/Data'/WHM/'k5nursery.whm'
+NEST=BUILD/WHM/'k5nursery.whm'
 NODE=DATA/WHM/('k5synapse.whm' if live else 'k5c_capillarytower.whm')
 materials=json.loads((FINAL if live else V/'preview/textures/materials.json').read_text('utf-8-sig'))
 if not (NEST.exists() and NODE.exists()):raise FileNotFoundError((NEST,NODE))
@@ -618,7 +613,7 @@ for shot in args.view:
     camera.location=to_world(pos)
     camera.rotation_euler=(to_world(focus)-camera.location).to_track_quat('-Z','Y').to_euler()
     camera.data.lens=lens
-    filename='-'.join(q for q in ('build' if live else 'terrain',shot,'draft' if args.draft else '',args.tag) if q)
+    filename=shot
     sc.render.filepath=str(OUT/(filename+'.png'))
     print('Rendering',Path(filename).name,flush=True)
     bpy.ops.render.render(write_still=True)

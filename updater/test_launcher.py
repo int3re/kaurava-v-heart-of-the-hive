@@ -110,6 +110,83 @@ class Update(unittest.TestCase):
         self.assertEqual(b.read_bytes(),self.original)
         self.assertEqual(other.read_bytes(),b'personal')
 
+    def advance(self, step, launch=None):
+        source, target = '7.' + str(step), '7.' + str(step + 1)
+        body = BODY + target.encode()
+        raw = signed(version=target, size=len(body), sha256=hashlib.sha256(body).hexdigest())
+        with patch.object(app, 'VERSION', source):
+            return self.apply(raw, body, launch or (lambda *_: None))
+
+    def test_retains_one_signed_launcher_and_legacy_files(self):
+        legacy = self.advance(0)
+        older = self.advance(1)
+        copy = older.with_name(older.name + '-abcd1234')
+        copy.write_bytes(older.read_bytes())
+        current = self.advance(2)
+        self.assertEqual(self.path.read_bytes(), BODY + b'7.3')
+        self.assertEqual(current.read_bytes(), BODY + b'7.2')
+        self.assertFalse(older.exists())
+        self.assertEqual(legacy.read_bytes(), self.original)
+        self.assertEqual(copy.read_bytes(), BODY + b'7.1')
+        self.assertEqual(len(list(self.path.parent.glob('*.json'))), 2)
+
+    def test_unsigned_or_edited_current_stops_retirement(self):
+        self.advance(0)
+        old = self.advance(1)
+        receipt, = self.path.parent.glob('*.v7.2.k5-*.json')
+        receipt.write_bytes(b'{}')
+        current = self.advance(2)
+        self.assertTrue(old.exists() and current.exists())
+        self.assertEqual(receipt.read_bytes(), b'{}')
+
+    def test_modified_locked_and_linked_copies_are_protected(self):
+        self.advance(0)
+        protected = self.advance(1)
+        with protected.open('rb'):
+            self.advance(2)
+            self.assertTrue(protected.exists())
+            os.link(protected, self.path.parent / 'alias')
+        self.advance(3)
+        self.assertTrue(protected.exists())
+        (self.path.parent / 'alias').unlink()
+        stream = Path(str(protected) + ':notes')
+        stream.write_bytes(b'keep')
+        self.advance(4)
+        self.assertEqual(stream.read_bytes(), b'keep')
+        stream.unlink()
+        stamp = protected.stat()
+        protected.write_bytes(b'!' * stamp.st_size)
+        os.utime(protected, ns=(stamp.st_atime_ns, stamp.st_mtime_ns))
+        self.advance(5)
+        self.assertEqual(protected.read_bytes(), b'!' * stamp.st_size)
+
+    def test_no_retirement_on_interrupted_activation(self):
+        self.advance(0)
+        old = self.advance(1)
+        def cancel(*args):
+            raise KeyboardInterrupt
+        with self.assertRaises(KeyboardInterrupt):
+            self.advance(2, cancel)
+        self.assertTrue(old.exists())
+        self.assertEqual(self.path.read_bytes(), BODY + b'7.2')
+        self.assertEqual(len(list(self.path.parent.glob('*.json'))), 2)
+
+    def test_ctrl_c_immediately_after_first_rename(self):
+        move = app._move
+        def cancel(src, dest):
+            move(src, dest)
+            if src == self.path:
+                raise KeyboardInterrupt
+        with patch.object(app, '_move', cancel), self.assertRaises(KeyboardInterrupt):
+            self.apply()
+        self.intact()
+
+    def test_receipt_io_failure_does_not_reverse_the_update(self):
+        with patch.object(app, '_retain_launcher', side_effect=OSError('busy')):
+            legacy = self.advance(0)
+        self.assertEqual(self.path.read_bytes(), BODY + b'7.1')
+        self.assertEqual(legacy.read_bytes(), self.original)
+
     def test_incomplete_or_corrupt(self):
         for body in (BODY[:-1], BODY+b'!', BODY[:-1]+b'!'):
             self.assertRaises(ValueError,self.apply,download=body)

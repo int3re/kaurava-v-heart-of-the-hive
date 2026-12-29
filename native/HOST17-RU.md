@@ -4,7 +4,7 @@
 
 ## Как воспроизвести
 
-Понадобятся Windows, PowerShell, Python 3, Visual Studio с инструментами сборки C++ x64 и исходники `coop-anything/tools/ownership`. В папке рядом с `campaign.hpp`, `checkpoint.hpp` и `checks.cpp` должны находиться пять файлов из таблицы ниже.
+[Настройте рабочую папку K5](LAB19-RU.md). Понадобятся Windows, PowerShell, Python 3.11 или новее, Visual Studio с инструментами сборки C++ x64 и исходники `coop-anything/tools/ownership`. Помимо общих средств проверки, в папке рядом с `campaign.hpp`, `checkpoint.hpp` и `checks.cpp` должны находиться пять файлов из таблицы ниже.
 
 | Файл | Назначение |
 |---|---|

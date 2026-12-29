@@ -1,7 +1,8 @@
 from pathlib import Path
 import re
 def story(texts):
-    journal=Path(__file__).with_name('KAURAVA-V-RU.md').read_text('utf8')
+    from inputs19 import PRIVATE
+    journal=(PRIVATE/'KAURAVA-V-RU.md').read_text('utf8')
     pages=re.findall(r'\*\*Текст для «Истории»\.\*\* (.+)',journal)
     assert len(pages)==5
     info=[

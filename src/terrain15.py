@@ -71,7 +71,8 @@ def anchors(h):
 
 def models(data):
     """Private aliases keep the colony separate from all player buildings."""
-    src=Path(os.environ['APPDATA'])/'Relic Entertainment/Dawn of War/Mods/Tyranids_Art/Tyranids_Art/Data'/ART
+    from inputs19 import mod_inputs
+    src=mod_inputs()/'Tyranids_Art/Tyranids_Art/Data'/ART
     dest=data/ART
     dest.mkdir(parents=True,exist_ok=True)
     for model,name in MODELS.items():

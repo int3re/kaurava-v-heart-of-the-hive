@@ -14,7 +14,8 @@ import remesh15
 from sga import SGA
 from world3d import walk
 
-MODS = Path(os.environ["APPDATA"]) / "Relic Entertainment/Dawn of War/Mods"
+from inputs19 import mod_inputs
+MODS = mod_inputs()
 NIDS = MODS / "Tyranids/Tyranids/Data"
 ART = MODS / "Tyranids_Art/Tyranids_Art/Data"
 SQUAD = Path("attrib/sbps/races/tyranids")

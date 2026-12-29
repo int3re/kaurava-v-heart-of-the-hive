@@ -9,12 +9,13 @@ import gfx, chunks, world3d as w, metamap as mm
 from biomorphs import slots
 from russian import translated
 if not __debug__: raise RuntimeError('Assertions required')
-mods=Path(os.environ['APPDATA'])/'Relic Entertainment/Dawn of War/Mods'
+from inputs19 import mod_inputs
+mods=mod_inputs()
 base=Path(os.environ['K5_OUTPUT']).resolve()
 data=base/'Mod/Data'
 sp=data/'scenarios/sp'
 root=Path(__file__).parent
-BUILDS_18=('0.18.0 preview','0.18.1 preview','0.18.2 preview','0.18.3 preview','0.18.4 preview','0.18.5 preview','0.18.6 preview','0.18.7 preview','0.18.8 preview')
+BUILDS_18=('0.18.0 preview','0.18.1 preview','0.18.2 preview','0.18.3 preview','0.18.4 preview','0.18.5 preview','0.18.6 preview','0.18.7 preview','0.18.8 preview','0.19.0 preview')
 def fresh():
     vm=LuaRuntime(encoding='latin1',register_eval=False, register_builtins=False)
     vm.execute('io=nil os=nil package=nil debug=nil require=nil loadfile=nil dofile=nil python=nil')
@@ -86,7 +87,7 @@ def check_engine_data():
     if (base/'k5-build.txt').read_text('ascii').strip() in BUILDS_18:
         import ecology18
         expected.update(ecology18.strings("Russian"))
-    if (base/'k5-build.txt').read_text('ascii').strip() in ('0.18.7 preview','0.18.8 preview'):
+    if (base/'k5-build.txt').read_text('ascii').strip() in ('0.18.7 preview','0.18.8 preview','0.19.0 preview'):
         import journey187
         expected.update(journey187.strings("Russian"))
     assert all(strings[i]==v for i,v in expected.items())
@@ -204,6 +205,21 @@ def check_scar():
     meta=lua(rules/'K5Brood_local.lua').Localization
     assert not meta.exclusive and not meta.always_on and not meta.victory_condition
     scar=(rules/'K5Brood.scar').read_text('ascii')
+    if (base/'k5-build.txt').read_text('ascii').strip()=='0.19.0 preview':
+        import qa_adapt19,qa_front19,qa_tactics19
+        qa_adapt19.check(data,scar)
+        qa_front19.check(scar)
+        qa_tactics19.check(data,scar)
+        import qa_scenes19
+        qa_scenes19.check(data,scar)
+        import qa_mother19
+        qa_mother19.check(data,scar)
+        import qa_siege19
+        qa_siege19.check(data,scar)
+        import qa_titanunit19
+        qa_titanunit19.check(data)
+        import test_budgets19
+        test_budgets19.check(data)
     if (base/'k5-build.txt').read_text('ascii').strip() in ('0.17.0 preview','0.17.1 preview',*BUILDS_18):
         import qa_delta17,qa_contacts17,qa_shared17
         qa_delta17.check(scar)
@@ -212,7 +228,7 @@ def check_scar():
         import qa_hq17
         assert qa_hq17.check(mods,data)==158
         import qa_base17
-        assert qa_base17.check(mods,data)==118
+        assert qa_base17.check(mods,data)==384
         if (base/'k5-build.txt').read_text('ascii').strip() in ('0.17.1 preview',*BUILDS_18):
             import qa_resin18
             qa_resin18.check(data,scar)
@@ -225,7 +241,10 @@ def check_scar():
             assert re.search(rb'\bRT_Requisition\b',gfx.a.read('scar/tutorial/tutorial-imperialguard.scar'))
         elif f=='SCMD_Move':
             assert re.search(rb'\bSCMD_Move\b',gfx.a.read('scar/command.scar'))
-        elif f in ('STANCE_StandGround','STANCE_CeaseFire','OS_Complete','RS_Complete','MAT_Player','MUT_Addition'):
+        elif f=='SCMD_Entrench':
+            assert b'SCMD_Entrench' in gfx.a.read('scenarios/sp/meta_introscenes6.scar')
+        elif f in ('STANCE_StandGround','STANCE_CeaseFire','OS_Complete','RS_Complete','MAT_Player','MUT_Addition',
+                   'RT_Power','CT_SquadCap','SQUADSTATEID_Idle','STATEID_Idle','RS_Available'):
             assert f in doc or f.encode() in gfx.a.read('scar/tutorial/tutorial.scar'),f
         else:assert f.startswith('K5') or ('name="'+f+'"') in doc,f
     assert 'PortPlay' not in scar and 'K5PortLoadTest' not in scar
@@ -293,7 +312,8 @@ def check_movie():
     current=(base/'k5-build.txt').read_text('ascii').strip() in ('0.9 preview','0.10 preview','0.11 preview','0.12 preview','0.13 preview','0.14 preview','0.15 preview','0.15.1 preview','0.15.2 preview','0.15.3 preview','0.16.0 preview','0.17.0 preview','0.17.1 preview',*BUILDS_18)
     cues=dispatches.subtitles if current else dispatches.legacy07
     duration=151.4 if current else 98
-    media=root/'assets'/('K5-Port' if current else 'K5-Chronicle')
+    from inputs19 import ASSETS
+    media=ASSETS/('K5-Port' if current else 'K5-Chronicle')
     assert len(race.IntroMovieText)==len(cues)==(36 if current else 25)
     end=-1
     for i,sub in enumerate(seq(race.IntroMovieText)):

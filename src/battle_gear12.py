@@ -9,7 +9,8 @@ import struct
 import zlib
 
 ATTR = Path("attrib")
-DEP = Path(os.environ["APPDATA"]) / "Relic Entertainment/Dawn of War/Mods/Tyranids/Tyranids/Data"
+from inputs19 import mod_inputs
+DEP = mod_inputs() / "Tyranids/Tyranids/Data"
 TITAN = "tyranids_hive_tyrant"
 SQUAD = "tyranids_squad_hive_tyrant"
 SUFFIX = "_hg_dxp3"

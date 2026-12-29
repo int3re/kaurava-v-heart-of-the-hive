@@ -23,7 +23,8 @@ def check(data):
     player = (data/b.TUNING).read_bytes()
     assert [row.get("", 1) for row in d.read_health(d.levels(player))] == [2.5, 2, 1]
     # No outgoing/incoming damage, accuracy or other difficulty-only effects.
-    for raw, counts in ((current, (1, 0, 1)), (player, (29, 19, 0))):
+    titan=(data.parents[1]/"k5-build.txt").read_text("ascii").strip()=="0.19.0 preview"
+    for raw, counts in ((current, (1, 0, 1)), (player, (29+int(titan), 19+int(titan), 0))):
         for level, count in zip((b.EASY, b.NORMAL, b.HARD), counts):
             body = g._table(g._read(raw))[level][1]
             links = re.findall(rb"modifiers\\([a-zA-Z0-9_]+)\.lua\0", body)

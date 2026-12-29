@@ -564,8 +564,10 @@ def check(data):
         assert len(model.bones) == (140 if i == 0 else 152) and len(model.meshes) == 28 + extra
         clips = {name.rstrip(b"\0").decode() for tag, _, name, _ in _rig(raw) if tag == b"FOLDANIM"}
         finisher = "k5_tail_hook" in clips
+        talons = "k5_talon_cross" in clips
         assert not finisher or i == 0
-        assert len(clips) == (49 if i == 0 else 24) + extra + int(finisher)
+        assert not talons or finisher
+        assert len(clips) == (49 if i == 0 else 24) + extra + int(finisher) + int(talons)
         if extra:
             assert {"vis_" + k for k in layers} <= clips
         assert n >= 16000 and triangles >= 25000

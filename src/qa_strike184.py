@@ -140,7 +140,10 @@ def _check_action(data,stem):
     path = data/strike.TROOPS/stem
     raw = path.with_suffix(".whe").read_bytes()
     actions = gear._actions(next(b for k,_,_,b,_ in walk(raw) if k=="DATAACTS"))
-    assert actions["synckill_4_motion"]==([("synckill_4",3,"")],[])
+    if string("k5_talon_cross") in raw:
+        assert actions["synckill_4_motion"]==([("k5_claw_finishes",0,"wep_sth"),("synckill_4",2,"")],[])
+    else:
+        assert actions["synckill_4_motion"]==([("synckill_4",3,"")],[])
     children = actions["synckill_4"][1]
     assert ("synckill_4_motion",3,"") in children
     assert {act for act,_,_ in children if act.startswith("vis_")}=={
@@ -280,12 +283,19 @@ def check(game,mods,data):
     check_spores(data)
     installed = mods/strike.ART/strike.TROOPS/"hivetyrant"
     reference = None
+    talons = b"k5_talon_cross" in (data/whm.MODELS[0]).read_bytes()
     for stem in ("hivetyrant","k5titan_fe"):
         raw = _check_action(data,stem)
+        assert talons==(b"k5_talon_cross" in raw)
         if stem=="hivetyrant":
-            assert raw==strike.model_patch(installed.with_suffix(".whm").read_bytes())
-            assert (data/strike.TROOPS/"hivetyrant.whe").read_bytes()==strike.controller_patch(
-                installed.with_suffix(".whe").read_bytes())
+            expected = strike.model_patch(installed.with_suffix(".whm").read_bytes())
+            controller = strike.controller_patch(installed.with_suffix(".whe").read_bytes())
+            if talons:
+                import tyrant19
+                expected = tyrant19.regular_model(expected,(data/whm.MODELS[0]).read_bytes())
+                controller = tyrant19.talon.controller_patch(controller)
+            assert raw==expected
+            assert (data/strike.TROOPS/"hivetyrant.whe").read_bytes()==controller
         model = whm.read(raw)
         grip = _play(model)
         if reference is None:
@@ -294,6 +304,9 @@ def check(game,mods,data):
         else:
             np.testing.assert_allclose(grip,reference,atol=1.e-5)
         print("SYNCKILL PASS -",stem,"156 poses, 8 events, 3 markers,",_gear(model),"loadouts")
+    if talons:
+        import qa_tyrant19
+        qa_tyrant19.check(game,data)
 
 
 if __name__=="__main__":

@@ -6,82 +6,250 @@ function K5Base17_Maps()
     }
 end
 
--- Stable profile codes. Do not reuse a number for another building.
--- No HQ, economy, relic/flag structures, capillary tower or scripted objects.
+-- Stable codes. The last two require the second HQ add-on. The original
+-- player HQ stays put. Never claim a flag, a vent or a scripted objective.
 function K5Base17_Types()
     return {"tyranids_gaunt_hive","tyranids_warrior_hive",
-            "tyranids_xeno_hive","tyranids_carnifex_hive"}
+            "tyranids_xeno_hive","tyranids_carnifex_hive",
+            "tyranids_relic_hive","tyranids_capillary_tower"}
+end
+
+-- Only ordinary technologies offered by the campaign buildings. Stable bit
+-- order, prerequisites first. Do not grant the ten commander/retinue items
+-- managed by MetaMap_UpdatePlayerWargear, or skirmish armour.
+function K5Base17_Research()
+    return {
+        "gaunt_upgrade_research_1","gaunt_upgrade_research_2","gaunt_upgrade_research_3",
+        "genestealer_upgrade_research_1","genestealer_upgrade_research_2","genestealer_upgrade_research_3",
+        "lictor_upgrade_research_1","lictor_upgrade_research_2","lictor_upgrade_research_3",
+        "xeno_upgrade_research_1","xeno_upgrade_research_2",
+        "genestealer_bl_infiltration_research","genestealer_heavy_armor",
+        "genestealer_scyth_research","genestealer_tendrils_research",
+        "carnifex_ext_carapace_research","carnifex_implant_research",
+        "carnifex_regeneration_research","carnifex_toxic_miasma_research",
+        "ripper_leaping_research","ripper_toxin_sacs_research",
+        "building_miasmax2_research","building_synapse_aurax2_research",
+        "gaunt_won","genestealer_won"
+    }
 end
 
 function K5Base17_Distance(x,z,u,v)
     return (x-u)*(x-u)+(z-v)*(z-v)
 end
 
--- One short value for all four provinces. Each building uses seven digits:
--- type and two signed quarter-metre offsets from the original start, measured
--- towards the centre along each axis. A different home corner mirrors the plan.
-function K5Base17_Decode(value)
-    if type(value)~="string" or string.len(value)>254 then return end
-    if value=="" then return {seq=0,mask="",plots={"","","",""}} end
+-- B1 remains readable. In memory, both versions use the original 7 digits:
+-- type and two signed quarter-metre offsets towards the map centre.
+function K5Base17_ValidPlot(plot,legacy)
+    if string.len(plot)>(legacy and 56 or 70) or string.find(plot,"[^0-9]") then return false end
+    local coords={}
+    for j=1,string.len(plot),7 do
+        local code=string.sub(plot,j,j+6)
+        if string.len(code)~=7 or not string.find(code,legacy and "^[1-4]" or "^[1-6]") then return false end
+        local u=(tonumber(string.sub(code,2,4))-160)/4
+        local v=(tonumber(string.sub(code,5,7))-160)/4
+        if u< -24 or v< -24 or u*u+v*v<196 or u*u+v*v>4096 then return false end
+        local pair=string.sub(code,2)
+        if coords[pair] then return false end
+        coords[pair]=true
+    end
+    return true
+end
+
+function K5Base17_Legacy(value)
     local _,_,seq,race,mask,a,b,c,d=string.find(value,
         "^B1_(%d+)_(%d+)_(%d%d%d%d)_(%d*)_(%d*)_(%d*)_(%d*)_Z$")
     if not seq or string.len(seq)>7 or string.len(race)>2 or
        tonumber(seq)<1 or tonumber(race)>10 or string.find(mask,"[^01]") then return end
     local plots={a,b,c,d}
     for i,plot in ipairs(plots) do
-        if string.len(plot)>56 or (string.sub(mask,i,i)=="0" and plot~="") then return end
-        local coords={}
-        for j=1,string.len(plot),7 do
-            local code=string.sub(plot,j,j+6)
-            if string.len(code)~=7 or not string.find(code,"^[1-4]") then return end
-            local u=(tonumber(string.sub(code,2,4))-160)/4
-            local v=(tonumber(string.sub(code,5,7))-160)/4
-            if u< -24 or v< -24 or u*u+v*v<196 or u*u+v*v>4096 then return end
-            local pair=string.sub(code,2)
-            if coords[pair] then return end
-            coords[pair]=true
+        if not K5Base17_ValidPlot(plot,true) or (string.sub(mask,i,i)=="0" and plot~="") then return end
+    end
+    return {seq=tonumber(seq),race=tonumber(race),mask=mask,plots=plots,details={},city=0}
+end
+
+-- One profile value for all four provinces, <=254 ASCII bytes even when
+-- completely full. Keep intermediates exactly representable in a Lua float.
+function K5Base17_Num(n,width)
+    local chars="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+    local s=""
+    for i=1,width do
+        local digit=math.mod(n,62)+1
+        s=string.sub(chars,digit,digit)..s
+        n=math.floor(n/62)
+    end
+    return s
+end
+
+function K5Base17_Value(s)
+    local chars="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+    local n=0
+    for i=1,string.len(s) do
+        local pos=string.find(chars,string.sub(s,i,i),1,true)
+        if not pos then return end
+        n=n*62+(pos-1)
+    end
+    return n
+end
+
+-- Detect accidental edits/truncation before using or replacing a profile.
+function K5Base17_Tail(body)
+    local n=0
+    for i=1,string.len(body) do n=math.mod(n*31+string.byte(body,i),131071) end
+    return "_"..K5Base17_Num(n,3).."_Z"
+end
+
+function K5Base17_Blank()
+    return {hp={},hq=0,tier=0,level=0,tech=string.rep("0",25)}
+end
+
+-- A held province starts with HQ condition, both upgrades and resin stage
+-- (two digits), then five groups of five technology bits. Each finished
+-- structure is five more digits: (type, HP%) and a 353 x 353 local grid.
+function K5Base17_Pack(plot,detail)
+    local out=K5Base17_Num((detail.tier*7+detail.level)*101+detail.hq,2)
+    for i=1,25,5 do
+        local n=0
+        for j=i,i+4 do n=n*2+tonumber(string.sub(detail.tech,j,j)) end
+        out=out..K5Base17_Num(n,1)
+    end
+    for j=1,string.len(plot),7 do
+        local kind=tonumber(string.sub(plot,j,j))
+        local x=tonumber(string.sub(plot,j+1,j+3))-64
+        local z=tonumber(string.sub(plot,j+4,j+6))-64
+        local hp=detail.hp[1+(j-1)/7] or 100
+        out=out..K5Base17_Num((kind-1)*100+hp-1,2)..K5Base17_Num(x*353+z,3)
+    end
+    return out
+end
+
+function K5Base17_Unpack(s)
+    local len=string.len(s)
+    if len<7 or len>57 or math.mod(len-7,5)~=0 then return end
+    local n=K5Base17_Value(string.sub(s,1,2))
+    if n>=3*7*101 then return end
+    local detail={hp={},tier=math.floor(n/707),level=math.mod(math.floor(n/101),7),
+        hq=math.mod(n,101),tech=""}
+    for j=3,7 do
+        n=K5Base17_Value(string.sub(s,j,j))
+        if n>31 then return end
+        local bits=""
+        for k=1,5 do
+            bits=math.mod(n,2)..bits
+            n=math.floor(n/2)
+        end
+        detail.tech=detail.tech..bits
+    end
+    local plot=""
+    for j=8,len,5 do
+        local unit=K5Base17_Value(string.sub(s,j,j+1))
+        local pos=K5Base17_Value(string.sub(s,j+2,j+4))
+        if unit>=600 or pos>=353*353 then return end
+        table.insert(detail.hp,math.mod(unit,100)+1)
+        plot=plot..string.format("%d%03d%03d",math.floor(unit/100)+1,math.floor(pos/353)+64,math.mod(pos,353)+64)
+    end
+    if K5Base17_ValidPlot(plot,false) then return plot,detail end
+end
+
+function K5Base17_Decode(value)
+    if type(value)~="string" or string.len(value)>254 then return end
+    if value=="" then return {seq=0,mask="",plots={"","","",""},details={},city=0} end
+    if string.sub(value,1,3)=="B1_" then return K5Base17_Legacy(value) end
+    if string.find(value,"[^0-9A-Za-z_]") then return end
+    local body=string.sub(value,1,-7)
+    local _,_,seq,race,mask,city,a,b,c,d=string.find(body,
+        "^B2_(%w%w%w%w)_(%d+)_([01][01][01][01])([0-3])_(%w*)_(%w*)_(%w*)_(%w*)$")
+    if not seq or string.len(race)>2 or tonumber(race)>10 or
+       (city~="0" and string.sub(mask,3,3)~="1") or string.sub(value,-6)~=K5Base17_Tail(body) then return end
+    local n=K5Base17_Value(seq)
+    if n<1 or n>9999999 then return end
+    local data={seq=n,race=tonumber(race),mask=mask,city=tonumber(city),plots={},details={}}
+    for i,s in ipairs({a,b,c,d}) do
+        if string.sub(mask,i,i)=="0" then
+            if s~="" then return end
+            data.plots[i]=""
+        else
+            data.plots[i],data.details[i]=K5Base17_Unpack(s)
+            if not data.plots[i] then return end
         end
     end
-    return {seq=tonumber(seq),race=tonumber(race),mask=mask,plots=plots}
+    return data
 end
 
 function K5Base17_Encode(record)
     local seq=record.seq+1
     if seq>9999999 then return end
-    local value="B1_"..seq.."_"..record.race.."_"..record.mask.."_"..
-        table.concat(record.plots,"_").."_Z"
+    local body="B2_"..K5Base17_Num(seq,4).."_"..record.race.."_"..record.mask..(record.city or 0)
+    for i=1,4 do
+        body=body.."_"
+        local plot=record.plots[i]
+        if string.sub(record.mask,i,i)=="1" then
+            if not K5Base17_ValidPlot(plot,false) then return end
+            local detail=record.details and record.details[i] or K5Base17_Blank()
+            body=body..K5Base17_Pack(plot,detail)
+        elseif plot~="" then return end
+    end
+    local value=body..K5Base17_Tail(body)
     if K5Base17_Decode(value) then return value end
 end
 
-function K5Base17_Campaign()
+function K5Base17_RaceID(n)
+    return type(n)=="number" and n>=0 and n<=10 and n==math.floor(n)
+end
+
+function K5Base17_Holdings(maps,slot)
     if MetaMap_IsCoop()~=false or MetaMap_GetPlayerRaceName()~="tyranids_race" or
-       not K5Brood or K5Brood.active~=false then return end
+       MetaMap_IsTerritoryStronghold(maps[slot].site)~=false then return end
+    local race=MetaMap_GetPlayerRaceIndex()
+    if not K5Base17_RaceID(race) or
+       MetaMap_GetTerritoryOwnerRaceIndex(@K5_HIVE_SITE@)~=race then return end
+    local attack,defence=MetaMap_GetAttackerRaceIndex(),MetaMap_GetDefenderRaceIndex()
+    if not K5Base17_RaceID(attack) or not K5Base17_RaceID(defence) or attack==defence or
+       (attack~=race and defence~=race) then return end
+    local mask=""
+    for i,m in ipairs(maps) do
+        local owner=MetaMap_GetTerritoryOwnerRaceIndex(m.site)
+        if not K5Base17_RaceID(owner) or (i==slot and owner~=defence) then return end
+        if owner==race then mask=mask.."1" else mask=mask.."0" end
+    end
+    return mask,race,attack,defence
+end
+
+-- The Wastes script needs the evacuation result before the first HQ poll.
+-- No write, no dependency on initial deployment and no cached profile data.
+function K5Base17_CityOutcome19()
+    local ok,result=pcall(function()
+        local maps=K5Base17_Maps()
+        if MetaMap_GetDefendingTerritoryIndex()~=maps[4].site or
+           MetaMap_GetAttackerRaceName()~="tyranids_race" or
+           MetaMap_GetDefenderRaceName()~="guard_race" then return end
+        local mask,race,attack=K5Base17_Holdings(maps,4)
+        if not mask or attack~=race or string.sub(mask,3,3)~="1" then return end
+        local data=K5Base17_Decode(PlayerProfile_GetVar(K5Base17_Key()))
+        if data and data.race==race and data.mask==mask then return data.city end
+    end)
+    return ok and result or 0
+end
+
+function K5Base17_Campaign()
+    if not K5Brood or K5Brood.active~=false then return end
     local site=MetaMap_GetDefendingTerritoryIndex()
     local hq=K5HQ17
     if not hq or hq.site~=site or not hq.homeSeen or not hq.enemySeen or
-       not K5HQ17_Ordinary(site) or MetaMap_IsTerritoryStronghold(site)~=false then return end
-    local maps=K5Base17_Maps()
+       not K5HQ17_Ordinary(site) then return end
+    local bank,maps=nil,nil
+    if K5Outpost19_Maps then bank,maps=K5Outpost19_Maps(site) end
+    if not maps then maps=K5Base17_Maps() end
     local slot=nil
     for i,m in ipairs(maps) do if site==m.site then slot=i end end
     if not slot then return end
-    local race=MetaMap_GetPlayerRaceIndex()
-    if type(race)~="number" or race<0 or race>10 or
-       MetaMap_GetTerritoryOwnerRaceIndex(@K5_HIVE_SITE@)~=race then return end
-    local attack,defence=MetaMap_GetAttackerRaceIndex(),MetaMap_GetDefenderRaceIndex()
-    if type(attack)~="number" or type(defence)~="number" or attack==defence or
-       attack<0 or defence<0 or attack>10 or defence>10 then return end
+    local mask,race,attack,defence=K5Base17_Holdings(maps,slot)
+    if not mask then return end
     local defend=defence==race
     local attacker,defender=MetaMap_GetAttackerRaceName(),MetaMap_GetDefenderRaceName()
     if defend then
         if defender~="tyranids_race" or attacker~=hq.foe then return end
-    elseif attack~=race or attacker~="tyranids_race" or defender~=hq.foe then return end
-    local mask=""
-    for i,m in ipairs(maps) do
-        local owner=MetaMap_GetTerritoryOwnerRaceIndex(m.site)
-        if type(owner)~="number" or owner<0 or owner>10 or (i==slot and owner~=defence) then return end
-        if owner==race then mask=mask.."1" else mask=mask.."0" end
-    end
-    return {site=site,slot=slot,mask=mask,defend=defend,race=race,foe=hq.foe,
+    elseif attacker~="tyranids_race" or defender~=hq.foe then return end
+    return {site=site,bank=bank,slot=slot,mask=mask,defend=defend,race=race,foe=hq.foe,
             attack=attack,defence=defence,points=maps[slot].points}
 end
 
@@ -89,7 +257,8 @@ end
 -- owned by a garrison. Discard only the temporary group, never its entities.
 function K5Base17_Map(points)
     local name="eg_k5base17_flags"
-    if World_GetNumStrategicPoints()~=12 or World_GetNumStrategicObjectives()~=3 or
+    local flags=points.flags or 12
+    if World_GetNumStrategicPoints()~=flags or World_GetNumStrategicObjectives()~=(points.objectives or 3) or
        EGroup_Exists(name) then return false end
     local group=EGroup_Create(name)
     local ok,matched=pcall(function()
@@ -100,7 +269,7 @@ function K5Base17_Map(points)
             local e=EGroup_GetSpawnedEntityAt(group,i)
             if Entity_GetBlueprintName(e)=="strategic_point_flag" then
                 local p=Entity_GetPosition(e)
-                for j=1,12 do
+                for j=1,flags do
                     local q=points[j]
                     if not seen[j] and K5Base17_Distance(p.x,p.z,q[1],q[2])<2.25 then
                         seen[j]=true
@@ -110,7 +279,7 @@ function K5Base17_Map(points)
                 end
             end
         end
-        return count==12
+        return count==flags
     end)
     EGroup_Destroy(group)
     return ok and matched
@@ -124,7 +293,13 @@ function K5Base17_Players(ctx,loss)
     for i=0,World_GetPlayerCount()-1 do
         local p=World_GetPlayerAt(i)
         local pos=Player_GetStartPosition(p)
-        if math.abs(math.abs(pos.x)-96)>2 or math.abs(math.abs(pos.z)-96)>2 then return end
+        if ctx.bank then
+            local verified=false
+            for _,start in ipairs(ctx.points.starts) do
+                if K5Base17_Distance(pos.x,pos.z,start[1],start[2])<=4 then verified=true break end
+            end
+            if not verified then return end
+        elseif math.abs(math.abs(pos.x)-96)>2 or math.abs(math.abs(pos.z)-96)>2 then return end
         if Cpu_IsCpuPlayer(p) then
             if Player_GetRaceName(p)~=ctx.foe or Player_GetTeam(p)~=K5HQ17.otherTeam then return end
             foes=foes+1
@@ -139,7 +314,7 @@ function K5Base17_Players(ctx,loss)
     if not human or foes<1 then return end
     local home=Player_GetStartPosition(human)
     for _,p in ipairs(starts) do
-        if K5Base17_Distance(home.x,home.z,p.x,p.z)<16384 then return end
+        if K5Base17_Distance(home.x,home.z,p.x,p.z)<(ctx.bank and 6400 or 16384) then return end
     end
     ctx.human=human
     ctx.home=home
@@ -151,7 +326,7 @@ function K5Base17_Players(ctx,loss)
 end
 
 function K5Base17_Valid(ctx,x,z)
-    if math.abs(x)>120 or math.abs(z)>120 then return false end
+    if math.abs(x)>(ctx.points.nx or 128)-8 or math.abs(z)>(ctx.points.nz or 128)-8 then return false end
     local d=K5Base17_Distance(x,z,ctx.home.x,ctx.home.z)
     if d<196 or d>4096 then return false end
     for _,e in ipairs(ctx.starts) do
@@ -163,11 +338,87 @@ function K5Base17_Valid(ctx,x,z)
     return true
 end
 
+-- The max may differ between battles. Store a percentage, never absolute HP.
+function K5Base17_Condition(e)
+    if type(Entity_GetHealthMax)=="function" then
+        local ok,cap=pcall(Entity_GetHealthMax,e)
+        if ok and type(cap)=="number" and cap>=100 then
+            return math.max(1,math.min(100,math.floor(100*Entity_GetHealth(e)/cap+.5)))
+        end
+    end
+    return 100
+end
+
+function K5Base17_Wear(e,hp)
+    if not hp or hp<1 or hp>=100 or type(Entity_GetHealthMax)~="function" or
+       type(Entity_SetHealth)~="function" or Entity_GetBuildingProgress(e)~=1 then return end
+    local cap=Entity_GetHealthMax(e)
+    if cap>=100 and Entity_GetHealth(e)==cap and
+       (type(Entity_IsUnderAttack)~="function" or not Entity_IsUnderAttack(e)) then
+        Entity_SetHealth(e,hp/100)
+    end
+end
+
+function K5Base17_Tier(e)
+    if not e or type(Entity_ContainsAddOn)~="function" then return 0 end
+    for i=2,1,-1 do
+        local ok,done=pcall(Entity_ContainsAddOn,e,"tyranids_hq_addon_"..i)
+        if ok and done==true then return i end
+    end
+    return 0
+end
+
+-- A single idle, original HQ receives at most the two previously paid
+-- add-ons. Enforce their producer prerequisites even when SCAR ignores them.
+function K5Base17_Upgrade(e,tier,producers)
+    if not e or not STATEID_Idle or type(Entity_GetActiveCommand)~="function" or
+       type(Entity_ContainsAddOn)~="function" or type(Entity_ForceAddOn)~="function" then return end
+    local now=K5Base17_Tier(e)
+    for i=now+1,tier do
+        if not (producers[2*i-1] or producers[2*i]) or Entity_GetActiveCommand(e)~=STATEID_Idle then return end
+        local name="tyranids_hq_addon_"..i
+        if Entity_ContainsAddOn(e,name)~=false then return end
+        Entity_ForceAddOn(e,name)
+        if Entity_ContainsAddOn(e,name)~=true then return end
+    end
+end
+
+function K5Base17_Tech(p,old,restore)
+    -- '2' exists only during a battle. The grant was already attempted,
+    -- so never try twice, even if a callback failed after applying it.
+    -- An uncertain result must not erase the entitlement in the next plan.
+    if RS_Complete==nil or type(Player_GetResearchState)~="function" then
+        if restore then return old end
+        return (string.gsub(old,"2","1"))
+    end
+    local bits=""
+    for i,name in ipairs(K5Base17_Research()) do
+        local bit=string.sub(old,i,i)
+        if not restore and bit=="2" then bit="1" end
+        local tech="tyranids_"..name
+        if not restore or bit=="1" then
+            local ok,state=pcall(Player_GetResearchState,p,tech)
+            if ok and state==RS_Complete then
+                bit=restore and "0" or "1"
+            elseif restore and ok and RS_Available~=nil and state==RS_Available and
+                   type(Player_GrantResearch)=="function" then
+                -- A locked, queued or completed technology is never granted.
+                bit="2"
+                pcall(Player_GrantResearch,p,tech)
+            end
+        end
+        bits=bits..bit
+    end
+    return bits
+end
+
 function K5Base17_Inspect(ctx)
     local id=ctx.humanID
     local types=K5Base17_Types()
     local all,owned={},{}
     local hq=false
+    local main=nil
+    local mains=0
     for slot=0,World_GetPlayerCount()-1 do
         local player=World_GetPlayerAt(slot)
         if Player_IsAlive(player) then
@@ -182,10 +433,17 @@ function K5Base17_Inspect(ctx)
                         local bp=Entity_GetBlueprintName(e)
                         local done=Entity_GetBuildingProgress(e)==1 and not Entity_IsRelocating(e)
                         if (bp=="tyranids_hq" or bp=="tyranids_hq_sp_dxp3" or
-                            bp=="tyranids_hq_sp_dxp3_player") and done then hq=true end
+                            bp=="tyranids_hq_sp_dxp3_player") and done then
+                            hq=true
+                            if K5Base17_Distance(ctx.home.x,ctx.home.z,p.x,p.z)<144 then
+                                main=e
+                                mains=mains+1
+                            end
+                        end
                         for kind,name in ipairs(types) do
                             if bp==name then
-                                table.insert(owned,{code=kind,id=Entity_GetGameID(e),p=p,done=done})
+                                table.insert(owned,{code=kind,id=Entity_GetGameID(e),p=p,done=done,
+                                    hp=K5Base17_Condition(e)})
                                 break
                             end
                         end
@@ -194,7 +452,8 @@ function K5Base17_Inspect(ctx)
             end
         end
     end
-    if hq then return owned,all end
+    if mains~=1 then main=nil end
+    if hq then return owned,all,main end
 end
 
 function K5Base17_Axis(value)
@@ -202,79 +461,156 @@ function K5Base17_Axis(value)
     return 1
 end
 
-function K5Base17_Capture(ctx,owned,born)
+function K5Base17_Capture(ctx,owned,main,state)
     local plan={}
     local h=ctx.home
+    local detail=K5Base17_Blank()
+    if main then
+        detail.hq=K5Base17_Condition(main)
+        detail.tier=K5Base17_Tier(main)
+        -- A blocked producer can delay an add-on on this defence. Keep its
+        -- entitlement only while the same original HQ survives the battle.
+        if state.paidTier and state.hqID==Entity_GetGameID(main) then
+            detail.tier=math.max(detail.tier,state.paidTier)
+        end
+    end
+    detail.tech=K5Base17_Tech(ctx.human,state.pending or detail.tech,false)
+    detail.level=state.level or 0
+    if type(K5Film_BaseCapture19)=="function" then
+        local ok,level=pcall(K5Film_BaseCapture19,ctx.site)
+        if ok and type(level)=="number" and level>=0 and level<=6 and level==math.floor(level) then
+            detail.level=level
+        end
+    end
     for _,obj in ipairs(owned) do
-        if obj.done and not string.find(born,","..obj.id..",",1,true) then
+        if obj.done and (obj.code<=4 or detail.tier==2) and
+           not string.find(state.born,","..obj.id..",",1,true) then
             local u=math.floor((obj.p.x-h.x)*K5Base17_Axis(h.x)*4+.5)
             local v=math.floor((obj.p.z-h.z)*K5Base17_Axis(h.z)*4+.5)
             local x,z=h.x+K5Base17_Axis(h.x)*u/4,h.z+K5Base17_Axis(h.z)*v/4
             if u>= -96 and v>= -96 and K5Base17_Valid(ctx,x,z) then
                 local code=string.format("%d%03d%03d",obj.code,u+160,v+160)
-                table.insert(plan,{code=code,d=u*u+v*v})
+                table.insert(plan,{code=code,d=u*u+v*v,hp=obj.hp})
             end
         end
+    end
+    -- If a spot was temporarily occupied or a matching garrison was supplied,
+    -- keep the old plan behind actual survivors. Destroyed restored structures
+    -- have no reserve entry. Never sell, relocate or remove a live building.
+    local reserve=state.reserve or ""
+    for j=1,string.len(reserve),10 do
+        table.insert(plan,{code=string.sub(reserve,j,j+6),d=99999,
+            hp=tonumber(string.sub(reserve,j+7,j+9))})
     end
     table.sort(plan,function(a,b)
         if a.d==b.d then return a.code<b.code end
         return a.d<b.d
     end)
-    local plot,seen="",{}
+    local plot,seen,late="",{},{}
     for _,obj in ipairs(plan) do
         local pos=string.sub(obj.code,2)
-        if not seen[pos] then
+        local kind=tonumber(string.sub(obj.code,1,1))
+        if not seen[pos] and not late[kind] then
             plot=plot..obj.code
+            table.insert(detail.hp,obj.hp)
             seen[pos]=true
-            if string.len(plot)>=56 then break end
+            -- One late den and one tower for the one retained HQ.
+            if kind>=5 then late[kind]=true end
+            if string.len(plot)>=70 then break end
         end
     end
-    return plot
+    return plot,detail
 end
 
-function K5Base17_Restore(ctx,owned,occupied,plot)
+function K5Base17_Place(ctx,key,bp,pos,hp)
+    if EGroup_Exists(key) then return false end
+    local eg=EGroup_Create(key)
+    local ok,placed=pcall(Entity_CreateBuildingPosition,ctx.human,key,bp,pos,1)
+    if ok and placed and EGroup_CountSpawned(eg)==1 then
+        local e=EGroup_GetSpawnedEntityAt(eg,1)
+        if Entity_GetBlueprintName(e)==bp and not World_OwnsEntity(e) and
+           Player_GetID(Entity_GetPlayerOwner(e))==ctx.humanID then
+            pcall(K5Base17_Wear,e,hp)
+            EGroup_Destroy(eg)
+            return true
+        end
+    end
+    EGroup_Destroy(eg)
+    return false
+end
+
+function K5Base17_Restore(ctx,owned,occupied,main,plot,detail,state)
     local types=K5Base17_Types()
     local h=ctx.home
-    local supplied={}
-    for _,obj in ipairs(owned) do supplied[obj.code]=(supplied[obj.code] or 0)+1 end
+    if main then
+        state.hqID=Entity_GetGameID(main)
+        state.paidTier=detail.tier
+    end
+    local supplied,producers,late={},{},{}
+    for _,obj in ipairs(owned) do
+        supplied[obj.code]=(supplied[obj.code] or 0)+1
+        if obj.done then producers[obj.code]=true end
+        if obj.code>=5 then late[obj.code]=true end
+    end
     local restored=0
-    for j=1,string.len(plot),7 do
-        local kind=tonumber(string.sub(plot,j,j))
+    local function place(j,kind)
+        local hp=detail.hp[1+(j-1)/7] or 100
         local u=(tonumber(string.sub(plot,j+1,j+3))-160)/4
         local v=(tonumber(string.sub(plot,j+4,j+6))-160)/4
         local x,z=h.x+K5Base17_Axis(h.x)*u,h.z+K5Base17_Axis(h.z)*v
         if (supplied[kind] or 0)>0 then
             supplied[kind]=supplied[kind]-1
-        elseif K5Base17_Valid(ctx,x,z) then
+        elseif not late[kind] and (kind<=4 or (detail.tier==2 and K5Base17_Tier(main)==2))
+           and K5Base17_Valid(ctx,x,z) then
             local free=true
             for _,p in ipairs(occupied) do
                 if K5Base17_Distance(x,z,p.x,p.z)<144 then free=false break end
             end
-            local key="eg_k5base17_plot"..j
-            if free and not EGroup_Exists(key) then
-                local eg=EGroup_Create(key)
+            if free then
                 local pos=World_Pos(x,h.y,z)
-                local ok,placed=pcall(Entity_CreateBuildingPosition,ctx.human,key,types[kind],pos,1)
-                if ok and placed and EGroup_CountSpawned(eg)==1 then
+                if K5Base17_Place(ctx,"eg_k5base17_plot"..j,types[kind],pos,hp) then
                     table.insert(occupied,pos)
+                    producers[kind]=true
+                    if kind>=5 then late[kind]=true end
                     restored=restored+1
+                    return
                 end
             end
         end
+        state.reserve=state.reserve..string.sub(plot,j,j+6)..string.format("%03d",hp)
+    end
+    -- Restore producers first, then verify the add-ons on the existing HQ
+    -- before admitting any late den or tower. No timer or in-battle spawns.
+    for pass=1,2 do
+        for j=1,string.len(plot),7 do
+            local kind=tonumber(string.sub(plot,j,j))
+            if (kind<=4)==(pass==1) then place(j,kind) end
+        end
+        if pass==1 and main then
+            pcall(K5Base17_Upgrade,main,detail.tier,producers)
+            pcall(K5Base17_Wear,main,detail.hq)
+        end
+    end
+    state.pending=K5Base17_Tech(ctx.human,detail.tech,true)
+    state.level=detail.level
+    if type(K5Film_BaseRestore19)=="function" then
+        pcall(K5Film_BaseRestore19,ctx.site,detail.level)
     end
     return restored
 end
 
-function K5Base17_Key()
+function K5Base17_Key(bank)
+    if bank==1 or bank==2 or bank==3 or bank==4 then return "K5Outpost19_"..bank end
+    if bank~=nil then error("invalid outpost") end
     return "K5Base17_V1"
 end
 
 function K5Base17_Begin(ctx)
     if ctx.live~=ctx.foes or not Player_IsAlive(ctx.human) or
        not K5Base17_Map(ctx.points) then return end
-    local owned,occupied=K5Base17_Inspect(ctx)
+    local owned,occupied,main=K5Base17_Inspect(ctx)
     if not owned then return end
-    local raw=PlayerProfile_GetVar(K5Base17_Key())
+    local raw=PlayerProfile_GetVar(K5Base17_Key(ctx.bank))
     local data=K5Base17_Decode(raw)
     if not data then return end
     local born=","
@@ -282,22 +618,31 @@ function K5Base17_Begin(ctx)
         -- Initial reinforcement buildings must remain the campaign's own job.
         born=born..obj.id..","
     end
-    -- Set before the first placement. Never repeat a partial restoration.
-    K5Base17={ready=true,raw=raw,born=born,site=ctx.site,defend=ctx.defend,
+    -- Set before the first placement. Never repeat a partial restoration
+    -- or commit one interrupted by an unexpected Lua/SCAR error.
+    K5Base17={ready=false,raw=raw,born=born,site=ctx.site,bank=ctx.bank,defend=ctx.defend,
         race=ctx.race,mask=ctx.mask,attack=ctx.attack,defence=ctx.defence,foe=ctx.foe,
-        foes=ctx.foes,humanID=ctx.humanID,x=ctx.home.x,z=ctx.home.z}
+        foes=ctx.foes,humanID=ctx.humanID,x=ctx.home.x,z=ctx.home.z,reserve="",level=0}
     local restored=0
     if ctx.defend and data.mask==ctx.mask and data.race==ctx.race then
-        restored=K5Base17_Restore(ctx,owned,occupied,data.plots[ctx.slot])
+        restored=K5Base17_Restore(ctx,owned,occupied,main,data.plots[ctx.slot],
+            data.details[ctx.slot] or K5Base17_Blank(),K5Base17)
+        K5Base17.checkAt=World_GetGameTime()+5
     end
+    K5Base17.ready=true
     print("K5Base17 ready site="..ctx.site.." defence="..tostring(ctx.defend).." restored="..restored)
 end
 
-function K5Base17_End(ctx,state)
-    if state.site~=ctx.site or state.humanID~=ctx.humanID or state.mask~=ctx.mask or
+function K5Base17_Same(ctx,state)
+    if state.site~=ctx.site or state.bank~=ctx.bank or state.humanID~=ctx.humanID or state.mask~=ctx.mask or
        state.foes~=ctx.foes or state.attack~=ctx.attack or state.defence~=ctx.defence or
        state.foe~=ctx.foe or state.defend~=ctx.defend or state.race~=ctx.race or
        state.x~=ctx.home.x or state.z~=ctx.home.z then return end
+    return true
+end
+
+function K5Base17_End(ctx,state)
+    if not K5Base17_Same(ctx,state) then return end
     local lost=ctx.lost and ctx.live>0
     if lost then
         -- Only a normal HQ defeat during a defence can retire a saved plot.
@@ -311,14 +656,25 @@ function K5Base17_End(ctx,state)
     if data.mask~=ctx.mask or data.race~=ctx.race or ctx.mask=="0000" then
         if lost then return end
         data.plots={"","","",""}
-    end
-    local plot=""
-    if not lost then
-        local owned=K5Base17_Inspect(ctx)
-        if not owned then return end
-        plot=K5Base17_Capture(ctx,owned,state.born)
+        data.details={}
+        data.city=0
     end
     local i=ctx.slot
+    local plot=""
+    if not lost then
+        local owned,_,main=K5Base17_Inspect(ctx)
+        if not owned then return end
+        plot,data.details[i]=K5Base17_Capture(ctx,owned,main,state)
+    end
+    if not ctx.bank and i==3 and (lost or not ctx.defend) then
+        data.city=0
+        if not lost and ctx.foe=="guard_race" and type(K5Front_CityOutcome19)=="function" then
+            local ok,outcome=pcall(K5Front_CityOutcome19)
+            if ok and type(outcome)=="number" and outcome>=0 and outcome<=3 and outcome==math.floor(outcome) then
+                data.city=outcome
+            end
+        end
+    end
     local bit="1"
     if lost then bit="0" end
     data.mask=string.sub(ctx.mask,1,i-1)..bit..string.sub(ctx.mask,i+1)
@@ -326,6 +682,24 @@ function K5Base17_End(ctx,state)
     data.plots[i]=plot
     local value=K5Base17_Encode(data)
     if value then return {old=state.raw,new=value,site=ctx.site,count=string.len(plot)/7,lost=lost} end
+end
+
+-- Research still locked at deployment can be returned when its building
+-- becomes available. Check only outstanding bits and only on a live defence.
+function K5Base17_Pending(s,loss)
+    if not s.defend or not s.checkAt or not string.find(s.pending,"1",1,true) then return end
+    local now=World_GetGameTime()
+    if now<s.checkAt then return end
+    s.checkAt=now+5
+    if World_IsGameOver()~=false then return end
+    local ctx=K5Base17_Campaign()
+    if not ctx or not K5Base17_Players(ctx,loss) or not K5Base17_Same(ctx,s) or
+       not Player_IsAlive(ctx.human) or ctx.live<1 then return end
+    if PlayerProfile_GetVar(K5Base17_Key(s.bank))~=s.raw then
+        s.ready=false
+        return
+    end
+    s.pending=K5Base17_Tech(ctx.human,s.pending,true)
 end
 
 -- Called after stock player elimination but before the stock victory test.
@@ -338,7 +712,7 @@ function K5Base17_Poll(loss)
     if s then
         local killed=false
         for i=0,World_GetPlayerCount()-1 do if loss[i]==true then killed=true break end end
-        if not killed then return end
+        if not killed then return K5Base17_Pending(s,loss) end
     else
         local now=World_GetGameTime()
         if now<2 then return end
@@ -360,11 +734,16 @@ end
 function K5Base17_Commit(change)
     if not K5Base17 or not K5Base17.ready or K5Base17.raw~=change.old then return end
     K5Base17.ready=false
-    local key=K5Base17_Key()
+    local key=K5Base17_Key(K5Base17.bank)
     if PlayerProfile_GetVar(key)~=change.old or not K5Base17_Decode(change.new) then return end
     PlayerProfile_SetVar(key,change.new)
-    if PlayerProfile_GetVar(key)==change.new then
+    local actual=PlayerProfile_GetVar(key)
+    if actual==change.new then
         print("K5Base17 committed site="..change.site.." buildings="..change.count.." lost="..tostring(change.lost))
+    elseif type(actual)=="string" and string.len(actual)<string.len(change.new) and
+       actual==string.sub(change.new,1,string.len(actual)) then
+        -- Unexpected short profile buffer. Only undo our own truncated write.
+        PlayerProfile_SetVar(key,change.old)
     end
 end
 

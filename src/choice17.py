@@ -6,7 +6,8 @@ import struct
 SOUND = r"speech\races\tyranids\hivetyrant\selection"
 PANEL = Path("art/ui/3d_models")
 ART = Path("Tyranids_Art/Tyranids_Art/Data")
-TEXTURE = Path(__file__).parent / "assets/ui17/k5portrait.dds"
+from inputs19 import ASSETS
+TEXTURE = ASSETS / "ui17/k5portrait.dds"
 
 def _motion(name, clip, cue=False, end=False):
     # WHE v4 one-shot. The clock of the motion is local to this screen.

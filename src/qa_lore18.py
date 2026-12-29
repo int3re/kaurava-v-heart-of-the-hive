@@ -54,7 +54,7 @@ def check_gear(ref,candidate):
     if not os.environ.get("GAME"):
         raise ValueError("Set GAME to the root of your Dawn of War Definitive Edition installation")
     import evolution18 as evo
-    with tempfile.TemporaryDirectory(dir=candidate.parent) as tmp:
+    with tempfile.TemporaryDirectory(dir=os.environ.get("K5_JOB_DIR") or candidate.parent) as tmp:
         clone=Path(tmp)/"Mod"/"Data"
         for path in (evo.RACE,evo.PREVIEW,evo.gear.CONTROLLER,evo.gear.EBP,
                      *(evo.gear._research(ref,n).relative_to(ref) for n in (*evo.RESEARCH,"carnifex_regeneration"))):

@@ -31,10 +31,14 @@ local function flush() assert(not faulty,faulty) end
 function print() end
 -- The full module also registers an independent visual-only callback.
 local filmInit=nil
+local reserveInit=nil
 function Scar_AddInit(fn)
     if K5Film_Init and fn==K5Film_Init then
         assert(not filmInit,"duplicate resin init")
         filmInit=fn
+    elseif K5T19_Init and fn==K5T19_Init then
+        assert(not reserveInit,"duplicate reserve callback")
+        reserveInit=fn
     else
         assert(fn==K5Hive_Init and init==nil,"unexpected siege init")
         init=fn
@@ -206,6 +210,8 @@ local excluded={coop=true,other=true,owner=true,observer=true,allied=true,no_api
 function verifyHive(case)
     local s=K5Hive
     assert(filmInit==K5Film_Init,"unregistered resin callback")
+    assert(reserveInit==K5T19_Init,"unregistered reserve callback")
+    if reserveInit then reserveInit() assert(not K5Tactics19,"reserves entered a siege") end
     assert(s.territory==31 and init==K5Hive_Init and count(K5HiveAssault)==9)
     local side,race=string.match(case,"^(%a+):(.+)$")
     mode=side or case

@@ -13,10 +13,10 @@
 
 ## Воспроизведение
 
-Понадобятся Windows, Visual Studio с C++ x64, Python 3.11 или новее, заголовки Steamworks SDK и библиотека ownership из проекта coop-anything. Запускайте в PowerShell из каталога native. Параметр Output должен указывать на новый каталог сборки. Файлы SDK и исполняемые файлы игры в репозиторий не входят.
+Понадобятся Windows, Visual Studio с C++ x64, Python 3.11 или новее, заголовки Steamworks SDK и библиотека ownership из проекта coop-anything. Запускайте в PowerShell из каталога native. Сначала [настройте рабочую папку](LAB19-RU.md). Параметр `-Output` нужен только для экспорта в новый каталог. Файлы SDK и исполняемые файлы игры в репозиторий не входят.
 
 ```powershell
-.\check-network19.ps1 -SdkRoot $sdk -OwnershipRoot $ownership -Output $output -Rounds 1000
+.\check-network19.ps1 -SdkRoot $sdk -OwnershipRoot $ownership -Rounds 1000
 ```
 
 Укажите корень SDK с подкаталогом public и каталог tools/ownership. Для дополнительного прогона передайте `-Corpus` с каталогом копий файлов кампании .cmp и `-Build` с полным кодом сборки из раздела «Совместимость» приложения 1.1. Без этого значения тест использует SHA-256 тестовой программы. Не направляйте проверку на каталог активной записи игры.

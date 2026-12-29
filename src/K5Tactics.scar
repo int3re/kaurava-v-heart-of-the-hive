@@ -1,0 +1,362 @@
+-- Local defence for ordinary solo Tyranid assaults. All orders go to existing
+-- idle CPU squads or a free Guard production queue. Never grant a unit, lock
+-- the CPU, reveal the map or take over campaign results.
+function K5T19_Profile(race)
+    -- HQ, preferred heavy contact teams, screen, priority for a second unit.
+    -- Deliberately omit the Guard platoons, transports and guns in K5 missions.
+    if race=="guard_race" then
+        return {hq="guard_hq",focus="brood",
+            heavy={"guard_squad_lemanruss","guard_squad_sentinel","guard_squad_kasrkin"},
+            line={"guard_squad_hellhound","guard_squad_kasrkin","guard_squad_ogryns"}}
+    elseif race=="space_marine_race" then
+        return {hq="space_marine_hq",focus="synapse",
+            heavy={"space_marine_squad_predator","space_marine_squad_dreadnought_hellfire","space_marine_squad_tactical"},
+            line={"space_marine_squad_assault","space_marine_squad_grey_knights","space_marine_squad_tactical"}}
+    elseif race=="ork_race" then
+        return {hq="ork_hq",focus="brood",
+            heavy={"ork_squad_tankbusta","ork_squad_killa_kan","ork_squad_looted_tank"},
+            line={"ork_squad_nob","ork_squad_slugga","ork_squad_shoota_boy"}}
+    elseif race=="tau_race" then
+        return {hq="tau_hq",focus="heavy",
+            heavy={"tau_hammerhead_gunship_squad","tau_crisis_suit_squad","tau_fire_warrior_squad"},
+            line={"tau_fire_warrior_squad","tau_kroot_carnivore_squad","tau_vespid_auxiliary_squad"}}
+    elseif race=="necron_race" then
+        return {hq="monolith",focus="heavy",
+            heavy={"necron_heavy_destroyer_squad","necron_immortal_squad","necron_destroyer_squad"},
+            line={"necron_pariah_squad","necron_basic_warrior_squad","necron_destroyer_squad"}}
+    elseif race=="chaos_marine_race" then
+        return {hq="chaos_hq",focus="synapse",
+            heavy={"chaos_squad_obliterator","chaos_squad_predator","chaos_squad_horror"},
+            line={"chaos_squad_raptor","chaos_squad_khorne_berserker","chaos_marine_squad"}}
+    elseif race=="sisters_race" then
+        return {hq="sisters_hq",focus="brood",
+            heavy={"sisters_squad_celestian","sisters_squad_penitent_engine","sisters_squad_battle_sister"},
+            line={"sisters_squad_immolator_tank","sisters_squad_seraphim","sisters_squad_battle_sister"}}
+    elseif race=="eldar_race" then
+        return {hq="eldar_hq",focus="synapse",
+            heavy={"eldar_squad_fire_dragon","eldar_squad_fire_prism","eldar_squad_wraithlord"},
+            line={"eldar_squad_banshees","eldar_squad_dark_reapers","eldar_guardian_squad"}}
+    elseif race=="dark_eldar_race" then
+        return {hq="dark_eldar_hq",focus="synapse",
+            heavy={"dark_eldar_squad_ravager","dark_eldar_squad_scourge","dark_eldar_squad_talos"},
+            line={"dark_eldar_squad_wych","dark_eldar_squad_hellion","dark_eldar_squad_warrior"}}
+    end
+end
+
+function K5T19_Plots(site)
+    if site==@K5_Pool@ then return {{x=-82,z=-62},{x=-56,z=-84}} end
+    if site==@K5_Spores@ then return {{x=-96,z=-62},{x=-62,z=-86}} end
+    if site==@K5_Ruins@ then return {{x=-91,z=-58},{x=-60,z=-84}} end
+    if site==@K5_Wastes@ then return {{x=-90,z=-59},{x=-63,z=-74}} end
+end
+
+function K5T19_Dist(a,b)
+    return (a.x-b.x)^2+(a.z-b.z)^2
+end
+
+function K5T19_Context()
+    if not K5Brood or K5Brood.active~=false or MetaMap_IsCoop()~=false or
+       MetaMap_GetPlayerRaceName()~="tyranids_race" or
+       MetaMap_GetAttackerRaceName()~="tyranids_race" then return end
+    local site=MetaMap_GetDefendingTerritoryIndex()
+    if not K5HQ17_Ordinary(site) or MetaMap_IsTerritoryStronghold(site)~=false then return end
+    local foe=MetaMap_GetDefenderRaceName()
+    if not K5T19_Profile(foe) then return end
+    return site,foe
+end
+
+function K5T19_Sides(s)
+    local site,foe=K5T19_Context()
+    if site~=s.site or foe~=s.foe then return end
+    local human,cpu,enemyTeam
+    local plots=K5T19_Plots(site)
+    for i=0,World_GetPlayerCount()-1 do
+        local p=World_GetPlayerAt(i)
+        if not Cpu_IsCpuPlayer(p) then
+            if human or not Player_IsAlive(p) or Player_GetRaceName(p)~="tyranids_race" then return end
+            human=p
+        elseif Player_IsAlive(p) then
+            if Player_GetRaceName(p)~=foe then return end
+            local team=Player_GetTeam(p)
+            if type(team)~="number" or team<0 or (enemyTeam and enemyTeam~=team) then return end
+            enemyTeam=team
+            -- Only one opposing army can call reserves. The authored defensive
+            -- positions are for the south-west deployment, never an ally.
+            local start=Player_GetStartPosition(p)
+            if not cpu and (not plots or (math.abs(start.x+96)<3 and math.abs(start.z+96)<3)) then
+                cpu=p
+            end
+        end
+    end
+    if not human or not cpu or not Cpu_IsEnabled(cpu) or Player_IsAllied(human,cpu) or
+       Player_GetTeam(human)==enemyTeam then return end
+    local h,c=Player_GetID(human),Player_GetID(cpu)
+    if h==c or (s.human and (s.human~=h or s.cpu~=c)) then return end
+    s.human,s.cpu=h,c
+    return human,cpu
+end
+
+function K5T19_Home(cpu,profile)
+    local home={buildings={}}
+    local group=Player_GetEntities(cpu)
+    local start=Player_GetStartPosition(cpu)
+    for i=1,EGroup_CountSpawned(group) do
+        local e=EGroup_GetSpawnedEntityAt(group,i)
+        if Entity_IsBuilding(e) and Entity_GetHealth(e)>0 then
+            local pos=Entity_GetPosition(e)
+            table.insert(home.buildings,pos)
+            if Entity_GetBuildingProgress(e)==1 then
+                local bp=Entity_GetBlueprintName(e)
+                if (bp==profile.hq or bp==profile.hq.."_sp_dxp3" or bp==profile.hq.."_sp_dxp3_player") and
+                   (not home.pos or K5T19_Dist(start,pos)<K5T19_Dist(start,home.pos)) then
+                    home.pos,home.hq=pos,e
+                elseif bp=="guard_infantry" and profile.hq=="guard_hq" and Entity_HasProductionQueue(e) then
+                    local n=Entity_GetProductionQueueSize(e)
+                    if n==0 and not home.barracks then home.barracks=e end
+                    for j=0,n-1 do
+                        if Entity_GetProductionQueueItemName(e,j)=="guard_heavy_weapons_team_squad" then
+                            home.queued=true
+                        end
+                    end
+                end
+            end
+        end
+    end
+    if home.pos then return home end
+end
+
+function K5T19_Contacts(human,cpu,base)
+    local types={
+        carnifex="heavy",carnifex_khazi="heavy",carnifex_skiller="heavy",
+        carnifex_uber="heavy",trygon="heavy",warrior="synapse",zoanthropes="synapse",
+        genestealer="brood",termagant="brood",hormagaunt="brood",gargoyle="brood",
+        ravener="brood",spinegaunt="brood",biovores="brood",hive_guard="brood"
+    }
+    local alert={count=0}
+    local group=Player_GetSquads(human)
+    for i=1,SGroup_CountSpawned(group) do
+        local q=SGroup_GetSpawnedSquadAt(group,i)
+        -- Never read a hidden unit's type/position. Recheck before each order.
+        if Player_CanSeeSquad(cpu,q,true) and Squad_GetHealth(q)>0 then
+            local name=string.gsub(Squad_GetBlueprintName(q),"^k5_aux_","")
+            name=string.gsub(name,"^k5_","")
+            name=string.gsub(name,"_max$","")
+            local kind=types[string.gsub(name,"^tyranids_squad_","")]
+            if name=="zz_k5_tervigon_squad" or name=="zz_k5_hierophant_squad" then kind="heavy" end
+            if kind then
+                local pos=Squad_GetPosition(q)
+                local d=K5T19_Dist(base,pos)
+                if kind=="heavy" and d<=158^2 and (not alert.warning or d<alert.warning.d) then
+                    alert.warning={d=d,pos=pos}
+                end
+                if d<=70^2 then
+                    alert.count=alert.count+1
+                    if not alert[kind] or d<alert[kind].d then alert[kind]={d=d,pos=pos,unit=q} end
+                end
+            end
+        end
+    end
+    return alert
+end
+
+function K5T19_Free(q)
+    return SQUADSTATEID_Idle~=nil and Squad_GetActiveCommand(q)==SQUADSTATEID_Idle and
+           not Squad_IsAttached(q) and not Squad_IsUnderAttack(q) and
+           not Squad_IsReinforcing(q) and not Squad_IsUpgrading(q) and Squad_GetHealth(q)>0
+end
+
+function K5T19_Reserves(cpu,home)
+    local result={idle={}}
+    local all=Player_GetSquads(cpu)
+    for i=1,SGroup_CountSpawned(all) do
+        local q=SGroup_GetSpawnedSquadAt(all,i)
+        local bp=Squad_GetBlueprintName(q)
+        local gun=bp=="guard_heavy_weapon_team_entrenched_squad_sp"
+        local team=bp=="guard_heavy_weapons_team_squad"
+        if gun or team then result.hasTeam=true end
+        local pos=Squad_GetPosition(q)
+        if K5T19_Dist(pos,home.pos)<=66^2 and K5T19_Free(q) then
+            if gun then
+                if not result.gun then result.gun=q end
+            elseif team then
+                if not result.team then result.team=q end
+            else
+                table.insert(result.idle,{unit=q,bp=bp,pos=pos})
+            end
+        end
+    end
+    return result
+end
+
+function K5T19_Commit(cpu,target,order,units,key)
+    if not target or not Player_CanSeeSquad(cpu,target.unit,true) or SGroup_Exists(key) then return false end
+    for _,bp in ipairs(order) do
+        local best,index
+        for i,u in ipairs(units) do
+            if u.bp==bp then
+                local d=K5T19_Dist(target.pos,u.pos)
+                if d<=90^2 and (not best or d<best) then best,index=d,i end
+            end
+        end
+        if index then
+            local chosen=table.remove(units,index)
+            local group=SGroup_Create(key)
+            SGroup_Add(group,chosen.unit)
+            -- Attack the last sighting, never track a retreat into the fog.
+            Cmd_AttackMovePos(key,target.pos)
+            return true
+        end
+    end
+    return false
+end
+
+function K5T19_Line(s,cpu,profile,alert,units)
+    if s.calls>=3 then return end
+    if not alert.heavy and alert.count<3 then
+        if s.clock>=s.nextCall then s.ready=true end
+        return
+    end
+    if not s.ready or s.clock<s.nextCall then return end
+    local key="sg_k5t19_line"..(s.calls+1)
+    local first=alert.heavy or alert[profile.focus] or alert.brood or alert.synapse
+    local second=alert[profile.focus] or alert.synapse or alert.brood or first
+    local sent=K5T19_Commit(cpu,first,alert.heavy and profile.heavy or profile.line,units,key.."a")
+    if K5T19_Commit(cpu,second,profile.line,units,key.."b") or sent then
+        s.calls=s.calls+1
+        s.nextCall=s.clock+72
+        s.ready=false
+        print("K5T19 reserve "..s.foe.." "..s.calls)
+    end
+end
+
+function K5T19_CanSpend(cpu,req,power)
+    return RT_Requisition~=nil and RT_Power~=nil and
+           Player_GetResource(cpu,RT_Requisition)>=req+75 and Player_GetResource(cpu,RT_Power)>=power+30
+end
+
+function K5T19_OrderTeam(s,cpu,home)
+    if s.ordered or home.queued or not home.barracks or CT_SquadCap==nil then return end
+    if not Entity_ContainsAddOn(home.hq,"addon_guard_hq_1") and
+       not Entity_ContainsAddOn(home.hq,"addon_guard_hq_2") then return end
+    if not K5T19_CanSpend(cpu,225,50) or
+       Player_GetMaxSquadCap(cpu,CT_SquadCap)-Player_GetCurrentSquadCap(cpu,CT_SquadCap)<2 then return end
+    local name="eg_k5t19_barracks"
+    if EGroup_Exists(name) then return end
+    local group=EGroup_Create(name)
+    EGroup_Add(group,home.barracks)
+    -- Consume our single request before issuing it. A refusal by the game
+    -- never causes another attempt, a refund, or an instant replacement.
+    s.ordered=true
+    Command_EntityBuild(cpu,group,"guard_heavy_weapons_team_squad")
+    print("K5T19 barracks requested")
+end
+
+function K5T19_Upgrade(s,cpu,q)
+    local cannon="guard_autocannon_heavy_weapons_team"
+    local laser="guard_lasgun_heavy_weapons_team"
+    if s.upgraded or Squad_WeaponCount(q,cannon)>0 or Squad_WeaponCount(q,laser)>0 then return end
+    local choice
+    -- Autocannon has better penetration than the laser against both monster
+    -- classes. The normal upgrade query still owns all tech requirements.
+    if K5T19_CanSpend(cpu,75,30) and Squad_CanUpgradeWeapon(q,cannon) then choice=cannon
+    elseif K5T19_CanSpend(cpu,50,50) and Squad_CanUpgradeWeapon(q,laser) then choice=laser end
+    if not choice then return end
+    s.upgraded=true
+    if Squad_UpgradeWeapon(q,choice) then print("K5T19 upgrade "..choice) end
+end
+
+function K5T19_Post(plots,home,s)
+    local best,distance
+    for _,point in ipairs(plots) do
+        local free=true
+        for _,p in ipairs(home.buildings) do
+            if K5T19_Dist(point,p)<11^2 then free=false break end
+        end
+        local d=(point.x-s.lastX)^2+(point.z-s.lastZ)^2
+        if free and d>=14^2 and (not distance or d<distance) then best,distance=point,d end
+    end
+    if best then return World_Pos(best.x,home.pos.y,best.z) end
+end
+
+function K5T19_Battery(s,cpu,home,reserves)
+    if s.upgraded then return end
+    if reserves.gun then
+        s.ordered=true
+        K5T19_Upgrade(s,cpu,reserves.gun)
+        return
+    end
+    if not reserves.hasTeam and not s.moved then K5T19_OrderTeam(s,cpu,home) end
+    local plots=K5T19_Plots(s.site)
+    if not plots or s.dug or SCMD_Entrench==nil or K5T19_Dist(home.pos,{x=-96,z=-96})>18^2 then return end
+    local key="sg_k5t19_crew"
+    if not s.moved then
+        if not reserves.team or SGroup_Exists(key) then return end
+        local post=K5T19_Post(plots,home,s)
+        if not post then return end
+        local group=SGroup_Create(key)
+        SGroup_Add(group,reserves.team)
+        s.moved,s.ordered=true,true
+        s.px,s.pz=post.x,post.z
+        Cmd_AttackMovePos(key,post)
+        print("K5T19 crew moved "..s.site)
+    elseif SGroup_Exists(key) then
+        local group=SGroup_FromName(key)
+        if SGroup_CountSpawned(group)~=1 then return end
+        local q=SGroup_GetSpawnedSquadAt(group,1)
+        if Player_GetID(Squad_GetPlayerOwner(q))~=s.cpu or
+           Squad_GetBlueprintName(q)~="guard_heavy_weapons_team_squad" then return end
+        local p=Squad_GetPosition(q)
+        if (p.x-s.px)^2+(p.z-s.pz)^2>7^2 or not K5T19_Free(q) then return end
+        s.dug=true
+        Command_Squad(cpu,group,SCMD_Entrench)
+        print("K5T19 crew entrench")
+    end
+end
+
+function K5T19_Step(s)
+    s.clock=s.clock+4
+    if s.clock<40 then return true end
+    local human,cpu=K5T19_Sides(s)
+    if not human then return false end
+    if not s.checked and K5T19_Plots(s.site) then
+        for _,m in ipairs(K5Base17_Maps()) do
+            if m.site==s.site then s.checked=K5Base17_Map(m.points) break end
+        end
+        if not s.checked then return false end
+    end
+    local profile=K5T19_Profile(s.foe)
+    local home=K5T19_Home(cpu,profile)
+    if not home then return false end
+    local alert=K5T19_Contacts(human,cpu,home.pos)
+    if alert.warning then
+        s.lastX,s.lastZ=alert.warning.pos.x,alert.warning.pos.z
+        s.untilTime=s.clock+100
+    end
+    local guns=s.foe=="guard_race" and not s.upgraded and s.untilTime and s.clock<=s.untilTime
+    local reserves={idle={}}
+    if guns or alert.heavy or alert.count>=3 then reserves=K5T19_Reserves(cpu,home) end
+    K5T19_Line(s,cpu,profile,alert,reserves.idle)
+    if guns then K5T19_Battery(s,cpu,home,reserves) end
+    return s.calls<3 or (s.foe=="guard_race" and not s.upgraded)
+end
+
+function K5T19_Tick()
+    local s=K5Tactics19
+    if not s or s.done then return end
+    local ok,active=pcall(K5T19_Step,s)
+    if not ok or not active then
+        s.done=true
+        if not ok then print("K5T19 disabled "..tostring(active)) end
+        Rule_Remove(K5T19_Tick)
+    end
+end
+
+function K5T19_Init()
+    if K5Tactics19 or type(pcall)~="function" or type(Player_CanSeeSquad)~="function" then return end
+    local ok,site,foe=pcall(K5T19_Context)
+    if not ok or not site then return end
+    -- Scalar state only. The engine restores the interval and named groups.
+    K5Tactics19={site=site,foe=foe,clock=0,nextCall=0,calls=0,ready=true}
+    Rule_AddInterval(K5T19_Tick,4)
+end
+Scar_AddInit(K5T19_Init)

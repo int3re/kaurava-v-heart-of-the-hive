@@ -45,6 +45,7 @@ end
 function K5Film_Step()
     if World_IsGameOver() then
         K5FilmStages={}
+        if K5Siege19_Hide then K5Siege19_Hide(K5Siege19) end
         if K5Eco_Reset then K5Eco_Reset() end
         Rule_Remove(K5Film_Tick)
         return
@@ -80,6 +81,7 @@ function K5Film_Step()
         nextStages[key]=state
     end
     K5FilmStages=nextStages
+    if K5Siege19_Update then K5Siege19_Update(sites,now) end
     if K5Eco_Update and not K5Eco.paused then
         local ok,err=pcall(K5Eco_Update,sites,now)
         if not ok then

@@ -30,10 +30,10 @@
 
 ## Как повторить проверку
 
-В PowerShell из каталога `native` укажите локальные каталоги заголовков Steamworks SDK 1.65, библиотеки ownership из coop-anything и исходников Lua 5.1.5. Требуются Visual Studio с C++ x64 и Python 3.11 или новее. Используйте новый каталог вывода.
+В PowerShell из каталога `native` укажите локальные каталоги заголовков Steamworks SDK 1.65, библиотеки ownership из coop-anything и исходников Lua 5.1.5. Требуются Visual Studio с C++ x64 и Python 3.11 или новее. Сначала [задайте рабочую папку K5](LAB19-RU.md).
 
 ```powershell
-.\check-network19.ps1 -SdkRoot $sdk -OwnershipRoot $ownership -Output $output -LuaSource $luaSrc -Rounds 1000
+.\check-network19.ps1 -SdkRoot $sdk -OwnershipRoot $ownership -LuaSource $luaSrc -Rounds 1000
 .\check-host17.ps1 -OwnershipRoot $ownership -Rounds 250
 ```
 

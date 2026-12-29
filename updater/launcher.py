@@ -1,5 +1,5 @@
 """Signed updates for the Windows one-file launcher, independent of the mod."""
-from contextlib import contextmanager
+from contextlib import contextmanager, ExitStack
 from dataclasses import dataclass
 import ctypes as ct
 from ctypes import wintypes as w
@@ -11,7 +11,6 @@ import re
 import secrets
 import subprocess
 import sys
-import tempfile
 import time
 
 from cryptography.exceptions import InvalidSignature
@@ -119,8 +118,8 @@ def _swap(exe, staged, release, launch):
     backup = exe.with_name(exe.name + '.v' + VERSION + '.bak')
     if os.path.lexists(backup):
         backup = backup.with_name(backup.name + '-' + secrets.token_hex(4))
-    _move(exe, backup)
     try:
+        _move(exe, backup)
         if not os.path.samestat(backup.stat(), original):
             raise ValueError('Файл приложения был заменён извне')
         _move(staged, exe)
@@ -128,7 +127,9 @@ def _swap(exe, staged, release, launch):
         if not os.path.samestat(exe.stat(), candidate):
             raise ValueError('Файл обновления изменился')
         launch(exe, release)
-    except Exception as cause:
+    except BaseException as cause:
+        if not os.path.lexists(backup) or not os.path.samestat(backup.lstat(), original):
+            raise
         try:
             if os.path.lexists(exe):
                 if not os.path.samestat(exe.stat(follow_symlinks=False), candidate):
@@ -137,8 +138,91 @@ def _swap(exe, staged, release, launch):
             _move(backup, exe)
         except Exception as err:
             raise RuntimeError(f'Восстановите прежний лаунчер из {backup}\n{err}') from cause
+        if not isinstance(cause, Exception):
+            raise
         raise RuntimeError('Лаунчер не обновлён. Прежняя версия восстановлена.\n' + str(cause)) from cause
     return backup
+
+
+def _receipt(exe, version, stamp):
+    # A same-volume rename into .bak preserves this file identity. A copied
+    # executable or a backup from before signed receipts gets no such match.
+    tag = hashlib.sha256(c.canonical(stamp[1:])).hexdigest()[:32]
+    return exe.with_name(exe.name + '.v' + version + '.k5-' + tag + '.json')
+
+
+@contextmanager
+def _certified(exe, path, version, retire=False):
+    """Keep the exact executable and its signed release pinned together."""
+    import rotation19 as files
+    stamp = files._stamp(path)
+    if stamp[0] or not 0 < stamp[3] <= MAX_EXE:
+        raise ValueError('Unexpected launcher file')
+    proof = _receipt(exe, version, stamp)
+    note = files._stamp(proof)
+    if note[0] or not 0 < note[3] <= LIMIT:
+        raise ValueError('Unexpected launcher receipt')
+    with proof.open('rb') as stream:
+        raw = stream.read(LIMIT + 1)
+    signed = authenticate(raw)
+    if signed.version != version or signed.size != stamp[3] or c.canonical(json.loads(raw)) != raw:
+        raise ValueError('Launcher receipt does not match the archive')
+    with ExitStack() as stack:
+        pins = []
+        block = ct.create_string_buffer(256 * 1024)
+        for item, initial, digest in ((path, stamp, signed.sha256),
+                                      (proof, note, hashlib.sha256(raw).hexdigest())):
+            pin = files._Pin(item, initial, retire)
+            stack.callback(pin.close)
+            if pin.checksum(block) != digest or files._stamp(item) != initial:
+                raise ValueError('Launcher archive changed during verification')
+            files._plain_stream(item, False)
+            pins.append(pin)
+        yield pins
+
+
+def _retain_launcher(exe, backup, raw, work):
+    """Run only after startup confirmation. Unidentified files stay in place."""
+    import rotation19 as files
+    release = authenticate(raw)
+    files.directory(exe.parent)
+    files.directory(work)
+    if work.parent != exe.parent or backup.parent != exe.parent:
+        raise ValueError('Unexpected launcher archive path')
+    pattern = re.compile(re.escape(exe.name) + r'\.v([0-9.]{3,14})\.bak(?:-[a-f0-9]{8})?')
+    match = pattern.fullmatch(backup.name)
+    if not match or match[1] != VERSION or not release.newer:
+        raise ValueError('Unexpected launcher archive version')
+    proof = _receipt(exe, release.version, files._stamp(exe))
+    if not os.path.lexists(proof):
+        signed = work / 'release.json'
+        with signed.open('xb') as stream:
+            stream.write(c.canonical(json.loads(raw)))
+            stream.flush()
+            os.fsync(stream.fileno())
+        signed.rename(proof)  # On Windows never overwrites an existing entry.
+    # First update from an untracked version records only the new receipt.
+    if not os.path.lexists(_receipt(exe, VERSION, files._stamp(backup))):
+        return
+    with ExitStack() as stack:
+        root = files._Pin(exe.parent, files._stamp(exe.parent), False)
+        stack.callback(root.close)
+        stack.enter_context(_certified(exe, exe, release.version))
+        stack.enter_context(_certified(exe, backup, VERSION))
+        for item in exe.parent.iterdir():
+            match = pattern.fullmatch(item.name)
+            if not match:
+                continue
+            try:
+                if number(match[1]) >= number(VERSION):
+                    continue
+                with _certified(exe, item, match[1], retire=True) as pins:
+                    files.directory(exe.parent)
+                    for pin in pins:
+                        pin.retire()
+            except (OSError, ValueError, RuntimeError):
+                # Unknown, unsigned, modified or busy backups belong to the user.
+                continue
 
 
 def _install(raw, exe, report, stop, get, launch):
@@ -149,16 +233,26 @@ def _install(raw, exe, report, stop, get, launch):
     _plain(exe)
     before = exe.stat()
     try:
-        with tempfile.TemporaryDirectory(prefix='K5-Update-', dir=exe.parent,
-                                         ignore_cleanup_errors=True) as work:
-            staged = Path(work) / 'launcher.part'
+        import jobs19
+        with jobs19.session(exe.parent, 'Update') as work:
+            # Windows denies a rename back into a pinned directory. Give the
+            # reversible swap its own child while the receipt stays locked.
+            slot = Path(work) / 'candidate'
+            slot.mkdir()
+            staged = slot / 'launcher.part'
             _download(release, staged, report, get)
             report('Сверяем файлы лаунчера и проверяем, закрыта ли игра', 85)
             stop()
             if not os.path.samestat(before, exe.stat()):
                 raise ValueError('Лаунчер изменился во время загрузки')
             report(f'Запускаем лаунчер {release.version}   ·   Окно откроется заново', 95)
-            return _swap(exe, staged, release, launch)
+            backup = _swap(exe, staged, release, launch)
+            try:
+                _retain_launcher(exe, backup, raw, Path(work))
+            except (OSError, ValueError, RuntimeError):
+                # A confirmed update must never be rolled back by housekeeping.
+                report('Лаунчер обновлён. Прежние резервные копии оставлены на месте.', 100)
+            return backup
     except PermissionError as exc:
         raise RuntimeError('Нет доступа к EXE. Перенесите лаунчер в папку с правом записи.\n'+str(exc)) from exc
 

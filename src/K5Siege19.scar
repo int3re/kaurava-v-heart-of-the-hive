@@ -1,0 +1,127 @@
+-- A single paid late-game brood. No spawn, order, cost or victory call is
+-- made here. The tactical save owns the two research flags and the queue.
+function K5Siege19_Hide(s)
+    if s and s.line then
+        pcall(W40k_HideSystemMessage,s.line)
+        s.line=nil
+    end
+end
+
+function K5Siege19_Cue(s,line,now)
+    K5Siege19_Hide(s)
+    if type(W40k_ShowSystemMessage)=="function" and type(W40k_HideSystemMessage)=="function" then
+        s.line="$"..line
+        s.untilTime=now+7
+        pcall(W40k_ShowSystemMessage,s.line)
+    end
+end
+
+function K5Siege19_Capitals()
+    local race=MetaMap_GetPlayerRaceIndex()
+    if type(race)~="number" or race<0 or race>10 or race~=math.floor(race) then return 0 end
+    local capitals=K5Adapt_Atlas19()
+    if table.getn(capitals)~=9 then return 0 end
+    local n=0
+    for _,pair in ipairs(capitals) do
+        local owner=MetaMap_GetTerritoryOwnerRaceIndex(pair[1])
+        if type(owner)~="number" or owner<0 or owner>10 or owner~=math.floor(owner) then return 0 end
+        if owner==race then n=n+1 end
+    end
+    return n
+end
+
+function K5Siege19_Alive(player)
+    local group=Player_GetSquads(player)
+    for i=1,SGroup_CountSpawned(group) do
+        local q=SGroup_GetSpawnedSquadAt(group,i)
+        if Squad_GetBlueprintName(q)=="zz_k5_hierophant_squad" and
+           Player_GetID(Squad_GetPlayerOwner(q))==Player_GetID(player) then return true end
+    end
+    return false
+end
+
+function K5Siege19_Clear(s)
+    s.nest=nil
+    s.first=nil
+    s.half=nil
+end
+
+function K5Siege19_Step(sites,now)
+    local s=K5Siege19
+    if s and s.line and (now>=s.untilTime or now<s.time) then K5Siege19_Hide(s) end
+    if s and s.done then return end
+    if type(K5M19_Host)~="function" or type(K5M19_Mark)~="function" or
+       type(K5Adapt_Atlas19)~="function" or type(Player_GrantResearch)~="function" or
+       type(Stats_PlayerUnitsKilled)~="function" or type(Player_GetResearchState)~="function" or
+       RS_Complete==nil then return end
+    local player,site=K5M19_Host()
+    if not player then
+        K5Siege19_Hide(s)
+        K5Siege19=nil
+        return
+    end
+    local id=Player_GetID(player)
+    if type(id)~="number" or type(now)~="number" then return end
+    if not s or id~=s.owner or site~=s.site or now<s.time then
+        K5Siege19_Hide(s)
+        s={owner=id,site=site,time=now}
+        K5Siege19=s
+    end
+    local a,b="zz_k5_titan_access","zz_k5_titan_spent"
+    local open,spent=Player_GetResearchState(player,a),Player_GetResearchState(player,b)
+    if type(open)~="number" or type(spent)~="number" or spent==RS_Complete then
+        s.done=true
+        return
+    end
+    if open==RS_Complete then
+        if K5Siege19_Alive(player) then
+            if K5M19_Mark(player,b) then
+                K5Siege19_Cue(s,18148225,now)
+                s.done=true
+            end
+        end
+        s.time=now
+        return
+    end
+    if now-s.time>4 then K5Siege19_Clear(s) end
+    s.time=now
+    local nest=nil
+    local main=false
+    for _,p in ipairs(sites) do
+        if Player_GetID(World_GetPlayerAt(p.slot))~=id then K5Siege19_Clear(s) return end
+        if p.bp=="tyranids_hq" or p.bp=="tyranids_hq_sp_dxp3" or p.bp=="tyranids_hq_sp_dxp3_player" then
+            main=true
+        end
+        if p.bp=="tyranids_relic_hive" and p.level>=3 and K5Film_Level(p,sites)>=3 then
+            if not nest or p.id==s.nest or (nest.id~=s.nest and p.id<nest.id) then nest=p end
+        end
+    end
+    if not main or not nest or K5Siege19_Capitals()<3 then
+        if s.nest then K5Siege19_Cue(s,18148224,now) end
+        K5Siege19_Clear(s)
+        return
+    end
+    local total=Stats_PlayerUnitsKilled(id)
+    if type(total)~="number" or total<0 or total~=math.floor(total) then K5Siege19_Clear(s) return end
+    if s.nest~=nest.id or s.x~=nest.x or s.z~=nest.z or not s.first or total<s.first then
+        s.nest,s.x,s.z,s.first,s.half=nest.id,nest.x,nest.z,total,false
+        K5Siege19_Cue(s,18148221,now)
+    elseif total-s.first>=40 then
+        if K5M19_Mark(player,a) then
+            K5Siege19_Cue(s,18148223,now)
+            if type(K5Eco_Spark)=="function" then K5Eco_Spark("bloom",nest) end
+        end
+    elseif total-s.first>=20 and not s.half then
+        s.half=true
+        K5Siege19_Cue(s,18148222,now)
+    end
+end
+
+function K5Siege19_Update(sites,now)
+    local ok,err=pcall(K5Siege19_Step,sites,now)
+    if not ok then
+        K5Siege19_Hide(K5Siege19)
+        K5Siege19={done=true}
+        print("K5Siege19 disabled "..tostring(err))
+    end
+end

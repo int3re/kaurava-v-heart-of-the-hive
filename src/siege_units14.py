@@ -16,7 +16,8 @@ from sga import SGA
 ROOT = Path("attrib/sbps/races")
 TYPES = ("carnifex", "ravener", "hive_guard", "genestealer", "warrior", "lictor",
          "termagant", "hormagaunt", "gargoyle", "zoanthropes")
-MODS = Path(os.environ["APPDATA"]) / "Relic Entertainment/Dawn of War/Mods"
+from inputs19 import mod_inputs
+MODS = mod_inputs()
 CAP = 0x0F0E2BE3
 SUPPORT, INFANTRY = 0x0688D643, 0x4FA5F61A
 

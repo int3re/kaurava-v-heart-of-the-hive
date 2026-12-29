@@ -11,7 +11,8 @@ from battle_gear12 import _read, _write, _table, _pack, _string, TYPE
 from world3d import chunk, parts, walk, header
 
 
-MODS = Path(os.environ["APPDATA"]) / "Relic Entertainment/Dawn of War/Mods"
+from inputs19 import mod_inputs
+MODS = mod_inputs()
 NIDS = MODS / "Tyranids/Tyranids/Data"
 ART = MODS / "Tyranids_Art/Tyranids_Art/Data"
 # Keep the basename used by SCAR, but place mission entities outside

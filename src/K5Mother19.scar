@@ -1,0 +1,119 @@
+-- One paid brood mother on ordinary solo maps. The three neutral research
+-- records live in the tactical save alongside the normal HQ technology.
+-- An absent script leaves the Carnifex Hive button hidden.
+function K5M19_Host()
+    if not K5Brood or K5Brood.active~=false or MetaMap_IsCoop()~=false or
+       MetaMap_GetPlayerRaceName()~="tyranids_race" or World_IsGameOver() then return end
+    local site=MetaMap_GetDefendingTerritoryIndex()
+    if not K5HQ17_Ordinary(site) or MetaMap_IsTerritoryStronghold(site)~=false then return end
+    local att,def=MetaMap_GetAttackerRaceName(),MetaMap_GetDefenderRaceName()
+    if type(att)~="string" or type(def)~="string" or att=="" or def=="" or
+       (att=="tyranids_race")==(def=="tyranids_race") then return end
+    local player
+    for i=0,World_GetPlayerCount()-1 do
+        local p=World_GetPlayerAt(i)
+        if not Cpu_IsCpuPlayer(p) then
+            if player or not Player_IsAlive(p) or Player_GetRaceName(p)~="tyranids_race" then return end
+            player=p
+        end
+    end
+    return player,site
+end
+
+function K5M19_Female(player)
+    local group=Player_GetSquads(player)
+    local mother
+    for i=1,SGroup_CountSpawned(group) do
+        local q=SGroup_GetSpawnedSquadAt(group,i)
+        if Squad_GetBlueprintName(q)=="zz_k5_tervigon_squad" and Squad_GetHealth(q)>0 then
+            if mother or Player_GetID(Squad_GetPlayerOwner(q))~=Player_GetID(player) then return end
+            mother=q
+        end
+    end
+    return mother
+end
+
+function K5M19_Mark(player,name)
+    local state=Player_GetResearchState(player,name)
+    if type(state)~="number" or state==RS_Complete then return false end
+    Player_GrantResearch(player,name)
+    return Player_GetResearchState(player,name)==RS_Complete
+end
+
+function K5M19_Step(s)
+    local player,site=K5M19_Host()
+    if not player then return false end
+    local id=Player_GetID(player)
+    if type(id)~="number" or (s.id and (id~=s.id or s.site~=site)) then return false end
+    s.id,s.site=id,site
+    local ready="zz_k5_mother_access"
+    local first,last="zz_k5_mother_first","zz_k5_mother_empty"
+    local a,b,c=Player_GetResearchState(player,ready),Player_GetResearchState(player,first),
+                Player_GetResearchState(player,last)
+    if type(a)~="number" or type(b)~="number" or type(c)~="number" or c==RS_Complete then return false end
+    if a~=RS_Complete and (s.open or b==RS_Complete or not K5M19_Mark(player,ready)) then return false end
+    if s.used and b~=RS_Complete then return false end
+    s.open=true
+    s.used=b==RS_Complete
+
+    local mother=K5M19_Female(player)
+    if not mother then
+        s.elapsed=0
+        return true
+    end
+    -- Named groups are saved by the engine. A replacement must gestate
+    -- afresh even if the previous mother died between two polls.
+    local key="sg_k5_mother19"
+    local g
+    if SGroup_Exists(key) then g=SGroup_FromName(key) else g=SGroup_Create(key) end
+    if not SGroup_ContainsSquad(g,mother) then
+        SGroup_Clear(g)
+        SGroup_Add(g,mother)
+        s.elapsed=0
+        return true
+    end
+    s.elapsed=math.min(75,s.elapsed+3)
+    if s.elapsed<75 or Squad_GetActiveCommand(mother)~=SQUADSTATEID_Idle or
+       Squad_IsUnderAttack(mother) then return true end
+    local cap=Player_GetMaxSquadCap(player,CT_SquadCap)
+    local live=Player_GetCurrentSquadCap(player,CT_SquadCap)
+    if type(cap)~="number" or type(live)~="number" or live<0 or live+2>cap then return true end
+    local pos=Squad_GetPosition(mother)
+    if not pos or not pos.x or not pos.y or not pos.z then return true end
+    -- Commit before creation. On a partially failed engine call the marker
+    -- blocks retries, including after loading an in-battle save.
+    if not K5M19_Mark(player,s.used and last or first) then return false end
+    local kids=Squad_Create("tyranids_squad_termagant",player,pos,6)
+    if not kids then return false end
+    Squad_Spawn(kids,pos)
+    print("K5Mother19 brood "..(s.used and "2/2" or "1/2"))
+    if s.used then return false end
+    s.elapsed=0
+    s.used=true
+    return true
+end
+
+function K5M19_Tick()
+    local s=K5Mother19
+    if not s or s.done then return end
+    local ok,active=pcall(K5M19_Step,s)
+    if not ok or not active then
+        s.done=true
+        if not ok then print("K5Mother19 disabled "..tostring(active)) end
+        Rule_Remove(K5M19_Tick)
+    end
+end
+
+function K5M19_Init()
+    if K5Mother19 or type(pcall)~="function" or type(K5HQ17_Ordinary)~="function" or
+       type(Player_GetResearchState)~="function" or type(Player_GrantResearch)~="function" or
+       type(Squad_Create)~="function" or type(Squad_Spawn)~="function" or
+       type(Player_GetMaxSquadCap)~="function" or type(Player_GetCurrentSquadCap)~="function" or
+       type(SGroup_ContainsSquad)~="function" or type(SGroup_Clear)~="function" or
+       CT_SquadCap==nil or SQUADSTATEID_Idle==nil or RS_Complete==nil then return end
+    local ok,host=pcall(K5M19_Host)
+    if not ok or not host then return end
+    K5Mother19={elapsed=0}
+    Rule_AddInterval(K5M19_Tick,3)
+end
+Scar_AddInit(K5M19_Init)

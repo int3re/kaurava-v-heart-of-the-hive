@@ -13,6 +13,8 @@ import winreg
 import zipfile
 
 import deps16
+import jobs19
+import disabled19
 import legacy16
 import bundle
 from bundle import VERSION, MOD, TITLE, PACK
@@ -125,19 +127,46 @@ def dependencies(profile,report,partial=False):
         raise ValueError(f"В Mods уже есть другая версия {name}. Сохраните эту папку вне Mods и повторите установку.")
     return missing
 
+def _unused_wrapper(wrapper, created):
+    """Release only this call's empty, unchanged wrapper after recovery."""
+    import rotation19 as files
+    try:
+        files.directory(wrapper)
+        stamp = files._stamp(wrapper)
+        if stamp[1:3] != (created.st_dev, created.st_ino):
+            return
+        pin = files._Pin(wrapper, stamp, True)
+        try:
+            files._plain_stream(wrapper, True)
+            pin.retire()  # Windows refuses removal if any entry remains.
+        finally:
+            pin.close()
+    except (OSError, RuntimeError, ValueError):
+        pass
+
+
 def archive(profile,index,folder,report,stop=ensure_closed):
     verify_files(index,folder,report)
+    original = folder.lstat()
     stop()
     dst=guard(profile/'KauravaV-Backups',profile)
     dst.mkdir(exist_ok=True)
     backup=Path(tempfile.mkdtemp(prefix='disabled-'+VERSION+'-',dir=dst))/MOD
     guard(backup,profile)
-    folder.rename(backup)
+    created = backup.parent.lstat()
     try:
+        if not os.path.samestat(original, folder.lstat()):
+            raise RuntimeError("Папка мода изменилась перед переносом.")
+        folder.rename(backup)
         verify_files(index,backup,report)
-    except Exception:
-        if not folder.exists():
+        disabled19.mark(backup, VERSION, index)
+    except BaseException:
+        if (not os.path.lexists(folder) and os.path.lexists(backup)
+                and os.path.samestat(original, backup.lstat())):
+            guard(folder, profile)
+            guard(backup, profile)
             backup.rename(folder)
+        _unused_wrapper(backup.parent, created)
         raise
     return "Мод убран в KauravaV-Backups / "+backup.parent.name+". Сохранения и общие модули остались на месте."
 
@@ -149,17 +178,32 @@ def publish(profile,pending,check):
             dest=guard(profile/'Mods'/folder.name,profile)
             if folder.name not in (*deps16.NAMES,MOD) or os.path.lexists(dest):
                 raise FileExistsError("Папка уже занята  ·  "+folder.name)
+            proof = jobs19.prepared(folder, profile)
+            moved.append((folder, dest, folder.lstat(), proof))
             folder.rename(dest)
-            moved.append((folder,dest))
         check()
-    except Exception as exc:
-        # Keep moved results OUTSIDE the temporary work directory on rollback.
-        # This also preserves any file written between publication and failure.
-        if moved:
-            saved=Path(tempfile.mkdtemp(prefix='K5-rollback-',dir=profile))
-            for folder,dest in reversed(moved):
-                guard(dest,profile)
-                dest.rename(saved/folder.name)
+    except BaseException as exc:
+        # Retract identical staged bytes only. Unknown or modified data goes
+        # outside temporary storage, including writes during activation.
+        saved = None
+        for folder, dest, identity, proof in reversed(moved):
+            if not os.path.lexists(dest) or not os.path.samestat(dest.lstat(), identity):
+                continue  # Failed rename or unrelated replacement.
+            guard(dest,profile)
+            if proof is not None and not os.path.lexists(folder):
+                try:
+                    guard(folder.parent, profile)
+                    if jobs19.signature(dest) == proof:
+                        dest.rename(folder)
+                        dest = folder
+                        if jobs19.signature(folder) == proof:
+                            continue
+                except (OSError, ValueError):
+                    pass
+            if saved is None:
+                saved=Path(tempfile.mkdtemp(prefix='K5-rollback-',dir=profile))
+            dest.rename(saved/folder.name)
+        if saved is not None and isinstance(exc, Exception):
             raise RuntimeError(f"Изменения отменены. Копии в {saved.name}. "+str(exc)) from exc
         raise
 
@@ -171,6 +215,7 @@ def upgrade(profile, fresh, index, report, stop, marker):
     A concurrent third-party destination must never be overwritten.
     """
     folder = guard(profile / "Mods" / MOD, profile)
+    original = folder.lstat()
     root = guard(profile / "KauravaV-Backups", profile)
     verify_files(index, fresh, report)
     dependencies(profile, report)
@@ -181,10 +226,13 @@ def upgrade(profile, fresh, index, report, stop, marker):
     backup = guard(Path(tempfile.mkdtemp(prefix=f"before-{VERSION.split('-')[0]}-from-{source}-", dir=root)) / MOD, profile)
     if os.path.lexists(backup):
         raise FileExistsError("Папка резервной копии уже занята")
-    report(f"Сохранение проверенной версии {source} в KauravaV-Backups")
-    stop()
-    folder.rename(backup)
+    created = backup.parent.lstat()
     try:
+        report(f"Сохранение проверенной версии {source} в KauravaV-Backups")
+        stop()
+        if not os.path.samestat(original, folder.lstat()):
+            raise RuntimeError("Папка мода изменилась перед обновлением.")
+        folder.rename(backup)
         legacy16.verify(backup, report, marker)
         stop()
 
@@ -193,11 +241,14 @@ def upgrade(profile, fresh, index, report, stop, marker):
             verify_files(index, folder, report)
 
         publish(profile, [fresh], final_check)
-    except Exception as exc:
+    except BaseException as exc:
         # Keep the known previous files, even if another program created a
         # directory in Mods during activation or interfered with recovery.
+        if not os.path.lexists(backup):
+            _unused_wrapper(backup.parent, created)
+            raise
         try:
-            if os.path.lexists(folder):
+            if os.path.lexists(folder) or not os.path.samestat(original, backup.lstat()):
                 raise FileExistsError(folder.name)
             guard(folder, profile)
             guard(backup, profile)
@@ -205,7 +256,16 @@ def upgrade(profile, fresh, index, report, stop, marker):
         except Exception as recovery:
             raise RuntimeError(f"Замена прервана. Копия {source} сохранена в KauravaV-Backups / "
                                + backup.parent.name + ". " + str(exc)) from recovery
+        _unused_wrapper(backup.parent, created)
+        if not isinstance(exc, Exception):
+            raise
         raise RuntimeError(f"Замена прервана. Версия {source} возвращена в Mods. " + str(exc)) from exc
+    # Cleanup is never part of publication or rollback. The backup created
+    # above must still pass the full previous-release check before any pruning.
+    try:
+        rotate_backups(profile, report, keep=backup, dry_run=False, stop=stop)
+    except Exception:
+        report("Обновление завершено. Старые резервные копии требуют отдельной проверки.")
     return backup
 
 
@@ -219,6 +279,67 @@ def long_path(folder):
     if value.startswith("\\\\"):
         return Path("\\\\?\\UNC\\"+value[2:])
     return Path("\\\\?\\"+value)
+
+def rotate_backups(profile, report=print, *, keep=None, dry_run=True, stop=ensure_closed):
+    """Audit by default. keep is the complete path to before-*/KauravaNative."""
+    import rotation19
+    profile=Path(profile)
+    if not profile.is_absolute() or ".." in profile.parts or profile.parts[-2:]!=PROFILE.parts:
+        raise ValueError("Нужен абсолютный путь к профилю Dawn of War.")
+    if keep is not None:
+        keep=Path(keep)
+        if not keep.is_absolute() or ".." in keep.parts:
+            raise ValueError("Нужен абсолютный путь к проверенной копии.")
+        keep=long_path(keep)
+    return rotation19.rotate(long_path(profile), VERSION, report, keep, dry_run, stop)
+
+def work_root(profile):
+    """Existing local scratch parent. Reuse an exclusive, verified slot per purpose."""
+    import rotation19
+    profile=long_path(Path(profile))
+    explicit=os.environ.get("K5_WORK_ROOT")
+    values=[explicit] if explicit else [os.environ.get(k) for k in ("TEMP","TMP","TMPDIR")]
+    for raw in values:
+        if not raw:
+            continue
+        try:
+            target=Path(raw)
+            if not target.is_absolute() or ".." in target.parts or target.parent==target:
+                raise ValueError("Недопустимый рабочий каталог.")
+            path=long_path(target)
+            if path==profile or profile in path.parents:
+                raise ValueError("Каталог загрузок должен находиться вне профиля.")
+            rotation19.directory(path)
+            return path
+        except (ValueError,OSError,RuntimeError) as err:
+            if explicit:
+                raise ValueError("K5_WORK_ROOT должен указывать на существующую обычную папку "
+                                 "вне профиля на локальном диске.") from err
+    return guard(profile,profile)
+
+def same_volume(a,b):
+    return a.stat().st_dev==b.stat().st_dev
+
+def check_space(profile,work,index,missing,*,assemble=True,download=0):
+    """Provision final modules on the Mods volume and unpack space on scratch."""
+    mib=1024**2
+    # Upper bounds for the pinned 0.5b3 and 2.78 dependency trees, including
+    # filesystem overhead. Tyranid unpacking also needs the nested archive.
+    sizes={"Tyranids":32,"Tyranids_Art":464,"FreeUI":4}
+    modules=sum(sizes[name] for name in missing)*mib
+    extra=0 if not missing else 320*mib if set(missing)-{"FreeUI"} else 32*mib
+    ready=96*mib+modules+(sum(row["size"] for row in index["files"]) if assemble else 0)
+    scratch=extra+download
+    if same_volume(profile,work):
+        ready+=scratch
+    else:
+        # Across volumes deps16 copies a verified tree and hashes it again.
+        # Both copies coexist until the temporary extraction is released.
+        needed=scratch+modules
+        if needed and shutil.disk_usage(work).free<needed:
+            raise OSError(f"Недостаточно места для временных данных. Нужно {(needed+mib-1)//mib} МиБ.")
+    if shutil.disk_usage(profile).free<ready:
+        raise OSError(f"Недостаточно места на диске профиля. Нужно {(ready+mib-1)//mib} МиБ.")
 
 def operate(action,game,cache,report,profile,index,payload,stop=ensure_closed):
     profile=long_path(profile)
@@ -261,20 +382,38 @@ def operate(action,game,cache,report,profile,index,payload,stop=ensure_closed):
         report("Проверка источника кампании")
         if deps16.checksum(payload).lower()!=index['payload']:
             raise ValueError("Повреждён "+PACK+". Распакуйте ZIP заново.")
+    paused = disabled19.find(profile, dest, VERSION, index) if not present else None
+    def restore_paused():
+        if not disabled19.resume(profile, dest, VERSION, index,
+                                 lambda path: verify_files(index, path, report), stop, chosen=paused):
+            raise RuntimeError("Отключённая копия изменилась во время восстановления.")
+    if paused and not missing:
+        restore_paused()
+        return (f"Установлено из проверенной отключённой копии. "
+                f"Совпали все файлы кампании ({len(index['files'])}).")
     if missing and cache is not None and not cache.is_dir():
         raise ValueError("Выберите существующую папку кэша или вернитесь к установке через интернет.")
-    need=(0 if present and not upgrading else sum(r['size'] for r in index['files'])) + (820*1024**2 if missing else 0)+96*1024**2
-    if shutil.disk_usage(profile).free<need:
-        raise OSError("Освободите 2 ГБ на диске профиля Windows и повторите попытку.")
-    with tempfile.TemporaryDirectory(prefix='K5-stage-',dir=profile) as tmp:
+    work=work_root(profile) if missing else profile
+    jobs19.protect(profile, 'stage', cache, game, payload)
+    if missing:
+        jobs19.protect(work, 'Unpack', cache, game, payload)
+    check_space(profile,work,index,missing,assemble=(not present and not paused) or upgrading)
+    with jobs19.session(profile, 'stage', index=index) as tmp:
         base=guard(Path(tmp),profile)
         stage=base/'modules'
         stage.mkdir()
         if missing:
-            deps16.prepare(missing,stage,base/'work',cache,report)
+            with jobs19.session(work, 'Unpack') as extracted:
+                # The dependency loader requires a completely empty directory.
+                # Keep its input separate from the ownership receipt.
+                source = guard(extracted / 'de-sources', work)
+                source.mkdir()
+                deps16.prepare(missing, stage, source, cache, report)
         trees={name:(stage if name in missing else mods)/name for name in deps16.NAMES}
         fresh=stage/MOD
-        if not present or upgrading:
+        if paused:
+            count = len(index['files'])
+        elif not present or upgrading:
             bundle.restore(index,payload,game,trees,fresh,report)
             count=verify_files(index,fresh,report)
         if upgrading:
@@ -287,9 +426,12 @@ def operate(action,game,cache,report,profile,index,payload,stop=ensure_closed):
         mods.mkdir(exist_ok=True)
         def final_check():
             dependencies(profile,report)
-            verify_files(index,dest,report)
+            if paused:
+                restore_paused()
+            else:
+                verify_files(index,dest,report)
         entries=[stage/n for n in missing]
-        if not present:
+        if not present and not paused:
             entries.append(fresh)
         report("Установка в профиль игры")
         publish(profile,entries,final_check)

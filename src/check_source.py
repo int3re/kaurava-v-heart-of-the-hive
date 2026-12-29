@@ -9,6 +9,41 @@ import xml.etree.ElementTree as ET
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parent
 SOURCES = frozenset("""K5Base17.scar
+K5Adapt19.scar
+K5Front19.scar
+K5Tactics.scar
+adapt19.py
+qa_adapt19.py
+qa_front19.py
+qa_tactics19.py
+tactics19.py
+test_adapt19.lua
+test_front19.lua
+test_tactics19.lua
+strike19.py
+tyrant19.py
+qa_tyrant19.py
+K5Scenes19.scar
+scenes19.py
+qa_scenes19.py
+test_scenes19.lua
+K5Mother19.scar
+mother19.py
+qa_mother19.py
+test_mother19.lua
+titan19.py
+titanunit19.py
+qa_titan19.py
+qa_titanunit19.py
+K5Siege19.scar
+siege19.py
+outposts19.py
+qa_outposts19.py
+qa_siege19.py
+test_siege19.lua
+inputs19.py
+budgets19.py
+test_budgets19.py
 K5Brood.scar
 K5Delta.scar
 K5Ecology.scar
@@ -166,7 +201,9 @@ view181.py
 world3d.py""".split())
 BATTLE = ("K5Brood", "K5Evac", "K5Port", "K5Masts", "K5Gear", "K5Escort", "K5Landing")
 # Stub indices only. The private builder reads the actual territory order.
-ROUTES = {3: "Jalaganda_Lowlands", 23: "Morholt_Range", 31: "K5_Hive",
+ROUTES = {0:"Dussala_Precinct",1:"Sama_Desert",6:"Solitude",10:"Rokclaw_Mountains",
+          14:"Nan_Yanoi",18:"Upper_Wastes",22:"Coastal_Imossa",24:"Peninsula_of_Iseult",30:"Lacunae",
+          3: "Jalaganda_Lowlands", 23: "Morholt_Range", 31: "K5_Hive",
           32: "K5_Pool", 33: "K5_Spores", 34: "K5_Ruins", 35: "K5_Wastes"}
 KEYS = [ROUTES.get(i, "") for i in range(36)]
 
@@ -188,6 +225,9 @@ def table(filename, name):
 
 
 def scenario(stem):
+    if stem=="K5Adapt19":
+        import adapt19
+        return adapt19.script(KEYS)
     if stem in ("K5Base17","K5HQ17"):
         text=read(stem+".scar")
         expected={"K5Base17":{"K5_BASE_LAYOUTS","K5_HIVE_SITE"},"K5HQ17":{"K5_ORDINARY"}}
@@ -210,6 +250,14 @@ def check_source():
         if name.endswith(".py"):
             compile(text, name, "exec", dont_inherit=True)
             external = {"numpy", "lupa", "bpy", "mathutils"}
+            if name == "native.py":
+                for module in ("workspace19.py", "child19.py", "build19.py", "render_assets19.py"):
+                    helper = ROOT.parent / module
+                    require(helper.is_file() and not helper.is_symlink(), "Missing build helper " + module)
+                    compile(helper.read_text("utf-8"), module, "exec", dont_inherit=True)
+                external.add("workspace19")
+            if name == "colony15.py":
+                external.add("render_assets19")
             if name == "qa_guard187.py":
                 external.add("playwright")
             for node in ast.walk(ast.parse(text)):
@@ -299,7 +347,17 @@ def check_lua():
         require(lua.globals().verifyResin(case),"Unexpected resin result "+case)
     print("RESIN PASS |",len(patches),"simulated cases")
     from qa_ecology18 import CASES as ecology
-    colony = "\n".join(scenario(s) for s in ("K5Brood","K5HQ17","K5Ecology","K5Resin"))
+    colony = "\n".join(scenario(s) for s in ("K5Brood","K5HQ17","K5Front19","K5Ecology","K5Resin"))
+    import qa_adapt19,qa_front19,qa_tactics19
+    qa_adapt19.verify(scenario("K5Adapt19"))
+    qa_front19.verify(colony+"\n"+scenario("K5Masts"))
+    qa_tactics19.verify(scenario("K5Tactics"))
+    import qa_scenes19
+    qa_scenes19.verify(scenario("K5Scenes19"))
+    import qa_mother19
+    qa_mother19.verify(scenario("K5Mother19"))
+    import qa_siege19
+    qa_siege19.verify("\n".join(scenario(s) for s in ("K5Adapt19","K5Mother19","K5Resin","K5Siege19")))
     for case in ecology:
         lua = vm("test_ecology18.lua")
         lua.execute("print=function() end")

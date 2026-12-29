@@ -55,8 +55,9 @@ inline Str label(const char* raw) {
     return result;
 }
 
-template<class Endpoint=SteamLink,class Friends=ISteamFriends>
+template<class Endpoint=SteamLink,class Friends=ISteamFriends,Campaign World=Campaign::KauravaV>
 class Front {
+    static_assert(World==Campaign::KauravaV || World==Campaign::DarkCrusade);
     Endpoint& ep;
     Friends& friends;
     Peer local;
@@ -156,16 +157,20 @@ public:
     }
     bool mapLoaded(Bytes checkpoint,Bytes playerRace) {
         if(page!=Page::Loading || !hostPath) return false;
-        if(playerRace!="tyranids_race") {
-            notice("Нужны Тираниды","Кампания продолжится в одиночку.");
-            return false;
-        }
         try {
-            save=strategy(checkpoint);
-            auto cp=mapOnly(save);
-            if(cp.sites.at(31).owner!=10) {
-                notice("Улей потерян","Нет действующей базы Тиранидов.");
-                return false;
+            if constexpr(World==Campaign::DarkCrusade) {
+                save=ep.checkpoint(checkpoint,playerRace);
+            } else {
+                if(playerRace!="tyranids_race") {
+                    notice("Нужны Тираниды","Кампания продолжится в одиночку.");
+                    return false;
+                }
+                save=strategy(checkpoint);
+                auto cp=mapOnly(save);
+                if(cp.sites.at(31).owner!=10) {
+                    notice("Улей потерян","Нет действующей базы Тиранидов.");
+                    return false;
+                }
             }
         } catch(const std::invalid_argument&) {
             notice("Карта недоступна","Проверьте версию кампании.");
@@ -180,7 +185,7 @@ public:
         return name=="NewCampaign" || name=="ContinueCampaign" || name=="LoadCampaign";
     }
     bool command(Surface surface,Bytes name,Bytes arg,uint64_t now) {
-        if(name!="K5Party" || !services.complete()) return false;
+        if(name!=(World==Campaign::DarkCrusade?"DCParty":"K5Party") || !services.complete()) return false;
         if(page==Page::Closed && surface==Surface::Main && launcher(arg)) {
             if(ep.leader() || ep.partner()) return false;
             path=Str(arg); page=Page::Mode;

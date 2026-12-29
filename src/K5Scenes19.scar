@@ -1,0 +1,260 @@
+-- One in-world vignette per ordinary solo assault. The map scripts own
+-- objectives, deployment and voices. Keep no player, group or event handles.
+K5Scenes19=K5Scenes19 or {}
+
+function K5S19_Stop()
+    local s=K5Scenes19
+    s.done=true
+    if s.caption then
+        pcall(W40k_HideSystemMessage,s.caption)
+        s.caption=nil
+    end
+    if Rule_Exists(K5S19_Tick) then Rule_Remove(K5S19_Tick) end
+end
+
+function K5S19_Mode()
+    if not K5Brood or K5Brood.active~=false or MetaMap_IsCoop()~=false or
+       MetaMap_GetAttackerRaceName()~="tyranids_race" or
+       MetaMap_GetPlayerRaceName()~="tyranids_race" or
+       MetaMap_GetDefenderRaceName()~="guard_race" then return end
+    local site=MetaMap_GetDefendingTerritoryIndex()
+    if not K5HQ17_Ordinary(site) or MetaMap_IsTerritoryStronghold(site)~=false then return end
+    local race=MetaMap_GetPlayerRaceIndex()
+    local guard=MetaMap_GetDefenderRaceIndex()
+    if type(race)~="number" or type(guard)~="number" or race<0 or guard<0 or race==guard or
+       MetaMap_GetAttackerRaceIndex()~=race or MetaMap_GetTerritoryOwnerRaceIndex(@K5_Hive@)~=race or
+       MetaMap_GetTerritoryOwnerRaceIndex(site)~=guard then return end
+    -- Routes refer to the current campaign map, never to the last profile played.
+    local pool=MetaMap_GetTerritoryOwnerRaceIndex(@K5_Pool@)==race
+    local fields=MetaMap_GetTerritoryOwnerRaceIndex(@K5_Spores@)==race
+    local city=MetaMap_GetTerritoryOwnerRaceIndex(@K5_Ruins@)==race
+    local wastes=MetaMap_GetTerritoryOwnerRaceIndex(@K5_Wastes@)==race
+    if site==@K5_Pool@ then return site,fields and 1 or city and 2 or wastes and 3 or 0 end
+    if site==@K5_Spores@ then return site,pool and 1 or city and 2 or wastes and 3 or 0 end
+    if site==@K5_Ruins@ or site==@K5_Wastes@ then return site,fields and 1 or pool and 2 or 0 end
+end
+
+function K5S19_Source(site)
+    if site==@K5_Ruins@ then
+        if K5Port.scheduled and K5Port.territory==site then return K5Port end
+    elseif site==@K5_Wastes@ then
+        if K5Masts.registered and K5Masts.territory==site then return K5Masts end
+    elseif K5Delta.started and ((site==@K5_Pool@ and K5Delta.basin) or
+           (site==@K5_Spores@ and not K5Delta.basin)) then return K5Delta end
+end
+
+function K5S19_Live(r)
+    if r.duo or r.paired or not r.swarmSlot or not r.guardSlot then return false end
+    local swarm=World_GetPlayerAt(r.swarmSlot)
+    local guard=World_GetPlayerAt(r.guardSlot)
+    return swarm and guard and Player_GetRaceName(swarm)=="tyranids_race" and
+           not Cpu_IsCpuPlayer(swarm) and Player_GetRaceName(guard)=="guard_race" and
+           Cpu_IsCpuPlayer(guard) and not Player_IsAllied(swarm,guard) and
+           Player_IsAlive(swarm) and Player_IsAlive(guard)
+end
+
+function K5S19_Trigger(s,r)
+    if s.site==@K5_Pool@ then
+        if r.complete and r.hold>=20 then return s.variant end
+    elseif s.site==@K5_Spores@ then
+        if r.complete and r.used.near and r.used.far and (r.sign==1 or r.sign==-1) then
+            s.wind=r.sign
+            return 4+s.variant
+        end
+    elseif s.site==@K5_Ruins@ then
+        if r.evac and r.evac.done then
+            local outcome=K5Front_CityOutcome19()
+            if outcome>=1 and outcome<=3 then
+                s.outcome=outcome
+                return 7+outcome+3*s.variant
+            end
+        end
+    else
+        if r.noNetwork then K5S19_Stop() return end
+        -- Observe a real, fully deployed pair. An absent station is never
+        -- mistaken for a destroyed one. Two simultaneous kills light both.
+        if r.live==2 and table.getn(r.posts)==2 then s.link=true end
+        if s.link and r.live==1 then
+            for _,p in ipairs(r.posts) do if p.live then s.last=p.n end end
+        end
+        if s.link and r.live==0 and not r.posts[1].live and not r.posts[2].live then
+            return 17+s.variant
+        end
+    end
+    if r.done or r.finished then K5S19_Stop() end
+end
+
+function K5S19_FX(name,x,y,z)
+    if not K5FilmNoFX and type(World_FXEvent)=="function" and type(World_Pos)=="function" then
+        pcall(World_FXEvent,"data:Art/Events/k5/scene19_"..name,World_Pos(x,y+.22,z))
+    end
+end
+
+function K5S19_Pump(s,t)
+    -- The centre ruptures first. Pressure races out towards the two drains
+    -- where K5Delta has already released the broods.
+    local fx=K5S19_FX
+    local material=({"steam","spores","jet","arc"})[s.variant+1]
+    if t==0 then fx("steam",0,8.5,0) fx("jet",0,8.5,0) end
+    for side=-1,1,2 do
+        if t==1 then fx(material,side*4,8.5,-side) end
+        if t==2 then fx("jet",side*9,8.5,-side*3) end
+        if t==4 then fx("steam",side*75,8.5,0) end
+        if t==5 then fx(material,side*80,8.5,0) end
+    end
+    if t==6 then fx(material,0,8.5,0) end
+end
+
+function K5S19_Glass(s,t)
+    -- Follow the wind at the second nursery, including a reversed capture.
+    local d=s.wind
+    local material=({"spores","jet","smoke","arc"})[s.variant+1]
+    local function fx(name,x,z,north,south)
+        K5S19_FX(name,d*x,d<0 and south or north,d*z)
+    end
+    if t==0 then fx("glass",-5,94,20) fx(material,-9,92,20) end
+    if t==1 then fx("glass",0,96,20) fx("spores",0,100,20) end
+    if t==2 then fx("glass",3,98,20) fx(material,0,96,20) end
+    if t==3 then fx("spores",8,95,20) end
+    if t==4 then fx("spores",12,91,20,21.5) end
+    if t==5 then fx("spores",6,84,20.25,22.25) end
+end
+
+function K5S19_Gate(s,t)
+    -- Light the evacuation route, never teleport or attach effects to a car.
+    local fx=K5S19_FX
+    local material=({"steam","spores","jet"})[s.variant+1]
+    if s.outcome==1 then
+        if t==0 then fx("beacon",-82,21.5,-60) fx("beacon",-78,21.75,-60) end
+        if t==1 then fx("beacon",-80,21,-64) end
+        if t==2 then fx("beacon",-80,20.5,-68) fx(material,-80,21.75,-58) end
+        if t==3 then fx("beacon",-80,20,-73) end
+        if t==4 then fx("beacon",-80,20,-77) end
+    elseif s.outcome==2 then
+        if t==0 then fx("arc",-80,21,-64) fx("arc",-80,21.75,-58) end
+        if t==1 then fx("arc",-80,22,-54) end
+        if t==2 then fx("smoke",-83,22.5,-49) end
+        if t==3 then fx(material,-81,22,-44) end
+    else
+        if t==0 then fx("flare",-80,22,-39) end
+        if t==2 then fx(material,-81,22,-44) end
+        if t==4 then fx("flare",-89,22.5,-39) end
+        if t==6 then fx("smoke",-96,22.5,-40) end
+    end
+end
+
+function K5S19_Wire(s,t,r)
+    local fx=K5S19_FX
+    local material=({"smoke","spores","steam"})[s.variant+1]
+    for _,p in ipairs(r.posts) do
+        if not s.last or p.n==s.last then
+            if t==0 then fx("arc",p.x,20,p.z) end
+            if t==1 then fx("smoke",p.x,20,p.z) end
+            if p.n==1 then
+                if t==2 then fx("arc",-73,20,-7) end
+                if t==3 then fx(material,-68,20,-8) end
+                if t==4 then fx("arc",-64,18.75,-9) end
+                if t==5 then fx(material,-60,18,-9) end
+            elseif p.n==2 then
+                if t==2 then fx("arc",-5,20,-47) end
+                if t==3 then fx(material,-4,20.25,-42) end
+                if t==4 then fx("arc",-3,21.5,-38) end
+                if t==5 then fx(material,1,19.75,-34) end
+            end
+        end
+    end
+end
+
+function K5S19_Quiet(s,r)
+    if r.caption then return false end
+    if s.site==@K5_Ruins@ then
+        -- Release freezes the city clock. Allow the last voice to finish
+        -- even when the last defender died during its six-second slot.
+        if r.finished then
+            s.release=s.release or s.tick
+            return s.tick-s.release>=12
+        end
+        return r.phase==5 and not r.lastCall and r.clock>=(r.hideAt or 0)
+    end
+    if table.getn(r.queue)>0 then return false end
+    if s.site==@K5_Wastes@ then return r.t>=r.radioAt end
+    return r.done and r.t>=r.free
+end
+
+function K5S19_Update()
+    local s=K5Scenes19
+    if s.done or World_IsGameOver()~=false or K5Brood.active~=false or
+       MetaMap_IsCoop()~=false then K5S19_Stop() return end
+    local r=K5S19_Source(s.site)
+    if not r or not K5S19_Live(r) or (s.site==@K5_Wastes@ and r.done) then
+        K5S19_Stop()
+        return
+    end
+    if not s.line then
+        s.line=K5S19_Trigger(s,r)
+        if not s.line then return end
+        s.tick=0
+        print("K5Scenes19 site="..s.site.." cue="..s.line)
+    end
+    local t=s.tick
+    s.tick=t+1
+    if s.caption then
+        if t>=s.hide or r.caption then K5S19_Stop() end
+        return
+    end
+    if t>110 then K5S19_Stop() return end
+    if type(W40k_IsLetterboxed)=="function" and W40k_IsLetterboxed() then return end
+    if t<=6 then
+        if s.site==@K5_Pool@ then K5S19_Pump(s,t)
+        elseif s.site==@K5_Spores@ then K5S19_Glass(s,t)
+        elseif s.site==@K5_Ruins@ then K5S19_Gate(s,t)
+        else K5S19_Wire(s,t,r) end
+        return
+    end
+    if not K5S19_Quiet(s,r) then return end
+    if s.site==@K5_Wastes@ then
+        -- This station remains on air after the objective. Join its existing
+        -- queue, so any later gun and last-stand reports retain their slots.
+        K5Masts_Cue(18148100+s.line-18145320)
+        K5S19_Stop()
+    else
+        s.caption="$"..(18148100+s.line)
+        s.hide=t+12
+        W40k_ShowSystemMessage(s.caption)
+    end
+end
+
+function K5S19_Tick()
+    local ok,err=pcall(K5S19_Update)
+    if not ok then
+        print("K5Scenes19 skipped "..tostring(err))
+        pcall(K5S19_Stop)
+    end
+end
+
+function K5S19_Start(loading)
+    local s=K5Scenes19
+    if s.done or (loading and not s.site) then return end
+    local site,variant=K5S19_Mode()
+    if not site or (s.site and (site~=s.site or variant~=s.variant)) then
+        if s.site then K5S19_Stop() end
+        return
+    end
+    s.site=site
+    s.variant=variant
+    -- A save can contain a visible line, or half of the visual sequence.
+    -- Do not replay a subtitle or restart a finished emitter after a load.
+    if loading and s.caption then K5S19_Stop() return end
+    if not Rule_Exists(K5S19_Tick) then Rule_AddInterval(K5S19_Tick,.5) end
+end
+
+function K5S19_Init()
+    if type(pcall)=="function" then pcall(K5S19_Start,false) end
+end
+
+function K5S19_Load()
+    if type(pcall)=="function" then pcall(K5S19_Start,true) end
+end
+
+Scar_AddInit(K5S19_Init)
+if type(Scar_AddLoad)=="function" then Scar_AddLoad(K5S19_Load) end

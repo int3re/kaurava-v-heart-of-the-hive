@@ -311,6 +311,11 @@ public:
         return true;
     }
     void blur() { panel.blur(); }
+    // Same signed-off guest observation as Panel25. Never expose the endpoint,
+    // a live Lua/Steam handle or an old sample while the panel is unavailable.
+    Frame25 observe30() {
+        return !inside && frameReady() && ep.partner() ? ep.combat() : Frame25{};
+    }
     template<class Sink>
     uint64_t draw(Sink& sink,const Viewport25& vp,std::optional<Pixel25> pointer={},bool attack=false) {
         return !inside && frameReady()?panel.draw(ep,sink,vp,pointer,attack):0;

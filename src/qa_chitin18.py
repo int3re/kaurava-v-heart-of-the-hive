@@ -39,6 +39,7 @@ def check(ref,candidate,*,gear=False):
     shader(blob)
     assert blob==shell.material(((ref or candidate)/shell.TEMPLATE).read_bytes())
     finisher=False
+    talons=False
     clips=0
     frames=0
     mixtures=0
@@ -48,6 +49,11 @@ def check(ref,candidate,*,gear=False):
         assert whm.write(dst)==new
         if i==0:
             finisher="k5_tail_hook" in animations(dst)
+            talons="k5_talon_cross" in animations(dst)
+        layers=set(shell.LAYERS)
+        if talons:
+            import tyrant19
+            layers.update(tyrant19.SHELLS)
         paired=[(None,b) for b in dst.meshes]
         if ref is not None:
             old=(ref/rel).read_bytes()
@@ -55,25 +61,30 @@ def check(ref,candidate,*,gear=False):
             if i==0 and finisher:
                 import strike184
                 original=strike184.model_patch(original)
+            if talons:
+                original=(tyrant19.talon.model_patch(original) if i==0 else
+                          tyrant19.ground(whm.read(original)))
             assert list(whm._rig(original))==list(whm._rig(new))
-            src=whm.read(old)
+            src=whm.read(original)
             assert src.bones==dst.bones and len(src.meshes)==len(dst.meshes)
             paired=list(zip(src.meshes,dst.meshes))
         keys=[raw[4:].decode("ascii") for tag,_,_,raw,_ in walk(new) if tag=="DATASSHR"]
         assert len(set(keys))==len(keys)==3 and keys[-1]==shell.MAT
         clean={"basebody","baselegs","sthl","sthr","dvll","dvlr"}
+        if talons:
+            clean.add("wings")
         for a,b in paired:
             if a is not None:
                 assert (a.name,a.parent,a.palette)==(b.name,b.parent,b.palette)
             assert b.materials and sum(len(m.faces) for m in b.materials)==len(b.faces)
             assert all(mat.name in keys for mat in b.materials)
-            assert (shell.MAT in {mat.name for mat in b.materials})==(b.name in shell.LAYERS)
+            assert (shell.MAT in {mat.name for mat in b.materials})==(b.name in layers)
             if b.name in clean:
                 assert whm._boundary(b)==(0,0),b.name
             if a is not None and b.name not in {*shell.LAYERS,*clean,"stll","stlr"}:
                 for attr in (*shell.lore18.FIELDS,"faces"):
                     np.testing.assert_array_equal(getattr(a,attr),getattr(b,attr))
-            if b.name in shell.LAYERS:
+            if b.name in layers:
                 assert np.all((b.uv>=0)&(b.uv<=1))
                 if len(b.materials)>1:
                     assert b.materials[0].faces.max()<b.materials[1].faces.min()
@@ -96,7 +107,7 @@ def check(ref,candidate,*,gear=False):
                 assert (chosen&{*LAYERS,"wings"})==active
                 assert {"sthl","sthr","dvll","dvlr"}<=chosen
                 mixtures+=1
-    assert (clips,mixtures)==(105+int(finisher),64)
+    assert (clips,mixtures)==(105+int(finisher)+int(talons),64)
     print("SHELL PASS | 3 skeletons,",clips,"clips,",frames,"poses,",mixtures,"visibility cases")
     if gear:
         check_gear(ref,candidate)

@@ -46,6 +46,7 @@ end
 function K5Gear_Check()
     if K5Gear.checked then return end
     K5Gear.checked=true
+    if type(K5Adapt_Apply19)=="function" then pcall(K5Adapt_Apply19,K5Gear.player) end
     local ok,err=pcall(K5Gear_Report,K5Gear.player)
     if not ok then print("K5Gear check skipped "..tostring(err)) end
 end

@@ -2,12 +2,16 @@
 No downloads. The index is included in the setup program, not read from the ZIP.
 """
 from pathlib import Path
+import argparse
 import re, json, os, sys, struct, zipfile, hashlib
 from collections import Counter
 import bundle
 from bundle import digest, validate_path
 from sga import SGA
 import deps16
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import workspace19
 
 def delta(base,data,*,compact=False):
     if base==data:
@@ -45,6 +49,25 @@ def delta(base,data,*,compact=False):
 
 def aliases(name):
     yield name
+    # Keep local donor dependencies explicit for both additions. In
+    # particular never ship the original Carnifex motion tree as a raw file.
+    if name.startswith("attrib/research/zz_k5_"):
+        yield "attrib/research/tyranids_hivetyrant_carapace_research.rgd"
+    if name.startswith("art/ebps/races/tyranids/troops/"):
+        for variant,donor in (("zz_k5_tervigon","carnifex_skiller"),("k5hierophant","biovore")):
+            if "/"+variant+"." in name:
+                yield name.replace("/"+variant+".","/"+donor+".")
+    if name.startswith("attrib/") and name.endswith(".rgd"):
+        parent,stem=name.rsplit("/",1)
+        change={"zz_k5_hierophant.rgd":"tyranids_biovores.rgd",
+                "zz_k5_hierophant_squad.rgd":"tyranids_squad_biovores.rgd",
+                "zz_k5_hierophant_gun_l.rgd":"tyranids_venom_canon_carnifex.rgd",
+                "zz_k5_hierophant_gun_r.rgd":"tyranids_venom_canon_carnifex.rgd",
+                "zz_k5_hierophant_talons.rgd":"tyranids_sct_talons_high_hivetyrant.rgd",
+                "zz_k5_tervigon.rgd":"tyranids_carnifex_skiller.rgd",
+                "zz_k5_tervigon_squad.rgd":"tyranids_squad_carnifex_skiller.rgd"}
+        if stem in change:
+            yield parent+"/"+change[stem]
     for old,new in (('/k5c_','/'),('/k5synapse.','/capillarytower.'),('/k5nursery.','/elitehive.'),
             ('/k5titan_fe','/hivetyrant'),('/k5_frontend.','/tyranids_frontend.'),
             ('/k5_wargear.','/tyranids_frontend.'),('/k5_aux_tyranids_','/tyranids_'),
@@ -87,7 +110,7 @@ def add(pack,ident,b):
     info.external_attr=0o600<<16
     pack.writestr(info,b)
 
-def build(mod,dest,game,mods):
+def _assemble(mod,dest,game,mods):
     if not ((mod/'k5-build.txt').read_text('ascii').strip() in bundle.BUILD_MARKERS and
           ('UIName = '+bundle.TITLE) in (mod/'KauravaNative.module').read_text('ascii')):
         raise RuntimeError("wrong release")
@@ -141,7 +164,88 @@ def build(mod,dest,game,mods):
     print("files",len(rows),seen,"blocks",len({q['item'] for q in rows}),index['bytes'],index['payload'],flush=True)
     if not all(seen[k] for k in ("DXP3","T","A","F","Engine")):
         raise ValueError('missing originals')
-    (dest/'build.json').write_text(json.dumps(index,sort_keys=True,ensure_ascii=True,indent=1)+'\n','ascii')
+    with (dest/'build.json').open('x',encoding='ascii') as marker:
+        marker.write(json.dumps(index,sort_keys=True,ensure_ascii=True,indent=1)+'\n')
+
+
+def _publish(stage, dest):
+    """Prefer one rename. Retain the old CLI's existing delivery-directory case."""
+    manifest = stage / 'build.json'
+    package = stage / bundle.PACK
+    workspace19._simple(manifest, directory=False)
+    workspace19._simple(package, directory=False)
+    idx = json.loads(manifest.read_text('ascii'))
+    bundle.validate_index(idx)
+    if (set(stage.iterdir()) != {manifest, package} or package.stat().st_size != idx['bytes']
+            or deps16.checksum(package).lower() != idx['payload']):
+        raise ValueError('Package changed before publication')
+    workspace19._absolute(dest)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    workspace19._absolute(dest)
+    if not os.path.lexists(dest):
+        stage.rename(dest)
+        return
+    original = dest.lstat()
+    files = [(package, package.lstat(), idx['payload']),
+             (manifest, manifest.lstat(), deps16.checksum(manifest).lower())]
+    try:
+        for src, _, digest in files:
+            target = dest / src.name
+            workspace19._absolute(dest)
+            if not os.path.samestat(original, dest.lstat()):
+                raise FileExistsError('Delivery directory changed')
+            if os.path.lexists(target):
+                # A hard stop after the first rename can leave a single file.
+                # Resume only if the rebuilt output matches it byte for byte.
+                current = workspace19._simple(target, directory=False)
+                if (current.st_size != src.stat().st_size
+                        or deps16.checksum(target).lower() != digest
+                        or not os.path.samestat(current, target.lstat())):
+                    raise FileExistsError('Existing delivery file differs')
+                continue
+            src.rename(target)  # On Windows this refuses to overwrite a competing file.
+    except BaseException:
+        for src, identity, digest in reversed(files):
+            target = dest / src.name
+            if not os.path.lexists(src) and os.path.lexists(target):
+                workspace19._absolute(dest)
+                item = workspace19._simple(target, directory=False)
+                if (os.path.samestat(original, dest.lstat()) and os.path.samestat(identity, item)
+                        and deps16.checksum(target).lower() == digest):
+                    target.rename(src)
+        raise
+
+
+def build(mod, dest, game, mods=None, *, work=None):
+    """Assemble privately. A rejected or interrupted candidate is disposable."""
+    mod, game = Path(mod).absolute(), Path(game).absolute()
+    dest = workspace19._absolute(Path(dest).absolute())
+    parent = workspace19.root(Path(work).absolute() if work is not None else None)
+    if mods is None:
+        mods = os.environ.get('K5_MODS_ROOT', parent / 'resources/Mods')
+    mods = Path(mods).absolute()
+    sources = (mod, game, mods)
+    if (dest.drive != parent.drive or dest == parent
+            or any(dest.is_relative_to(parent / path) for path in
+                   ('current', 'resources', 'verified-before-publish', 'temp/payload'))
+            or any(dest.is_relative_to(p.resolve()) or parent.is_relative_to(p.resolve())
+                   or p.resolve().is_relative_to(parent / 'temp/payload') for p in sources)):
+        raise ValueError('Use a separate delivery directory on the K5 work volume')
+    if all(os.path.lexists(dest / name) for name in (bundle.PACK, 'build.json')):
+        raise FileExistsError('Use a new delivery directory')
+    if not all((mods / name).is_dir() for name in deps16.NAMES):
+        raise ValueError('Provide the read-only dependency modules with --mods')
+    with workspace19.session('payload', base=parent) as scratch:
+        staged = scratch / 'candidate'
+        _assemble(mod, staged, game, mods)
+        _publish(staged, dest)
+
+
 if __name__=='__main__':
-    build(Path(sys.argv[1]).absolute(),Path(sys.argv[2]).absolute(),Path(os.environ['GAME']),
-          Path(os.environ['APPDATA'])/'Relic Entertainment/Dawn of War/Mods')
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument('mod', type=Path)
+    cli.add_argument('dest', type=Path)
+    cli.add_argument('--game', type=Path, default=os.environ.get('GAME'), required=not os.environ.get('GAME'))
+    cli.add_argument('--mods', type=Path, help='defaults to K5_MODS_ROOT or K5_WORK_ROOT/resources/Mods')
+    cli.add_argument('--work', '-work', type=Path)
+    build(**vars(cli.parse_args()))

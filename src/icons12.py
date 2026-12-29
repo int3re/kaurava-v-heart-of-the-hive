@@ -2,7 +2,8 @@
 from pathlib import Path
 import tempfile,subprocess,shutil,struct,hashlib
 root=Path(__file__).resolve().parent
-src=root/'assets/wastes12'
+from inputs19 import ASSETS
+src=ASSETS/'wastes12'
 tool='texconv.exe'
 squads='termagant hormagaunt genestealer warrior ravener zoanthropes lictor carnifex gargoyle hive_tyrant_hg_dxp3'.split()
 indices=[1,0,2,4,3,5,7,8,9,6]

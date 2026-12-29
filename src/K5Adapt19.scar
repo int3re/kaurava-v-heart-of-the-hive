@@ -1,0 +1,37 @@
+-- Capitals are resolved from the active strategic save at deployment.
+-- No profile variable or player handle survives the call. A lost capital
+-- cannot contribute to the next battle. Existing research wins on reload.
+function K5Adapt_Atlas19()
+    return {@K5_CAPITALS@}
+end
+
+function K5Adapt_Apply19(p)
+    if type(MetaMap_IsCoop)~="function" or MetaMap_IsCoop()~=false or
+       MetaMap_GetPlayerRaceName()~="tyranids_race" or Cpu_IsCpuPlayer(p)~=false or
+       Player_GetRaceName(p)~="tyranids_race" or not Player_IsAlive(p) or
+       type(Player_GrantResearch)~="function" or type(Player_GetResearchState)~="function" or
+       RS_Complete==nil then return 0 end
+    local race=MetaMap_GetPlayerRaceIndex()
+    if type(race)~="number" or race<0 or race>10 or race~=math.floor(race) then return 0 end
+    local att,def=MetaMap_GetAttackerRaceName(),MetaMap_GetDefenderRaceName()
+    if (att=="tyranids_race")==(def=="tyranids_race") then return 0 end
+    local atlas=K5Adapt_Atlas19()
+    local count=0
+    local grant={}
+    -- Read all nine first. If an API is unavailable do not half-apply a list.
+    for _,pair in ipairs(atlas) do
+        local owner=MetaMap_GetTerritoryOwnerRaceIndex(pair[1])
+        if type(owner)~="number" or owner<0 or owner>10 or math.floor(owner)~=owner then return 0 end
+        if owner==race then
+            local state=Player_GetResearchState(p,pair[2])
+            if state~=RS_Complete and type(state)=="number" then table.insert(grant,pair[2]) end
+        end
+    end
+    for _,name in ipairs(grant) do
+        if pcall(Player_GrantResearch,p,name) and Player_GetResearchState(p,name)==RS_Complete then
+            count=count+1
+        end
+    end
+    if count>0 then print("K5Adapt19 acquired "..count) end
+    return count
+end

@@ -45,7 +45,7 @@
 
 ### Повторение локально
 
-Нужны MSVC x64, заголовки Steamworks SDK, исходники Lua 5.1.5, каталог `coop-anything/tools/ownership`, Python 3 и собранная кампания. Параметр `$game` указывает на каталог DE с `DXP3/DXP3Data.sga`. В `$data` укажите каталог `Mod/Data` из отдельной сборки, в `$build` её 64-значную метку, в `$out` новый каталог вне игры. Команды запускаются из папки `native`.
+Нужны MSVC x64, заголовки Steamworks SDK, исходники Lua 5.1.5, каталог `coop-anything/tools/ownership`, Python 3 и собранная кампания. Параметр `$game` указывает на каталог DE с `DXP3/DXP3Data.sga`. В `$data` укажите каталог `Mod/Data` из отдельной сборки, в `$build` её 64-значную метку, в `$out` новый каталог вне игры. Команды запускаются из папки `native` после [настройки рабочей папки K5](LAB19-RU.md).
 
 ```powershell
 .\check-network19.ps1 -SdkRoot $sdk -OwnershipRoot $owners -Output $out -LuaSource $luaSrc -GameDirectory $game -StagedData $data -MapDirectory "$data/scenarios/sp" -Build $build -Rounds 1000 -Mutations

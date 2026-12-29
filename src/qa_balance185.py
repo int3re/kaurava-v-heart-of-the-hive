@@ -32,7 +32,8 @@ def _tuning(data):
     vanilla, tuned = (g._table(g._read(x)) for x in (src, dst))
     # Only the two campaign tables may change, never the skirmish tuning.
     expected = {data / b.TUNING}
-    if (data.parents[1] / "k5-build.txt").read_text("ascii").strip() == "0.18.8 preview":
+    titan=(data.parents[1] / "k5-build.txt").read_text("ascii").strip()=="0.19.0 preview"
+    if (data.parents[1] / "k5-build.txt").read_text("ascii").strip() in ("0.18.8 preview","0.19.0 preview"):
         import difficulty188
         expected.add(data / difficulty188.ENEMY)
     assert set((data / b.TUNING.parent).glob("*.rgd")) == expected
@@ -60,13 +61,21 @@ def _tuning(data):
             if slot == g.SLOTS[0]:
                 assert not name and _float(row, g.VALUE) == bonus
                 continue
-            assert name.startswith("tyranids_") and name[9:] in life and name not in actual
+            assert name not in actual
+            if titan and name=="zz_k5_hierophant":
+                assert difficulty!=b.HARD
+                assert math.isclose(_float(row,g.VALUE), .8 if difficulty==b.EASY else .9,abs_tol=1.e-6)
+            else:
+                assert name.startswith("tyranids_") and name[9:] in life
             assert b._ref(row, b.APPLICATION) == b.ENTITY_TYPE
             assert _hp(data, name)[0] > 1
             actual[name] = _float(row, g.VALUE)
             assert 0 < actual[name] < 1 and b._ref(orig, slot) == g.EMPTY
             fields[slot] = orig[slot]
-        assert len(actual) == count
+        assert len(actual) == count+int(titan and difficulty!=b.HARD)
+        if titan:
+            gain=bonus*actual.get("zz_k5_hierophant",1.)
+            assert round(gain*_hp(data,"zz_k5_hierophant")[0])=={b.EASY:20800,b.NORMAL:18720,b.HARD:10400}[difficulty]
         tuned[difficulty] = 100, g._pack(fields)
         for group, scale in ((b.BROODS, (2.25, 2., 1.)), (b.SPECIALISTS, (2.10, 1.90, 1.)),
                              (b.BEHEMOTHS, (2., 1.80, 1.))):
@@ -137,7 +146,7 @@ def check(data):
     data = Path(data)
     _tuning(data)
     _budget(data)
-    print("BALANCE PASS - 28 Easy / 18 Normal / 0 Hard targeted adjustments, "
+    print("BALANCE PASS - campaign HP by unit and level, "
           "campaign Tyrant, both award key sets, 72 budget scenarios")
 
 

@@ -44,4 +44,5 @@ def script(sp, keys):
         if src.count(marker) != 1:
             raise ValueError(f"Missing or repeated {marker}")
         src = src.replace(marker, value)
-    return src
+    import outposts19
+    return outposts19.script(sp,keys)+"\n"+src

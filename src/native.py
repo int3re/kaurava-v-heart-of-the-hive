@@ -1,7 +1,13 @@
 """Build the native Soulstorm mod from the installed DE data and a separate Tyranids dependency."""
 from pathlib import Path
 import os
-if not all(os.environ.get(key) for key in ('GAME', 'APPDATA', 'K5_OUTPUT')):
+if __name__ == "__main__" and not os.environ.get("K5_JOB_DIR"):
+    import runpy
+    import sys
+    sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+    runpy.run_path(str(Path(__file__).resolve().parents[1]/"build19.py"),run_name="__main__")
+    raise SystemExit(0)
+if not all(os.environ.get(key) for key in ('GAME', 'APPDATA', 'K5_OUTPUT', 'K5_WORK_ROOT', 'K5_JOB_DIR', 'K5_MODS_ROOT')):
     raise SystemExit('Private build paths required. See docs/SOURCE.md or run check_source.py.')
 import sys,os,re,shutil
 from biomorphs import slots
@@ -9,11 +15,20 @@ from story import story, fates
 import dispatches
 from sga import SGA
 game=Path(os.environ['GAME'])
-mods=Path(os.environ['APPDATA'])/'Relic Entertainment/Dawn of War/Mods'
+from inputs19 import ASSETS, PRIVATE, mod_inputs
+mods=mod_inputs()
 base=Path(os.environ['K5_OUTPUT']).resolve()
-if base.exists() or base.is_relative_to(mods.resolve()) or base.is_relative_to(game.resolve()):
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+import workspace19
+workspace=workspace19.root()
+job=workspace/"temp/build/files"
+if base != job/"publish/KauravaNative" or Path(os.environ["K5_JOB_DIR"])!=job:
+    raise SystemExit("Use build19.py and the managed K5 workspace")
+workspace19._verify(job.parent,workspace)
+installed=Path(os.environ["APPDATA"])/'Relic Entertainment/Dawn of War/Mods'
+if base.exists() or any(base.is_relative_to(p.resolve()) for p in (mods, game, installed, PRIVATE)):
     raise SystemExit('Choose a new private K5_OUTPUT outside the game and installed mods.')
-if not all(Path(__file__).with_name(k).exists() for k in ('assets','race-ru.txt','combat-ru.txt')):
+if not all((PRIVATE/k).exists() for k in ('assets','race-ru.txt','combat-ru.txt','KAURAVA-V-RU.md')):
     raise SystemExit('Missing private data. See docs/SOURCE.md or run check_source.py.')
 data=base/'Mod/Data'
 sp=data/'scenarios/sp'
@@ -33,14 +48,14 @@ def edit(s,k,v):
     if not n:raise ValueError(k)
     return s
 if base.exists() and not (base/'k5-build.txt').exists(): raise FileExistsError(base)
-write(base/'k5-build.txt','0.18.8 preview\n')
+write(base/'k5-build.txt','0.19.0 preview\n')
 write(base/'KauravaNative.module','''[global]
 UIName = Kaurava V - Heart of the Hive
 Description = Soulstorm - The invasion of Kaurava V by Hive Fleet Moloch
 DllName = DXP3Mod
 Playable = 1
 ModFolder = Mod
-ModVersion = 0.18.8
+ModVersion = 0.19.0
 TextureFE =
 TextureIcon =
 RuntimeMode = 3
@@ -182,7 +197,8 @@ victory14.install(sp,get,write)
 from russian import translated
 ru=translated(mods/'Tyranids/Tyranids/Locale/Russian/Tyranids.ucs')
 import locale7
-import hints16, ecology18, journey187, difficulty188
+import hints16, ecology18, journey187, difficulty188, adapt19, scenes19, mother19
+import siege19, titan19, titanunit19
 private=locale7.override(mods,data,ru)
 import fleet16
 fleet16.build(mods,data,ru,private)
@@ -205,6 +221,11 @@ for lang in ('Russian','English'):
     localized.update(ecology18.strings(lang))
     journey187.update(localized, lang)
     difficulty188.localize(localized, lang)
+    for extension in (adapt19,scenes19,mother19,siege19,titanunit19):
+        labels=extension.strings(lang)
+        if set(labels).intersection(localized):
+            raise ValueError(f"Duplicate campaign labels in {extension.__name__}")
+        localized.update(labels)
     # Match the in-place 0.7 upgrade by appending the new caption block after gameplay strings.
     l.write_text(''.join(f'{i}\t{v}\n' for i,v in sorted(localized.items(),key=lambda row:(18145260<=row[0]<18145260+len(dispatches.subtitles),row[0]))),'utf16',newline='\r\n')
 print('OK',len(set(refs)),'blueprints',len(territories),'new territories')
@@ -221,9 +242,15 @@ masts=Path(__file__).with_name('K5Masts.scar').read_text('ascii')
 masts=re.sub(r'@(\w+)@',lambda m:str(keys.index(m[1])),masts)
 battleGear=Path(__file__).with_name('K5Gear.scar').read_text('ascii')
 escort=Path(__file__).with_name('K5Escort.scar').read_text('ascii')
-import resin18
+import resin18, tactics19
+front=Path(__file__).with_name('K5Front19.scar').read_text('ascii')
 restore=Path(__file__).with_name('K5Restore.scar').read_text('ascii')
-write(data/'scar/winconditions/K5Brood.scar','\n'.join([scar,evac,port,masts,battleGear,escort,landing,delta13.script(keys),hive14.script(keys),hq17.script(sp,keys),base17.script(sp,keys),ecology18.SRC.read_text('ascii'),resin18.SRC.read_text('ascii'),restore]))
+write(data/'scar/winconditions/K5Brood.scar','\n'.join([
+    scar,evac,port,masts,adapt19.script(keys),battleGear,escort,landing,
+    delta13.script(keys),scenes19.script(keys),mother19.script(),hive14.script(keys),
+    hq17.script(sp,keys),base17.script(sp,keys),
+    front,ecology18.SRC.read_text('ascii'),siege19.script(),resin18.SRC.read_text('ascii'),
+    tactics19.script(sp,keys),restore]))
 import selection
 selection.build(data)
 
@@ -275,6 +302,7 @@ troops15.build(data)
 air15.build(data)
 resin18.build(data)
 ecology18.build(data)
+scenes19.build(data)
 reserves15.build(data)
 import honour15
 honour15.build(data)
@@ -290,6 +318,7 @@ fortress16.build(data)
 strongholds16.build(data)
 import evolution18
 evolution18.build(data)
+adapt19.build(data,keys)
 # The layered chitin pass expects the final uncoated, rigged WHMs.
 # Build all four outputs before replacing their staging copies.
 import chitin18, tempfile
@@ -300,12 +329,19 @@ with tempfile.TemporaryDirectory(prefix='k5-chitin-') as scratch:
         shutil.copyfile(overlay/rel,data/rel)
 import strike184
 strike184.build(mods,data)
+import tyrant19
+tyrant19.build(data)
+mother19.build(data)
+titan19.build(data)
+siege19.build(data)
+titanunit19.build(data)
+siege19.tune(data)
 movies=base/'Mod/Movies'
 # The campaign resolves names in Movies. W40k_PlayMovie resolves DOWMissions/NIS.
 clip='movie = "k5_intro.webm"\naudio = "speech/nis/k5_intro"\nmaintainAspect = '
 write(movies/'k5_intro.lua',clip+'true\n')
 write(movies/'DOWMissions/NIS/k5_intro.lua',clip+'false\n')
-assets=Path(__file__).with_name('assets')
+assets=ASSETS
 shutil.copyfile(assets/'K5-Port.webm',movies/'k5_intro.webm')
 sound=data/'sound/speech/nis'
 sound.mkdir(parents=True,exist_ok=True)
@@ -321,7 +357,7 @@ write(data/'scar/winconditions/K5Brood_local.lua','''Localization = {
 
 
 write(movies/'k5_standard.lua','movie = "k5_standard.webm"\nmaintainAspect = false\n')
-shutil.copyfile(Path(__file__).with_name('assets')/'k5_standard.webm',movies/'k5_standard.webm')
+shutil.copyfile(assets/'k5_standard.webm',movies/'k5_standard.webm')
 
 for key in ('watch','hold','load','cover','away','lost','last'):
     name='k5_port_'+key

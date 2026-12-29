@@ -46,7 +46,8 @@ def check(data=None):
             count += 1
         for old, new, case in (
             (b"K5Escort_Add(plan.player,sq,ticket.cost)", b"", "mixed"),
-            (b"Cpu_IsCpuPlayer(p)~=false", b"false", "cpu"),
+            (b"MetaMap_GetAttackerRaceName()~=race or Cpu_IsCpuPlayer(p)~=false",
+             b"MetaMap_GetAttackerRaceName()~=race or false", "cpu"),
             (b"                K5Escort_Drop(row.limit)", b"", "mixed"),
         ):
             assert raw.count(old) == 1

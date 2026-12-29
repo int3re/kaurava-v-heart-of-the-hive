@@ -200,7 +200,13 @@ def check(data):
         original, expected = _expected(key)
         raw = (data / _path(key)).read_bytes()
         assert raw == expected, key
-        assert raw.count(b'"tyranids_race"') == len(_branches(key))
+        # The shared grant helper checks the race independently of the
+        # original scripted mission branches. Remove only its exact bytes.
+        import adapt19
+        helper = adapt19.script(adapt19.stock_order()).encode("ascii")
+        regular = raw.replace(b"\r\n", b"\n")
+        assert regular.count(helper)==1
+        assert regular.replace(helper,b"",1).count(b'"tyranids_race"') == len(_branches(key))
         for hook in (b"MetaMap_UpdatePlayerWargear(", b"MetaMap_GetRaceStartingSquadsList(",
                      b"MetaMap_GetAttackingRaceStartingEntitiesList("):
             assert raw.count(hook) == original.count(hook) == 1, (key, hook)

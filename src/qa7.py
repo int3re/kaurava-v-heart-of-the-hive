@@ -2,7 +2,7 @@
 from qa_native import *
 import locale7,routes7
 import zlib,struct
-BROODS_WITH_CHITIN=('0.18.1 preview','0.18.2 preview','0.18.3 preview','0.18.4 preview','0.18.5 preview','0.18.6 preview','0.18.7 preview','0.18.8 preview')
+BROODS_WITH_CHITIN=('0.18.1 preview','0.18.2 preview','0.18.3 preview','0.18.4 preview','0.18.5 preview','0.18.6 preview','0.18.7 preview','0.18.8 preview','0.19.0 preview')
 def rewards():
     ids=seq(lua(sp/'kaurava.map').Races)
     costs={}
@@ -33,7 +33,9 @@ def check7():
     rows=rewards()
     print('GUARD PASS - 5 territories, no home reward for Tyranids, 49 paid slots, 98 icons')
     print('Tyranids:',', '.join(z[2] for z in rows if z[1]=='tyranids_race'))
-    (root/'K5-Guard-0.7.tsv').write_text('territory\trace\tsquad\tcost\n'+'\n'.join('\t'.join(z) for z in rows)+'\n','utf-8-sig')
+    if os.environ.get('K5_REPORT_DIR'):
+        report=Path(os.environ['K5_REPORT_DIR'])/'K5-Guard.tsv'
+        report.write_text('territory\trace\tsquad\tcost\n'+'\n'.join('\t'.join(z) for z in rows)+'\n','utf-8-sig')
     icons=data/'art/ui/swf/icons'
     for name,size in [('tyranids_squad_hive_tyrant_hg_dxp3',1024),('tyranids_race',128),('tyranids_race_large',512)]:
         assert struct.unpack_from('<II',(icons/('commander_icon_'+name+'.dds')).read_bytes(),12)==(size,size)
@@ -60,12 +62,12 @@ def check7():
     cast={data/roles16.SBPS/(dst+'.rgd') for _,dst in roles16.roles()}
     assert len(cast)==13 and cast<=set(rgds) and not cast&scenery
     version=(base/'k5-build.txt').read_text('ascii').strip()
-    balanced=version in ('0.18.5 preview','0.18.6 preview','0.18.7 preview','0.18.8 preview')
-    split=version in ('0.18.6 preview','0.18.7 preview','0.18.8 preview')
-    if version in ('0.18.7 preview','0.18.8 preview'):
+    balanced=version in ('0.18.5 preview','0.18.6 preview','0.18.7 preview','0.18.8 preview','0.19.0 preview')
+    split=version in ('0.18.6 preview','0.18.7 preview','0.18.8 preview','0.19.0 preview')
+    if version in ('0.18.7 preview','0.18.8 preview','0.19.0 preview'):
         import qa_journey187
         qa_journey187.check(data)
-    if version=='0.18.8 preview':
+    if version in ('0.18.8 preview','0.19.0 preview'):
         import qa_difficulty188
         qa_difficulty188.check(data)
     if split:
@@ -74,7 +76,10 @@ def check7():
     if balanced:
         import qa_balance185
         qa_balance185.check(data)
-    assert len(set(rgds)-scenery-cast)==248+int(balanced)+int(split)+int(version=="0.18.8 preview"), (len(rgds),len(scenery))
+    # Nine adaptations. Two new creatures, their two SBPs, three weapons
+    # and five neutral research flags. Existing hive RGDs stay in place.
+    learned=9+5+5+2 if version=="0.19.0 preview" else 0
+    assert len(set(rgds)-scenery-cast)==248+int(balanced)+int(split)+int(version in ("0.18.8 preview","0.19.0 preview"))+learned, (len(rgds),len(scenery))
     if (base/'k5-build.txt').read_text('ascii').strip() in ('0.9 preview','0.10 preview','0.11 preview','0.12 preview','0.13 preview','0.14 preview','0.15 preview','0.15.1 preview','0.15.2 preview','0.15.3 preview','0.16.0 preview','0.17.0 preview','0.17.1 preview',*BUILDS_18):
         import invasion9
         assert {f.stem for f in scenery}=={model for bio in invasion9.biomes for model in bio[-1]}|{'relichive'}
@@ -95,17 +100,21 @@ def check7():
         import menu17,choice17
         menu17.check(data)
         marker=(base/'k5-build.txt').read_text('ascii').strip()
-        choice17.check(mods,data,grounded=marker in ('0.18.4 preview','0.18.5 preview','0.18.6 preview','0.18.7 preview','0.18.8 preview'))
-        if marker in ('0.18.4 preview','0.18.5 preview','0.18.6 preview','0.18.7 preview','0.18.8 preview'):
+        choice17.check(mods,data,grounded=marker in ('0.18.4 preview','0.18.5 preview','0.18.6 preview','0.18.7 preview','0.18.8 preview','0.19.0 preview'))
+        if marker in ('0.18.4 preview','0.18.5 preview','0.18.6 preview','0.18.7 preview','0.18.8 preview','0.19.0 preview'):
             import qa_strike184
             qa_strike184.check(Path(os.environ["GAME"]),mods,data)
+        if marker=='0.19.0 preview':
+            assert b'k5_talon_cross' in (data/'art/ebps/races/tyranids/troops/hivetyrant.whm').read_bytes()
+            import qa_titan19
+            qa_titan19.check(data)
         import gear17,carapace7
         gear17.check(data)
         carapace7.check(mods,data,chitin=marker in BROODS_WITH_CHITIN)
         if marker=='0.18.2 preview':
             import qa_orbit182
             qa_orbit182.check(data)
-        if marker in ('0.18.3 preview','0.18.4 preview','0.18.5 preview','0.18.6 preview','0.18.7 preview','0.18.8 preview'):
+        if marker in ('0.18.3 preview','0.18.4 preview','0.18.5 preview','0.18.6 preview','0.18.7 preview','0.18.8 preview','0.19.0 preview'):
             import qa_orbit183
             qa_orbit183.check(data)
         import retinue17,elite17,flag17

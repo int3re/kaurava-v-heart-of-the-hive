@@ -16,7 +16,8 @@ WIDTH, HEIGHT = 3840, 1648
 HEADER = struct.pack('<BBB9xHHBB', 0, 0, 2, WIDTH, HEIGHT, 24, 0)
 FOOTER = bytes(8) + b'TRUEVISION-XFILE.\x00'
 PIXELS = WIDTH * HEIGHT * 3
-STILLS = Path(__file__).with_name('assets') / 'delta13'
+from inputs19 import ASSETS
+STILLS = ASSETS / 'delta13'
 
 
 def plates(data):

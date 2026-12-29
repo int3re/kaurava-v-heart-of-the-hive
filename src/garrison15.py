@@ -9,7 +9,8 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parent
-DATA = ROOT / "assets/garrison15"
+from inputs19 import ASSETS
+DATA = ASSETS / "garrison15"
 BLUEPRINTS = (
     "tyranids_digest_pool",
     "tyranids_gaunt_hive",

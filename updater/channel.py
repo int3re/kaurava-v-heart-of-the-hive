@@ -7,7 +7,6 @@ from pathlib import Path
 import re
 import shutil
 import sys
-import tempfile
 from urllib.request import Request, urlopen
 import zipfile
 
@@ -26,6 +25,9 @@ WEB = "https://github.com/" + REPO
 FEED = "https://raw.githubusercontent.com/" + REPO + "/main/updates/preview.json"
 PUBLIC = "cadc47d79d58e9e842ba5e7c91ac7ec418156731a0490b763d853fff8309c706"
 LIMIT = 2_000_000
+# Minimum signed public release supported by this launcher. An unreleased
+# development build must not make the bundled offline feed unusable.
+FLOOR = "0.18.8-preview.1"
 KEY = Ed25519PublicKey.from_public_bytes(bytes.fromhex(PUBLIC))
 
 
@@ -62,7 +64,7 @@ def target(data):
         bundle.VERSION, api.VERSION, bundle.BUILD_MARKERS, legacy16.SOURCES = old
 
 
-def authenticate(raw, floor=bundle.VERSION):
+def authenticate(raw, floor=FLOOR):
     if len(raw) > LIMIT:
         raise ValueError("Слишком большой список обновлений")
     try:
@@ -259,17 +261,20 @@ def run(data, action, game, profile, expected, report, stop=api.ensure_closed, g
             api.operate('verify', game, None, lambda t: report(t, -1), profile, idx, None, stop)
         else:
             missing = api.dependencies(api.long_path(profile), lambda t: report(t, -1), partial=True)
-        if shutil.disk_usage(profile).free < (data['size'] + idx['bytes']
-                + sum(row['size'] for row in idx['files']) + (150_000_000 if current else 1_500_000_000)):
-            raise ValueError("Освободите место на диске профиля и повторите установку.")
-        with tempfile.TemporaryDirectory(dir=profile, prefix='K5-Download-') as tmp:
-            cache = cache_for(missing, Path(tmp), base, extra, report)
+        work = api.work_root(profile)
+        cache_bytes = sum(api.deps16._SIZES.values()) if missing else 0
+        download = data['size'] + idx['bytes'] + cache_bytes + 32*1024**2
+        api.check_space(profile, work, idx, missing, download=download)
+        api.jobs19.protect(work, 'Download', base, extra, game, profile)
+        with api.jobs19.session(work, 'Download') as tmp:
+            folder = api.guard(Path(tmp), work)
+            cache = cache_for(missing, folder, base, extra, report)
             local_zip = base / archive(idx['version'])
             local = _regular(local_zip)
             if local:
                 report('Сверка локального архива', -1)
                 get = lambda _: local_zip.open('rb')
-            package = fetch(data, Path(tmp), report, get, local=local)
+            package = fetch(data, folder, report, get, local=local)
             stop()
             if installed(profile) != current:
                 raise ValueError("Установка изменилась во время загрузки.")

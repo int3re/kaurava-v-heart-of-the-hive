@@ -1,0 +1,119 @@
+-- The hospital detail has three possible outcomes in a confirmed conquest.
+-- Zero means there was no recorded branch. The engine may have ended the
+-- attack before the ambulance reached the hospital, or loaded an older save.
+function K5Front_CityOutcome19()
+    local s=K5Port
+    if not s or s.duo or not s.scheduled or not s.evac or not s.evac.done then return 0 end
+    local e=s.evac
+    if e.stage=="through" then return 1 end
+    if e.stage=="destroyed" then return 2 end
+    if e.stage=="cut off" then return 3 end
+    return 0
+end
+
+function K5Front_RearGuard19()
+    local s=K5Masts
+    if not s or s.duo or s.convoy~=1 or s.rearSent or not s.fallen then return end
+    s.rearSent=true
+    local name="sg_k5_returning_chimera"
+    local g=K5Masts_Troops("guard_squad_chimera",name,-78,-79,1)
+    if not g then return end
+    SGroup_SetAvgHealth(name,.60)
+    Command_SquadPos(s.guard,g,SCMD_Move,K5Masts_Pos(-49,-57))
+    if type(FOW_RevealArea)=="function" then pcall(FOW_RevealArea,-69,-69,20,8) end
+    if type(Ping_Position)=="function" then pcall(Ping_Position,K5Masts_Pos(-69,-69),false,"default") end
+end
+
+-- Compact, plain values only. A late attack, retreat or a simulated defence
+-- cannot write a province. The base rule owns both the commit and the mask.
+K5Front19=K5Front19 or {}
+
+function K5Film_BaseCapture19(site)
+    local f=K5Front19
+    if site~=f.site or not f.sample or not f.level then return 0 end
+    local dt=World_GetGameTime()-f.sample
+    if dt<0 or dt>5 then return 0 end
+    return f.level
+end
+
+function K5Film_BaseRestore19(site,level)
+    if type(level)~="number" or level<0 or level>6 or math.floor(level)~=level or
+       MetaMap_GetDefendingTerritoryIndex()~=site or not K5HQ17_Ordinary(site) or
+       MetaMap_GetDefenderRaceName()~="tyranids_race" or MetaMap_IsCoop()~=false then return end
+    K5Front19={site=site,old=level}
+end
+
+function K5Front_Mark19(a,x,z,variant,level)
+    if K5FilmNoFX or type(World_FXEvent)~="function" then return end
+    local path="data:Art/Events/k5/resin_"..variant.."_"..level
+    pcall(World_FXEvent,path,World_Pos(x,a.y,z))
+end
+
+-- Each living structure connects to at most one older neighbour. The
+-- second pass can only heal, never supply extra sites to a digestion pool.
+function K5Front_Links19(sites,mark)
+    local spans={}
+    for _,a in ipairs(sites) do
+        if a.level>=2 then
+            local best=nil
+            local limit=900
+            for _,b in ipairs(sites) do
+                if b.slot==a.slot and b.id<a.id and b.level>=2 then
+                    local dx,dz=b.x-a.x,b.z-a.z
+                    local d=dx*dx+dz*dz
+                    if d>=144 and (d<limit or (d==limit and (not best or b.id<best.id))) then
+                        limit=d
+                        best=b
+                    end
+                end
+            end
+            if best then
+                local x,z=(best.x+a.x)/2,(best.z+a.z)/2
+                local n=1
+                if a.level>=4 and best.level>=4 then n=2 end
+                table.insert(spans,{x=x,z=z,level=n})
+                if mark then K5Front_Mark19(a,x,z,math.mod(a.id,2),n) end
+                if table.getn(spans)>=8 then break end
+            end
+        end
+    end
+    return spans
+end
+
+function K5Front_Update19(sites,now)
+    if type(MetaMap_IsCoop)~="function" or MetaMap_IsCoop()~=false or
+       K5Brood.active~=false or MetaMap_GetPlayerRaceName()~="tyranids_race" then return end
+    local site=MetaMap_GetDefendingTerritoryIndex()
+    if not K5HQ17_Ordinary(site) then return end
+    local f=K5Front19
+    if f.site~=site or (f.sample and f.sample>now) then
+        f={site=site}
+        K5Front19=f
+    end
+    local peak,slot,hq=0,nil,nil
+    for _,a in ipairs(sites) do
+        if slot and a.slot~=slot then return end
+        slot=a.slot
+        peak=math.max(peak,a.level)
+        if a.bp=="tyranids_hq" or a.bp=="tyranids_hq_sp_dxp3" or a.bp=="tyranids_hq_sp_dxp3_player" then
+            if not hq or hq.id>a.id then hq=a end
+        end
+    end
+    f.level=peak
+    f.sample=now
+    local mark=not f.paint or now-f.paint>=8
+    if mark then
+        f.paint=now
+        -- A previous occupation leaves six spreading lobes around the
+        -- starting hive. They have no healing or income and die with it.
+        if hq and f.old and f.old>0 then
+            local offsets={{12,5},{-12,-5},{-2,14},{2,-14},{-12,9},{12,-9}}
+            for i=1,f.old do
+                local p=offsets[i]
+                K5Front_Mark19(hq,hq.x+p[1],hq.z+p[2],math.mod(i,2),1+math.floor(f.old/3))
+            end
+            if f.old>=4 and type(K5Eco_Spark)=="function" then K5Eco_Spark("bloom",hq) end
+        end
+    end
+    return K5Front_Links19(sites,mark)
+end

@@ -97,12 +97,22 @@ function K5Masts_Optional()
 end
 function K5Masts_Setup()
     local s=K5Masts
-    -- The stock save persists ownership, not the fate of an individual ambulance.
+    -- Older profiles only tell us whether the city fell. A verified solo
+    -- result from the city can refine the opening without touching victory.
     local ok,owner=pcall(MetaMap_GetTerritoryOwnerRaceIndex,s.city)
     s.fallen=ok and owner==MetaMap_GetAttackerRaceIndex()
-    print("K5Masts city fallen "..tostring(s.fallen))
-    K5Masts_Cue(s.fallen and 0 or 1)
-    K5Masts_Cue(2)
+    s.convoy=0
+    if s.fallen and not s.duo and type(K5Base17_CityOutcome19)=="function" then
+        local read,code=pcall(K5Base17_CityOutcome19)
+        if read and (code==1 or code==2 or code==3) then s.convoy=code end
+    end
+    print("K5Masts city fallen "..tostring(s.fallen).." convoy "..s.convoy)
+    if s.convoy==0 then
+        K5Masts_Cue(s.fallen and 0 or 1)
+    else
+        K5Masts_Cue(16+s.convoy)
+    end
+    if s.convoy<2 then K5Masts_Cue(2) end
     if not K5Masts_Optional() then
         print("K5Masts no annihilation list, relay objective skipped")
         s.noNetwork=true
@@ -131,12 +141,18 @@ function K5Masts_Setup()
             s.posts[i].team=team
         end
     end
-    if s.fallen then
+    if s.fallen and s.convoy<2 then
         local med=K5Masts_Troops("guard_squad_guardsmen","sg_k5_survivors",-86,-70,3)
         if med then
             SGroup_SetAvgHealth("sg_k5_survivors",.55)
             Command_SquadPos(s.guard,med,SCMD_Move,K5Masts_Pos(-61,-53))
             print("K5Masts city rear guard")
+        end
+        if s.convoy==1 then
+            -- One vehicle from the hospital detail. Leave it under normal
+            -- AI control, never persist a squad handle or retry on reload.
+            local shown,err=pcall(K5Front_RearGuard19)
+            if not shown then print("K5Masts rear guard skipped "..tostring(err)) end
         end
     end
     if s.noNetwork then return end

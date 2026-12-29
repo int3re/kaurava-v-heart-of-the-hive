@@ -51,7 +51,8 @@ def script(keys):
 def audio(sound):
     for key,_,_ in lines:
         dst=sound/('k5_delta_'+key+'.fda')
-        shutil.copyfile(root/'assets/delta13'/dst.name,dst)
+        from inputs19 import ASSETS
+        shutil.copyfile(ASSETS/'delta13'/dst.name,dst)
         dst.with_suffix('.rat').write_text('version = 9\npriority = 99\nvolume = 0.840000\n','ascii',newline='\r\n')
 
 

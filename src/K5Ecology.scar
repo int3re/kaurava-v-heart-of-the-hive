@@ -2,6 +2,7 @@
 -- handle local to the current tick. Do not iterate over hidden or dead units.
 K5Eco=K5Eco or {rest={}}
 K5EcoLife={
+    zz_k5_tervigon=true,zz_k5_hierophant=true,
     tyranids_biovores=true,tyranids_broodlord=true,tyranids_broodlord_leader=true,
     tyranids_carnifex=true,tyranids_carnifex_khazi=true,tyranids_carnifex_skiller=true,
     tyranids_carnifex_uber=true,tyranids_gargoyle=true,tyranids_gaunt_won=true,
@@ -121,11 +122,22 @@ function K5Eco_Update(sites,now)
             vents=vents+1
         end
     end
+    -- Sample finished buildings before adding any links. A virtual midpoint
+    -- must never count as a third structure or earn a second kill payout.
+    local ground=sites
+    if type(K5Front_Update19)=="function" then
+        local ok,spans=pcall(K5Front_Update19,sites,now)
+        if ok and type(spans)=="table" and table.getn(spans)>0 then
+            ground={}
+            for _,a in ipairs(sites) do table.insert(ground,a) end
+            for _,a in ipairs(spans) do table.insert(ground,a) end
+        end
+    end
     local g=Player_GetEntities(player)
     local nextRest={}
     local fx={n=0}
     for i=1,EGroup_CountSpawned(g) do
-        K5Eco_Tend(EGroup_GetSpawnedEntityAt(g,i),owner,sites,now,nextRest,fx)
+        K5Eco_Tend(EGroup_GetSpawnedEntityAt(g,i),owner,ground,now,nextRest,fx)
     end
     K5Eco.rest=nextRest
     if not K5Eco.noFeed then

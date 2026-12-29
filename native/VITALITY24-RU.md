@@ -25,10 +25,10 @@
 
 ## Как повторить
 
-В PowerShell из каталога `native` задайте пути к Steamworks SDK 1.65, `coop-anything/tools/ownership`, исходникам Lua 5.1.5 и копии `KauravaNative/Mod/Data`. Нужны компилятор Microsoft C++ x64 и Python 3.11 или новее. Используйте новый каталог вывода.
+В PowerShell из каталога `native` задайте пути к Steamworks SDK 1.65, `coop-anything/tools/ownership`, исходникам Lua 5.1.5 и копии `KauravaNative/Mod/Data`. Нужны компилятор Microsoft C++ x64 и Python 3.11 или новее. Сначала [задайте рабочую папку K5](LAB19-RU.md).
 
 ```powershell
-.\check-network19.ps1 -SdkRoot $sdk -OwnershipRoot $ownership -Output $output -LuaSource $luaSrc -StagedData $data -MapDirectory "$data/scenarios/sp" -Rounds 1000
+.\check-network19.ps1 -SdkRoot $sdk -OwnershipRoot $ownership -LuaSource $luaSrc -StagedData $data -MapDirectory "$data/scenarios/sp" -Rounds 1000
 ```
 
 Без параметров `-Corpus` и `-Recorded` используются только искусственные сохранения. Файлы модов и сохранения в репозиторий не входят. Этот тест работает на одном компьютере. Подключение к движку, отрисовка полосы здоровья и приглашение из настоящего клиента Steam ещё требуют проверки в игре.

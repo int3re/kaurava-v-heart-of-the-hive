@@ -32,6 +32,7 @@ audit_models182.py
 audit_necrons182.py
 base17.py
 balance185.py
+difficulty188.py
 brood186.py
 battle_gear12.py
 biomorphs.py
@@ -92,6 +93,7 @@ province7.py
 qa7.py
 qa_base17.py
 qa_balance185.py
+qa_difficulty188.py
 qa_brood186.py
 qa_roster186.py
 qa_chitin18.py

@@ -2,11 +2,11 @@
 
 # Каурава V · Сердце улья
 
-**0.18.7 preview.1 · Путь к Тригону** · Одиночная кампания *Soulstorm* для *Warhammer 40,000: Dawn of War – Definitive Edition*
+**0.18.8 preview.1 · Полное здоровье противника** · Одиночная кампания *Soulstorm* для *Warhammer 40,000: Dawn of War – Definitive Edition*
 
-[![Скачать приложение для Windows x64, EXE, 50 МБ](docs/images/app.svg)](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.5/Kaurava-V.exe) [![Скачать архив мода для Windows x64, ZIP, 384 МБ](docs/images/download.svg)](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.7-preview.1/Kaurava-V-Heart-of-the-Hive-0.18.7-preview.1-Win64.zip)
+[![Скачать приложение для Windows x64, EXE, 50 МБ](docs/images/app.svg)](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.5/Kaurava-V.exe) [![Скачать архив мода для Windows x64, ZIP, 384 МБ](docs/images/download.svg)](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.8-preview.1/Kaurava-V-Heart-of-the-Hive-0.18.8-preview.1-Win64.zip)
 
-[Лаунчер 1.5 с автообновлением](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.5/Kaurava-V.exe) · [SHA-256 приложения](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.5/Kaurava-V.exe.sha256) · [Установочный ZIP](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.7-preview.1/Kaurava-V-Heart-of-the-Hive-0.18.7-preview.1-Win64.zip) · [SHA-256 архива](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.7-preview.1/Kaurava-V-Heart-of-the-Hive-0.18.7-preview.1-Win64.zip.sha256) · [Релиз](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/tag/v0.18.7-preview.1) · [English](#english)
+[Лаунчер 1.5 с автообновлением](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.5/Kaurava-V.exe) · [SHA-256 приложения](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.5/Kaurava-V.exe.sha256) · [Установочный ZIP](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.8-preview.1/Kaurava-V-Heart-of-the-Hive-0.18.8-preview.1-Win64.zip) · [SHA-256 архива](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.8-preview.1/Kaurava-V-Heart-of-the-Hive-0.18.8-preview.1-Win64.zip.sha256) · [Релиз](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/tag/v0.18.8-preview.1) · [English](#english)
 
 ## Как запустить
 
@@ -31,7 +31,7 @@
 
 В [приложении 1.5](docs/TEST.md#совместимость-сборок) можно сверить версии игры, кампании и подключённых модулей на двух компьютерах. В [прототипе 0.27](native/CAMPAIGN27-RU.md) напарник остаётся в сеансе при смене территорий. На стенде два клиента сверили пять состояний стратегической карты по записям двух боёв. Панель распознаёт [36 карт первых атак](native/FIELDS26-RU.md) и [приостанавливает управление во время сцен](docs/images/scene26.png). Напарник [выбирает свои отряды рамкой](native/CONTROL25-RU.md) и отдаёт групповые приказы. Тиран остаётся у ведущего. [Панель на карте Мёртвого города](docs/images/board25.png), [захват точек](native/CAPTURE23-RU.md) и [восстановление кампании](native/SAVE22-RU.md) проверены на стенде с двумя локальными процессами. **Кооператив из меню кампании пока недоступен.** Если заметите ошибку, откройте `START.html` из архива и сохраните отчёт.
 
-[Установка и отключение мода](docs/TEST.md) · [Проверки 0.18.7](docs/QA-0.18.7.md) · [Приложение и код](updater/README.md) · [Карта штурма](docs/map.html) · [Галерея](docs/gallery.md) · [История версий](docs/CHANGELOG.md)
+[Установка и отключение мода](docs/TEST.md) · [Проверки 0.18.8](docs/QA-0.18.8.md) · [Приложение и код](updater/README.md) · [Карта штурма](docs/map.html) · [Галерея](docs/gallery.md) · [История версий](docs/CHANGELOG.md)
 
 ## Как начинается кампания
 
@@ -58,7 +58,7 @@
 
 ## Что брать за влияние
 
-[Скачать планировщик и карты реликтов для 0.18.7](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.7-preview.1/balance.html) · [Исходный HTML](docs/balance.html)
+[Скачать планировщик и карты реликтов для 0.18.8](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.8-preview.1/balance.html) · [Исходный HTML](docs/balance.html)
 
 Откройте скачанный файл в браузере. Меняйте сложность, выбирайте улучшения Тирана и Воинов, меняйте порядок захватов. Расчёт работает без интернета.
 
@@ -73,14 +73,14 @@
 
 ## Как открыть Тригона
 
-На поле боя у роя есть **Тригон**. Он перемещается под землёй и использует биоэлектрический разряд. В лоре у Тиранидов также есть [биотитан Иерофант](https://www.warhammer-community.com/en-gb/articles/llriqh0y/faction-focus-titans/). Иерофант в 0.18.7 отсутствует.
+На поле боя у роя есть **Тригон**. Он перемещается под землёй и использует биоэлектрический разряд. В лоре у Тиранидов также есть [биотитан Иерофант](https://www.warhammer-community.com/en-gb/articles/llriqh0y/faction-focus-titans/). Иерофант в 0.18.8 отсутствует.
 
 1. Постройте **Гнездо гаунтов** или **Шпиль воинов**. В **Шпиле улья** выберите **Синаптический маяк**.
 2. Постройте **Камеру карнифексов** или **Матку ксенотипов**. В том же Шпиле улья выберите **Совершенную связь**.
 3. Через **Флот-улей на орбите** разместите **Логово тригона**. Оно даёт 5 мест поддержки.
 4. Удерживайте один **реликт** и оставьте **4 свободных места поддержки**. Закажите Тригона в логове за 600 реквизиции. Базовое время найма — 90 секунд. В армии может быть один Тригон. На лёгкой сложности у него ожидается 16 000 ОЗ до дополнительных эффектов.
 
-[Скачайте полевой атлас](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.7-preview.1/balance.html) и откройте файл в браузере. В разделе **Путь к Тригону** выберите карту, старт и реликт. Отметьте готовые здания и улучшения, чтобы увидеть следующий шаг. Расчёт основан на данных мода. Отряды и укрепления из текущего боя на схеме не отображаются.
+[Скачайте полевой атлас](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.8-preview.1/balance.html) и откройте файл в браузере. В разделе **Путь к Тригону** выберите карту, старт и реликт. Отметьте готовые здания и улучшения, чтобы увидеть следующий шаг. Расчёт основан на данных мода. Отряды и укрепления из текущего боя на схеме не отображаются.
 
 ## Что ждёт за вратами
 
@@ -110,11 +110,13 @@
 
 ## Что входит в репозиторий
 
+В **[0.18.8 · Полное здоровье противника](docs/QA-0.18.8.md)** противники получают ×1 здоровья на всех сложностях. Общий урон обеих сторон ×1. Бонусы игрока и поправки отрядов сохранены. В подсказках меню указаны базовые множители.
+
 В **[0.18.7 · Путь к Тригону](docs/QA-0.18.7.md)** исправлены условия найма в подсказках. В [планировщике](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.7-preview.1/balance.html) появились пять тактических схем и расчёт затрат на Тригона. Боевые характеристики сохранены.
 
-[Под огнём Гвардии](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.7-preview.1/guard.html) — расчёт для 18 существ роя и 10 командиров. Выберите цель и оружие, чтобы сравнить потери здоровья и регенерацию. [Примеры боёв и ограничения расчёта](docs/GUARD.md).
+[Под огнём Гвардии](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.8-preview.1/guard.html) — расчёт для 18 существ роя и 10 командиров. Выберите цель и оружие, чтобы сравнить потери здоровья и регенерацию. [Примеры боёв и ограничения расчёта](docs/GUARD.md).
 
-В **[0.18.6 · Снаряжение и баланс роя](docs/QA-0.18.6.md)** «Хитиновый панцирь» усиливает только Тирана. Для отрядов нужна «Защита воинов». На лёгкой сложности у Воина ожидается 1 260 ОЗ без защиты и около 1 680 с ней. «Бросок воинов» ускоряет Воинов на 10 %, Тирана на 8 %. Проверить сочетания можно в [планировщике](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.7-preview.1/balance.html).
+В **[0.18.6 · Снаряжение и баланс роя](docs/QA-0.18.6.md)** «Хитиновый панцирь» усиливает только Тирана. Для отрядов нужна «Защита воинов». На лёгкой сложности у Воина ожидается 1 260 ОЗ без защиты и около 1 680 с ней. «Бросок воинов» ускоряет Воинов на 10 %, Тирана на 8 %. Проверить сочетания можно в [планировщике](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.8-preview.1/balance.html).
 
 В **[0.18.5 · Баланс роя](docs/QA-0.18.5.md)** Тиран восстанавливает 2,5 ОЗ/с. На лёгкой сложности у него 5 000 ОЗ без панциря. Больше всего изменились тяжёлые существа и стоимость элитной гвардии. Первые четыре отряда вместе стоят 1 325 влияния. Проверка баланса в игре ещё предстоит.
 
@@ -136,9 +138,9 @@
 
 **Kaurava V — Heart of the Hive** is a fan-made single-player campaign project for *Dawn of War – Definitive Edition: Soulstorm*. Begin in a mining district overrun by Hive Fleet Moloch and face the Imperial Guard across four neighbouring provinces.
 
-[Download the Windows updater](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.5/Kaurava-V.exe) · **[Download the Windows x64 installer and campaign (ZIP, 384 MB)](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.7-preview.1/Kaurava-V-Heart-of-the-Hive-0.18.7-preview.1-Win64.zip)** · [SHA-256](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.7-preview.1/Kaurava-V-Heart-of-the-Hive-0.18.7-preview.1-Win64.zip.sha256)
+[Download the Windows updater](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.5/Kaurava-V.exe) · **[Download the Windows x64 installer and campaign (ZIP, 384 MB)](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.8-preview.1/Kaurava-V-Heart-of-the-Hive-0.18.8-preview.1-Win64.zip)** · [SHA-256](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.18.8-preview.1/Kaurava-V-Heart-of-the-Hive-0.18.8-preview.1-Win64.zip.sha256)
 
-This preview reduces the campaign Tyrant's health and regeneration, adjusts the swarm's health bonuses on Easy and Normal, and revises Honour Guard prices. The Hard difficulty table, weapons and squad sizes are unchanged. In-game verification is pending.
+Enemies now have full base health on Easy. Both sides retain ×1 difficulty damage on all three levels. Player health bonuses, armour and equipment are unchanged. The new Russian and English tooltips show the base multipliers. Start a fresh battle from the campaign map to test. Verification in the game is pending.
 
 Launcher 1.5 can update itself and the campaign. If you have 1.0–1.3, close it and run the [new launcher](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.5/Kaurava-V.exe) once from a writable folder. Keep automatic updates enabled to receive future releases. The launcher waits until the game is closed and restarts itself. The standalone ZIP remains available.
 

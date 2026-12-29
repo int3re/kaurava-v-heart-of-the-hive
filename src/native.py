@@ -33,14 +33,14 @@ def edit(s,k,v):
     if not n:raise ValueError(k)
     return s
 if base.exists() and not (base/'k5-build.txt').exists(): raise FileExistsError(base)
-write(base/'k5-build.txt','0.18.7 preview\n')
+write(base/'k5-build.txt','0.18.8 preview\n')
 write(base/'KauravaNative.module','''[global]
 UIName = Kaurava V - Heart of the Hive
 Description = Soulstorm - The invasion of Kaurava V by Hive Fleet Moloch
 DllName = DXP3Mod
 Playable = 1
 ModFolder = Mod
-ModVersion = 0.18.7
+ModVersion = 0.18.8
 TextureFE =
 TextureIcon =
 RuntimeMode = 3
@@ -182,7 +182,7 @@ victory14.install(sp,get,write)
 from russian import translated
 ru=translated(mods/'Tyranids/Tyranids/Locale/Russian/Tyranids.ucs')
 import locale7
-import hints16, ecology18, journey187
+import hints16, ecology18, journey187, difficulty188
 private=locale7.override(mods,data,ru)
 import fleet16
 fleet16.build(mods,data,ru,private)
@@ -204,6 +204,7 @@ for lang in ('Russian','English'):
     hints16.add_strings(localized, lang)
     localized.update(ecology18.strings(lang))
     journey187.update(localized, lang)
+    difficulty188.localize(localized, lang)
     # Match the in-place 0.7 upgrade by appending the new caption block after gameplay strings.
     l.write_text(''.join(f'{i}\t{v}\n' for i,v in sorted(localized.items(),key=lambda row:(18145260<=row[0]<18145260+len(dispatches.subtitles),row[0]))),'utf16',newline='\r\n')
 print('OK',len(set(refs)),'blueprints',len(territories),'new territories')
@@ -252,6 +253,7 @@ carapace7.build(mods,data)
 battle_gear12.build(data)
 balance185.build(data)
 brood186.build(data)
+difficulty188.build(data)
 import health13
 health13.build(data)
 elite17.build(data)

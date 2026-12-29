@@ -61,6 +61,11 @@ SOURCES = {
         "28141d4ceb6c0ce9cd977816203d0a44d2c2a3d36d388eea11b7001d470d8097",
         "3730ac1108af4191e4db98e6fa03428e34338851d52ded96c4d0443b25251b38",
     ),
+    "0.18.7 preview": (
+        "0.18.7-preview.1",
+        "3014997f92a1856b9264b7748ff53fa5cac85ac9b7948fd78effcf08cb1ae559",
+        "4d0eb5f8deeeddcc0a032e4bd4fcede629606d95b52f761c063eff7f54aafea7",
+    ),
 }
 DEPS = {
     "Tyranids": "111dc11009160753e3f61789b6f93323b505958e77eb8062b3c3f606526a61f8",
@@ -115,7 +120,7 @@ def verify(folder, report, marker):
         required.update(p.as_posix().lower() for p in rel.parents if p != Path("."))
         entries.append((rel.as_posix().lower(), path.stat().st_size, deps16.checksum(path).lower()))
     if directories != required or fingerprint(entries) != SOURCES[marker][2]:
-        raise ValueError("Обновление возможно с неизменённой 0.16.0, 0.17.0, 0.17.1, 0.18.0, 0.18.1, 0.18.2, 0.18.3, 0.18.4, 0.18.5 или 0.18.6. Проверьте прежнюю установку.")
+        raise ValueError("Обновление возможно с неизменённой 0.16.0, 0.17.0, 0.17.1, 0.18.0, 0.18.1, 0.18.2, 0.18.3, 0.18.4, 0.18.5, 0.18.6 или 0.18.7. Проверьте прежнюю установку.")
     if deps16.expected() != DEPS:
         raise ValueError("Набор зависимостей отличается от проверенного комплекта.")
     return len(entries)

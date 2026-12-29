@@ -120,6 +120,7 @@
 !/src/audit_necrons182.py
 !/src/base17.py
 !/src/balance185.py
+!/src/difficulty188.py
 !/src/brood186.py
 !/src/battle_gear12.py
 !/src/biomorphs.py
@@ -174,6 +175,7 @@
 !/src/qa7.py
 !/src/qa_base17.py
 !/src/qa_balance185.py
+!/src/qa_difficulty188.py
 !/src/qa_brood186.py
 !/src/qa_roster186.py
 !/src/qa_chitin18.py

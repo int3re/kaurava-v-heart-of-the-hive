@@ -32,7 +32,7 @@ def verify_data(document):
           "Roster has changed")
     check([w["id"] for w in state["guns"]] == ["las", "plasma", "bolter", "cannon", "turret"],
           "Preset order changed")
-    check(state["stock"] == [2.5, 2, 1] and state["other"] == [0.4, 1, 1]
+    check(state["stock"] == [2.5, 2, 1] and state["other"] == [1, 1, 1]
           and state["guardsBase"] == 160, "Difficulty tables changed")
     check([u["base"] for u in units.values() if u["leader"]] ==
           [2000, 2000, 1875, 1800, 1800, 1630, 1500, 1310, 1000, 435], "Commander bases")

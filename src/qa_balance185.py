@@ -30,8 +30,12 @@ def _tuning(data):
     dst = (data / b.TUNING).read_bytes()
     assert src[:36] == dst[:36] and src[40:44] == dst[40:44]
     vanilla, tuned = (g._table(g._read(x)) for x in (src, dst))
-    # No extra tables can be substituted for the AI or the skirmish stat file.
-    assert list((data / b.TUNING.parent).glob("*.rgd")) == [data / b.TUNING]
+    # Only the two campaign tables may change, never the skirmish tuning.
+    expected = {data / b.TUNING}
+    if (data.parents[1] / "k5-build.txt").read_text("ascii").strip() == "0.18.8 preview":
+        import difficulty188
+        expected.add(data / difficulty188.ENEMY)
+    assert set((data / b.TUNING.parent).glob("*.rgd")) == expected
     assert tuned[b.HARD] == vanilla[b.HARD]
     assert set(tuned) == set(vanilla) == {b.EASY, b.NORMAL, b.HARD}
     totals = {}

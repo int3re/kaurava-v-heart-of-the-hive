@@ -102,8 +102,8 @@ html{scroll-padding-top:14px}
 <body>
 <main>
 <header>
-<div><div class="kicker">Каурава V &nbsp; / &nbsp; Сердце улья &nbsp; / &nbsp; 0.18.7</div><h1>Баланс роя</h1></div>
-<div id="levels" role="group" aria-label="Сложность кампании"><button aria-pressed="true">Лёгкая</button><button aria-pressed="false">Обычная</button><button aria-pressed="false">Высокая</button></div>
+<div><div class="kicker">Каурава V &nbsp; / &nbsp; Сердце улья &nbsp; / &nbsp; 0.18.8</div><h1>Баланс роя</h1></div>
+<div id="levels" role="group" aria-label="Сложность кампании"><button aria-pressed="true">Лёгкая</button><button aria-pressed="false">Нормальная</button><button aria-pressed="false">Тяжёлая</button></div>
 </header>
 <nav id="navigation" aria-label="Разделы"><a href="#trygon">Путь к Тригону и карта реликтов</a><a href="#brood">Снаряжение</a><a href="#army">Здоровье и наём</a></nav>
 <div class="grid" id="army">
@@ -231,7 +231,7 @@ function renderGear(){
  get('armour-note').textContent=active('plate')?'В ближнем бою урон по Тирану −6 %':'Без снижения урона в ближнем бою'
  get('plate-note').textContent=active('plate')?'Бонус применяется один раз':'Без «Защиты воинов»'
  get('speed-note').textContent=active('leap')?'Тиран движется на 8 % быстрее':'Тиран движется с обычной скоростью'
- const names=['лёгкая','обычная','высокая']
+ const names=['лёгкая','нормальная','тяжёлая']
  const tips=active('plate')?'Даже с обоими панцирями отряд получает один бонус к здоровью.':'Панцирь Тирана не увеличивает здоровье отряда.'
  get('brood-note').textContent='Сложность — '+names[level]+'. '+tips+' Здоровье округлено до целого. Указана расчётная скорость на ровном участке.'
 }

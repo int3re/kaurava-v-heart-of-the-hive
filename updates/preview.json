@@ -2,7 +2,7 @@
  "release": {
   "channel": "int3re/kaurava-v-heart-of-the-hive",
   "schema": 1,
-  "marker": "0.18.7 preview",
+  "marker": "0.18.8 preview",
   "sources": {
    "0.16.0 preview": [
     "0.16.0 preview",
@@ -53,21 +53,26 @@
     "0.18.6-preview.1",
     "28141d4ceb6c0ce9cd977816203d0a44d2c2a3d36d388eea11b7001d470d8097",
     "3730ac1108af4191e4db98e6fa03428e34338851d52ded96c4d0443b25251b38"
+   ],
+   "0.18.7 preview": [
+    "0.18.7-preview.1",
+    "3014997f92a1856b9264b7748ff53fa5cac85ac9b7948fd78effcf08cb1ae559",
+    "4d0eb5f8deeeddcc0a032e4bd4fcede629606d95b52f761c063eff7f54aafea7"
    ]
   },
   "index": {
-   "bytes": 368766777,
+   "bytes": 368767473,
    "files": [
     {
      "file": "k5-build.txt",
-     "item": "b4fd5792ea19217ec00bb6e67cf7ba29a4b2166c569e4ab25e4dc1ed52012496",
-     "sha": "b4fd5792ea19217ec00bb6e67cf7ba29a4b2166c569e4ab25e4dc1ed52012496",
+     "item": "0426176dac51e6b40b1f5cb3c6ed8ee86b885c819d299f987b8b8cf124f8f379",
+     "sha": "0426176dac51e6b40b1f5cb3c6ed8ee86b885c819d299f987b8b8cf124f8f379",
      "size": 16
     },
     {
      "file": "KauravaNative.module",
-     "item": "a0a23a43c2fcbf4e9bf8d3f5cd0cc05e9b60d8953332c8cef88d465c20d4c165",
-     "sha": "a0a23a43c2fcbf4e9bf8d3f5cd0cc05e9b60d8953332c8cef88d465c20d4c165",
+     "item": "327475b16bfbe3834f855face5dee9c76b994d715f86d9cf5e6ed41c007e3a29",
+     "sha": "327475b16bfbe3834f855face5dee9c76b994d715f86d9cf5e6ed41c007e3a29",
      "size": 455
     },
     {
@@ -2112,6 +2117,17 @@
      "item": "04fabba02146f555c4ac081d1ca9fcbee86b452ec5e40a4e27a89158206bf06e",
      "sha": "c061927e3b44eb26df3129ff4420f7f7c165d17fcd1be43eda87c8a570bd33ef",
      "size": 84421
+    },
+    {
+     "file": "Mod/Data/art/ui/swf/selectdifficultyscreen.gfx",
+     "input": [
+      "DXP3",
+      "art/ui/swf/selectdifficultyscreen.gfx",
+      "fc6df6a5a99a361f01795c02a6b2af34560523994144d2b334c58ed10fbc9256"
+     ],
+     "item": "b9822a998555030a28c2494406f8453650e90e7281aed23ea4e9abc43f69d271",
+     "sha": "c03f8249be4a33457ded1fc6e021516b19059e8ff6dc12237c9466b427a9aa71",
+     "size": 25608
     },
     {
      "file": "Mod/Data/art/ui/swf/wargear.gfx",
@@ -4856,6 +4872,17 @@
      "size": 85925
     },
     {
+     "file": "Mod/Data/attrib/tuning/metamap_difficulty_modifiers.rgd",
+     "input": [
+      "DXP3",
+      "attrib/tuning/metamap_difficulty_modifiers.rgd",
+      "77febb9eae2f4e141c98d4417f881b036f11caf86c66cdaa76ed0b5a14e129ed"
+     ],
+     "item": "29d0733ac816e5139ffcd7e401822b4e620264af3596ec27872dfdfbc67bb72e",
+     "sha": "aea7827be9814f4173a66caa6c015a5bf3490eeffd9579dd68ccdf6d51896cf4",
+     "size": 48294
+    },
+    {
      "file": "Mod/Data/attrib/tuning/player_metamap_difficulty_modifiers.rgd",
      "input": [
       "DXP3",
@@ -6524,15 +6551,15 @@
     },
     {
      "file": "Mod/Locale/English/K5.ucs",
-     "item": "808eafd8984769594743ae2221f87bd5c32a9229616426297490c8ccea601ea2",
-     "sha": "808eafd8984769594743ae2221f87bd5c32a9229616426297490c8ccea601ea2",
-     "size": 88714
+     "item": "abe16309a90a0816cf7594a4fc5fbbe2856ba5b61908c9bd0823dccde3efcce3",
+     "sha": "abe16309a90a0816cf7594a4fc5fbbe2856ba5b61908c9bd0823dccde3efcce3",
+     "size": 89206
     },
     {
      "file": "Mod/Locale/Russian/K5.ucs",
-     "item": "8d94f2e1627fd5a5788a1a980e488bac86019d00999fcf63c914852a424d1939",
-     "sha": "8d94f2e1627fd5a5788a1a980e488bac86019d00999fcf63c914852a424d1939",
-     "size": 83232
+     "item": "7afbb9f77a611e69000afb3c1e0fa46ff0882e39cc573cd7c2ab3b9f7c4e93d3",
+     "sha": "7afbb9f77a611e69000afb3c1e0fa46ff0882e39cc573cd7c2ab3b9f7c4e93d3",
+     "size": 83694
     },
     {
      "file": "Mod/Movies/DOWMissions/NIS/k5_intro.lua",
@@ -6567,18 +6594,18 @@
    ],
    "format": 1,
    "name": "KauravaNative",
-   "payload": "a0b8d9accfa34d6a9b074978699c6bcbe4eafaa956cba102b89c994f74dddab0",
-   "version": "0.18.7-preview.1"
+   "payload": "4f9f1270cf66c5fdeba628080038178de730597f2b57b69265888565a825a98d",
+   "version": "0.18.8-preview.1"
   },
-  "index_sha": "3014997f92a1856b9264b7748ff53fa5cac85ac9b7948fd78effcf08cb1ae559",
-  "title": "Путь к Тригону",
+  "index_sha": "bdf60e3bf2623232fd9eb5a784daaf7958a5b2df1625868f8a5ec1b4c7f93099",
+  "title": "Равный урон на всех сложностях",
   "notes": [
-   "В Шпиле улья показаны обе ветки развития.",
-   "Логово открывается после Совершенной связи. Реликт нужен при найме.",
-   "Тригон занимает 4 места поддержки. Баланс 0.18.6 сохранён."
+   "На лёгком уровне противники получают полное базовое здоровье.",
+   "Общий множитель урона обеих сторон ×1. Броня и укрытия действуют по-прежнему.",
+   "В меню выбора сложности указаны базовые множители здоровья и урона."
   ],
-  "size": 384131453,
-  "sha256": "252054a9b461320252776662d9133f51cc19e76333b1443994e9ae6c972a7f20"
+  "size": 384132741,
+  "sha256": "c436075e277fdfc0650219ad06d5627787649eddfd52ab349b7fcd912cbb0430"
  },
- "signature": "2faa06a8d387ae5cc0f7ccb472f6338353bdf66e62bde26cd4f2c41c45015cb8e7a0676abda197679057bc4922cdf749ca2cf781064fe72b4c34c163f0646101"
+ "signature": "eecf5d75cf7278ee0614d1288715c36dbcbce6b48d65b5ff84b6d94dce688866f69a51613067ea4d4ee8fd9d9582a35b0eb3601e567b6e6b3d433abdca85d405"
 }

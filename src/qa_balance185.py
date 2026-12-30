@@ -33,13 +33,15 @@ def _tuning(data):
     # Only the two campaign tables may change, never the skirmish tuning.
     expected = {data / b.TUNING}
     marker=(data.parents[1] / "k5-build.txt").read_text("ascii").strip()
-    titan=marker in ("0.19.0 preview","0.19.1 preview","0.19.2 preview","0.19.3 preview","0.19.4 preview","0.19.5 preview","0.19.6 preview","0.19.7 preview")
+    titan=marker in ("0.19.0 preview","0.19.1 preview","0.19.2 preview","0.19.3 preview","0.19.4 preview","0.19.5 preview","0.19.6 preview","0.19.7 preview","0.20.0 preview")
     if marker=="0.18.8 preview" or titan:
         import difficulty188
         expected.add(data / difficulty188.ENEMY)
     assert set((data / b.TUNING.parent).glob("*.rgd")) == expected
     assert tuned[b.HARD] == vanilla[b.HARD]
     assert set(tuned) == set(vanilla) == {b.EASY, b.NORMAL, b.HARD}
+    if marker=="0.20.0 preview":
+        return _fair(data,vanilla,tuned)
     totals = {}
     life = set()
     for group in (b.BROODS, b.SPECIALISTS, b.BEHEMOTHS):
@@ -91,6 +93,38 @@ def _tuning(data):
     for name, points in (("warrior", [1260,1140,600]), ("termagant", [405,360,180]),
                          ("carnifex", [10000,9000,5000]), ("trygon", [16000,14400,8000])):
         assert [round(factor * _hp(data, "tyranids_" + name)[0]) for factor in totals[name]] == points
+
+
+def _fair(data,vanilla,tuned):
+    # Derive the target set from the actual troop directory, independently
+    # of the list used to generate the attributes.
+    names = {p.stem for p in (data/g.EBP.parent).glob("*.rgd")}
+    names -= {"tyranids_"+s for s in ("hive_tyrant - copia","spore_cluster_orbit",
+                                     "starting_res","woth","woth_backup")}
+    assert len(names)==33
+    for level, stock, expected in ((b.EASY,2.5,1.25),(b.NORMAL,2.,1.),(b.HARD,1.,1.)):
+        orig = g._table(vanilla[level][1])
+        fields = g._table(tuned[level][1])
+        assert fields[g.SLOTS[0]] == orig[g.SLOTS[0]]
+        found = set()
+        for key,row in g._modifier_rows(fields):
+            if key==g.SLOTS[0]:
+                assert _float(row,g.VALUE)==stock
+                continue
+            name=g._string(row[g.TARGET])
+            assert name in names and name not in found
+            assert b._ref(row,b.APPLICATION)==b.ENTITY_TYPE and _hp(data,name)[0]>1
+            assert g._name(row)=="health_maximum_modifier" and b._ref(row,0x5FB72C11)==b.MULTIPLY
+            assert stock*_float(row,g.VALUE)==expected and b._ref(orig,key)==g.EMPTY
+            fields[key]=orig[key]
+            found.add(name)
+        assert found==(set() if level==b.HARD else names)
+        assert g._pack(fields)==vanilla[level][1]
+    for name,hp in (("tyranids_hive_tyrant_hg_dxp3",2000),("tyranids_warrior",600),
+                    ("tyranids_termagant",180),("tyranids_carnifex",5000),
+                    ("zz_k5_tervigon",2400),("zz_k5_hierophant",10400)):
+        assert _hp(data,name)[0]==hp
+    assert _hp(data,"tyranids_hive_tyrant_hg_dxp3")[1]==2.5
 
 
 def _budget(data):

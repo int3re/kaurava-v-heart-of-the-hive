@@ -24,8 +24,10 @@ def check(data):
     assert [row.get("", 1) for row in d.read_health(d.levels(player))] == [2.5, 2, 1]
     # No outgoing/incoming damage, accuracy or other difficulty-only effects.
     marker=(data.parents[1]/"k5-build.txt").read_text("ascii").strip()
-    titan=marker in ("0.19.0 preview","0.19.1 preview","0.19.2 preview","0.19.3 preview","0.19.4 preview","0.19.5 preview","0.19.6 preview","0.19.7 preview")
-    for raw, counts in ((current, (1, 0, 1)), (player, (29+int(titan), 19+int(titan), 0))):
+    titan=marker in ("0.19.0 preview","0.19.1 preview","0.19.2 preview","0.19.3 preview","0.19.4 preview","0.19.5 preview","0.19.6 preview","0.19.7 preview","0.20.0 preview")
+    fair = marker=="0.20.0 preview"
+    counts_player = (34,34,0) if fair else (29+int(titan),19+int(titan),0)
+    for raw, counts in ((current, (1, 0, 1)), (player, counts_player)):
         for level, count in zip((b.EASY, b.NORMAL, b.HARD), counts):
             body = g._table(g._read(raw))[level][1]
             links = re.findall(rb"modifiers\\([a-zA-Z0-9_]+)\.lua\0", body)
@@ -66,7 +68,11 @@ def check(data):
         for i, factor in enumerate(("2,5" if lang == "Russian" else "2.5", "2", "1")):
             text = lookup[8871881+i]
             assert text == d.TIPS[lang][i] and len(text) <= 95
-            assert "×" + factor in text and text.count("×1") == 2
+            if fair:
+                expect = ("1,25" if lang=="Russian" else "1.25") if i==0 else "1"
+                assert "×"+expect in text and text.count("×1") == (3 if i<2 else 2)
+            else:
+                assert "×"+factor in text and text.count("×1")==2
     print("DIFFICULTY PASS - 6 sides/levels, 270 slots, neutral damage, 4 probes, 6 hints")
 
 

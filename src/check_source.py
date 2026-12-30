@@ -12,6 +12,10 @@ SOURCES = frozenset("""K5Base17.scar
 K5Adapt19.scar
 K5Front19.scar
 K5Tactics.scar
+opening20.py
+economy20.py
+qa_economy20.py
+qa_opening20.py
 adapt19.py
 qa_adapt19.py
 qa_front19.py

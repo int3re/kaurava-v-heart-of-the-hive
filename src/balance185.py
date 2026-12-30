@@ -25,6 +25,7 @@ SLOTS = (
     0x813FBCA9, 0x8A4E736C, 0x173D65F0, 0x6A086606, 0xD6E00218,
     0x002CDA40, 0x19932CA2, 0xEC1A97E4, 0xA4A3E31C, 0xC015320B,
     0x9CDE8178, 0xD737A8DB, 0x49AACC52, 0x6C9CAE5D,
+    0x513485B5, 0x967EA48B, 0x0EBD0944, 0xE87B636F,
 )
 # Influence. Retain the same key on old saves and on separate cap-free awards.
 COSTS = dict(termagant=225, hormagaunt=250, genestealer=275, warrior=475,
@@ -38,8 +39,10 @@ SPECIALISTS = ("biovores broodlord broodlord_leader genestealer genestealer_max 
                "genestealer_retinue_squad lictor ravener warrior warrior_hvy "
                "warrior_hvy_bs zoanthropes").split()
 BEHEMOTHS = "carnifex carnifex_khazi carnifex_skiller carnifex_uber hive_guard trygon".split()
-LIMITS = {EASY: ((BROODS, .90), (SPECIALISTS, .84), (BEHEMOTHS, .80)),
-          NORMAL: ((SPECIALISTS, .95), (BEHEMOTHS, .90))}
+# Per-entity compensation cancels half of the 2.5/2 retail bonuses.
+# Do not touch buildings, orbital helpers, non-Tyranids or the hard table.
+CAMPAIGN = (*BROODS, *SPECIALISTS, *BEHEMOTHS, "spore_cluster", "hive_tyrant", "hive_tyrant_hg_dxp3")
+LIMITS = {EASY: ((CAMPAIGN, .5),), NORMAL: ((CAMPAIGN, .5),)}
 
 
 def _ref(row, field):
@@ -91,7 +94,7 @@ def _overlay(raw, data):
         for names, amount in groups:
             for name in names:
                 bp = "tyranids_" + name
-                if (name in seen or name.startswith("hive_tyrant") or len(seen) >= len(SLOTS)
+                if (name in seen or len(seen) >= len(SLOTS)
                         or not (data / gear.EBP.parent / (bp + ".rgd")).is_file()):
                     raise ValueError(f"Bad difficulty target {bp}")
                 slot = SLOTS[len(seen)]

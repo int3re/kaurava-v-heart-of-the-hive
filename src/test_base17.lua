@@ -619,6 +619,7 @@ function testBase19Front(mode,order,raw)
         return {bp=bp,x=at.x,z=at.z,size=size}
     end
     function Squad_Spawn(sq,at) sq.spawned=true end
+    function Player_CanSeeSquad() return true end
     function Squad_GetPosition(sq) return sq end
     function Squad_GetBlueprintName(sq) return sq.bp end
     SGroup_Create=EGroup_Create

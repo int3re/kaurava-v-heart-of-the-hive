@@ -32,31 +32,32 @@ def script():
 
 
 def tune(data):
-    """Apply the same per-entity HP taper as the existing Trygon."""
+    """Add the two late-built units to the same campaign-only HP curve."""
     import balance185 as b, battle_gear12 as g, difficulty188 as d
     import titanunit19 as t
-    if not (data/t.EBP).is_file():
-        raise ValueError("Build the Hierophant before adding the campaign profile")
-    path=data/b.TUNING
-    raw=path.read_bytes()
-    root=d.levels(raw)
-    template=b._template(data)
-    for level,rate,previous in ((b.EASY,.8,29),(b.NORMAL,.9,19)):
-        fields=g._table(root[level][1])
-        active=list(g._modifier_rows(fields))
-        if len(active)!=previous or any(g._string(row[g.TARGET])==t.ENTITY for _,row in active):
+    targets = ("zz_k5_tervigon", t.ENTITY)
+    for name in targets:
+        if not (data/g.EBP.parent/(name+".rgd")).is_file():
+            raise ValueError(f"Missing siege creature {name}")
+    path = data/b.TUNING
+    raw = path.read_bytes()
+    root = d.levels(raw)
+    template = b._template(data)
+    for level in (b.EASY, b.NORMAL):
+        fields = g._table(root[level][1])
+        if len(list(g._modifier_rows(fields))) != 1 + len(b.CAMPAIGN):
             raise ValueError("Unexpected brood difficulty profile")
-        key=b.SLOTS[previous-1]
-        if b._ref(fields,key)!=g.EMPTY:
-            raise ValueError("Occupied tuning slot")
-        body=b._modifier(template,g._table(fields[key][1]),t.ENTITY,rate)
-        if (len(body)-len(fields[key][1]))%4:
-            raise ValueError("Unaligned tuning row")
-        fields[key]=100,body
-        root[level]=100,g._pack(fields)
-    checked=d.read_health(root)
-    if [q.get(t.ENTITY,1) for q in checked]!=[.8,.9,1]:
-        raise ValueError("Unexpected Hierophant health")
+        for key, name in zip(b.SLOTS[len(b.CAMPAIGN):], targets, strict=True):
+            if b._ref(fields,key) != g.EMPTY:
+                raise ValueError("Occupied tuning slot")
+            body = b._modifier(template,g._table(fields[key][1]),name,.5)
+            if (len(body)-len(fields[key][1]))%4:
+                raise ValueError("Unaligned tuning row")
+            fields[key] = 100, body
+        root[level] = 100, g._pack(fields)
+    rows = d.read_health(root)
+    if any([r.get(name,1) for r in rows] != [.5,.5,1] for name in targets):
+        raise ValueError("Unexpected siege health")
     g._write(path,raw,g._pack(root))
 
 

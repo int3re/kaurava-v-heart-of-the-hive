@@ -136,4 +136,5 @@ def patch(raw, key):
     import energy195, fortressvox195, runtime19
     text = energy195.patch(text, key)
     text = fortressvox195.patch(text, key)
-    return runtime19.attach(text).encode("latin1")
+    import economy20
+    return economy20.fortress(runtime19.attach(text).encode("latin1"), key)

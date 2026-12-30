@@ -86,7 +86,7 @@ def _one(text, pattern, name):
     return hits[0]
 
 
-def _patch(name, original):
+def _patch(name, original, *, patrol=True):
     """Insert only, leaving every original line and its encoding in place."""
     text = original.decode('latin1')
     nl = '\r\n' if '\r\n' in text else '\n'
@@ -124,7 +124,11 @@ def _patch(name, original):
         add(line.end(), '\n    end')
     for pos, extra in sorted(edits, reverse=True):
         text = text[:pos] + extra + text[pos:]
-    return escort16.patch(hints16.patch(text.encode('latin1'), name), name)
+    result = escort16.patch(hints16.patch(text.encode('latin1'), name), name)
+    if patrol and name=="imperial_guard":
+        import opening20
+        return opening20.patch(result)
+    return result
 
 
 def _targets(data):

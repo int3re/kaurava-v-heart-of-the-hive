@@ -222,7 +222,7 @@ function K5Masts_Fire(owners)
         local squads=Player_GetSquads(owner)
         for i=1,SGroup_CountSpawned(squads) do
             local squad=SGroup_GetSpawnedSquadAt(squads,i)
-            if Squad_GetBlueprintName(squad)~="tyranids_squad_woth" then
+            if K5Contacts_Seen(s.guard,squad) and Squad_GetBlueprintName(squad)~="tyranids_squad_woth" then
                 local p=Squad_GetPosition(squad)
                 local d=(p.x+58)^2+(p.z+66)^2
                 if not s.last and (p.x+96)^2+(p.z+96)^2<46*46 then

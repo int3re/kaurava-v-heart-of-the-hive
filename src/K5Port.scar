@@ -85,6 +85,14 @@ function K5Contacts_Players(s)
     return {h,g}
 end
 
+-- Ears and eyes of the two Guard posts. Never use a hidden squad as
+-- a spotter contact, even if its owner still has a handle in the army.
+function K5Contacts_Seen(guard,squad)
+    if type(Player_CanSeeSquad)~="function" then return false end
+    local ok,seen=pcall(Player_CanSeeSquad,guard,squad,true)
+    return ok and seen==true
+end
+
 function K5Port_Range(owners)
     local plaza=99999
     local gate=99999
@@ -93,7 +101,7 @@ function K5Port_Range(owners)
         for i=1,SGroup_CountSpawned(squads) do
             local sq=SGroup_GetSpawnedSquadAt(squads,i)
             -- The orbital builder has a position but is not a ground contact.
-            if Squad_GetBlueprintName(sq)~="tyranids_squad_woth" then
+            if K5Contacts_Seen(K5Port.guard,sq) and Squad_GetBlueprintName(sq)~="tyranids_squad_woth" then
                 local pos=Squad_GetPosition(sq)
                 local a=pos.x*pos.x+pos.z*pos.z
                 local b=(pos.x+80)*(pos.x+80)+(pos.z+60)*(pos.z+60)

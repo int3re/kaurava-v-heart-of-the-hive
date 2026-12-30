@@ -1,4 +1,4 @@
-"""Build the isolated 0.19 test ZIP. Never signs, publishes or runs an installer."""
+"""Build the isolated campaign test ZIP. Never signs, publishes or runs an installer."""
 import argparse
 import base64
 import hashlib
@@ -21,9 +21,9 @@ import deps16
 import legacy16
 import workspace19 as work
 
-VERSION = '0.19.7-preview.1'
-MARKER = '0.19.7 preview'
-BASELINES = ('0.18.8', '0.19.0', '0.19.1', '0.19.2', '0.19.3', '0.19.4', '0.19.5', '0.19.6')
+VERSION = '0.20.0-preview.1'
+MARKER = '0.20.0 preview'
+BASELINES = ('0.18.8', '0.19.0', '0.19.1', '0.19.2', '0.19.3', '0.19.4', '0.19.5', '0.19.6', '0.19.7')
 MOVIES = {'intro': 'mod/movies/k5_intro.webm', 'epilogue': 'mod/movies/k5_standard.webm'}
 OBSOLETE_MOVIES = {
     '39e1f5cb661f5bf91fdc727be3e5df074712cf038e5a9cd1b2db24d6a3815e19',  # 0.19.5 epilogue
@@ -234,7 +234,7 @@ def prepare_guides(folder, tmp):
         src = folder / name
         require(work._simple(src, directory=False).st_size < 256_000, 'Oversized guide')
         text = src.read_text('utf-8-sig')
-        for phrase in (VERSION, *BASELINES, 'во вступлении', 'эпилог', 'красное тело', 'чёрный панцирь',
+        for phrase in (VERSION, *BASELINES, '2 500', '2 000', 'патруль', '45 секунд', 'во вступлении', 'эпилог', 'красное тело', 'чёрный панцирь',
                        '«Далее»', '10 построек', 'Кооператив пока недоступен',
                        'лаунчер 1.6', 'K5-Setup.exe'):
             require(phrase.casefold() in text.casefold(), 'Incomplete candidate guide ' + name)

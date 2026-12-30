@@ -12,13 +12,13 @@ LEVELS = (b.EASY, b.NORMAL, b.HARD)
 FIRST = 8871881
 TIPS = {
     "Russian": (
-        "Базовое здоровье ваших войск ×2,5, у противника ×1. Урон обеих сторон ×1.",
-        "Базовое здоровье ваших войск ×2, у противника ×1. Урон обеих сторон ×1.",
+        "Здоровье войск Роя ×1,25, остальных рас игрока ×2,5. Враг ×1. Урон обеих сторон ×1.",
+        "Здоровье войск Роя ×1, остальных рас игрока ×2. Враг ×1. Урон обеих сторон ×1.",
         "Обе стороны сражаются с базовым здоровьем ×1 и уроном ×1.",
     ),
     "English": (
-        "Base health is ×2.5 for your forces and ×1 for the enemy. Both sides deal ×1 damage.",
-        "Base health is ×2 for your forces and ×1 for the enemy. Both sides deal ×1 damage.",
+        "Your units: Swarm HP ×1.25, other races ×2.5. Enemy HP ×1. Both sides deal ×1 damage.",
+        "Your units: Swarm HP ×1, other races ×2. Enemy HP ×1. Both sides deal ×1 damage.",
         "Both sides have ×1 base health and deal ×1 damage.",
     ),
 }

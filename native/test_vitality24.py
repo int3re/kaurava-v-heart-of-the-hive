@@ -79,9 +79,13 @@ def generate(data):
         require(set(armor[0]) == {"tyranids_hive_tyrant_hg_dxp3"})
         require(not armor[0].keys() & armor[1].keys())
     out = []
-    for level, expected in ((EASY, 5000), (NORMAL, 4000), (HARD, 2000)):
+    fair = (data.parent.parent / "k5-build.txt").read_bytes().strip() == b"0.20.0 preview"
+    limits = (2500, 2000, 2000) if fair else (5000, 4000, 2000)
+    for level, expected in zip((EASY, NORMAL, HARD), limits, strict=True):
         buffs = health_modifiers(g._table(tuning[level][1]))
         scalar = buffs.pop("", 1)
+        if fair:
+            require(all(scalar * buffs.get(unit, 1) == expected / 2000 for _, unit, _, _ in stats))
         for mask in range(4):
             for size in (0, 1):
                 values = []

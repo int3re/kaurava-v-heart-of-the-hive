@@ -96,8 +96,8 @@ def validate(report):
     require(len(roster) == 45 and len({u["faction"] for u in roster.values()}) == 10, "coverage")
     require(all(v["squads"] >= 1 for w in report["windows"].values() for v in w.values()), "supply")
     mother, titan = (roster[key] for key in b.NEW)
-    for row, expected in ((mother, (520, 60, 3, 6000, 4800, 2400)),
-                          (titan, (950, 100, 5, 20800, 18720, 10400))):
+    for row, expected in ((mother, (520, 60, 3, 3000, 2400, 2400)),
+                          (titan, (950, 100, 5, 13000, 10400, 10400))):
         require((row["bodies"], row["max_bodies"], row["max_squads"], row["speed"]) == (1, 1, 1, 12),
                 "heavy body limit or mobility")
         require((row["req"], row["seconds"], row["support"],
@@ -108,7 +108,7 @@ def validate(report):
             pool[key] = row[key] - 1
             require(b.window(row, **pool)["squads"] == 0, "free order without "+key)
     require(report["combined"] == dict(req=1470, support=8, infantry=4,
-                                       hp=dict(easy=31660, normal=27840, hard=14960)), "combined broods")
+                                       hp=dict(easy=18700, normal=14960, hard=14960)), "combined broods")
     hives = report["hives"]
     require(hives["carnifex_hive"]["support"] + hives["relic_hive"]["support"] == 10
             and hives["support_max"] == 20 and hives["hq"]["infantry"] == 5, "hive supply")

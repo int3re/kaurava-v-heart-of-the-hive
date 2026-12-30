@@ -40,11 +40,11 @@ def verify_data(document):
           {"tyranids_warrior": 1.33333, "tyranids_warrior_hvy": 1.33333,
            "tyranids_ravener": 1.33333, "tyranids_hive_tyrant_hg_dxp3": 1.3}, "Gear targets")
     for name, hp, regen, las, cannon in (
-            ("termagant", 405, 1, 5.5, 108),
-            ("warrior", 1260, 2, 5.5, 108),
-            ("hive_tyrant_hg_dxp3", 5000, 2.5, 3.3, 43.2),
-            ("carnifex", 10000, 4, 1, 54),
-            ("trygon", 16000, 6, 1, 45.36)):
+            ("termagant", 225, 1, 5.5, 108),
+            ("warrior", 750, 2, 5.5, 108),
+            ("hive_tyrant_hg_dxp3", 2500, 2.5, 3.3, 43.2),
+            ("carnifex", 6250, 4, 1, 54),
+            ("trygon", 10000, 6, 1, 45.36)):
         u = units["tyranids_" + name]
         check(value(u["base"]) * value(u["scale"][0]) == hp and u["regen"] == regen, name)
         check(rate(u, guns["las"]) == value(las) and rate(u, guns["cannon"]) == value(cannon),
@@ -161,19 +161,19 @@ def controls(page):
           "Initial example")
     check("398,4" in page.inner_text("#compare"), "One minute result")
     page.click("[data-case='0']")
-    check(parse_display(page.inner_text("#life")) == 5000 and
+    check(parse_display(page.inner_text("#life")) == 2500 and
           parse_display(page.inner_text("#salvo")) == 13.2, "Opening")
     page.click("#has")
-    check(parse_display(page.inner_text("#life")) == 6500, "Carapace")
+    check(parse_display(page.inner_text("#life")) == 3250, "Carapace")
     page.click("[data-case='1']")
-    check(parse_display(page.inner_text("#life")) == 1260 and
+    check(parse_display(page.inner_text("#life")) == 750 and
           parse_display(page.inner_text("#salvo")) == 42.24, "Warrior example")
     page.click("#has")
-    check(parse_display(page.inner_text("#life")) == 1680, "Warrior upgrade")
+    check(parse_display(page.inner_text("#life")) == 1000, "Warrior upgrade")
     page.click("[data-case='2']")
     check(page.is_hidden("#gear") and parse_display(page.inner_text("#salvo")) == 1.25, "Carnifex")
     page.click("[data-case='3']")
-    for level, life in enumerate([16000, 14400, 8000]):
+    for level, life in enumerate([10000, 8000, 8000]):
         page.click(f"[data-level='{level}']")
         check(parse_display(page.inner_text("#life")) == life, level)
     page.click("[data-level='0']")

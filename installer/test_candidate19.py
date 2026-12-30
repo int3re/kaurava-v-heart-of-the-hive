@@ -25,7 +25,7 @@ def put(path, data):
 def sample(folder, *, intro=b'\x1aE\xdf\xa3intro', epilogue=b'\x1aE\xdf\xa3epilogue'):
     b = c.bundle
     raw = {'k5-build.txt': c.MARKER.encode('ascii') + b'\n',
-           'KauravaNative.module': ('UIName = ' + b.TITLE + '\nDllName = DXP3Mod\nModVersion = 0.19.7\n').encode(),
+           'KauravaNative.module': ('UIName = ' + b.TITLE + '\nDllName = DXP3Mod\nModVersion = 0.20.0\n').encode(),
            'Mod/Movies/k5_intro.webm': intro,
            'Mod/Movies/k5_standard.webm': epilogue,
            'Mod/Data/'+b.LIVING_RSH: b'Relic Chunky material',
@@ -142,9 +142,9 @@ class Candidate(unittest.TestCase):
             self.assertEqual(text.count('data:image/jpeg;base64,'), 2)
             self.assertNotIn('../../docs/', text)
             for guide in (text,z.read('READ-ME.txt').decode('utf-8-sig')):
-                for phrase in ('0.19.7-preview.1','0.19.6','0.19.5','0.19.4','0.19.3','0.19.2','0.19.1','0.19.0','0.18.8',
+                for phrase in ('0.20.0-preview.1','0.19.7','0.19.6','0.19.5','0.19.4','0.19.3','0.19.2','0.19.1','0.19.0','0.18.8',
                                'Во вступлении','красное тело и чёрный панцирь',
-                               '10 построек','Тиран','эпилог','«Далее»','before-0.19.7-from-0.19.6-'):
+                               '10 построек','Тиран','эпилог','«Далее»','before-0.20.0-from-0.19.7-'):
                     self.assertIn(phrase,guide)
                 self.assertNotIn('В игре проверены', guide)
         with self.assertRaises(ValueError):
@@ -276,7 +276,7 @@ class Candidate(unittest.TestCase):
         for marker in ('0.19.0 preview','0.18.8 preview'):
             self.assertEqual(tuple(sources[marker]), c.legacy16.SOURCES[marker])
         seen=set(sources['0.19.0 preview'][1:])
-        for marker in ('0.19.1', '0.19.2', '0.19.3', '0.19.4', '0.19.5', '0.19.6'):
+        for marker in ('0.19.1', '0.19.2', '0.19.3', '0.19.4', '0.19.5', '0.19.6', '0.19.7'):
             version,index_hash,tree_hash=c.legacy16.SOURCES[marker+' preview']
             self.assertEqual(version,marker+'-preview.1')
             for digest in (index_hash,tree_hash):

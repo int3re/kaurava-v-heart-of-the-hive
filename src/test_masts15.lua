@@ -77,7 +77,11 @@ function SGroup_CountSpawned(g) return #g end
 function EGroup_CountSpawned(g) return #g end
 function SGroup_GetSpawnedSquadAt(g,i) return assert(g[i]) end
 function Squad_GetBlueprintName(u) return u.kind end
-function Squad_GetPosition(u) return {x=u.x,z=u.z,y=20} end
+function Player_CanSeeSquad(p,u,shared)
+    verify(p==sim.guard and shared,"wrong spotter")
+    return not u.hidden
+end
+function Squad_GetPosition(u) assert(not u.hidden) return {x=u.x,z=u.z,y=20} end
 function Squad_Create(bp,p,pos,n)
     verify(p==sim.guard,"unexpected reinforcement owner")
     sim.units=sim.units+1
@@ -334,6 +338,11 @@ local function run(test,original)
         u.kind="tyranids_squad_woth"
         step(33)
         u.kind="tyranids_squad_genestealer"
+        u.x,u.z=-58,1
+        u.hidden=true
+        step(36)
+        assert(#sim.shots==0 and not s.close)
+        u.hidden=nil
         u.x,u.z=75,75
         step(38)
         u.x,u.z=-58,-66

@@ -30,7 +30,12 @@ function testPort(mode)
         return {bp=bp,x=at.x,z=at.z,size=size}
     end
     function Squad_Spawn(sq,at) sq.spawned=true end
-    function Squad_GetPosition(sq) return sq end
+    function Player_CanSeeSquad(p,u,shared)
+        assert(p==enemy and shared)
+        if u.broken then error("lost observer") end
+        return not u.hidden
+    end
+    function Squad_GetPosition(sq) assert(not sq.hidden) return sq end
     function SGroup_Create(k) return {key=k} end
     function SGroup_Add(g,sq) assert(sq.spawned) g[1]=sq end
     function SGroup_GetPosition(g) return g[1] end
@@ -77,6 +82,12 @@ function testPort(mode)
     if mode=="defeat" then army.dead=true run(1) assert(not tick and locked==0) return end
     army.units[2].x=0
     army.units[2].z=0
+    army.units[2].hidden=true
+    run(2)
+    army.units[2].broken=true
+    run(1)
+    assert(#s.groups==2 and s.phase==1 and not s.finished)
+    army.units[2].hidden,army.units[2].broken=nil,nil
     run(1)
     assert(#s.groups==3 and s.groups[3].sg[1].size==5)
     run(11)

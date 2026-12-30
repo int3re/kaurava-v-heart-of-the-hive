@@ -63,7 +63,11 @@ function Player_GetSquads(p)
     return result
 end
 function Squad_GetBlueprintName(u) return u.bp end
-function Squad_GetPosition(u) return {x=u.x,y=20,z=u.z} end
+function Player_CanSeeSquad(p,u,shared)
+    verify(p.p==sim.guard and shared,"spotter authority")
+    return not u.hidden
+end
+function Squad_GetPosition(u) assert(not u.hidden) return {x=u.x,y=20,z=u.z} end
 function Squad_GetPlayerOwner(u) return {p=u.owner} end
 function Squad_IsAttached() return false end
 function Squad_SetPlayerOwner(u,p)
@@ -256,6 +260,12 @@ function contacts17(map,case)
         assert(s.phase==1 and #s.groups==2)
         if case=="gate" then move(contact,-80,-60) else move(contact,0,0) end
         if case=="both" then move(sim.static,-80,-60) end
+        if case=="host" or case=="gate" then
+            contact.hidden=true
+            advance(15)
+            assert(s.phase==1)
+            contact.hidden=nil
+        end
         advance(16)
         assert(s.phase==2 and #s.groups==3 and s.contact==16)
         advance(32)

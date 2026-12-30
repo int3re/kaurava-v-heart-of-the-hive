@@ -53,6 +53,18 @@ def _ranges(data):
     import balance185
     assert base == (2000 if (data / balance185.TUNING).is_file() else 2500)
     assert sorted(scales) == [1, 2, 2.5]
+    health_inputs = {(s,s) for s in scales}
+    profile = data / balance185.TUNING
+    if profile.is_file():
+        import difficulty188
+        levels = difficulty188.read_health(difficulty188.levels(profile.read_bytes()))
+        if any(gear.EBP.stem in info for info in levels):
+            # Some frontends report the global scalar even when the simulation
+            # also applies the entity row. Handle either input, before gear.
+            scales = [r.get("", 1) * r.get(gear.EBP.stem, 1) for r in levels]
+            assert scales == [1.25, 1., 1.]
+            health_inputs = {(s,s) for s in scales}
+            health_inputs.update((row.get("",1),s) for row,s in zip(levels,scales,strict=True))
 
     def research(key):
         root = gear._table(gear._read(gear._research(data, key).read_bytes()))
@@ -71,17 +83,22 @@ def _ranges(data):
     # modifiers (4000 + 5 * 2). The three warrior modifiers must not buff
     # the hero. Accept either rounding direction at fractional difficulties.
     result = []
-    for scale in sorted(scales):
+    for scale, effective in sorted(health_inputs):
         hp = round(base * scale)
-        for rows, value in ((warriors, hp), (personal, round(hp * multiplier)),
-                            (personal + warriors, round(hp * multiplier))):
+        life = round(base * effective)
+        if life != hp:
+            result.append((hp, hp, life))
+        for rows, value in ((warriors, life), (personal, round(life * multiplier)),
+                            (personal + warriors, round(life * multiplier))):
             additive = scale * sum(int(v) for _, v in rows)
             lo, hi = math.floor(additive), math.ceil(additive)
             result.append((hp + lo, hp + hi, value))
             # At 2.5x, applying the scale before integer conversion produces
             # +3 per modifier. Keep that representation distinct as well.
             per_row = sum(int(v * scale) for _, v in rows)
-            if not lo <= per_row <= hi:
+            # At 1.25 the truncated four-row sum collides with the three
+            # warrior rows rounded up. Prefer the normal whole-sum reading.
+            if scale != 1.25 and not lo <= per_row <= hi:
                 result.append((hp + per_row, hp + per_row, value))
     return result
 

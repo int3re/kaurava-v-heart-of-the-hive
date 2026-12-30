@@ -155,6 +155,10 @@
 !/src/
 /src/*
 !/src/ai16.py
+!/src/opening20.py
+!/src/economy20.py
+!/src/qa_economy20.py
+!/src/qa_opening20.py
 !/src/air15.py
 !/src/apex18.py
 !/src/artwork.py

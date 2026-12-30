@@ -41,7 +41,7 @@ def check(data):
     n,vertices,triangles,sections=counts
     assert n==256 and 1100000<triangles<1360000 and sections<2200
     stamp=Path(data).parents[1]/"k5-build.txt"
-    if stamp.is_file() and stamp.read_text('ascii').strip() in ("0.19.3 preview","0.19.4 preview"):
+    if stamp.is_file() and stamp.read_text('ascii').strip() in ("0.19.3 preview","0.19.4 preview","0.19.5 preview"):
         # Budgets for the same visible loadout. Watch the per-unit counts as
         # well: a missing weapon must not pay for an extra section elsewhere.
         assert vertices<=860000 and triangles<=1190000 and sections<=1650

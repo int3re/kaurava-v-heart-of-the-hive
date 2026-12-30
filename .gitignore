@@ -275,6 +275,11 @@
 !/src/troops15.py
 !/src/distance194.py
 !/src/commander194.py
+!/src/briefing195.py
+!/src/energy195.py
+!/src/fortressvox195.py
+!/src/K5FortressVox195.scar
+!/src/test_fortressvox195.lua
 !/src/victory14.py
 !/src/view181.py
 !/src/qa_view191.py

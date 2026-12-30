@@ -1,0 +1,77 @@
+-- Leave the stock actors, voices, camera, skip handlers and subtitles alone.
+-- Only listen while an actual defender Intel is running. No idle polling.
+K5Vox195 = K5Vox195 or {seen={},rest=0}
+
+function K5Vox195_Stop(restore)
+    local v=K5Vox195
+    if not v.id then return end
+    if type(pcall)=='function' then
+        if v.shown then pcall(W40k_HideSystemMessage,'$'..v.id) end
+        -- Audio handles belong to the previous session after a load.
+        if v.sound and not restore then pcall(Sound_Stop,v.sound) end
+        pcall(Rule_Remove,K5Vox195_Tick)
+    end
+    v.id=nil
+    v.shown=nil
+    v.sound=nil
+end
+
+function K5Vox195_Interrupt()
+    if K5Vox195.shown then K5Vox195_Stop() end
+end
+
+function K5Vox195_Step()
+    local v=K5Vox195
+    local now=World_GetGameTime()
+    local intel=Event_IsAnyRunning()
+    local hint=(K5Hint16_Id or 0)>0 or (K5Hint16_Next or 0)>0
+    if v.shown then
+        if intel or hint or now>=v.untilTime then K5Vox195_Stop() end
+        return
+    end
+    if now>=v.expire then K5Vox195_Stop() return end
+    if intel then
+        -- A second scene before our reply takes priority.
+        if v.ended then K5Vox195_Stop() return end
+        v.heard=true
+        return
+    end
+    if not v.heard then
+        if now>=v.start+2 then K5Vox195_Stop() end
+        return
+    end
+    v.ended=v.ended or now
+    if now>=v.ended+5 then K5Vox195_Stop() return end
+    if hint or now<v.ended+1 then return end
+    v.shown=true
+    v.untilTime=now+3
+    v.rest=now+15
+    local ok,sound=pcall(Sound_Play,'speech/races/tyranids/hivetyrant/'..v.clip)
+    if ok and type(sound)=='number' and sound>=0 then v.sound=sound end
+    local displayed,result=pcall(W40k_ShowSystemMessage,'$'..v.id)
+    if not displayed or result==false then K5Vox195_Stop() end
+end
+
+function K5Vox195_Tick()
+    if not K5Vox195.id or not pcall(K5Vox195_Step) then K5Vox195_Stop() end
+end
+
+function K5Vox195_Queue(id,clip)
+    local race='tyranids_race'
+    if MetaMap_GetPlayerRaceName()~=race or MetaMap_GetAttackerRaceName()~=race or
+       MetaMap_IsCoop()~=false or Player_GetRaceName(g_Player1)~=race or
+       Cpu_IsCpuPlayer(g_Player1)~=false then return end
+    local v=K5Vox195
+    if v.seen[id] then return end
+    v.seen[id]=true
+    local now=World_GetGameTime()
+    if v.id then K5Vox195_Stop() end
+    if now<v.rest or type(Rule_Remove)~='function' or
+       type(W40k_HideSystemMessage)~='function' then return end
+    v.heard=Event_IsAnyRunning()==true
+    v.ended=nil
+    v.start=now
+    v.expire=now+60
+    v.clip=clip
+    if Rule_AddInterval(K5Vox195_Tick,0.25)~=false then v.id=id end
+end

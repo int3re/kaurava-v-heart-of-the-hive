@@ -133,5 +133,7 @@ def patch(raw, key):
     if text.count(hook) != 1:
         raise ValueError(f"{key}: expected one campaign wargear grant")
     text = text.replace(hook, hook + nl + "if type(pcall)=='function' then pcall(K5Commander_Lock19,g_Player1) end")
-    import runtime19
+    import energy195, fortressvox195, runtime19
+    text = energy195.patch(text, key)
+    text = fortressvox195.patch(text, key)
     return runtime19.attach(text).encode("latin1")

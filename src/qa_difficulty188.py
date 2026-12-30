@@ -24,7 +24,7 @@ def check(data):
     assert [row.get("", 1) for row in d.read_health(d.levels(player))] == [2.5, 2, 1]
     # No outgoing/incoming damage, accuracy or other difficulty-only effects.
     marker=(data.parents[1]/"k5-build.txt").read_text("ascii").strip()
-    titan=marker in ("0.19.0 preview","0.19.1 preview","0.19.2 preview","0.19.3 preview","0.19.4 preview")
+    titan=marker in ("0.19.0 preview","0.19.1 preview","0.19.2 preview","0.19.3 preview","0.19.4 preview","0.19.5 preview")
     for raw, counts in ((current, (1, 0, 1)), (player, (29+int(titan), 19+int(titan), 0))):
         for level, count in zip((b.EASY, b.NORMAL, b.HARD), counts):
             body = g._table(g._read(raw))[level][1]

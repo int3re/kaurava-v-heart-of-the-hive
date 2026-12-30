@@ -48,14 +48,14 @@ def edit(s,k,v):
     if not n:raise ValueError(k)
     return s
 if base.exists() and not (base/'k5-build.txt').exists(): raise FileExistsError(base)
-write(base/'k5-build.txt','0.19.4 preview\n')
+write(base/'k5-build.txt','0.19.5 preview\n')
 write(base/'KauravaNative.module','''[global]
 UIName = Kaurava V - Heart of the Hive
 Description = Soulstorm - The invasion of Kaurava V by Hive Fleet Moloch
 DllName = DXP3Mod
 Playable = 1
 ModFolder = Mod
-ModVersion = 0.19.4
+ModVersion = 0.19.5
 TextureFE =
 TextureIcon =
 RuntimeMode = 3
@@ -221,7 +221,8 @@ for lang in ('Russian','English'):
     localized.update(ecology18.strings(lang))
     journey187.update(localized, lang)
     difficulty188.localize(localized, lang)
-    for extension in (adapt19,scenes19,mother19,siege19,titanunit19):
+    import fortressvox195
+    for extension in (adapt19,scenes19,mother19,siege19,titanunit19,fortressvox195):
         labels=extension.strings(lang)
         if set(labels).intersection(localized):
             raise ValueError(f"Duplicate campaign labels in {extension.__name__}")
@@ -272,6 +273,8 @@ garrison15.build(data)
 loading12.build(data)
 import hud7
 hud7.build(mods,data)
+import briefing195
+briefing195.build(game,data)
 import retinue17
 retinue17.build(mods,data)
 import menu17

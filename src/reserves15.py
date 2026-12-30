@@ -199,7 +199,7 @@ def _vanilla(data, path):
     expected=source
     if path.name in ("tyranids_carnifex.rgd","tyranids_carnifex_skiller.rgd"):
         stamp=data.parents[1]/"k5-build.txt"
-        if stamp.is_file() and stamp.read_text("ascii").strip() in ("0.19.2 preview","0.19.3 preview","0.19.4 preview"):
+        if stamp.is_file() and stamp.read_text("ascii").strip() in ("0.19.2 preview","0.19.3 preview","0.19.4 preview","0.19.5 preview"):
             import finish192
             assert path.parent==finish192.ATTR
             expected=finish192._weight(source)

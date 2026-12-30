@@ -215,6 +215,11 @@ test_retinue17.py
 troops15.py
 distance194.py
 commander194.py
+briefing195.py
+energy195.py
+fortressvox195.py
+K5FortressVox195.scar
+test_fortressvox195.lua
 victory14.py
 view181.html
 view181.py
@@ -374,6 +379,8 @@ def check_lua():
     colony = "\n".join(scenario(s) for s in ("K5Brood","K5HQ17","K5Front19","K5Ecology","K5Resin"))
     import qa_adapt19,qa_front19,qa_tactics19
     qa_adapt19.verify(scenario("K5Adapt19"))
+    import fortressvox195
+    fortressvox195.fixtures()
     qa_front19.verify(colony+"\n"+scenario("K5Masts"))
     import qa_roots192
     qa_roots192.verify(colony+"\n"+scenario("K5Masts"))

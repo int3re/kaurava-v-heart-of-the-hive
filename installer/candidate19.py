@@ -21,8 +21,8 @@ import deps16
 import legacy16
 import workspace19 as work
 
-VERSION = '0.19.4-preview.1'
-MARKER = '0.19.4 preview'
+VERSION = '0.19.5-preview.1'
+MARKER = '0.19.5 preview'
 NAME = f'Kaurava-V-Heart-of-the-Hive-{VERSION}-Win64.zip'
 ENTRIES = ('K5-Setup.exe', bundle.PACK, 'START.html', 'READ-ME.txt')
 MODULES = ('setup_core', 'setup_gui', 'deps16', 'bundle', 'legacy16', 'sga',
@@ -73,7 +73,7 @@ def check_payload(folder):
             'Use the '+VERSION+' installer')
     rows = bundle.validate_index(index)
     require(all(legacy16.SOURCES.get(v+' preview', (None,))[0] == v+'-preview.1'
-                for v in ('0.18.8', '0.19.0', '0.19.1', '0.19.2', '0.19.3'))
+                for v in ('0.18.8', '0.19.0', '0.19.1', '0.19.2', '0.19.3', '0.19.4'))
             and deps16.expected() == legacy16.DEPS, 'Missing baseline or dependency mismatch')
     require(0 < index['bytes'] == work._simple(pack, directory=False).st_size < 2**31
             and digest(pack) == index['payload'], 'Payload digest or size mismatch')
@@ -83,10 +83,15 @@ def check_payload(folder):
     # intact earlier signed manifests with four-planet UI overlays.
     indexed = {name.casefold(): row for name, row in by_name.items()}
     for template in (bundle.REINFORCE, bundle.AUTORESOLVE,
-                     'art/ui/swf/metamap.gfx', 'art/ui/swf/metamap_mainmenu.gfx'):
+                     'art/ui/swf/metamap.gfx', 'art/ui/swf/metamap_mainmenu.gfx',
+                     'art/ui/swf/loadingscreen.gfx'):
         rec = indexed.get('mod/data/' + template)
         require(rec and tuple(rec.get('input', [])[:2]) == ('DXP3', template),
                 'Missing DXP3 campaign screen ' + template)
+    screen = 'art/ui/screens/gameloadscreen.screen'
+    rec = indexed.get('mod/data/' + screen)
+    require(rec and tuple(rec.get('input', [])[:2]) == ('DXP2', screen),
+            'Missing DXP2 loading widget')
     coop = indexed.get('mod/data/scar/k5coop19.scar')
     require(coop is not None and 'input' not in coop, 'Missing passive campaign module')
     # Scope the extra presence checks to this ZIP. Older signed campaigns
@@ -208,7 +213,7 @@ def prepare_guides(folder, tmp):
         src = folder / name
         require(work._simple(src, directory=False).st_size < 256_000, 'Oversized guide')
         text = src.read_text('utf-8-sig')
-        for phrase in (VERSION, '0.18.8', '0.19.0', '0.19.1', '0.19.2', '0.19.3', '10 построек', 'Кооператив пока недоступен',
+        for phrase in (VERSION, '0.18.8', '0.19.0', '0.19.1', '0.19.2', '0.19.3', '0.19.4', '10 построек', 'Кооператив пока недоступен',
                        'лаунчер 1.6', 'K5-Setup.exe'):
             require(phrase.casefold() in text.casefold(), 'Incomplete candidate guide ' + name)
         require(not re.search(r'(?i)https?://|file:|[a-z]:[/\\]|\\AppData\\|\.sav\b|\.cmp\b', text),

@@ -91,6 +91,11 @@ SOURCES = {
         "117f70492dc29edd585e703c6300f2db08f076b326143f430c14a4e36aea0038",
         "cad3f0f13eca4ebdeaf9e043444227ca01eed8f15dd6bb62ccbda0f54c94e1a2",
     ),
+    "0.19.4 preview": (
+        "0.19.4-preview.1",
+        "a518c1552b5f240c1b122f75f8f255b3881cf58f4280f3d6e6aeccdaabdac6e3",
+        "2ea9efb859048ca12274f8b617da894ba3be5a5bebb4dfa1ae9a93f9933ab4ca",
+    ),
 }
 DEPS = {
     "Tyranids": "111dc11009160753e3f61789b6f93323b505958e77eb8062b3c3f606526a61f8",

@@ -204,8 +204,14 @@ def _encode(mesh, source):
                 raise ValueError(f"{mesh.name}: non-finite vertex data")
     if not mesh.materials:
         raise ValueError(f"{mesh.name}: no materials")
-    prefix = bytearray(mesh._prefix)
+    # Keep _prefix as the original source layout for the bounds/UV reads.
+    # Grouping sections can change the number of global joints per slot.
+    prefix = bytearray(mesh._prefix[:13])
     struct.pack_into("<I", prefix, 5, sum(len(mat.faces) for mat in mesh.materials))
+    prefix.extend(struct.pack("<I", len(mesh.palette)))
+    for label, joint in mesh.palette:
+        key = label.encode("latin1")
+        prefix.extend(struct.pack("<I", len(key)) + key + struct.pack("<I", joint))
     result = [prefix, struct.pack("<II", n, 39 if mesh.palette else 37),
               np.asarray(mesh.positions, dtype="<f4").tobytes()]
     if mesh.palette:
@@ -356,7 +362,7 @@ def _triangulate(f, midpoints, xyz):
     return output[valid], np.nonzero(valid)[0]
 
 
-def _refine(mesh, budget):
+def _refine(mesh, budget, min_curve=1e-5):
     """Refine a single draw range. Split matching UV chart edges in lockstep."""
     n = len(mesh.positions)
     material, = mesh.materials
@@ -405,7 +411,7 @@ def _refine(mesh, budget):
     altitude = np.minimum(area[i//3], area[j//3]) / np.maximum(length, 1e-15)
     limit = np.minimum(.11*length, .16*altitude)
     magnitude = np.minimum(extent, limit)
-    keep &= magnitude > np.maximum(.009*length, 1e-5)
+    keep &= magnitude > np.maximum(.009*length, min_curve)
     midpoint = (p+q)*.5 + _unit(shift)*magnitude[:, None]
     midnormal = _unit(n0+n1-axis*_dot(n0+n1, axis)[:, None])
     keep &= _length(midnormal) > .99
@@ -449,10 +455,10 @@ def _refine(mesh, budget):
     return mesh
 
 
-def _subdivide(mesh):
+def _subdivide(mesh, min_curve=1e-5):
     budget = 65535 - len(mesh.positions)
     if len(mesh.materials) == 1:
-        return _refine(mesh, budget)
+        return _refine(mesh, budget, min_curve)
     # Some older exports store multiple textures as contiguous vertex ranges.
     # Work locally in each range, preserving material order and range isolation.
     fields = ("positions", "normals", "uv", "indices", "weights")
@@ -464,7 +470,7 @@ def _subdivide(mesh):
             return mesh  # shared or out-of-order draw ranges cannot be split independently
         view = {key: getattr(mesh, key)[start:end] for key in fields}
         part = replace(mesh, materials=[Material(mat.name, mat.faces-start)], **view)
-        block = _refine(part, budget)
+        block = _refine(part, budget, min_curve)
         blocks.append(block)
         materials.append(Material(mat.name, (block.faces.astype(np.int32)+output).astype("<u2")))
         budget -= len(block.positions) - (end-start)

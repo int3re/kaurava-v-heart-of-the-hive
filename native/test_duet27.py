@@ -6,7 +6,7 @@ import subprocess
 import tempfile
 from test_fields26 import FLAGS, archived, battle, fixture, require, scenarios
 
-EXPECTED = "DUET OK maps=2 schemes=2 strategic=5 orders=2 duplicates=2 dropped=4 retries=2 owners=10,3"
+EXPECTED = "DUET OK maps=2 schemes=2 strategic=5 orders=2 duplicates=2 dropped=3 retries=2 owners=10,3"
 FILES = ["savegame%d.cmp" % k for k in (0, 1, 3, 4, 6)] + ["savegame1.sav", "savegame4.sav"]
 
 

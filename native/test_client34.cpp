@@ -63,6 +63,18 @@ struct Player {
     bool miss=false;
     bool opened=false,screen=false,board=false,deny=false,wrong=false,sync=false;
     Str starting;
+    unsigned snapshots=0;
+    bool offer=false,otherRace=false;
+    static int snapshot(void* p,uint64_t movie,K5Bytes34* save,K5Bytes34* race) {
+        auto& s=of(p);
+        if(movie!=2) return 0;
+        auto n=++s.snapshots;
+        *save=bytes(s.starting);
+        *race=bytes(n==2 || s.otherRace?"ork_race":"tyranids_race");
+        if(n==3) save->size=1024*1024+1;
+        if(n==5) *save=bytes("not a campaign");
+        return int(n!=1);
+    }
     K5Host34 provider{};
     static Player& of(void* p) {return *static_cast<Player*>(p);}
     int button(Bytes click) {
@@ -90,6 +102,7 @@ struct Player {
             },
             [](void* p,uint64_t movie,K5Bytes34 keyName,int value){
                 if(text(keyName)=="_root.K5Ready") of(p).opened=value==1;
+                if(text(keyName)=="_root.K5InviteHere._visible") of(p).offer=value==1;
                 return int(movie==1 || movie==2);
             },
             [](void*,uint64_t movie,K5Bytes34,K5Bytes34){return int(movie==1 || movie==2);},
@@ -176,7 +189,8 @@ struct Player {
 
 void play(Bytes build,Bytes mode,unsigned& current) {
     const bool sync=mode=="sync",checkpointFirst=mode=="checkpoint";
-    check(sync || checkpointFirst || mode=="deferred","launch mode");
+    const bool direct=mode=="map";
+    check(sync || checkpointFirst || mode=="deferred" || direct,"launch mode");
     auto count=std::stoul(line());
     check(count && count<=6,"itinerary size");
     // Both clients borrow the same immutable SGB. The Lua state must remain
@@ -211,11 +225,33 @@ void play(Bytes build,Bytes mode,unsigned& current) {
     };
     h.starting=raw();
     h.sync=sync;
-    check(h.button("NewCampaign")==1 && h.button("Host")==1 && h.load,"campaign launch");
+    if(direct) {
+        check(!K5AttachMap38(h.handle,2,0,nullptr) && !K5AttachMap38(h.handle,2,42,Player::snapshot) &&
+              h.button("InviteHere")==K5Rejected34,"premature invite");
+        h.stamp=K5AttachMap38(h.handle,2,0,Player::snapshot);
+        check(h.stamp && h.offer && !h.opened && h.snapshots==0,"missing opt-in button");
+        auto old=h.key;
+        for(unsigned n=1;n<=3;++n) {
+            check(h.button("InviteHere")==1 && !h.offer && !K5CanAdvance34(h.handle) &&
+                  h.button("Invite")==K5Rejected34 && !h.netApi->invites && h.snapshots==n &&
+                  h.button("Cancel")==1 && h.offer && K5CanAdvance34(h.handle),"invalid snapshot");
+        }
+        check(K5Movie34(h.handle,old,bytes("K5Party"),bytes("InviteHere"),h.ms)==K5Rejected34 &&
+              h.button("InviteHere")==1 && h.snapshots==4,"stale button reached new roster");
+        auto attachment=h.stamp;
+        check(!K5Attach34(h.handle,2,attachment) && K5Detach34(h.handle,attachment) &&
+              !K5Attach34(h.handle,2,attachment) && !K5CanAdvance34(h.handle),"reader downgrade");
+        h.stamp=K5AttachMap38(h.handle,2,attachment,Player::snapshot);
+        check(h.stamp && h.button("Invite")==1 && h.snapshots==5 &&
+              h.button("Invite")==K5Rejected34 && !h.netApi->invites &&
+              h.button("Cancel")==1 && h.offer,"late snapshot sent");
+        check(h.button("InviteHere")==1 && !h.offer && !h.load && h.snapshots==6,
+              "failed to open existing map");
+    } else check(h.button("NewCampaign")==1 && h.button("Host")==1 && h.load,"campaign launch");
     const auto loaded=[&](uint64_t token) {
         return K5Loaded34(h.handle,token,bytes(h.starting),bytes("tyranids_race"));
     };
-    if(!sync) {
+    if(!sync && !direct) {
         const auto cancelled=h.load,mainMovie=h.stamp;
         step(2);
         check(!K5CanAdvance34(h.handle) && h.button("Invite")==K5Rejected34 &&
@@ -234,8 +270,27 @@ void play(Bytes build,Bytes mode,unsigned& current) {
     }
     check(!loaded(h.load) && !K5Cancelled34(h.handle,h.load),"double load");
     check(h.button("Invite")==1 && h.netApi->invites==1,"invite");
+    if(direct) {
+        h.otherRace=true;
+        check(!K5AttachMap38(h.handle,2,h.stamp,Player::snapshot) && h.snapshots==8 &&
+              !K5CanAdvance34(h.handle),"waiting map replaced");
+        h.otherRace=false;
+    }
     g.netApi->emit(h.netApi->join());
     agree(h.starting);
+    if(direct) {
+        check(h.snapshots==8 && !h.offer && h.button("InviteHere")==K5Rejected34 &&
+              !K5AttachMap38(h.handle,2,0,Player::snapshot),"session replaced");
+        auto ticket=h.stamp;
+        check(K5Detach34(h.handle,ticket) && !K5CanAdvance34(h.handle) &&
+              !K5AttachMap38(h.handle,2,ticket+1,Player::snapshot),"map not detached");
+        h.otherRace=true;
+        check(!K5AttachMap38(h.handle,2,ticket,Player::snapshot) && h.snapshots==9 &&
+              !h.offer && !K5CanAdvance34(h.handle),"different campaign restored map");
+        h.otherRace=false;
+        h.stamp=K5AttachMap38(h.handle,2,ticket,Player::snapshot);
+        check(h.stamp && h.snapshots==10 && !h.offer && K5CanAdvance34(h.handle),"map not restored");
+    }
     const net::Viewport25 vp(1920,1080);
     const auto row=vp.project(690,182);
     std::ostringstream visited;
@@ -376,6 +431,48 @@ void play(Bytes build,Bytes mode,unsigned& current) {
         game.exec("Test26_Capture(1) Test27_InBattle(1,1)");
         step(2);
         check(g.screen && g.flagKind==kind && g.flagOwner==1,"capture not observed by guest");
+        if(site==34) {
+            game.exec("assert(Test39_Wave())");
+            step(3);
+            check(g.screen && g.units==256 && g.own==128,"large reinforcement wave");
+            game.exec("Test34_Choose(256,0)");
+            check(K5Selection34(h.handle,h.turn())==K5Stock34,"last host squad");
+            game.exec("Test34_Choose(256,255)");
+            check(K5Selection34(h.handle,h.turn())==K5Partner34,"large mixed selection");
+            const auto corner=vp.cell(0,0),opposite=vp.cell(254,254);
+            check(K5Down34(g.handle,g.paint(),corner.x,corner.y,0) &&
+                  K5Up34(g.handle,g.paint(),opposite.x,opposite.y),"guest swarm drag");
+            for(unsigned pass=1;pass<=2;++pass) {
+                if(pass==2) game.exec(
+                    "saved=Command_SquadPos Command_SquadPos=function(p,group,cmd,pos) "
+                    "if group.key==K5Control20.groups[3] then return false end "
+                    "return saved(p,group,cmd,pos) end");
+                auto result=K5Direct34(g.handle,g.paint(),goal.x,goal.y,1);
+                check(result.sent==128 && !result.failed && !result.busy,"mass command enqueue");
+                unsigned states=0,refusals=0,repeated=0;
+                for(int pump=0;pump<12;++pump) {
+                    if(pump>=4) for(const auto& packet:h.netApi->packets)
+                        if(packet.second.rfind("TRY26 ",0)==0) ++repeated;
+                    h.step();
+                    auto& inbox=g.netApi->packets;
+                    for(auto it=inbox.begin();it!=inbox.end();) {
+                        if(it->second.rfind("NO26 ",0)==0) ++refusals;
+                        if(it->second.rfind("STATE17 ",0)==0) {
+                            ++states;
+                            // Lose the last cumulative acknowledgement. Only
+                            // the remaining 32 orders should need a replay.
+                            if(pass==1 && states==4) { it=inbox.erase(it); continue; }
+                        }
+                        ++it;
+                    }
+                    if(pump==3) check(states==(pass==1?4u:5u),"incorrect batch receipts");
+                    g.step();
+                }
+                check(states==5 && refusals==pass-1 && repeated==(pass==1?32u:0u),"incorrect retry batch");
+                game.exec("assert(Test39_Verify("+std::to_string(pass)+"))");
+            }
+            game.exec("Command_SquadPos=saved saved=nil");
+        }
         game.exec("Test26_Area(2)");
         step(2);
         check(!g.screen && !g.board && !g.paint() && !K5Selection34(h.handle,h.turn()),"scene replaced");
@@ -402,11 +499,19 @@ void play(Bytes build,Bytes mode,unsigned& current) {
         current=36;
     }
     check(h.netApi->invites==1 && !g.netApi->invites,"second invitation");
+    if(direct) {
+        check(h.button("AskLeave")==1 && h.button("Leave")==1 && h.offer &&
+              K5CanAdvance34(h.handle) && !h.load,"return to solo on same map");
+        h.starting.clear(); // The old starting bytes must never be reused.
+        check(h.button("InviteHere")==1 && !h.offer && h.snapshots==11 &&
+              h.button("Invite")==K5Rejected34 && h.button("Cancel")==1 &&
+              h.netApi->invites==1 && h.offer,"expired solo checkpoint");
+    }
     // Disarm while both local platform doubles still exist.
     h.netApi->mate=nullptr;g.netApi->mate=nullptr;
     h.close();g.close();
     std::cout<<"PLAY34 OK sites="<<count<<" synchronous="<<int(sync)<<" captures="<<count
-             <<" saves="<<count<<" invitations=1 seats=2 commands="<<2*count<<" mode="<<mode
+             <<" saves="<<count<<" invitations=1 seats=2 commands="<<2*count+(seen.count(34)?255:0)<<" mode="<<mode
              <<" retries="<<int(!sync)<<" provinces="<<visited.str()<<"\n";
 }
 } // namespace

@@ -40,6 +40,11 @@ DETAIL = {
     "genestealer": {"head", "neck", "body"},
     "gargoyle": {"head"}, "hormagaunt": {"head"}, "rangedgaunt": {"head"},
 }
+# Tiny bends on the most numerous silhouettes cost two triangles for
+# every extra edge. Apply one threshold to each opposed edge pair, also
+# across UV seams. This never removes a vertex from the source skin.
+MIN_CURVE = {name: .004 for name in
+             ("hormagaunt", "rangedgaunt", "spinegaunt", "genestealer", "warrior")}
 SIEGE = ("carnifex", "ravener", "hive_guard")
 LOADOUT, TROOPER, UNIT = 0xE5E5A333, 0x885F1978, 0x5ABB4D2B
 BLUEPRINT, ANIMATOR = 0x794AAAA1, 0x92B8C01E
@@ -76,15 +81,14 @@ def _resolve(data, name):
 
 
 def _upgrade(raw, name):
-    updated = remesh15.remesh(raw)
     if name not in DETAIL:
-        return updated
-    original, refined = remesh15.read(raw), remesh15.read(updated)
+        return remesh15.remesh(raw)
+    original = remesh15.read(raw)
     keep = DETAIL[name]
     assert keep <= {mesh.name for mesh in original.meshes}
     original.meshes = [
-        new if old.name in keep else old
-        for old, new in zip(original.meshes, refined.meshes, strict=True)
+        remesh15._subdivide(old, MIN_CURVE.get(name, 1e-5)) if old.name in keep else old
+        for old in original.meshes
     ]
     return remesh15.write(original)
 

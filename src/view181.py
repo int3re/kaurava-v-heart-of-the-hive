@@ -77,8 +77,8 @@ def current(root,html):
     import strike184 as tail
     from tyrant19 import CAMPAIGN
     marker=(root.parent.parent/'k5-build.txt').read_text("ascii").strip()
-    if marker not in ("0.19.1 preview","0.19.2 preview"):
-        raise ValueError("Expected 0.19.1 or 0.19.2 Mod/Data")
+    if marker not in ("0.19.1 preview","0.19.2 preview","0.19.3 preview"):
+        raise ValueError("Expected 0.19.1–0.19.3 Mod/Data")
     model = w.read((root / CAMPAIGN).read_bytes())
     clips = [sample(model,name) for name in ('idle_1','move','melee_1')]
     cues = []
@@ -102,8 +102,9 @@ def carnifex(root,html):
     import broods192
     import finish192 as f
     from inputs19 import mod_inputs
-    if (root.parents[1]/'k5-build.txt').read_text('ascii').strip()!='0.19.2 preview':
-        raise ValueError('Expected 0.19.2 Mod/Data')
+    marker=(root.parents[1]/'k5-build.txt').read_text('ascii').strip()
+    if marker not in ("0.19.2 preview","0.19.3 preview"):
+        raise ValueError('Expected 0.19.2 or 0.19.3 Mod/Data')
     model=w.read((root/f.TROOPS/'carnifex.whm').read_bytes())
     clips=[]
     focus=[]
@@ -121,7 +122,7 @@ def carnifex(root,html):
     skin=mod_inputs()/f.tail.ART/(SHARE+'carnifex.rsh')
     write(dict(bones=len(model.bones),clips=clips,textures=[texture(skin),texture(root/broods192.RSH)],
                models=[mesh(model,['vis_stfr','vis_stbk'])],cues=[[f.GRAB,76,f.TOSS]],
-               brow=focus,version='0.19.2'),html)
+               brow=focus,version=marker.split()[0]),html)
 
 
 def main(before,after,html):
@@ -133,7 +134,7 @@ def main(before,after,html):
     write(info,html)
 if __name__=='__main__':
     if len(sys.argv) not in (3,4):
-        raise SystemExit("Pass 0.19.1 or 0.19.2 Mod/Data or both 0.18.0 and 0.18.1 Mod/Data, then a new .html path")
+        raise SystemExit("Pass 0.19.1–0.19.3 Mod/Data or both 0.18.0 and 0.18.1 Mod/Data, then a new .html path")
     target=Path(sys.argv[-1])
     if target.suffix.lower()!=".html":
         raise SystemExit("Viewer output must be an .html file")

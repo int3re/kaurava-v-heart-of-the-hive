@@ -72,6 +72,82 @@ local function run(start,finish)
 end
 local function close(x,y) return math.abs(x-y)<0.0001 end
 
+-- Measure engine lookups and candidate list lengths at a mature colony.
+-- Recompute every heal from the full sample, including links, at each tick.
+local function swarm()
+    me.entities={}
+    local army,ground,ready={},{},{}
+    local reads,checks,candidates=0,0,0
+    local fetch,isBuilding=EGroup_GetSpawnedEntityAt,Entity_IsBuilding
+    local front,level=K5Front_Update19,K5Eco_Level
+    EGroup_GetSpawnedEntityAt=function(group,i)
+        reads=reads+1
+        return fetch(group,i)
+    end
+    Entity_IsBuilding=function(e)
+        checks=checks+1
+        return isBuilding(e)
+    end
+    K5Front_Update19=function(sites,time)
+        ground={}
+        local spans=front(sites,time)
+        for _,list in ipairs({sites,spans}) do
+            for _,s in ipairs(list) do table.insert(ground,s) end
+        end
+        return spans
+    end
+    K5Eco_Level=function(pos,sites)
+        candidates=candidates+#sites
+        return level(pos,sites)
+    end
+    for i=0,255 do
+        local e=add("tyranids_hormagaunt",-64+(i%16)*8,false)
+        e.z=-64+math.floor(i/16)*8
+        army[i+1]=e
+    end
+    for i=0,63 do
+        local e=add("tyranids_gaunt_hive",-64+(i%8)*16,true)
+        e.z=-64+math.floor(i/8)*16
+    end
+    local function step(t)
+        local before={}
+        for i,e in ipairs(army) do before[i]=e.hp end
+        reads,checks,candidates=0,0,0
+        run(t,t)
+        for i,e in ipairs(army) do
+            local best=0
+            for _,s in ipairs(ground) do
+                if (e.x-s.x)^2+(e.z-s.z)^2<=(4+2*s.level)^2 then best=math.max(best,s.level) end
+            end
+            if best>0 then ready[i]=ready[i] or t else ready[i]=nil end
+            local heal=ready[i] and t-ready[i]>=4 and (1+best)/4 or 0
+            assert(close(e.hp,before[i]+heal),"healing mismatch "..i.." at "..t)
+        end
+    end
+    for t=0,40,2 do step(t) end
+    assert(#ground==72 and hits>0)
+    swarmStats=reads.." entity reads, "..checks.." building checks, "..candidates.." local candidates for 256 wounded and 64 sites"
+    if K5Eco_Cells then
+        assert(reads==320 and checks==320 and candidates>0 and candidates<4608)
+    else
+        assert(reads==640 and checks==640 and candidates==18432)
+    end
+    -- Move units across negative cell boundaries. Test the exact 16 m
+    -- outer edge and a creature spawned after the last sampled building.
+    army[1].x,army[1].z=-80,-32
+    army[2].x,army[2].z=-80.001,-32
+    army[3].x=0
+    army[3].z=-96
+    local late=add("tyranids_warrior",0,false)
+    table.insert(army,late)
+    step(42) step(44) step(46)
+    assert(late.hp>50 and ready[1] and not ready[2] and not ready[3])
+    for _,state in pairs(K5Eco.rest) do
+        for _,value in pairs(state) do assert(type(value)=="number") end
+    end
+    return true
+end
+
 function verifyEco(case)
     me={id=1004,race="tyranids_race",alive=true,entities={}}
     foe={id=1002,race="tyranids_race",alive=true,entities={},ai=true}
@@ -82,6 +158,7 @@ function verifyEco(case)
     local a=add("tyranids_hive_tyrant_hg_dxp3",6,false)
     if case=="no_fx" then World_FXEvent=nil end
     K5Film_Init()
+    if case=="swarm" then return swarm() end
     if case=="decal_error" or case=="no_fx" then
         run(0,8) return hits==3 and K5FilmNoFX and not log.mend
     elseif case=="alone" or case=="fx_error" then

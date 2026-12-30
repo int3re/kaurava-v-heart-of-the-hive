@@ -123,17 +123,21 @@ void duet27(const Str& build,const std::filesystem::path& data,bool hosting,cons
                   outgoing.waiting.size()==1,"guest stop");
             oldOrder=outgoing.waiting.front();
             check(oldOrder.rfind("TRY26 ",0)==0,"missing order");
-            outgoing.waiting.push_back(oldOrder);
+            if(!completed) outgoing.waiting.push_back(oldOrder);
         }
-        // Lose both receipts, then let the partner's real retry timer fire.
-        exchange(1);
-        if(hosting) {
+        // First battle: the original and its duplicate share one snapshot.
+        // Second battle: a late duplicate needs a new, independent receipt.
+        // Drop every snapshot and let the partner's real retry timer fire.
+        for(unsigned pass=0;pass<=completed;++pass) {
+            if(pass && !hosting) outgoing.waiting.push_back(oldOrder);
+            exchange(1);
+            if(!hosting) continue;
             unsigned dropped=0;
             for(auto it=outgoing.waiting.begin();it!=outgoing.waiting.end();) {
                 if(it->rfind("STATE17 ",0)==0) {it=outgoing.waiting.erase(it);++dropped;}
                 else ++it;
             }
-            check(dropped==2,"wrong lost receipt count");
+            check(dropped==1,"expected one receipt per occupied tick");
         }
         exchange(1,751);
         if(!hosting) check(outgoing.waiting.size()==1 && outgoing.waiting.front()==oldOrder,"retry changed");
@@ -163,5 +167,5 @@ void duet27(const Str& build,const std::filesystem::path& data,bool hosting,cons
     }
     check(client.close() && reads==2 && friends.attempts==(hosting?1u:0u),"duet leave");
     std::cout<<"DUET OK maps="<<completed<<" schemes="<<reads
-             <<" strategic=5 orders=2 duplicates=2 dropped=4 retries=2 owners=10,3"<<std::endl;
+             <<" strategic=5 orders=2 duplicates=2 dropped=3 retries=2 owners=10,3"<<std::endl;
 }

@@ -55,16 +55,98 @@ function Test27_Releasing()
 end
 function SGroup_Add(g,sq) table.insert(g,sq.actor) end
 function SGroup_ContainsSquad(g,sq)
+    if world.calls then world.calls=world.calls+1 end
     for _,a in ipairs(g) do if a==sq.actor then return true end end
     return false
 end
 function SGroup_Count(g) return table.getn(g) end
 function SGroup_CountSpawned(g) return table.getn(g) end
 function SGroup_GetSpawnedSquadAt(g,i) return {actor=assert(g[i])} end
+-- Separate wrappers for the same actor must yield one local game id.
+function Squad_GetGameID(sq)
+    local q=sq.actor
+    if not q.key then
+        world.nextKey=(world.nextKey or 100000)+1
+        q.key=world.nextKey
+    end
+    return q.key
+end
 function Squad_GetBlueprintName(sq) return sq.actor.name end
 function Misc_IsSquadSelected(sq) return sq.actor.chosen==true end
 function Test34_Choose(a,b)
     for i,unit in ipairs(world.army) do unit.chosen=i==a or i==b end
+    return true
+end
+function Test39_Wave()
+    assert(K5Control20.last==7)
+    for i=8,256 do table.insert(world.army,actor("termagant")) end
+    return true
+end
+function Test39_Verify(stop)
+    local seen={}
+    for i=2,table.getn(world.log) do
+        local row=world.log[i]
+        assert(row.cmd==SCMD_AttackMove)
+        seen[row.actor]=(seen[row.actor] or 0)+1
+    end
+    for id=1,256 do
+        local squad=world.groups[K5Control20.groups[id]][1]
+        local count=math.mod(id,2)==1 and stop or 0
+        if stop==2 and id==3 then count=1 end
+        assert((seen[squad] or 0)==count)
+    end
+    return true
+end
+
+function Test39_Swarm()
+    assert(Test20_Setup(34))
+    local army={}
+    world.army=army
+    for i=1,256 do
+        local q=actor("hormagaunt")
+        q.chosen=true
+        table.insert(army,q)
+    end
+    assert(K5Control20_Bind(4,34,39,128,128))
+    local function read(fn,first,last)
+        world.calls=0
+        local values=fn(39)
+        assert(table.getn(values)==last-first+1 and world.calls==table.getn(values))
+        for i,v in ipairs(values) do assert(v==i+first-1) end
+    end
+    read(K5Control20_Roster,1,256)
+    for i=1,128 do army[i],army[257-i]=army[257-i],army[i] end
+    read(K5Control20_Roster,1,256)
+    read(K5Control34_Selected,1,256)
+    local original=Squad_GetGameID
+    Squad_GetGameID=nil
+    assert(table.getn(K5Control20_Roster(39))==256 and table.getn(K5Control34_Selected(39))==256)
+    Squad_GetGameID=original
+    local old=army[1].key
+    for _,bad in ipairs({army[2].key,0/0,-1,"256",0.5}) do
+        army[1].key=bad
+        assert(not K5Control20_Roster(39) and not K5Control34_Selected(39))
+    end
+    army[1].key=old
+    local current=army[1]
+    army[1]=actor("hormagaunt")
+    army[1].chosen,army[1].key=true,old
+    -- Same engine id, different object, original group still alive.
+    assert(not K5Control20_Roster(39) and not K5Control34_Selected(39))
+    assert(K5Control20.last==256)
+    army[1]=current
+    -- Replace a dead squad with a new one reusing its engine id. A command
+    -- addressed to the retired grant must not redirect to the replacement.
+    local replaced=army[256].key
+    table.remove(world.groups[K5Control20.groups[1]])
+    army[256]=actor("hormagaunt")
+    army[256].chosen,army[256].key=true,replaced
+    assert(not K5Control34_Selected(39))
+    read(K5Control20_Roster,2,257)
+    read(K5Control34_Selected,2,257)
+    assert(not K5Control20_Submit(39,1,2,0,0))
+    assert(K5Control20_Submit(39,257,2,0,0) and world.log[1].actor==army[256])
+    assert(K5Control20_Release(39) and Test27_Release())
     return true
 end
 function Squad_IsAttached(sq) return sq.actor.attached or false end

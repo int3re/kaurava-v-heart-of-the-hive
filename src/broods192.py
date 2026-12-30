@@ -12,12 +12,15 @@ import numpy as np
 
 import crown191
 import chitin18
+import pose15
 import remesh15 as whm
 from world3d import chunk, parts, header, pack, string, walk
 
 
 TROOPS = Path("art/ebps/races/tyranids/troops")
 GAUNTS = ("hormagaunt", "rangedgaunt", "spinegaunt")
+PACKED = (*GAUNTS, "genestealer")
+VERTEX = ("positions", "normals", "uv", "indices", "weights")
 HEAVIES = ("carnifex", "carnifex_khazi", "carnifex_skiller", "oldoneeye")
 NAMES = (*GAUNTS, "genestealer", "warrior", *HEAVIES, "trygon")
 MAT = chitin18.SHARE + "k5_elytron"
@@ -267,6 +270,69 @@ def sites(name):
         raise ValueError(f"No anatomy for {name}")
 
 
+def _check_visibility(model):
+    """Compare the complete visibility records, including blend flags and key times."""
+    seen = 0
+    for clip, raw in pose15._clips(model):
+        cursor = 12
+        for _ in range(whm._u32(raw, 8)):
+            _, cursor = whm._text(raw, cursor)
+            for stride in (16, 20):  # timed translation and quaternion
+                cursor += 4 + stride * whm._u32(raw, cursor)
+            cursor += 1
+        count = whm._u32(raw, cursor)
+        cursor += 4
+        pair = {}
+        for _ in range(count):
+            part, cursor = whm._text(raw, cursor)
+            start = cursor
+            cursor += 12
+            cursor += 4 + 8 * whm._u32(raw, cursor)
+            if part in ("body", "head"):
+                if part in pair or cursor > len(raw):
+                    raise ValueError(f"{clip}: invalid visibility record for {part}")
+                pair[part] = raw[start:cursor]
+        if len(pair) != 2 or pair["body"] != pair["head"]:
+            raise ValueError(f"{clip}: head and body have independent visibility")
+        seen += 1
+    if not seen:
+        raise ValueError("No visibility tracks for brood skin")
+
+
+def _group_skin(model, groups):
+    """One skin and one shell section, keeping both WHM slots and all bone IDs."""
+    _check_visibility(model)
+    if set(groups) != {"head", "body"}:
+        raise ValueError("Unexpected brood slots")
+    body, = [m for m in model.meshes if m.name == "body"]
+    head, = [m for m in model.meshes if m.name == "head"]
+    pair = (body, head)
+    if (any(m.parent != -1 or not m.palette or len(m.materials) != 1 for m in pair)
+            or body.materials[0].name != head.materials[0].name):
+        raise ValueError("Expected a single shared skin on two animated slots")
+    # Rangedgaunt has legacy arm labels. Preserve those name/index pairs
+    # verbatim and require an exact rig match for all shell attachments.
+    palette = tuple(dict.fromkeys(body.palette + head.palette))
+    shells = groups["head"] + groups["body"]
+    joints = {k for k, _ in shells}
+    if (len(palette) > 32 or len(dict(palette)) != len(palette)
+            or len({j for _, j in palette}) != len(palette)
+            or any(model.bones[dict(palette)[k]].name.lower() != k for k in joints)):
+        raise ValueError("Unexpected brood joint palette")
+    cut = len(body.positions)
+    merged = np.vstack((body.faces, head.faces.astype(np.int32) + cut))
+    if cut + len(head.positions) >= 65536 or merged.size > 65535:
+        raise ValueError("Brood skin exceeds WHM limits")
+    for field in VERTEX:
+        setattr(body, field, np.vstack([getattr(m, field) for m in pair]))
+        setattr(head, field, getattr(head, field)[:0])
+    body.materials[0].faces = merged.astype("<u2")
+    body.palette = palette
+    head.materials = []
+    head.palette = tuple(joint for joint in palette if joint[0] in joints)
+    return {"head": shells}
+
+
 def _attach(mesh, pieces):
     additions = []
     cells = []
@@ -289,7 +355,7 @@ def _attach(mesh, pieces):
                           np.tile([1,0,0,0],(n,1))))
         cells.append(start+faces)
         start += n
-    for attr,values in zip(("positions","normals","uv","indices","weights"),zip(*additions)):
+    for attr,values in zip(VERTEX,zip(*additions)):
         old = getattr(mesh,attr)
         setattr(mesh,attr,np.vstack((old,*values)).astype(old.dtype))
     mesh.materials.append(whm.Material(MAT,np.vstack(cells).astype("<u2")))
@@ -303,6 +369,8 @@ def patch(name, blob):
     for part,bone,geometry in sites(name):
         groups.setdefault(part,[]).append((bone,geometry))
     before = whm._totals(model)[1]
+    if name in PACKED:
+        groups = _group_skin(model, groups)
     for part,pieces in groups.items():
         mesh, = [m for m in model.meshes if m.name == part]
         _attach(mesh,pieces)

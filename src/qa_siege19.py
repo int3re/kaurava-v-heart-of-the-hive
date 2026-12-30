@@ -25,8 +25,9 @@ def check(data,scar):
     assert raw.count(siege19.script().strip())==1
     assert raw.count("if K5Siege19_Update then K5Siege19_Update(sites,now) end")==1
     assert not re.search(r"Squad_(Spawn|Create)|Player_SetResource|World_Set",siege19.script())
-    parts=[adapt19.script(adapt19.stock_order()),mother19.script(),siege19.script(),
-           Path(__file__).with_name("K5Resin.scar").read_text("ascii")]
+    import qa_resin18
+    qa_resin18.check_script(data,raw,Path(__file__).with_name("K5Resin.scar"))
+    parts=[adapt19.script(adapt19.stock_order()),mother19.script(),siege19.script()]
     for item in parts:
         assert item.strip() in raw
     verify(raw, integrated=True)

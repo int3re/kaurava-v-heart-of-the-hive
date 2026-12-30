@@ -221,6 +221,23 @@ uint64_t K5Attach34(K5Session34* c,uint64_t movie,uint64_t load) {
         return id?id->value:0;
     },true);
 }
+uint64_t K5AttachMap38(K5Session34* c,uint64_t movie,uint64_t load,K5Snapshot38 reader) {
+    if(!movie || !reader) return 0;
+    return enter(c,uint64_t{},[&](Menu34& m) {
+        std::optional<ui::Load28> ticket;
+        if(load) ticket=ui::Load28{load};
+        auto id=m.attach(ui::Surface::Map,c->bind(movie),ticket,[c,movie,reader] {
+            std::pair<Bytes,Bytes> views;
+            K5Bytes34 save{},race{};
+            if(c->api.busy(c->api.user)==0 && reader(c->api.user,movie,&save,&race)==1 &&
+               save.data && save.size && save.size<=1024*1024 && race.data && race.size && race.size<=64) {
+                views={take(save,1024*1024),take(race,64)};
+            }
+            return views;
+        });
+        return id?id->value:0;
+    },true);
+}
 int K5Detach34(K5Session34* c,uint64_t attachment) {
     return enter(c,0,[&](Menu34& m){return m.detach({attachment});},true);
 }

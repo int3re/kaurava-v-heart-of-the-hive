@@ -128,7 +128,19 @@ def _layout(main, plates):
 @lru_cache(maxsize=2)
 def controls(main):
     layer, clicks, last = _layout(main, _Plates32)
-    return layer + _focus(main, last + 1), clicks
+    layer += _focus(main, last + 1)
+    if not main:
+        # Non-modal, same footprint as the linked session's exit button.
+        # Never opt in from ActionScript. Only a live map reader can show it.
+        skin = _Plates32(False)
+        skin.next = last + 1
+        invite = p.Clip(skin, "InviteHere", (410, 52))
+        invite.button(0, 0, 204, 40, "Пригласить друга", "InviteHere", True)
+        placed = p.place(invite.done(), 912, 410, 52, "K5InviteHere")
+        require(skin.next < 65535, "Too many map symbols")
+        layer += bytes(skin.defs) + placed + p.tag(12, p.set_field("K5InviteHere", "_visible", False) + b"\0")
+        clicks = {**clicks, **skin.clicks}
+    return layer, clicks
 
 
 def _labels(raw, forward):
@@ -173,7 +185,8 @@ def patch(source, main):
     layer, _ = controls(main)
     pos = _first(raw)
     old, positions, _ = _layout(main, p.Plates)
-    require(raw[pos-len(old):pos] == old and positions == controls(main)[1], "Menu28 layout changed")
+    expected = positions if main else {**positions, ("InviteHere", "InviteHere"): (512, 72)}
+    require(raw[pos-len(old):pos] == old and expected == controls(main)[1], "Menu28 layout changed")
     # Only the namespaced UI layer is inserted. Subsequent map frames, local
     # route highlights and all existing animation keyframes remain untouched.
     overhead = len(source) - struct.unpack_from("<I", source, 4)[0]
@@ -190,9 +203,9 @@ def unpatch(movie, main):
     if pos < len(layer) + 21 or movie[pos-len(layer):pos] != layer:
         # Earlier developer builds used a single flag for all modal panels.
         # Accept only the exact known byte sequences for verified upgrades.
-        for plates in (p.Plates, _Plates32):
+        for plates, legacy in ((p.Plates, True), (_Plates32, True), (_Plates32, False)):
             old, _, last = _layout(main, plates)
-            old += _focus(main, last + 1, legacy=True)
+            old += _focus(main, last + 1, legacy=legacy)
             if pos >= len(old) + 21 and movie[pos-len(old):pos] == old:
                 break
         else:

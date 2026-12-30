@@ -5,7 +5,7 @@ import ecology18
 
 CASES=("alone combat range max commander invalid remove saved end many paired second "
        "stronghold ai other out partner thin far stats_error nostats density kill "
-       "reset loss reload caps fx_error no_fx decal_error lost_input").split()
+       "reset loss reload caps fx_error no_fx decal_error lost_input swarm").split()
 
 
 def runtime():
@@ -15,7 +15,8 @@ def runtime():
 
 
 def check(data,scar):
-    assert ecology18.SRC.read_text("ascii").strip() in scar
+    import qa_resin18
+    qa_resin18.check_script(data,scar,ecology18.SRC)
     for name,args in ecology18.PARTICLES.items():
         fx=data/"art/fx/k5"
         vm=runtime()
@@ -41,6 +42,8 @@ def check(data,scar):
         vm.execute(scar)
         try:
             assert vm.globals().verifyEco(case),case
+            if case=="swarm":
+                print("SWARM ECOLOGY PASS |",vm.globals().swarmStats)
         except Exception as e:
             raise AssertionError(case) from e
     print("ECOLOGY PASS -",len(CASES),"healing, digestion, reload, exclusion and FX cases")

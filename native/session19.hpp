@@ -218,7 +218,9 @@ public:
     }
     // Only the invited peer can send join, resume, receipt or order messages.
     // A missing receiver cannot acknowledge a battle order.
-    Str receive(Peer sender,const Str& wire,const Submit& submit) {
+    // A channel consuming consecutive orders may acknowledge their counters
+    // with one publish() at the end of this tick. Refusals stay individual.
+    Str receive(Peer sender,const Str& wire,const Submit& submit,bool deferState=false) {
         expect(sender==link.guest && wire.size()<=320,"unexpected guest");
         if(wire=="JOIN26 "+invite(link)) return publish();
         Fields f(wire);
@@ -257,6 +259,7 @@ public:
                 return "NO26 "+wire;
             }
             // Duplicate or stale order: return current state without executing it.
+            if(deferState) return {};
         }
         return publish();
     }

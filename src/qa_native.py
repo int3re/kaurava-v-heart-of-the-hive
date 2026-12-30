@@ -21,6 +21,7 @@ INVENTORY_19 = {
     '0.19.0 preview': (782, 46, 6),
     '0.19.1 preview': (793, 56, 7),
     '0.19.2 preview': (806, 56, 8),
+    '0.19.3 preview': (806, 56, 8),
 }
 BUILDS_19=tuple(INVENTORY_19)
 BUILDS_18=('0.18.0 preview','0.18.1 preview','0.18.2 preview','0.18.3 preview','0.18.4 preview','0.18.5 preview','0.18.6 preview','0.18.7 preview','0.18.8 preview',*BUILDS_19)

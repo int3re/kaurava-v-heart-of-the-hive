@@ -104,7 +104,7 @@ def _records(data):
             if key != g.TYPE and g._string(v)} == {
                 r"abilities\tyranids_synapse_aura.lua", r"abilities\tyranids_synapse_aura_showoff.lua"}
     donor = read(k.EBPS / ("tyranids_" + k.DONOR + ".rgd"))
-    if (data.parents[1]/"k5-build.txt").read_text("ascii").strip()=="0.19.2 preview":
+    if (data.parents[1]/"k5-build.txt").read_text("ascii").strip() in ("0.19.2 preview","0.19.3 preview"):
         # Only the Carnifex acquired SyncKill_4. The Tervigon retains its
         # original controller and must not be sent into the horn throw.
         import finish192
@@ -132,7 +132,8 @@ def _rig(data):
     import remesh15 as whm
     from troops15 import ART
     from world3d import walk
-    updated=(data.parents[1]/"k5-build.txt").read_text("ascii").strip()=="0.19.2 preview"
+    marker=(data.parents[1]/"k5-build.txt").read_text("ascii").strip()
+    updated=marker in ("0.19.2 preview","0.19.3 preview")
     donor=k.MODELS/(k.DONOR+".whm")
     raw=(data/donor).read_bytes()
     if updated:
@@ -183,7 +184,10 @@ def _rig(data):
             assert np.min(np.linalg.norm(normals, axis=1)) > .00001
             if material.name == k.SKIN:
                 assert (np.sum(normals * new.normals[faces].mean(1), axis=1) > 0).all()
-    assert added == (19087 if updated else 14275)
+    # The brood sac uses the pre-plating gaunt head and arms. Adaptive
+    # smoothing in 0.19.3 removes exactly 380 splits on the hatchling.
+    expected={"0.19.2 preview":19087,"0.19.3 preview":18707}
+    assert added == expected.get(marker,14275), (marker,added)
     for label, ankle in (("model_legl", 4), ("model_legr", 110)):
         # The whole hip-to-hoof surface is connected. The underneath UV
         # island has a ten-vertex rim with identical bind and skin data, so
@@ -202,6 +206,8 @@ def _rig(data):
     assert body.palette == (("carnifexspine2", 13), (k.JOINT, 113))
     assert set(np.unique(body.indices)) == {13, 113, 255}
     assert len(body.materials) == 3 and body.materials[-1].name == k.HATCHLING
+    if marker=="0.19.3 preview":
+        assert len(body.materials[-1].faces)==704+679
     assert np.count_nonzero(body.weights[:, 1] > .01) > 3500
     bind = pose15.world_matrices(model.bones)
     reference = np.linalg.inv(bind[13])

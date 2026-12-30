@@ -11,24 +11,33 @@ K5FilmStages=K5FilmStages or {}
 
 function K5Film_Collect()
     local sites={}
+    -- Keep mobile handles in spawn order only until this rule returns. The
+    -- 64-site visual budget must never drop a late spawn from recovery.
+    local mobile=nil
+    if K5Eco_Update and not K5Eco.paused then mobile={} end
     for i=0,World_GetPlayerCount()-1 do
         local p=World_GetPlayerAt(i)
         if Player_IsAlive(p) and not Cpu_IsCpuPlayer(p) and Player_GetRaceName(p)=="tyranids_race" then
             local group=Player_GetEntities(p)
+            local owner=Player_GetID(p)
             for k=1,EGroup_CountSpawned(group) do
                 local e=EGroup_GetSpawnedEntityAt(group,k)
-                if Entity_IsBuilding(e) and K5FilmTypes[Entity_GetBlueprintName(e)]
-                   and Entity_GetHealth(e)>0 and Entity_GetBuildingProgress(e)==1
-                   and not Entity_IsRelocating(e) and not World_OwnsEntity(e)
-                   and Player_GetID(Entity_GetPlayerOwner(e))==Player_GetID(p) then
-                    local pos=Entity_GetPosition(e)
-                    table.insert(sites,{id=Entity_GetGameID(e),slot=i,bp=Entity_GetBlueprintName(e),x=pos.x,y=pos.y,z=pos.z})
-                    if table.getn(sites)>=64 then return sites end
+                if not Entity_IsBuilding(e) then
+                    if mobile then table.insert(mobile,e) end
+                elseif table.getn(sites)<64 then
+                    local bp=Entity_GetBlueprintName(e)
+                    if K5FilmTypes[bp] and Entity_GetHealth(e)>0 and Entity_GetBuildingProgress(e)==1
+                       and not Entity_IsRelocating(e) and not World_OwnsEntity(e)
+                       and Player_GetID(Entity_GetPlayerOwner(e))==owner then
+                        local pos=Entity_GetPosition(e)
+                        table.insert(sites,{id=Entity_GetGameID(e),slot=i,bp=bp,x=pos.x,y=pos.y,z=pos.z})
+                        if not mobile and table.getn(sites)>=64 then return sites end
+                    end
                 end
             end
         end
     end
-    return sites
+    return sites,mobile
 end
 
 function K5Film_Level(site,sites)
@@ -36,10 +45,13 @@ function K5Film_Level(site,sites)
     for _,other in ipairs(sites) do
         if site.slot==other.slot and site.id~=other.id then
             local dx,dz=site.x-other.x,site.z-other.z
-            if dx*dx+dz*dz<=900 then nearby=nearby+1 end
+            if dx*dx+dz*dz<=900 then
+                nearby=nearby+1
+                if nearby==5 then return 6 end
+            end
         end
     end
-    return math.min(6,nearby+1)
+    return nearby+1
 end
 
 function K5Film_Step()
@@ -50,7 +62,7 @@ function K5Film_Step()
         Rule_Remove(K5Film_Tick)
         return
     end
-    local sites=K5Film_Collect()
+    local sites,mobile=K5Film_Collect()
     local nextStages={}
     local now=World_GetGameTime()
     for _,site in ipairs(sites) do
@@ -83,7 +95,7 @@ function K5Film_Step()
     K5FilmStages=nextStages
     if K5Siege19_Update then K5Siege19_Update(sites,now) end
     if K5Eco_Update and not K5Eco.paused then
-        local ok,err=pcall(K5Eco_Update,sites,now)
+        local ok,err=pcall(K5Eco_Update,sites,now,mobile)
         if not ok then
             K5Eco.paused=true
             print("K5 ecology paused "..tostring(err))

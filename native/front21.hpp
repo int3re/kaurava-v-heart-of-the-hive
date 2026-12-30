@@ -1,5 +1,6 @@
 #pragma once
 #include "steam19.hpp"
+#include "save22.hpp"
 #include <utility>
 #include <algorithm>
 
@@ -8,6 +9,13 @@
 namespace vc::party21 {
 using namespace session19;
 enum class Surface { Main, Map };
+// Stock saves may reorder sibling sections or change their outer labels.
+// Compare all ten validated strategic payloads, including section versions.
+inline bool sameMap38(Bytes committed,Bytes checkpoint,Bytes race) {
+    if(race!="tyranids_race" || committed.empty() || checkpoint.empty()) return false;
+    try { return save22::sections(committed)==save22::sections(checkpoint); }
+    catch(const std::invalid_argument&) { return false; }
+}
 enum class Page { Closed, Mode, Loading, Roster, Empty, Waiting, Joining, Linked, Lost, Notice };
 struct Services {
     bool movie=false,steam=false,simulation=false,guestView=false;
@@ -178,6 +186,23 @@ public:
         }
         roster();
         return true;
+    }
+    // A strategic screen can also be opened from an ordinary solo save.
+    // The provider supplies the current committed state, never a path.
+    bool hostHere(Bytes checkpoint,Bytes race) {
+        if(World!=Campaign::KauravaV || page!=Page::Closed || !services.complete() ||
+           ep.leader() || ep.partner()) return false;
+        hostPath=true;
+        page=Page::Loading;
+        if(checkpoint.empty()) notice("Карта пока недоступна","Дождитесь завершения загрузки или сохранения.");
+        else mapLoaded(checkpoint,race);
+        return true;
+    }
+    bool confirmHere(Bytes checkpoint,Bytes race) {
+        if(!hostPath || page!=Page::Roster) return false;
+        if(sameMap38(save,checkpoint,race)) return true;
+        notice("Состояние карты изменилось","Откройте список друзей ещё раз.");
+        return false;
     }
     // Only the three stock launchers are routable. Resolve names in code,
     // never evaluate a path, player name, URL or untrusted console input.

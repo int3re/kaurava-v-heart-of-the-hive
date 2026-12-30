@@ -25,7 +25,7 @@ def put(path, data):
 def sample(folder):
     b = c.bundle
     raw = {'k5-build.txt': c.MARKER.encode('ascii') + b'\n',
-           'KauravaNative.module': ('UIName = ' + b.TITLE + '\nDllName = DXP3Mod\nModVersion = 0.19.2\n').encode(),
+           'KauravaNative.module': ('UIName = ' + b.TITLE + '\nDllName = DXP3Mod\nModVersion = 0.19.3\n').encode(),
            'Mod/Data/'+b.LIVING_RSH: b'Relic Chunky material',
            'Mod/Data/scar/K5Coop19.scar': b'passive',
            'Mod/Data/scar/winconditions/K5Brood.scar': b'brood',
@@ -139,7 +139,7 @@ class Candidate(unittest.TestCase):
             self.assertEqual(text.count('data:image/jpeg;base64,'), 2)
             self.assertNotIn('../../docs/', text)
             for guide in (text,z.read('READ-ME.txt').decode('utf-8-sig')):
-                for phrase in ('0.19.2-preview.1','0.19.1','0.19.0','0.18.8','10 построек','Тиран'):
+                for phrase in ('0.19.3-preview.1','0.19.2','0.19.1','0.19.0','0.18.8','10 построек','Тиран'):
                     self.assertIn(phrase,guide)
                 self.assertNotIn('В игре проверены', guide)
         with self.assertRaises(ValueError):
@@ -209,15 +209,17 @@ class Candidate(unittest.TestCase):
         sources = dict(data['sources'])
         digest = c.legacy16.fingerprint((r['file'].lower(),r['size'],r['sha']) for r in rows)
         sources[data['marker']] = [index['version'],data['index_sha'],digest]
-        # 0.19.1 was an isolated candidate. It is absent from the older
-        # public feed and has its own checked migration fingerprint.
+        # Local candidates also need migration fingerprints between releases.
         for marker in ('0.19.0 preview','0.18.8 preview'):
             self.assertEqual(tuple(sources[marker]), c.legacy16.SOURCES[marker])
-        version,index_hash,tree_hash=c.legacy16.SOURCES['0.19.1 preview']
-        self.assertEqual(version,'0.19.1-preview.1')
-        self.assertEqual(len({index_hash,tree_hash,*sources['0.19.0 preview'][1:]}),4)
-        for digest in (index_hash,tree_hash):
-            self.assertRegex(digest,r'^[0-9a-f]{64}$')
+        seen=set(sources['0.19.0 preview'][1:])
+        for marker in ('0.19.1', '0.19.2'):
+            version,index_hash,tree_hash=c.legacy16.SOURCES[marker+' preview']
+            self.assertEqual(version,marker+'-preview.1')
+            for digest in (index_hash,tree_hash):
+                self.assertRegex(digest,r'^[0-9a-f]{64}$')
+                self.assertNotIn(digest,seen)
+                seen.add(digest)
 
     def test_bad_payload_and_header(self):
         manifest = self.payload / 'build.json'

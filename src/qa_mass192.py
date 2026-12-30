@@ -40,6 +40,15 @@ def check(data):
     counts,batches=scene(data)
     n,vertices,triangles,sections=counts
     assert n==256 and 1100000<triangles<1360000 and sections<2200
+    stamp=Path(data).parents[1]/"k5-build.txt"
+    if stamp.is_file() and stamp.read_text('ascii').strip()=="0.19.3 preview":
+        # Budgets for the same visible loadout. Watch the per-unit counts as
+        # well: a missing weapon must not pay for an extra section elsewhere.
+        assert vertices<=860000 and triangles<=1190000 and sections<=1650
+        for (_,name,_,_), (model,_,_,active), expected in zip(
+                ARMY, batches, (4,4,12,11,13,13,13,5), strict=True):
+            actual=sum(len(m.materials) for m in model.meshes if m.name in active)
+            assert actual==expected, (name,actual,expected)
     print("SWARM PASS | %d bodies, %d vertices, %d visible triangles, %d sections"%tuple(counts))
     return batches
 

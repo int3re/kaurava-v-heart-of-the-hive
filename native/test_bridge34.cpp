@@ -49,6 +49,7 @@ int main(int argc,char** argv) try {
         assert(not K5Control20_Submit(1,1,1,20,20))
         assert(Test20_Reject() and Test23_Reject())
         assert(Test35_Intel() and Test35_Intel())
+        assert(Test39_Swarm())
         for i=0,18 do
             local kind=0
             if K5Points23_CanCapture(i) then kind=1 end
@@ -80,6 +81,7 @@ int main(int argc,char** argv) try {
         assert(not K5Control20_Submit(11,1,2,0,0))
     )lua");
     if(lua_gettop(L)!=0) throw std::runtime_error("stack leaked");
-    std::cout<<"SCAR34 OK "<<LUA_VERSION<<" scripts="<<argc-1<<" cold=1 grants=4 kinds=19 stale=2 selection=6\n";
+    std::cout<<"SCAR34 OK "<<LUA_VERSION<<" scripts="<<argc-1<<" cold=1 grants=4 kinds=19 stale=2 selection=6"
+             <<" swarm=256 rosterChecks=256 selectedChecks=256 recycled=1\n";
     return 0;
 } catch(const std::exception& e) {std::cerr<<"SCAR34 failure: "<<e.what()<<'\n';return 1;}

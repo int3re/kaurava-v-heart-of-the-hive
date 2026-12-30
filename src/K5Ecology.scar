@@ -21,6 +21,25 @@ function K5Eco_Spark(name,pos)
     end
 end
 
+-- Rebuild on demand within a single tick. Each cell contains only sites
+-- whose healing disk can touch it, in the same order as the full sample.
+function K5Eco_Cells(sites)
+    local cells={}
+    for _,site in ipairs(sites) do
+        local r=4+2*site.level
+        for x=math.floor((site.x-r)/32),math.floor((site.x+r)/32) do
+            local row=cells[x]
+            if not row then row={} cells[x]=row end
+            for z=math.floor((site.z-r)/32),math.floor((site.z+r)/32) do
+                local cell=row[z]
+                if not cell then cell={} row[z]=cell end
+                table.insert(cell,site)
+            end
+        end
+    end
+    return cells
+end
+
 -- The strongest membrane wins. Its active inner radius stays inside the decal.
 function K5Eco_Level(pos,sites)
     local level=0
@@ -28,14 +47,17 @@ function K5Eco_Level(pos,sites)
         if site.level>level then
             local dx,dz=pos.x-site.x,pos.z-site.z
             local r=4+2*site.level
-            if dx*dx+dz*dz<=r*r then level=site.level end
+            if dx*dx+dz*dz<=r*r then
+                level=site.level
+                if level==6 then return 6 end
+            end
         end
     end
     return level
 end
 
-function K5Eco_Tend(e,owner,sites,now,rest,fx)
-    if Entity_IsBuilding(e) or not K5EcoLife[Entity_GetBlueprintName(e)]
+function K5Eco_Tend(e,owner,sites,now,rest,scan)
+    if not K5EcoLife[Entity_GetBlueprintName(e)]
        or not Entity_HasSquad(e) or World_OwnsEntity(e)
        or Player_GetID(Entity_GetPlayerOwner(e))~=owner then return end
     local hp=Entity_GetHealth(e)
@@ -43,6 +65,15 @@ function K5Eco_Tend(e,owner,sites,now,rest,fx)
     if hp<=0 or cap<=1 or hp>=cap or Entity_GetHealthInvulnerable(e)
        or Entity_IsUnderAttack(e) or Squad_IsUnderAttack(Entity_GetSquad(e)) then return end
     local pos=Entity_GetPosition(e)
+    -- Small colonies and healthy armies need no spatial index. Wait for
+    -- eight eligible wounded before paying for the grid on a large field.
+    scan.wounded=scan.wounded+1
+    if scan.wounded==8 and table.getn(sites)>=12 then scan.cells=K5Eco_Cells(sites) end
+    if scan.cells then
+        local row=scan.cells[math.floor(pos.x/32)]
+        sites=row and row[math.floor(pos.z/32)]
+        if not sites then return end
+    end
     local level=K5Eco_Level(pos,sites)
     if level==0 then return end
     local id=Entity_GetGameID(e)
@@ -54,9 +85,9 @@ function K5Eco_Tend(e,owner,sites,now,rest,fx)
         local healed=math.min(cap,hp+math.min(3*level,cap*(1+level)/400))
         Entity_SetHealth(e,healed/cap)
         hp=Entity_GetHealth(e)
-        if fx.n<3 and (not prev.flash or now-prev.flash>=6) then
+        if scan.flashes<3 and (not prev.flash or now-prev.flash>=6) then
             K5Eco_Spark("mend",pos)
-            fx.n=fx.n+1
+            scan.flashes=scan.flashes+1
             prev.flash=now
         end
     end
@@ -89,7 +120,7 @@ function K5Eco_Feed(p,owner,pool,now)
     end
 end
 
-function K5Eco_Update(sites,now)
+function K5Eco_Update(sites,now,mobile)
     if type(MetaMap_IsCoop)~="function" or MetaMap_IsCoop()~=false
        or MetaMap_GetPlayerRaceName()~="tyranids_race" or K5Brood.active
        or not K5HQ17_Ordinary(MetaMap_GetDefendingTerritoryIndex()) then
@@ -133,11 +164,10 @@ function K5Eco_Update(sites,now)
             for _,a in ipairs(spans) do table.insert(ground,a) end
         end
     end
-    local g=Player_GetEntities(player)
     local nextRest={}
-    local fx={n=0}
-    for i=1,EGroup_CountSpawned(g) do
-        K5Eco_Tend(EGroup_GetSpawnedEntityAt(g,i),owner,ground,now,nextRest,fx)
+    local scan={flashes=0,wounded=0}
+    for _,e in ipairs(mobile) do
+        K5Eco_Tend(e,owner,ground,now,nextRest,scan)
     end
     K5Eco.rest=nextRest
     if not K5Eco.noFeed then

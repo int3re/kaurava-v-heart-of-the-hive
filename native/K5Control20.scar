@@ -132,6 +132,81 @@ function K5Control20_Eligible(s,sq)
     return K5Control20_Owned(s,sq) and not Squad_IsAttached(sq)
 end
 
+-- Build a fresh index for one simulation read. Never keep game ids across
+-- ticks: the engine may recycle them. Only roster refresh may retire a grant.
+local function gameKey(sq)
+    local key=Squad_GetGameID(sq)
+    if K5Control20_Integer(key,0,4294967295) then return key end
+end
+
+function K5Control20_Index(s,prune,playable)
+    local index={ids={},matched={}}
+    if playable and type(Squad_GetGameID)=="function" then index.keys={} end
+    for id=1,s.last do
+        local key=s.groups[id]
+        if key then
+            if not SGroup_Exists(key) then return end
+            local g=SGroup_FromName(key)
+            local count=SGroup_Count(g)
+            if count==0 then
+                if prune then
+                    SGroup_Destroy(g)
+                    s.groups[id]=nil
+                end
+            elseif count==1 then
+                local spawned=SGroup_CountSpawned(g)
+                if spawned~=0 and spawned~=1 then return end
+                local sq
+                if spawned==1 then
+                    sq=SGroup_GetSpawnedSquadAt(g,1)
+                    if not sq then return end
+                end
+                if sq and prune and not K5Control20_Owned(s,sq) then
+                    SGroup_Destroy(g)
+                    s.groups[id]=nil
+                else
+                    -- Embarked or attached broods keep their old grants.
+                    table.insert(index.ids,id)
+                    if sq and index.keys then
+                        local k=gameKey(sq)
+                        if not k or index.keys[k] then return end
+                        index.keys[k]=id
+                    end
+                end
+            else
+                return
+            end
+        end
+    end
+    return index
+end
+
+-- A key only locates a candidate. The engine must confirm membership in
+-- that exact group. Older environments without game ids use a direct scan.
+-- False means a new unit, nil means an inconsistent observation.
+function K5Control20_Match(s,index,sq)
+    local id
+    if index.keys then
+        local k=gameKey(sq)
+        if not k then return end
+        id=index.keys[k]
+        if not id then return false,k end
+        if SGroup_ContainsSquad(SGroup_FromName(s.groups[id]),sq)~=true then return end
+    else
+        for _,candidate in ipairs(index.ids) do
+            local g=SGroup_FromName(s.groups[candidate])
+            if SGroup_ContainsSquad(g,sq) then
+                if id or SGroup_CountSpawned(g)~=1 then return end
+                id=candidate
+            end
+        end
+        if not id then return false end
+    end
+    if index.matched[id] then return end
+    index.matched[id]=true
+    return id
+end
+
 -- Keep one named, single-squad group per live grant. Never reuse an id in a
 -- battle, even when the replacement squad has the same blueprint and slot.
 function K5Control20_Roster(battle)
@@ -139,57 +214,57 @@ function K5Control20_Roster(battle)
     if not s.active or s.battle~=battle then return end
     local p=K5Control20_Player(s)
     if not p then return end
-    local ids={}
     local playable=K5Control26_Playable(s)
-    for id=1,s.last do
-        local key=s.groups[id]
-        if key then
-            if not SGroup_Exists(key) then return end
-            local g=SGroup_FromName(key)
-            if SGroup_Count(g)==0 then
-                SGroup_Destroy(g)
-                s.groups[id]=nil
-            elseif SGroup_Count(g)==1 then
-                -- Retain temporarily embarked and attached squads, but revoke
-                -- a grant if its living squad has changed sides or died.
-                if SGroup_CountSpawned(g)==1 and not K5Control20_Owned(s,SGroup_GetSpawnedSquadAt(g,1)) then
-                    SGroup_Destroy(g)
-                    s.groups[id]=nil
-                else
-                    table.insert(ids,id)
-                end
-            else
-                return
-            end
-        end
-    end
-    if not playable then return ids end
+    local index=K5Control20_Index(s,true,playable)
+    if not index then return end
+    if not playable then return index.ids end
     local army=Player_GetSquads(p)
-    for i=1,SGroup_CountSpawned(army) do
+    local count=SGroup_CountSpawned(army)
+    if not K5Control20_Integer(count,0,4096) then return end
+    local pending,keys={},{}
+    for i=1,count do
         local sq=SGroup_GetSpawnedSquadAt(army,i)
         if K5Control20_Eligible(s,sq) then
-            local known=false
-            for j=1,table.getn(ids) do
-                local g=SGroup_FromName(s.groups[ids[j]])
-                if SGroup_ContainsSquad(g,sq) then known=true break end
-            end
-            if not known then
-                if s.last>=4096 then return end
-                local id=s.last+1
-                local key="sg_k5_control20_"..battle.."_"..id
-                if SGroup_Exists(key) then return end
-                SGroup_CreateIfNotFound(key)
-                if not SGroup_Exists(key) then return end
-                s.last=id
-                s.groups[id]=key
-                local g=SGroup_FromName(key)
-                SGroup_Add(g,sq)
-                if SGroup_Count(g)~=1 or not SGroup_ContainsSquad(g,sq) then return end
-                table.insert(ids,id)
+            local id,k=K5Control20_Match(s,index,sq)
+            if id==nil then return end
+            if not id then
+                if k then
+                    if keys[k] then return end
+                    keys[k]=true
+                end
+                table.insert(pending,{pos=i,key=k})
             end
         end
     end
-    return ids
+    if s.last+table.getn(pending)>4096 then return end
+    -- Check only unresolved old grants on a miss. This catches a stale key
+    -- without comparing every newly produced squad with every stable one.
+    local unresolved={}
+    if index.keys and table.getn(pending)>0 then
+        for _,id in ipairs(index.ids) do
+            if not index.matched[id] then table.insert(unresolved,id) end
+        end
+    end
+    for _,entry in ipairs(pending) do
+        local sq=SGroup_GetSpawnedSquadAt(army,entry.pos)
+        if not K5Control20_Eligible(s,sq) or (entry.key and gameKey(sq)~=entry.key) then return end
+        for _,other in ipairs(unresolved) do
+            if SGroup_ContainsSquad(SGroup_FromName(s.groups[other]),sq) then return end
+        end
+        local id=s.last+1
+        local key="sg_k5_control20_"..battle.."_"..id
+        if SGroup_Exists(key) then return end
+        SGroup_CreateIfNotFound(key)
+        if not SGroup_Exists(key) then return end
+        s.last=id
+        s.groups[id]=key
+        local g=SGroup_FromName(key)
+        SGroup_Add(g,sq)
+        if SGroup_Count(g)~=1 or SGroup_ContainsSquad(g,sq)~=true then return end
+        table.insert(index.ids,id)
+        if not index.keys then table.insert(unresolved,id) end
+    end
+    return index.ids
 end
 
 -- Health and positions are sampled independently of command receipts.

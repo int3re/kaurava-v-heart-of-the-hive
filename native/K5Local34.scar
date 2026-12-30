@@ -10,6 +10,7 @@ function K5Control34_Selected(battle)
     local count=SGroup_CountSpawned(army)
     if not K5Control20_Integer(count,0,4096) then return end
     local selected={}
+    local index
     for i=1,count do
         local sq=SGroup_GetSpawnedSquadAt(army,i)
         if K5Control20_Types[Squad_GetBlueprintName(sq)] then
@@ -17,22 +18,13 @@ function K5Control34_Selected(battle)
             if type(chosen)~="boolean" then return end
             if chosen then
                 if not K5Control20_Eligible(s,sq) then return end
-                local found=false
-                for id=1,s.last do
-                    local name=s.groups[id]
-                    if name then
-                        if not SGroup_Exists(name) then return end
-                        local group=SGroup_FromName(name)
-                        if SGroup_ContainsSquad(group,sq) then
-                            if found or SGroup_Count(group)~=1 or SGroup_CountSpawned(group)~=1 then return end
-                            table.insert(selected,id)
-                            found=true
-                        end
-                    end
-                end
+                if not index then index=K5Control20_Index(s,false,true) end
+                if not index then return end
                 -- New broods must be assigned by Roster first. Never choose a
                 -- default seat based on local frame timing.
-                if not found then return end
+                local id=K5Control20_Match(s,index,sq)
+                if not id then return end
+                table.insert(selected,id)
             end
         end
     end

@@ -92,9 +92,61 @@ def _sample(name, model, probes):
     return worst
 
 
+def _unpacked(name, packed):
+    """Rebuild the four-section reference for per-joint contact and pose checks."""
+    import troops15
+    src = (troops15.ART / brood.TROOPS / (name + ".whm")).read_bytes()
+    base = troops15._upgrade(src, name)
+    whm._audit(whm.read(src), whm.read(base))
+    # Keep any final combat animation changes from the staged model.
+    ref = whm.read(base)
+    ref._source = packed._source
+    assert ref.bones == packed.bones
+    assert [(m.name, m.parent) for m in ref.meshes] == [(m.name, m.parent) for m in packed.meshes]
+    brood._check_visibility(packed)
+    body, head = (_slot(ref, part) for part in ("body", "head"))
+    skin, plates = (_slot(packed, part) for part in ("body", "head"))
+    assert set(skin.palette) == set(body.palette + head.palette)
+    assert len(skin.palette) <= 32 and len(skin._prefix) > len(body._prefix)
+    assert plates.materials[0].name == brood.MAT
+    assert skin.materials[0].name == body.materials[0].name == head.materials[0].name
+    assert len(skin.materials) == len(plates.materials) == 1
+    cut = len(body.positions)
+    assert np.array_equal(skin.faces, np.vstack((body.faces, head.faces + cut)))
+    shell_faces = []
+    start = 0
+    for m in (head, body):
+        pieces = [(bone, part) for slot, bone, part in brood.sites(name) if slot == m.name]
+        offset = len(m.positions)
+        brood._attach(m, pieces)
+        shell_faces.append(m.materials[-1].faces.astype(int) - offset + start)
+        start += len(m.positions) - offset
+    assert np.array_equal(plates.faces, np.vstack(shell_faces))
+    _same_buffers(ref, packed, brood.VERTEX)
+    return ref
+
+
+def _slot(model, name):
+    mesh, = [m for m in model.meshes if m.name == name]
+    return mesh
+
+
+def _same_buffers(ref, packed, fields):
+    body, head = (_slot(ref, part) for part in ("body", "head"))
+    skin, plates = (_slot(packed, part) for part in ("body", "head"))
+    b, h = (int(m.materials[-1].faces.min()) for m in (body, head))
+    for field in fields:
+        x, y = getattr(body, field), getattr(head, field)
+        assert np.array_equal(getattr(skin, field), np.vstack((x[:b], y[:h]))), field
+        assert np.array_equal(getattr(plates, field), np.vstack((y[h:], x[b:]))), field
+
+
 def _inspect(name, blob):
     model = whm.read(blob)
     assert whm.write(model) == blob
+    packed = model if name in brood.PACKED else None
+    if packed:
+        model = _unpacked(name, packed)
     keys = [b[4:].decode("ascii") for tag, _, _, b, _ in walk(blob) if tag == "DATASSHR"]
     assert keys[-1] == brood.MAT and keys.count(brood.MAT) == 1
     layout = {}
@@ -119,7 +171,10 @@ def _inspect(name, blob):
                       "melee_1", "sync_kill_1")):
         clip = next(c for c in clips if c.startswith(prefixes))
         for t in (0., .42, .84):
-            worst = min(worst, _sample(name, pose15.pose(model, clip, t), probes))
+            posed = pose15.pose(model, clip, t)
+            if packed:
+                _same_buffers(posed, pose15.pose(packed, clip, t), ("positions", "normals"))
+            worst = min(worst, _sample(name, posed, probes))
     return sum(map(len, probes.values())), triangles, worst
 
 

@@ -10,6 +10,7 @@
 namespace vc::party21 {
 enum class Route28 { Pass, Handled, Rejected };
 using Input28=std::function<Route28(Bytes,Bytes,uint64_t)>;
+using ReadMap38=std::function<std::pair<Bytes,Bytes>()>;
 struct Screen28 {
     Binding fields;
     // Replace the previous listener. An empty function removes this listener.
@@ -63,6 +64,10 @@ class Menu28 {
     Run run;
     std::unique_ptr<Movie> screen;
     Screen28 driver;
+    ReadMap38 liveMap;
+    // Outlives the movie. A replacement must not silently downgrade an
+    // invitation to the original load-only contract while a list is open.
+    bool needsReader=false;
     Surface surface=Surface::Main;
     std::optional<Movie28> movie;
     std::optional<Frame28> shown;
@@ -111,13 +116,18 @@ class Menu28 {
         bool ok=driver.fields.flag("_root.K5Exit._visible",exitButton);
         return driver.fields.flag("_root.K5Confirm._visible",prompt) && ok;
     }
+    bool offer(bool enabled) {
+        return !liveMap || driver.fields.flag("_root.K5InviteHere._visible",enabled);
+    }
     bool removeMovie() {
         shown.reset();
         movie.reset();
         asking=false;
         if(!screen) return true;
         // Invalidate queued commands before the renderer receives a callback.
-        bool ok=screen->detach();
+        bool ok=offer(false);
+        liveMap={};
+        ok=screen->detach() && ok;
         ok=extra(false,false) && ok;
         if(driver.listen) ok=driver.listen({}) && ok;
         screen.reset(); driver={}; painted={}; allowExit=false; paintedAsk=false;
@@ -125,6 +135,7 @@ class Menu28 {
     }
     bool endSession() {
         channel.reset(); pending.reset(); journey.reset(); asking=false;
+        needsReader=false;
         departed=Departed::Nobody;
         cleanup=!run.close();
         if(!cleanup) host=false;
@@ -157,7 +168,7 @@ class Menu28 {
         }
         const auto p=view();
         if(p.page!=Page::Loading) pending.reset();
-        if(p.page==Page::Closed || p.page==Page::Mode) { host=false; journey.reset(); }
+        if(p.page==Page::Closed || p.page==Page::Mode) { host=false; journey.reset(); needsReader=false; }
         if(!detail28::online(p.page)) channel.reset();
         else if(!channel) channel=Network28{detail28::next()};
         const bool available=canLeave(p);
@@ -176,9 +187,10 @@ class Menu28 {
         Frame28 frame{detail28::next()};
         // Probe both new fields and register a receiver BEFORE K5Ready can
         // become true. A 0.21 movie therefore keeps its stock solo route.
-        if(!extra(false,false) || !driver.listen || !listen(frame)) return disarm();
+        if(!offer(false) || !extra(false,false) || !driver.listen || !listen(frame)) return disarm();
         if(first ? !screen->bind(p) : !screen->paint(p)) return disarm();
         if(available && !extra(!asking,asking)) return disarm();
+        if(p.page==Page::Closed && !offer(true)) return disarm();
         painted=p; allowExit=available; paintedAsk=asking; shown=frame;
         return true;
     }
@@ -213,15 +225,25 @@ public:
 
     // Called after the initial frame has created all its named controls.
     // Stock DXP2 / DXP3 movies must never receive a K5 listener or any writes.
-    std::optional<Movie28> attach(Surface kind,Screen28 target,std::optional<Load28> load={}) {
+    std::optional<Movie28> attach(Surface kind,Screen28 target,std::optional<Load28> load={},
+                                  ReadMap38 snapshot={}) {
         if(!canLoad() || route!=vc::Campaign::KauravaV) return {};
         Scope block(call,Call::Busy);
         const auto state=view();
         if(kind==Surface::Map) {
-            if(!host || !load || !journey || !(*load==*journey)) return {};
-        } else if(host || load) return {};
+            if(needsReader && !snapshot) return {};
+            if(!load && snapshot) {
+                if(host || state.page!=Page::Closed || channel || journey ||
+                   run.status()!=Status27::Menu || !controlsMap()) return {};
+            } else if(!host || !load || !journey || !(*load==*journey)) return {};
+            if(load && snapshot && run.hasHostMap()) {
+                auto [save,race]=snapshot();
+                if(!run.matchesHere(save,race)) return {};
+            }
+        } else if(host || load || snapshot) return {};
         if(!removeMovie()) { disarm(); return {}; }
-        surface=kind; driver=std::move(target);
+        surface=kind; driver=std::move(target); liveMap=std::move(snapshot);
+        if(liveMap && journey) needsReader=true;
         screen=std::make_unique<Movie>(surface,driver.fields);
         movie=Movie28{detail28::next()};
         if(!state.enabled) { disarm(); return {}; }
@@ -253,6 +275,18 @@ public:
                 ok=endSession();
             }
             else return Route28::Rejected;
+        } else if(arg=="InviteHere" && liveMap && page==Page::Closed && controlsMap()) {
+            auto [save,race]=liveMap();
+            ok=run.hostHere(save,race,now);
+            host=ok;
+            if(ok) {
+                journey=Load28{movie->value}; // stable through map movie replacement
+                needsReader=true;
+            }
+        } else if(arg=="Invite" && liveMap && page==Page::Roster) {
+            // Detect a late autosave or a different campaign before sending.
+            auto [save,race]=liveMap();
+            ok=!run.confirmHere(save,race) || run.command(surface,name,arg,now);
         } else if(arg=="AskLeave" && allowExit) {
             asking=true; ok=true;
         } else {

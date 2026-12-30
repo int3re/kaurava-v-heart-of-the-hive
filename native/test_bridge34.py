@@ -79,9 +79,9 @@ def link_client(lab, args, options):
     need({b"lua_rawget",b"lua_next",b"lua_pcall",b"lua_tonumber"}<=symbols<=allowed and
          b"luaconfig.dll" in imports.lower() and b"lua51" not in imports.lower() and
          b"steam_api" not in imports.lower(), "Bad game client imports")
-    names=set(re.findall(rb"K5_API34\s+[^;\n(]*\b(K5[A-Za-z]+34)\(", (HERE/"bridge34.hpp").read_bytes()))
+    names=set(re.findall(rb"K5_API34\s+[^;\n(]*\b(K5[A-Za-z]+(?:34|38))\(", (HERE/"bridge34.hpp").read_bytes()))
     published=set(re.findall(rb"(?m)^\s*\d+\s+[\da-fA-F]+\s+[\da-fA-F]+\s+(\S+)",outgoing))
-    need(names==published and b"K5Open34" in names and b"K5Offline34" not in published,
+    need(names==published and {b"K5Open34",b"K5AttachMap38"}<=names and b"K5Offline34" not in published,
          f"Unexpected host contract: {published^names}")
     print(f"CLIENT34 LINK OK Win64 exports={len(names)} LuaConfig={len(symbols)} test_entries=0 hard_steam_imports=0")
     return objects
@@ -96,16 +96,16 @@ def play_batches(lab, game, data, marker):
     from test_campaign27 import generate
     order = [34, 35, 3, 23, 30, 19, 31, 32, 33]
     order += [site for site in range(36) if site not in order]
-    covered = {"sync": set(), "deferred": set()}
+    covered = {"sync": set(), "deferred": set(), "map": set()}
     batches = 0
     for offset in range(0, len(order), 6):
         sites = order[offset:offset+6]
         # Generate once. Release the entire hex payload before constructing
         # the next one so two six-map batches never coexist in memory.
         payload = generate(game, data, sites)
-        for mode in ("sync", "checkpoint" if batches % 2 else "deferred"):
+        for mode in ("sync", "checkpoint" if batches % 2 else "deferred", "map"):
             immediate = mode == "sync"
-            group = covered["sync" if immediate else "deferred"]
+            group = covered["deferred" if mode == "checkpoint" else mode]
             n = len(sites)
             route = ",".join(map(str, sites))
             need(1 <= n <= 6 and len(set(sites)) == n and group.isdisjoint(sites),
@@ -114,7 +114,7 @@ def play_batches(lab, game, data, marker):
             report = tool(lab, lab/"client34check.exe", marker, mode,
                           input_data=payload).decode("utf-8").strip()
             expected = (f"PLAY34 OK sites={n} synchronous={int(immediate)} captures={n} saves={n} "
-                        f"invitations=1 seats=2 commands={2*n} mode={mode} "
+                        f"invitations=1 seats=2 commands={2*n+(255 if 34 in sites else 0)} mode={mode} "
                         f"retries={int(not immediate)} provinces={route}")
             need(report == expected, f"Unexpected client report {report!r}, expected {expected!r}")
             group.update(sites)
@@ -123,7 +123,7 @@ def play_batches(lab, game, data, marker):
         batches += 1
     need(all(sites == set(range(36)) for sites in covered.values()), "Incomplete client coverage")
     print(f"PLAY34 COVERAGE OK unique=36 batches={batches} sync=36 deferred=36 "
-          f"captures=72 saves=72 retries={batches}", flush=True)
+          f"map=36 captures=108 saves=108 retries={2*batches}", flush=True)
 
 
 def verify(lab, args):

@@ -76,6 +76,12 @@ typedef struct {
 K5_API34 K5Session34 *K5Open34(const K5Host34 *,K5Bytes34 content);
 K5_API34 int K5Close34(K5Session34 **); // Retry before releasing Lua, movies or Steam.
 K5_API34 uint64_t K5Attach34(K5Session34 *,uint64_t movie,uint64_t load);
+// Optional strategic screen extension, no change to K5Host34. For a solo
+// map use load=0. Only provide this callback on a stable Kaurava V map.
+// Return 1 and two views (committed .cmp, player race) valid until the
+// next provider call, or 0 during loading, saving, combat or a busy screen.
+typedef int (*K5Snapshot38)(void *,uint64_t movie,K5Bytes34 *save,K5Bytes34 *race);
+K5_API34 uint64_t K5AttachMap38(K5Session34 *,uint64_t movie,uint64_t load,K5Snapshot38);
 K5_API34 int K5Detach34(K5Session34 *,uint64_t attachment);
 K5_API34 int K5Movie34(K5Session34 *,uint64_t token,K5Bytes34 command,K5Bytes34 arg,uint64_t ms);
 K5_API34 int K5Loaded34(K5Session34 *,uint64_t load,K5Bytes34 checkpoint,K5Bytes34 race);

@@ -146,24 +146,36 @@ public:
     template<class Sink> bool tick(Sink&& onMove) {
         if(!enabled) return false;
         if(!isFriend(friends,remote)) { leave(); return false; }
+        // STATE17 contains all grant counters. A dragged selection can fill
+        // this entire tick, but needs just one serialized snapshot. Never
+        // span a retry/handshake, a refusal, or a return to the simulation.
+        bool pending=false;
+        auto flush=[&]() {
+            if(!pending) return true;
+            pending=false;
+            return publish();
+        };
         for(int i=0;i<32;++i) {
             Message* message=nullptr;
             int n=net.ReceiveMessagesOnChannel(Channel,&message,1);
-            if(!n) return true;
+            if(!n) break;
             if(n!=1 || !message) return false;
             std::unique_ptr<Message,Release> release(message);
             const auto from=message->m_identityPeer.GetSteamID64();
             if(from!=remote || message->m_nChannel!=Channel || !message->m_pData ||
                message->m_cbSize<=0 || size_t(message->m_cbSize)>(host?320u:MaxPacket)) continue;
             Str wire(static_cast<const char*>(message->m_pData),size_t(message->m_cbSize));
+            const bool orderFrame=host && wire.rfind("TRY26 ",0)==0;
+            if(!orderFrame && !flush()) return false;
             Str answer;
             try {
-                answer=host?host->receive(from,wire,onMove):guest->receive(from,wire);
+                answer=host?host->receive(from,wire,onMove,orderFrame):guest->receive(from,wire);
                 if(guest) selection.observe(guest.get());
             } catch(const std::invalid_argument&) { continue; }
-            if(!answer.empty() && !send(answer)) return false;
+            if(orderFrame && answer.empty()) pending=true;
+            if(!answer.empty() && (!flush() || !send(answer))) return false;
         }
-        return true;
+        return flush();
     }
 };
 using SteamLink = SteamEndpoint<>;

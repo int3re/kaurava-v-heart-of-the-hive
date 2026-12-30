@@ -16,6 +16,29 @@ PUBLISHED_190 = (
 )
 
 
+# Check the exact old fragments only when verifying an older delivery.
+# A current package must contain the complete sources from this checkout.
+_PREVIOUS = {
+    "K5Ecology.scar": (6241, "9328552a64739592999360ffcf3b26ed6258d4cf1a3b21d3599ea8d1f6dfaa1a"),
+    "K5Resin.scar": (4397, "9dbfb70275f624b3ea1a0323ec97f8ad56ba6d3ebaab9ca7a7a5897e5e21ef1d"),
+}
+
+
+def check_script(data,scar,source):
+    marker=data.parent.parent/"k5-build.txt"
+    build=marker.read_text("ascii").strip() if marker.is_file() else ""
+    text=source.read_text("ascii").strip()
+    scar=scar.replace("\r\n","\n")
+    if build in ("0.19.0 preview","0.19.1 preview","0.19.2 preview"):
+        size,digest=_PREVIOUS[source.name]
+        first=text.splitlines()[0]
+        assert scar.count(first)==1
+        start=scar.index(first)
+        assert sha256(scar[start:start+size].encode("ascii")).hexdigest()==digest
+    else:
+        assert scar.count(text)==1,source.name
+
+
 def _texture(blob, legacy=False):
     # Uncompressed 512 x 512 BGRA with eight alpha bits. A clear guard band
     # prevents the footprint acquiring a square frame under minification.
@@ -65,7 +88,7 @@ def _renewal(opts):
 def check(data,scar):
     if isinstance(scar,bytes):
         scar=scar.decode('ascii')
-    assert resin18.SRC.read_text('ascii').strip() in scar
+    check_script(data,scar,resin18.SRC)
     assert resin18.DIAMETERS == (16,21,26,31,36,41)
     marker = data.parent.parent / 'k5-build.txt'
     legacy = marker.is_file() and marker.read_text('ascii').strip() == '0.19.0 preview'

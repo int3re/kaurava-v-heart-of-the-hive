@@ -135,7 +135,8 @@ class Film:
 
 
 class Bridge:
-    def __init__(self, films):
+    def __init__(self, films, *, guest=False):
+        self.guest = guest
         self.films = films
         self.stock, self.changes = [], []
         self.tokens = {1: 0, 2: 0}
@@ -153,7 +154,7 @@ class Bridge:
             text(lambda _, m, key, value: self.changes.append((m, key.text(), value.text())) or 1),
             listen(lambda _, m, token: self.changes.append((m, None, token)) or 1),
         )
-        api.Start37.argtypes = [stock, flag, text, listen]
+        api.Start37.argtypes = [INT, stock, flag, text, listen]
         api.Start37.restype = PTR
         api.K5Attach34.argtypes = [PTR, ID, ID]
         api.K5Attach34.restype = ID
@@ -161,8 +162,10 @@ class Bridge:
         api.K5Loaded34.argtypes = [PTR, ID, Span, Span]
         api.K5Cancelled34.argtypes = api.K5Detach34.argtypes = [PTR, ID]
         api.K5CanAdvance34.argtypes = [PTR]
-        api.Stop37.argtypes = [c.POINTER(PTR)]
-        self.handle = PTR(api.Start37(*self.callbacks))
+        api.Stop37.argtypes = [c.POINTER(PTR), INT]
+        api.K5Tick34.argtypes = [PTR, ID, PTR]
+        api.SameMap38.argtypes = [PTR, PTR, Span]
+        self.handle = PTR(api.Start37(guest, *self.callbacks))
         need(self.handle, "Offline client refused staged host")
         self.clock = 0
 
@@ -193,7 +196,7 @@ class Bridge:
         self.flush()
 
     def close(self):
-        need(self.api.Stop37(c.byref(self.handle)) == 1 and not self.handle, "Bridge did not close")
+        need(self.api.Stop37(c.byref(self.handle), self.guest) == 1 and not self.handle, "Bridge did not close")
         self.flush()
         need(not any(self.tokens.values()), "Dangling listeners")
 
@@ -274,6 +277,89 @@ def replay(films, save, *, retag=False):
         host.close()
 
 
+def invite_here(films, save, changed, renamed):
+    board = films[2]
+    host = Bridge(films)
+    api, client = host.api, host.handle
+    snapshot = c.CFUNCTYPE(INT, PTR, ID, c.POINTER(Span), c.POINTER(Span))
+    race = b"tyranids_race"
+    reads = []
+    @snapshot
+    def read(_, movie, data, army):
+        reads.append(movie)
+        snapshots = (save, save, changed, changed, renamed, save, renamed)
+        if len(reads) > len(snapshots):
+            return 0
+        data[0] = Span.of(snapshots[len(reads) - 1])
+        army[0] = Span.of(race)
+        return 1
+
+    api.K5AttachMap38.argtypes = [PTR, ID, ID, snapshot]
+    api.K5AttachMap38.restype = ID
+    try:
+        board.expect("K5InviteHere._visible", False)
+        ticket = api.K5AttachMap38(client, 2, 0, read)
+        need(ticket, "Solo map not bound")
+        host.flush()
+        board.expect("K5InviteHere._visible", True)
+        first = board.click("InviteHere", "InviteHere")
+        host.send(first)
+        board.expect("K5InviteHere._visible", False)
+        board.expect("K5Roster._visible", True)
+        need(not api.K5CanAdvance34(client), "Roster left strategy controls active")
+        host.send(board.click("Roster", "Cancel"))
+        board.expect("K5InviteHere._visible", True)
+        host.send(first, REJECTED)
+        host.send(board.click("InviteHere", "InviteHere"))
+        host.send(board.click("Roster", "Next"))
+        host.send(board.click("Roster", "Invite"))
+        board.expect("K5Notice._visible", True)
+        board.expect("K5Notice.Title.text", "Состояние карты изменилось")
+        need(api.Invites37()==0, "Sent invitation for an outdated map")
+        host.send(board.click("Notice", "Cancel"))
+        host.send(board.click("InviteHere", "InviteHere"))
+        host.send(board.click("Roster", "Next"))
+        host.send(board.click("Roster", "Invite"))
+        board.expect("K5Waiting._visible", True)
+        need(api.Invites37()==1 and reads==[2]*5 and not host.stock, "Repeated load or stale map")
+        guest = Bridge(films, guest=True)
+        try:
+            need(api.K5Attach34(guest.handle, 1, 0), "Guest menu not attached")
+            guest.flush()
+            need(api.Accept38(), "Test recipient did not accept invitation")
+            for _ in range(6):
+                for seat in (guest, host):
+                    seat.clock += 120
+                    need(api.K5Tick34(seat.handle, seat.clock, None), "Connection pump")
+                    seat.flush()
+            need(api.SameMap38(client, guest.handle, Span.of(changed)) and
+                 not api.SameMap38(client, guest.handle, Span.of(save)), "Wrong synced map")
+            need(not api.K5AttachMap38(client, 2, ticket, read) and len(reads) == 6,
+                 "Replaced committed campaign with a stale copy")
+            need(api.K5AttachMap38(client, 2, ticket, read) and reads == [2] * 7,
+                 "Failed to restore the committed campaign")
+            host.flush()
+            need(api.SameMap38(client, guest.handle, Span.of(changed)) and api.Invites37()==1,
+                 "Restoring the movie changed the session")
+            for film in (board, films[1]):
+                film.expect("K5Linked._visible", True)
+            host.send(board.click("Exit", "AskLeave"))
+            host.send(board.click("Confirm", "Leave"))
+            board.expect("K5InviteHere._visible", True)
+            need(api.K5CanAdvance34(client), "Solo map not restored")
+            guest.clock += 120
+            need(api.K5Tick34(guest.handle, guest.clock, None), "Guest exit pump")
+            guest.flush()
+            films[1].expect("K5Notice._visible", True)
+            guest.send(films[1].click("Notice", "Cancel"))
+            need(not guest.stock and not host.stock, "Joining launched a stock campaign")
+        finally:
+            guest.close()
+    finally:
+        host.close()
+    board.expect("K5InviteHere._visible", False)
+
+
 def browser_test(data, package):
     from playwright.sync_api import sync_playwright
     lab = Path.cwd()
@@ -284,7 +370,10 @@ def browser_test(data, package):
         expected = lab / key if key in PROFILE else lab
         need(os.environ.get(key) == str(expected), f"Unisolated {key}")
     work._simple(lab / "actions37.dll", directory=False)
-    save = bytes.fromhex(runpy.run_path(str(HERE / "test-host17.py"))["strategy"](0xffffffff))
+    fixture = runpy.run_path(str(HERE / "test-host17.py"))["strategy"]
+    save = bytes.fromhex(fixture(0xffffffff))
+    changed = bytes.fromhex(fixture(0xffffffff, supply=425))
+    renamed = bytes.fromhex(fixture(0xffffffff, supply=425, renamed=True))
     assets = [party32._read(data / key) for key in party32.FILES]
     for index, raw in enumerate(assets):
         source = party32.unpatch(raw, index == 0)
@@ -297,10 +386,12 @@ def browser_test(data, package):
             replay(movies, save)
             movies[1].click("", "ContinueCampaign", "ButtonClicked")
             replay(movies, save, retag=True)
+            invite_here(movies, save, changed, renamed)
         finally:
             browser.close()
     need(assets == [party32._read(data / key) for key in party32.FILES], "Movie changed during test")
     print("ACTIONS37 OK movies=2 live=1 launchers=3 stale=4 invites=1 retag_fault=1 cancelled=1")
+    print("INVITE38 OK staged map -> cancel -> stale save -> reordered invite -> two seats -> rebind -> solo, reads=7 reloads=0")
 
 
 def build(args):

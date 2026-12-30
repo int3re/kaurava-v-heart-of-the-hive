@@ -171,6 +171,27 @@ public:
         if(ui.view().page==Page::Closed) { cancelSave(); resetPanel(); checkedMap=0; eliminated=false; mode=Status27::Menu; }
         return true;
     }
+    bool hostHere(Bytes stock,Bytes race,uint64_t ms) {
+        if(inside || mode!=Status27::Menu || !controlsMap() || ms<clock ||
+           !ui.hostHere(stock,race)) return false;
+        clock=ms;
+        return true;
+    }
+    bool confirmHere(Bytes stock,Bytes race) {
+        return !inside && !battle && !saves.busy() && ui.confirmHere(stock,race);
+    }
+    // The movie can also be recreated between sending the invitation and
+    // the guest accepting it, or during a reconnect. The leader already
+    // owns the authoritative revision even while turns are still blocked.
+    bool hasHostMap() {
+        if(!ep.leader()) return false;
+        auto phase=ep.leader()->view().phase;
+        return phase==Phase::Waiting || phase==Phase::Map;
+    }
+    bool matchesHere(Bytes stock,Bytes race) {
+        return !inside && !battle && !saves.busy() && hasHostMap() &&
+               sameMap38(ep.leader()->view().raw,stock,race);
+    }
     bool mapLoaded(Bytes stock,Bytes race) { return ui.mapLoaded(stock,race); }
     bool onInvite(Surface surface,const GameRichPresenceJoinRequested_t& event,uint64_t ms) {
         if(inside || battle || ms<clock || !ui.acceptedInvite(surface,event,ms)) return false;

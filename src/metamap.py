@@ -2,7 +2,8 @@
 import math,struct
 from gfx import get,tags
 from selection import u,tag,place,push,mat,block,bound,num,packbits
-from world3d import ids,C,R,front,norm,add,mul,eye,cross,unit,left,up
+from world3d import (ids,C,R,front,add,mul,eye,cross,unit,left,up,site_normal,
+                     boundary,direction,longitude,SECTORS)
 order=['K5_Hive','K5_Pool','K5_Spores','K5_Ruins','K5_Wastes']
 def I(d):return int.from_bytes(d[:2],'little')
 def project_raw(w):
@@ -22,33 +23,50 @@ def limb(t):
     normal=add(mul(left,-math.cos(t)),mul(up,math.sin(t)))
     ray=add(mul(front,radius),mul(normal,math.sqrt(1-radius**2)))
     return project_raw(add(C,mul(ray,R)))
-def point(j,t,z):
-    return project(add(C,mul(norm(j,t,z),R)))
+def site(j):
+    return project(add(C,mul(site_normal(j),R)))
+def footprint(j):
+    # Use the same vertices as the model on the inner seam. Continue each
+    # radial frontier only to the tangency point of this perspective camera.
+    def xy(t,z):
+        return project_raw(add(C,mul(direction(t,z),R)))
+    def horizon(t):
+        lo,hi=boundary(t),math.pi
+        for _ in range(24):
+            mid=(lo+hi)/2
+            if sum(a*b for a,b in zip(direction(t,mid),front))>R/math.dist(C,eye):
+                lo=mid
+            else:
+                hi=mid
+        return lo
+    turns=[longitude(j,i/SECTORS) for i in range(SECTORS+1)] if j else [
+           i/SECTORS for i in range(4*SECTORS+1)]
+    arc=[xy(t,boundary(t)) for t in turns]
+    if not j:return arc,arc
+    def meridian(t):
+        start,end=boundary(t),horizon(t)
+        return [xy(t,start+(end-start)*k/24) for k in range(25)]
+    near=meridian(turns[0])
+    far=meridian(turns[-1])
+    outline=near+[xy(t,horizon(t)) for t in turns[1:-1]]+far[::-1]+arc[-2::-1]
+    return outline,near
 def wedge(i,j,color):
-    points=[point(j,0,q/20) for q in range(30)]
-    points+=[point(j,q/16,1.45) for q in range(1,17)]
-    points+=[point(j,1,q/20) for q in reversed(range(29))]
+    points=[(round(x*20),round(y*20)) for x,y in footprint(j)[0]]
     x,y=points[0]
-    bits='000101'+num(16,5)+num(x*20,16)+num(y*20,16)+'1'
+    bits='000101'+num(16,5)+num(x,16)+num(y,16)+'1'
     for xx,yy in points[1:]:
         if (xx,yy)==(x,y):continue
-        bits+='11'+num(14,4)+'1'+num((xx-x)*20,16)+num((yy-y)*20,16)
+        bits+='11'+num(14,4)+'1'+num((xx-x),16)+num((yy-y),16)
         x,y=xx,yy
     return tag(32,u(i)+bound(1024,768)+b'\1\0'+bytes.fromhex(color)+b'\x00\x10'+packbits(bits+'000000'))
 def contour(i,j):
-    # DefineShape3, one open line per shared frontier. Keep the polygon independent for hit testing.
-    points=[point(j,0,q/20) for q in range(30)]
-    x,y=points[0]
-    bits='001001'+num(16,5)+num(x*20,16)+num(y*20,16)+'1'
-    for xx,yy in points[1:]:
-        if (xx,yy)==(x,y):continue
-        bits+='11'+num(14,4)+'1'+num((xx-x)*20,16)+num((yy-y)*20,16)
-        x,y=xx,yy
-    return tag(32,u(i)+bound(1024,768)+bytes([0,1])+u(19)+bytes.fromhex('ffc592cb')+bytes([1])+packbits(bits+'000000'))
-def hotspot(j,name):
+    from routes7 import line
+    return line(i,[footprint(j)[1]],34,'d5b88bb5',(0,0))
+def hotspot(j,name,centres):
+    from routes7 import highlight
     i=600+j*4
-    shape=wedge(i,j,'f6d79e60')+wedge(i+1,j,'ffe1a485')
-    record=b''.join(bytes([flags])+u(ch)+u(dp)+mat()+b'\x04' for flags,ch,dp in [(10,i,1),(4,i+1,2)])+b'\0'
+    shape=wedge(i,j,'f6d79e52')+wedge(i+1,j,'ffe1a485')+highlight(j,centres)
+    record=b''.join(bytes([flags])+u(ch)+u(dp)+mat()+b'\x04' for flags,ch,dp in [(10,i,1),(4,i+1,2),(6,620+j,3)])+b'\0'
     cmds=b''
     for flag,ev,sound in [(8,'Clicked','click'),(1,'RollOver','over'),(2,'RollOut','')]:
         def fs(cmd,arg):
@@ -148,7 +166,7 @@ def patch():
     assert b[:4]==b'GFX\x08'
     movie=b[:21]
     old={(k,I(d)):d for _,k,d,_ in tags(b,21) if k in (1001,2,39)}
-    pos=[point(j,.5,.68) for j in range(5)]
+    pos=[site(j) for j in range(5)]
     print('K5 projection',project(C),pos)
     attached=False
     for i,k,d,p in tags(b,21):
@@ -187,20 +205,20 @@ def patch():
                 movie+=defs
                 ext+=item
                 for j,name in enumerate(ids):
-                    defs,item=hotspot(j,next(t for t in order if t.lower()==name))
+                    defs,item=hotspot(j,next(t for t in order if t.lower()==name),dict(zip(ids,pos)))
                     movie+=defs
                     ext+=item
                 attached=True
             for j,name in enumerate(ids):
                 x,y=pos[j]
-                if name=='k5_hive':
-                    # The stock stronghold and the commander's pointer sit side by side.
-                    x,y=191,219
-                if I(d)==203:ext+=place(202,80+j,x-15,y-26,'attack_arrow_'+name)
+                # Fortress, routes and hit area share a single anchor. The
+                # moving army stays above the square instead of covering it.
+                cap=8 if name=='k5_hive' else 0
+                if I(d)==203:ext+=place(202,80+j,x-15,y-26-cap,'attack_arrow_'+name)
                 else:
-                    ext+=place(634,360+j,x-16,y-13,'commander_icon_'+name)
-                    ext+=place(204,366+j,x,y,'ai_arrow_'+name)
-                    ext+=place(207,372+j,x+5,y+7,'TS_'+name)
+                    ext+=place(634,360+j,x-16,y-31-cap,'commander_icon_'+name)
+                    ext+=place(204,366+j,x,y-cap,'ai_arrow_'+name)
+                    ext+=place(207,372+j,x+5,y+7+cap,'TS_'+name)
             d=d[:off]+ext+d[off:]
         movie+=tag(k,d) if k not in [0,1] else u(k<<6)
     assert attached

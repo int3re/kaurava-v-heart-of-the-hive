@@ -213,6 +213,8 @@ test_resin18.lua
 test_restore.lua
 test_retinue17.py
 troops15.py
+distance194.py
+commander194.py
 victory14.py
 view181.html
 view181.py

@@ -2,6 +2,7 @@
 import numpy as np
 import pose15
 import remesh15 as whm
+import terrain15
 from pulse192 import PREFIX, regions, paths
 
 
@@ -112,19 +113,53 @@ def _examine(stem, model):
     return tests,len(opened),len(production)
 
 
+def _colony_budget(data, scenery, playable):
+    # Use both halves of Heart of the Hive, including the unmodified
+    # controller of the stealer den. This is a geometry ceiling, including
+    # all tier meshes, not a count of the triangles visible in one frame.
+    for stem, alias in terrain15.MODELS.items():
+        if stem not in scenery:
+            assert stem == "stealerhive"
+            raw = (data/terrain15.ART/(alias+".whm")).read_bytes()
+            scenery[stem] = whm._totals(whm.read(raw))
+    slots = [stem for side in (-1, 1) for _, stem, *_ in terrain15.structures(side)]
+    assert len(slots) == 46 and set(slots) == set(scenery)
+    vertices, triangles = np.sum([scenery[k] for k in slots], axis=0)
+    live_v, live_t = np.sum(list(playable.values()), axis=0)
+    # 0.19.3 used 331878 vertices and 595665 triangles in the same 46 lots.
+    assert 0 < vertices <= 253000 and 0 < triangles <= 441000, (vertices, triangles)
+    assert 0 < live_v <= 35400 and 0 < live_t <= 59700, (live_v, live_t)
+    print(f"COLONY BUDGET PASS | 46 lots {vertices} vertices, {triangles} triangles | "
+          f"10 playable {live_v} vertices, {live_t} triangles")
+
+
 def check(data):
     if not __debug__:
         raise RuntimeError("Enable assertions for building checks")
     clips = organs = births = variants = 0
+    scenery, playable = {}, {}
+    reference = None
     for stem,rel in paths():
         raw = (data/rel).read_bytes()
         model = whm.read(raw)
         assert whm.write(model)==raw
+        # The decorative version uses different tessellation, but the
+        # animation controller must still have exactly the same channels.
+        motion = (stem, model.bones, list(pose15._clips(model)))
+        if rel.stem == stem:
+            reference = motion
+            playable[stem] = whm._totals(model)
+        else:
+            assert motion == reference, rel
+            scenery[stem] = whm._totals(model)
         n,o,b = _examine(stem,model)
         clips += n
         organs += o
         births += b
         variants += 1
     assert variants == 20 and organs == 112 and births == 28
+    stamp = data.parents[1]/"k5-build.txt"
+    if not stamp.is_file() or stamp.read_text("ascii").strip() not in ("0.19.2 preview", "0.19.3 preview"):
+        _colony_budget(data, scenery, playable)
     print("PULSE PASS |",variants,"models,",clips,"animated clips,",organs,
           "breathing growths,",births,"production sacs, fixed roots and intact faces")

@@ -75,3 +75,50 @@ function verifyAdapt19()
     assert(K5Adapt_Apply19(player)==0 and amount==0)
     return ran+1
 end
+
+function verifyCommander19()
+    local gear={"hivetyrant_carapace","hivetyrant_adrenal","hivetyrant_implant",
+        "hivetyrant_warp_field","hivetyrant_toxic_miasma","hivetyrant_wings",
+        "warrior_adrenal_glands","warrior_ext_carapace","warrior_leaping","hormagaunt_adrenal_glands"}
+    local sold={[3]=true,[4]=true,[5]=true,[7]=true,[8]=true,[10]=true}
+    local locked,weapons
+    function Player_RestrictResearch(p,id)
+        assert(p==player and not known[id])
+        locked[id]=true
+    end
+    function Player_RestrictWeapon(p,id)
+        assert(p==player)
+        weapons[id]=true
+    end
+    for m=0,1023 do
+        reset("attack")
+        for i,k in ipairs(gear) do
+            if math.mod(math.floor(m/2^(i-1)),2)==1 then known["tyranids_"..k.."_research"]=true end
+        end
+        for _,phase in ipairs({"attack","defence"}) do
+            mode=phase
+            locked={} weapons={}
+            K5Commander_Lock19(player)
+            K5Commander_Lock19(player)
+            for i,k in ipairs(gear) do
+                local name="tyranids_"..k.."_research"
+                assert((locked[name] or false)==(sold[i]==true and not known[name]))
+                locked[name]=nil
+            end
+            for _,k in ipairs({"barbed_strangler","bw","devourer","sct_talons","venom_canon"}) do
+                local name="tyranids_"..k.."_hivetyrant"
+                assert(weapons[name])
+                weapons[name]=nil
+            end
+            assert(next(locked)==nil and next(weapons)==nil and amount==0)
+        end
+    end
+    for _,phase in ipairs({"coop","other","cpu","badslot"}) do
+        reset(phase)
+        K5Commander_Lock19(player)
+        assert(next(locked)==nil and next(weapons)==nil)
+    end
+    Player_RestrictWeapon=nil
+    Player_RestrictResearch=nil
+    return 1024
+end

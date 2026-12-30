@@ -40,7 +40,35 @@ function K5Film_Collect()
     return sites,mobile
 end
 
-function K5Film_Level(site,sites)
+-- Density depends only on the current set of slot/id/x/z samples, not on
+-- growth, the order the engine returns them in or who requested the value.
+-- Reuse a target across pulses only after validating the entire set. Keep
+-- the visual age of surviving neighbours when a building goes away.
+function K5Film_Prepare194(sites,now)
+    local nextStages={}
+    local changed=false
+    for _,site in ipairs(sites) do
+        local key=tostring(site.slot)..":"..tostring(site.id)
+        local state=K5FilmStages[key]
+        if not state or state.x~=site.x or state.z~=site.z or now<state.time then
+            state={x=site.x,z=site.z,time=now-8,level=0}
+            changed=true
+        end
+        site.film=state
+        nextStages[key]=state
+    end
+    if not changed then
+        for key in pairs(K5FilmStages) do
+            if not nextStages[key] then changed=true break end
+        end
+    end
+    if changed then
+        for _,state in pairs(nextStages) do state.target=nil end
+    end
+    return nextStages
+end
+
+function K5Film_Count194(site,sites)
     local nearby=0
     for _,other in ipairs(sites) do
         if site.slot==other.slot and site.id~=other.id then
@@ -54,6 +82,12 @@ function K5Film_Level(site,sites)
     return nearby+1
 end
 
+function K5Film_Level(site,sites)
+    if not site.film then return K5Film_Count194(site,sites) end
+    if not site.film.target then site.film.target=K5Film_Count194(site,sites) end
+    return site.film.target
+end
+
 function K5Film_Step()
     if World_IsGameOver() then
         K5FilmStages={}
@@ -63,14 +97,10 @@ function K5Film_Step()
         return
     end
     local sites,mobile=K5Film_Collect()
-    local nextStages={}
     local now=World_GetGameTime()
+    local nextStages=K5Film_Prepare194(sites,now)
     for _,site in ipairs(sites) do
-        local key=tostring(site.slot)..":"..tostring(site.id)
-        local state=K5FilmStages[key]
-        if not state or state.x~=site.x or state.z~=site.z or now<state.time then
-            state={x=site.x,z=site.z,time=now-8,level=0}
-        end
+        local state=site.film
         if now-state.time>=8 then
             local target=K5Film_Level(site,sites)
             local level=math.max(state.level-1,math.min(target,state.level+1))
@@ -90,7 +120,6 @@ function K5Film_Step()
             state.time=now
         end
         site.level=state.level
-        nextStages[key]=state
     end
     K5FilmStages=nextStages
     if K5Siege19_Update then K5Siege19_Update(sites,now) end

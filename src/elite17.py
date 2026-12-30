@@ -206,12 +206,7 @@ _STOP = tag(12, b"\x07\0")
 
 
 def _attack_positions():
-    """Project the actual five commander markers in the attack camera.
-
-    The GFx stage measures 1024 x 768 even with the widescreen side rails.
-    Inset along the camera rays on screen to leave the rim clear for the
-    pointer tips. Geometry order differs from .ter / callback order.
-    """
+    """Project the actual WHM anchor on the 1024 x 768 reinforcement stage."""
     import world3d as w
     eye, _ = w.zoom_pose(1)
     forward = w.unit(w.add(w.C, w.mul(eye, -1)))
@@ -219,34 +214,26 @@ def _attack_positions():
     up = w.cross(forward, right)
     result = {}
     for j, name in enumerate(w.ids):
-        point = w.add(w.C, w.mul(w.norm(j, .5, .68), w.R + .025))
+        point = w.add(w.C, w.mul(w.site_normal(j), w.R + .025))
         delta = w.add(point, w.mul(eye, -1))
         def dot(axis):
             return sum(a*b for a, b in zip(delta, axis))
-        scale = .84 * 384 / math.tan(.89884454/2) / dot(forward)
-        # Leave space for the crest and for the pass along the western rim.
-        dx = {"k5_hive":35, "k5_pool":12, "k5_ruins":12}.get(name,0)
-        result[name] = (round(512 + scale * dot(right))+dx, round(384 - scale * dot(up)))
+        scale = .87 * 384 / math.tan(.89884454/2) / dot(forward)
+        result[name] = (round(512 + scale * dot(right)), round(384 - scale * dot(up)))
     return result
 
 
 def _attack_paths(nodes):
-    """Same eight undirected edges as the overview. Route the long passes
-    along opposite limbs so that no two paths cross at a fictitious junction.
-    """
-    from routes7 import curve
-    controls = {
-        ("hive","pool"): ((470,258),(428,268)),
-        ("hive","spores"): ((520,286),(527,316)),
-        ("hive","ruins"): ((479,304),(445,396)),
-        ("hive","wastes"): ((711,219),(687,529)),
-        ("pool","ruins"): ((402,324),(412,407)),
-        ("spores","wastes"): ((567,386),(544,448)),
-        ("pool","wastes"): ((252,432),(376,530)),
-        ("spores","ruins"): ((440,314),(443,431)),
-    }
-    return {("k5_"+a,"k5_"+b):curve(nodes["k5_"+a],*via,nodes["k5_"+b])[::4]
-            for (a,b),via in controls.items()}
+    from routes7 import roads
+    return roads(nodes)
+
+
+def _pin_offset(key):
+    # The lower two pins run outside the rim links. The upper two are inset
+    # to clear the sphere edge. The Hive has room for a 40-unit crest.
+    return {"k5_hive":(-13,-25), "k5_pool":(-27,-11),
+            "k5_wastes":(39,-7), "k5_ruins":(-10,-5),
+            "k5_spores":(-13,-5)}[key]
 
 
 def _attack_roads():
@@ -296,7 +283,7 @@ def _attack_art(pulse):
     art += tag(39, u(633)+pulse[2:].replace(ref,b"\x06"+u(1)+u(638)+b"\0"))
     # A fallen Hive must not display a different faction's disabled artwork.
     return art + tag(39, u(637)+u(2)+_STOP+tag(43,b"enabled\0")+
-                     layer(636,4,32,32)+u(64)+tag(28,u(1))+
+                     layer(636,2.5,20,20)+u(64)+tag(28,u(1))+
                      _STOP+tag(43,b"disabled\0")+_END)
 
 
@@ -320,10 +307,12 @@ def _attack_frame(sprite):
     hx, hy = positions["k5_hive"]
     # Routes sit under every marker. Leave room for both army and arrow
     # beside a shared node when attacking a defended province.
-    items = place(644,1,0,0,"K5Roads") + place(637,2,hx-105,hy-46,"stronghold_tyranids")
+    items = place(644,1,0,0,"K5Roads") + place(637,2,hx-20,hy-20,"stronghold_tyranids")
     for i, (name, (x, y)) in enumerate(positions.items()):
-        items += place(634,3+i,x-29,y-87,"commander_icon_"+name)
-        items += place(639,8+i,x+6,y-20,"arrow_"+name)
+        px,py = _pin_offset(name)
+        items += place(634,3+i,x+px-16,y+py-77,"commander_icon_"+name)
+        dx,dy = (13,-34) if name=="k5_hive" else (-13 if px>0 else 13,-18)
+        items += place(639,8+i,x+dx,y+dy,"arrow_"+name)
     return (sprite[:2]+u(5)+sprite[4:-2]+clear+_STOP+
             tag(43,b"Kaurava_V\0")+items+_END)
 

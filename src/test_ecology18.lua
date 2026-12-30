@@ -221,7 +221,33 @@ function verifyEco(case)
     elseif case=="density" then
         for i=1,7 do add("tyranids_gaunt_hive",i*2,true) end
         run(0,40) local before=a.hp
-        run(42,42) return close(a.hp-before,1.75) and log.bloom==18
+        run(42,42)
+        assert(close(a.hp-before,1.75))
+        if not K5Eco_Vents194 then return log.bloom==18 end
+        assert(log.bloom>0 and log.bloom<=6)
+        local sources,seen={},{}
+        for i=1,64 do
+            sources[i]={x=11*i,z=0,y=0,level=4,pulse=true}
+        end
+        local emitted={}
+        K5Eco_Spark=function(name,pos)
+            assert(name=="bloom" and pos.level>=4 and pos.pulse)
+            for _,p in ipairs(emitted) do assert((pos.x-p.x)^2+(pos.z-p.z)^2>=100) end
+            table.insert(emitted,pos)
+            seen[pos.x]=true
+        end
+        for t=0,63 do
+            emitted={}
+            K5Eco_Vents194(sources,t*8)
+            assert(#emitted==4)
+        end
+        for i=1,64 do assert(seen[sources[i].x]) end
+        emitted={}
+        for i=1,64 do sources[i].x=i/10 end
+        K5Eco_Vents194(sources,0)
+        assert(#emitted==1)
+        bloomStats=log.bloom.." sprays in 3 dense pulses, 4 per spread pulse, 64 sites rotated"
+        return true
     elseif case=="kill" or case=="reset" or case=="loss" or case=="reload" or case=="caps" then
         if case=="caps" then add("tyranids_digest_pool",-4,true) end
         run(0,14) kills=120 run(16,16) assert(amount==0)

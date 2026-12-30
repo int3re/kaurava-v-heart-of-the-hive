@@ -11,7 +11,7 @@ def curve(a,b,c,d):
 def routes(centres):
     ruins=centres['k5_ruins']; wastes=centres['k5_wastes']
     # Depart around the limb of Kaurava V and approach the gate west of Kaurava I.
-    upper=curve(ruins,(115,334),(109,191),(199,189))+curve((199,189),(266,187),(338,146),(444,155))[1:]
+    upper=curve(ruins,(146,209),(163,195),(199,189))+curve((199,189),(266,187),(338,146),(444,155))[1:]
     # Do not cut through the neighbouring planet or the moon below it.
     lower=curve(wastes,(248,447),(469,376),(628,451))
     return upper,lower
@@ -64,17 +64,19 @@ def hive(old):
     return defs
 
 def roads(centres):
-    # Use the same endpoints as the warp lanes. Keep the two long diagonals
-    # clear of the commander's pointer and the high-contrast junction at centre.
-    nodes=dict(centres,k5_hive=(191,235))
-    h,p,s,r,w='k5_hive','k5_pool','k5_spores','k5_ruins','k5_wastes'
-    paths={
-        (h,p):[],(h,s):[],(h,r):[],(h,w):[],
-        (p,r):[],(s,w):[],
-        (p,w):[(141,272),(154,292),(171,304),(188,306)],
-        (s,r):[(235,258),(233,280),(221,298),(202,302)]
-    }
-    return {edge:[nodes[edge[0]],*via,nodes[edge[1]]] for edge,via in paths.items()}
+    # The inner stronghold touches all four provinces. Neighbouring outer
+    # provinces share a single frontier. No crossings, bridges or detours.
+    from world3d import RIM
+    paths={}
+    for i,port in enumerate(RIM):
+        for other in ("k5_hive", RIM[(i+1)%4]):
+            paths[port,other]=[centres[port],centres[other]]
+    return paths
+
+def highlight(j,centres):
+    from world3d import ids
+    paths=[pts for edge,pts in roads(centres).items() if ids[j] in edge]
+    return line(620+j,paths,91,'ffb939e8',(0,0))
 
 def breathe(i,obj):
     # A slow, seamless 3.2-second alpha cycle at the native movie's 60 fps.
@@ -125,21 +127,19 @@ def surface(centres,limb,frontiers=()):
     defs+=clip(659,sun)
     defs+=breathe(660,659)
     defs+=clip(661,content+place(660,10,0,0))
-    # The southern pass has a short overpass; no additional route junction
-    # at that crossing. Pair each stroke with a thin dark roadbed.
+    # Rim and spokes share a narrow light core over a dark keyline.
     content.clear()
     paths=list(roads(centres).values())
-    nodes=set([p[0] for p in paths]+[p[-1] for p in paths])
-    patches=[arc(x,y,1.05) for x,y in sorted(nodes)]
-    for i,group in ((662,paths[:-1]),(664,paths[-1:])):
-        layer(i,group,49,'172032eb')
+    patches=[arc(x,y,1.05) for x,y in centres.values()]
+    for i,group in ((662,paths[::2]),(664,paths[1::2])):
+        layer(i,group,43,'12191ee2')
         layer(i+1,group,18,'f4f8eaf4')
     layer(666,patches,72,'111e2bf0')
     layer(667,patches,44,'fff9dfff')
     seams=b''.join(place(i,j+1,0,0) for j,i in enumerate(frontiers))
     defs+=clip(668,seams+content)
     items=place(661,65,0,0,'K5Atmosphere')+place(668,71,0,0,'K5Roads')
-    items+=place(637,98,163,212,'stronghold_tyranids')
+    items+=place(637,98,*centres['k5_hive'],'stronghold_tyranids')
     return bytes(defs),items
 def patch(sprite,centres):
     assert I(sprite)==141

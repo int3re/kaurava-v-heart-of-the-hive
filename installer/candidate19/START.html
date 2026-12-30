@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>Каурава V · Сердце улья · Памятка 0.19.3-preview.1</title>
+<title>Каурава V · Сердце улья · Памятка 0.19.4-preview.1</title>
 <style>
 :root{color-scheme:dark;--paper:#f8eadd;--muted:#c9b9b2;--brass:#e8bc83;--rim:#59413d;--blood:#ff9c88}
 *{box-sizing:border-box}
@@ -40,6 +40,19 @@ aside{margin-top:22px;border-left:3px solid #af6458;padding:15px 20px;background
 aside b{color:var(--blood)}
 code{color:#f6d8bd;font-size:.95em;overflow-wrap:anywhere}
 figure{margin:0 0 20px}
+.campaign{display:grid;align-items:center;grid-template-columns:1.2fr 1fr;gap:24px;margin-top:18px}
+.chart{background:radial-gradient(ellipse at 48% 49%,#422127,#19141a 67%);border:1px solid var(--rim);padding:10px}
+.chart svg{display:block;width:100%;height:auto;font:16px "Segoe UI",sans-serif;text-anchor:middle}
+.chart .links,.chart .node path{fill:none;stroke:#ad9681;stroke-width:1.75}
+.chart .node{cursor:pointer;outline:none}
+.chart .node path{stroke:#ffbe69;stroke-width:4;opacity:0;pointer-events:none}
+.chart .node circle{fill:#4c362d;stroke:#ffe0b9;stroke-width:2}
+.chart .node text{fill:var(--paper);font-weight:600;paint-order:stroke;stroke:#20161c;stroke-width:5;stroke-linejoin:round}
+.chart .node .gate{font-size:11px;letter-spacing:2px;fill:var(--brass)}
+.chart .node:is(:hover,:focus) path{opacity:1}
+.chart .node:is(:hover,:focus) circle{fill:#f4ae59;stroke:#fff}
+.chart .node:is(:hover,:focus) text{fill:#ffcb8a}
+@media(max-width:850px){.campaign{grid-template-columns:1fr;gap:4px}}
 img{display:block;width:100%;height:auto;aspect-ratio:60/41;object-fit:contain;background:#111014}
 figcaption{font-size:13px;color:var(--muted);margin:6px 0 0}
 .stats{gap:8px;margin:14px 0}
@@ -52,7 +65,7 @@ footer{padding-block:28px 40px;color:var(--muted);font-size:14px}
 </head>
 <body>
 <header id="top">
-<div class="ribbon"><span>DAWN OF WAR &nbsp; / &nbsp; DEFINITIVE EDITION</span><mark>0.19.3-preview.1</mark></div>
+<div class="ribbon"><span>DAWN OF WAR &nbsp; / &nbsp; DEFINITIVE EDITION</span><mark>0.19.4-preview.1</mark></div>
 <h1>Каурава V</h1>
 <div class="subtitle">Сердце улья</div>
 <p><strong>Soulstorm · Тираниды · Одиночная кампания</strong></p>
@@ -68,7 +81,7 @@ footer{padding-block:28px 40px;color:var(--muted);font-size:14px}
 <p>Тестовый установщик не подписан. При предупреждении Windows остановитесь и проверьте источник архива. Не отключайте защиту.</p>
 <div class="pair" style="margin-top:20px">
 <article>
-<h3>Установлена 0.19.2, 0.19.1, 0.19.0 или 0.18.8</h3>
+<h3>Установлена 0.19.3, 0.19.2, 0.19.1, 0.19.0 или 0.18.8</h3>
 <ol>
 <li>В <strong>K5-Setup.exe</strong> нажмите «Проверить». Установщик сверит прежнюю кампанию и общие компоненты.</li>
 <li>Если файлы целы, нажмите <strong>«Установить»</strong>. При наличии всех компонентов можно обновиться без сети.</li>
@@ -84,10 +97,41 @@ footer{padding-block:28px 40px;color:var(--muted);font-size:14px}
 </ol>
 </article>
 </div>
-<aside><b>Лаунчер 1.6</b> сверяет версию с подписанным списком обновлений. Если в нём ещё указан прежний выпуск, проверьте 0.19.3 через <strong>K5-Setup.exe</strong> из этого ZIP.</aside>
+<aside><b>Лаунчер 1.6</b> сверяет версию с подписанным списком обновлений. Если в нём ещё указан прежний выпуск, проверьте 0.19.4 через <strong>K5-Setup.exe</strong> из этого ZIP.</aside>
 </section>
 <section id="visual">
-<h2><span>02</span>Что посмотреть в 0.19.3</h2>
+<h2><span>02</span>Что посмотреть в 0.19.4</h2>
+<p>На Каураве V наведите курсор на «Сердце улья». Подсветятся четыре прямых пути к провинциям Гвардии. Внешние дороги соединяют соседние районы. Врата находятся в Мёртвом городе и Заражённых пустошах.</p>
+<div class="campaign">
+<figure class="chart">
+<svg viewBox="252 187 475 384" role="group" aria-label="Схема дорог Каурава V">
+<circle cx="488" cy="378" r="184" fill="none" stroke="#644241" stroke-dasharray="2 6"/>
+<path class="links" d="M389 261L367 476 579 497 597 264Z M389 261L457 377 579 497 M367 476L457 377 597 264"/>
+<g class="node" tabindex="0" aria-label="Мёртвый город, врата">
+<path d="M367 476L389 261 597 264 M389 261L457 377"/>
+<circle cx="389" cy="261" r="11"/><text x="389" y="235">Мёртвый город</text><text x="389" y="214" class="gate">ВРАТА</text></g>
+<g class="node" tabindex="0" aria-label="Споровые поля">
+<path d="M389 261L597 264 579 497 M597 264L457 377"/>
+<circle cx="597" cy="264" r="10"/><text x="597" y="238">Споровые поля</text></g>
+<g class="node" tabindex="0" aria-label="Бассейн биомассы">
+<path d="M389 261L367 476 579 497 M367 476L457 377"/>
+<circle cx="367" cy="476" r="10"/><text x="367" y="510">Бассейн биомассы</text></g>
+<g class="node" tabindex="0" aria-label="Заражённые пустоши, врата">
+<path d="M367 476L579 497 597 264 M579 497L457 377"/>
+<circle cx="579" cy="497" r="11"/><text x="579" y="531">Заражённые пустоши</text><text x="579" y="550" class="gate">ВРАТА</text></g>
+<g class="node" tabindex="0" aria-label="Сердце улья, старт кампании">
+<path d="M389 261L457 377 579 497 M367 476L457 377 597 264"/>
+<rect x="441" y="361" width="32" height="32" transform="rotate(45 457 377)" fill="#8a3025" stroke="#f3c08a"/>
+<circle cx="457" cy="377" r="9"/><text x="457" y="422">Сердце улья</text></g>
+</svg>
+<figcaption>Схема штурма. Наведите курсор на узел или выберите его клавишей Tab, чтобы увидеть соседние территории.</figcaption>
+</figure>
+<article>
+<h3>Один Тиран на весь рой</h3>
+<p>После первого улучшения штаба откройте Улей воинов. Пока жив командир, купить второго Тирана нельзя. После гибели героя проверьте повторный найм.</p>
+<p>Выберите снаряжение на стратегической карте. Проверьте, вернулся ли Тиран с теми же улучшениями. Боевые исследования, которые дублируют его снаряжение, должны быть недоступны.</p>
+</article>
+</div>
 <p>Соберите большой рой из гаунтов, генокрадов и воинов. Посмотрите, как движутся головы и панцири при поворотах. Проведите раненые отряды вдоль соседних построек и проверьте, как восстанавливается здоровье на границе заражения. Если заметите резкий скачок анимации или пропажу деталей, укажите, в какой момент это произошло.</p>
 <div class="pair">
 <article>
@@ -140,15 +184,15 @@ footer{padding-block:28px 40px;color:var(--muted);font-size:14px}
 <details>
 <summary>Как вернуться к прежней кампании</summary>
 <ol>
-<li>Отключите автообновление в лаунчере. Переключитесь на базовую игру, закройте её и лаунчер. В установщике 0.19.3 выберите «Убрать мод…».</li>
-<li>Откройте в проводнике <code>%APPDATA%\Relic Entertainment\Dawn of War\KauravaV-Backups</code>. Найдите записанное имя копии. Оно начинается с <code>before-0.19.3-from-0.19.2-</code>, <code>before-0.19.3-from-0.19.1-</code>, <code>before-0.19.3-from-0.19.0-</code> или <code>before-0.19.3-from-0.18.8-</code>.</li>
+<li>Отключите автообновление в лаунчере. Переключитесь на базовую игру, закройте её и лаунчер. В установщике 0.19.4 выберите «Убрать мод…».</li>
+<li>Откройте в проводнике <code>%APPDATA%\Relic Entertainment\Dawn of War\KauravaV-Backups</code>. Найдите записанное имя копии. Оно начинается с <code>before-0.19.4-from-0.19.3-</code>, <code>before-0.19.4-from-0.19.2-</code>, <code>before-0.19.4-from-0.19.1-</code>, <code>before-0.19.4-from-0.19.0-</code> или <code>before-0.19.4-from-0.18.8-</code>.</li>
 <li>Только если <code>Mods\KauravaNative</code> отсутствует, скопируйте папку <code>KauravaNative</code> из прежней копии в <code>Mods</code>. При отсутствии резервной копии используйте установщик прежнего выпуска.</li>
 <li>Проверьте файлы установщиком возвращённой версии. Продолжайте игру в прежнем слоте сохранения.</li>
 </ol>
 </details>
 <details>
 <summary>Что указать в отчёте об ошибке</summary>
-<p>Приложите снимок без личных данных. Укажите версию 0.19.3-preview.1, сложность, провинцию, атаку или оборону, последовательность действий и результат. Ошибку установщика можно скопировать из его окна.</p>
+<p>Приложите снимок без личных данных. Укажите версию 0.19.4-preview.1, сложность, провинцию, атаку или оборону, последовательность действий и результат. Ошибку установщика можно скопировать из его окна.</p>
 </details>
 </section>
 </main>

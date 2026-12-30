@@ -228,7 +228,9 @@ def _fx(name,mist,wind):
     fl='FLOAT';num='INT';yes='BOOL';txt='STRING'
     area=(1.9,.45,1.9) if mist else (5.4,1.05,4.6)
     vol=((0,)+area,(1,)+area)
-    rate=(0,1.2,.26,2.1,.69,.65,1,1.2) if mist else (0,2.1,.21,5.5,.57,3.8,.83,1.3,1,2.1)
+    # Keep the gust peak and the full wind trajectory. Emit fewer grains
+    # during the lull and let the last grains fade before the next cycle.
+    rate=(0,1.2,.26,2.1,.69,.65,1,1.2) if mist else (0,1.4,.21,5.5,.57,2.5,.83,.85,1,1.4)
     spd=(0,.85,.55,1.48,1,.85) if mist else (0,.51,.5,1.1,1,.51)
     zeroes=(0,0,1,0)
     origin=((0,0,0,0),(1,0,0,0))
@@ -247,13 +249,13 @@ def _fx(name,mist,wind):
     else:
         radius=(0,.025,.17,.155,.71,.12,1,.035)
         offset=((0,-1.7*wind,0,-.25),(.44,.67*wind,.4,.7),(.78,2.36*wind,.91,.6),(1,3.8*wind,1.55,0))
-        colour=((0,0,0,0,0),(.22,247,205,120,190),(.71,209,148,74,130),(1,0,0,0,0))
+        colour=((0,0,0,0,0),(.22,247,205,120,207),(.71,209,148,74,143),(1,0,0,0,0))
     ring=_style('RING',[
         ('Radius',seq,radius),('Offset',vector,offset),('SpinX',seq,zeroes),
         ('SpinY',seq,zeroes),('SpinZ',seq,(0,.26,1,.18)),
         ('Colour','ARRAY_TIMECOLOUR',colour),('RadiusEpsilon',fl,.22 if mist else .022),
         ('RateEpsilon',fl,.12),('SpinEpsilonX',fl,0),('SpinEpsilonY',fl,0),('SpinEpsilonZ',fl,.31),
-        ('SpinRandom',yes,1),('Duration',fl,3.9 if mist else 4.7),('UseMesh',yes,0),
+        ('SpinRandom',yes,1),('Duration',fl,3.9 if mist else 4.1),('UseMesh',yes,0),
         ('UseDepthTest',yes,1),('UseDepthSort',yes,1),('Loop',yes,0),('Billboard',yes,1),
         ('SelfIlluminated',yes,1),('Blending',num,1 if mist else 2),
         ('Texture',txt,'Data:art/fx/k5/vapour.tga' if mist else 'K5/POLLEN.TGA'),

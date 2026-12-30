@@ -22,6 +22,10 @@ _PREVIOUS = {
     "K5Ecology.scar": (6241, "9328552a64739592999360ffcf3b26ed6258d4cf1a3b21d3599ea8d1f6dfaa1a"),
     "K5Resin.scar": (4397, "9dbfb70275f624b3ea1a0323ec97f8ad56ba6d3ebaab9ca7a7a5897e5e21ef1d"),
 }
+_PREVIOUS_193 = {
+    "K5Ecology.scar": (7380, "da3583f2402d6fc66b6374300c3dbf1d78577480fa5d33775ed78188e9202278"),
+    "K5Resin.scar": (4928, "d7ee1c0db7d74b9911ef3baa19dcaf2ddfb43fadeafa401e0e2bf91d5cb2f695"),
+}
 
 
 def check_script(data,scar,source):
@@ -29,8 +33,8 @@ def check_script(data,scar,source):
     build=marker.read_text("ascii").strip() if marker.is_file() else ""
     text=source.read_text("ascii").strip()
     scar=scar.replace("\r\n","\n")
-    if build in ("0.19.0 preview","0.19.1 preview","0.19.2 preview"):
-        size,digest=_PREVIOUS[source.name]
+    if build in ("0.19.0 preview","0.19.1 preview","0.19.2 preview","0.19.3 preview"):
+        size,digest=(_PREVIOUS_193 if build=="0.19.3 preview" else _PREVIOUS)[source.name]
         first=text.splitlines()[0]
         assert scar.count(first)==1
         start=scar.index(first)
@@ -130,4 +134,6 @@ def check(data,scar):
         vm.execute(Path(__file__).with_name("test_resin18.lua").read_bytes())
         vm.execute(scar)
         assert vm.globals().verifyResin(case),case
+        if case=="cap" and vm.globals().densityStats:
+            print("RESIN CACHE PASS |",vm.globals().densityStats)
     print("RESIN PASS - 2 membranes, 12 timed decals,",len(CASES),"density, placement and lifetime cases")

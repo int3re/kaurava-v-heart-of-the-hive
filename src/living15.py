@@ -215,6 +215,14 @@ def label(src,key):
     return header+b''.join(chunk(tag,ver,raw,key if tag=='FOLDRSGM' else ident)
                        for tag,ident,ver,raw,_ in parts(src,len(header)))
 
+def colony_surface(raw):
+    """Keep the original charts and split only visibly curved scenery edges."""
+    model=whm.read(raw)
+    # Scenery uses world metres. Do not skin new midpoints whose departure
+    # from the original chord would be at most one centimetre.
+    model.meshes=[whm._subdivide(m,min_curve=.01) for m in model.meshes]
+    return whm.write(model)
+
 def build(data):
     files=data/org.MODELS
     tower='capillarytower'
@@ -223,7 +231,7 @@ def build(data):
     # Always derive from the source rather than resubdividing on incremental builds.
     for stem,alias in terrain15.MODELS.items():
         raw=label((org.ART/org.MODELS/(stem+'.whm')).read_bytes(),alias)
-        improved=whm.remesh(raw)
+        improved=colony_surface(raw)
         (files/(alias+'.whm')).write_bytes(improved)
     for name,payload,func in [
          ('k5nursery',org._scaled_model((org.ART/org.MODELS/'elitehive.whm').read_bytes()),nest),

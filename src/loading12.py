@@ -6,7 +6,7 @@ import subprocess
 from pathlib import Path
 
 from gfx import tags
-from metamap import I, ids, order, point
+from metamap import I, ids, order, site
 import routes7
 
 
@@ -93,7 +93,7 @@ def check(data):
         desc = (data / 'scenarios/sp' / (name + '.ter')).read_text('latin1')
         block = re.search(r'NeighborTerritories\s*=\s*\{([^}]*)\}', desc)[1]
         links.update((name, s.lower()) for s in re.findall(r'"([^"]+)"', block) if s.lower() in ids)
-    centres = {key:point(j,.5,.68) for j,key in enumerate(ids)}
+    centres = {key:site(j) for j,key in enumerate(ids)}
     roads = routes7.roads(centres)
     assert len(roads) == 8 and links == set(roads) | {(end, start) for start,end in roads}
     controls = {I(d): d for _, k, d, _ in tags(raw, 21) if k == 34}

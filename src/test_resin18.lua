@@ -136,7 +136,28 @@ function verifyResin(test)
         a.kind="tyranids_hq_sp_dxp3_player" tick(48,1)
     elseif mode=="cap" then
         for i=2,128 do list[i]=unit(100+i,i,0) end
+        local scans=0
+        local count=K5Film_Count194 or K5Film_Level
+        local function measured(site,sites)
+            scans=scans+1
+            return count(site,sites)
+        end
+        if K5Film_Count194 then K5Film_Count194=measured else K5Film_Level=measured end
         tick(0,64) tick(2,0) tick(8,64)
+        for i=2,7 do
+            list[1],list[64]=list[64],list[1]
+            local rows=tick(8*i,64)
+            for _,r in ipairs(rows) do assert(r.level==math.min(i+1,6)) end
+        end
+        densityStats=scans.." density scans for 64 buildings across 8 pulses"
+        assert(scans==(K5Film_Count194 and 64 or 512))
+        -- Membership changes at the cap: replacing the first 63 neighbours
+        -- with distant buildings must update the surviving site's target.
+        for i=2,64 do list[i].x=1000+i end
+        tick(58,63)
+        assert(tick(64,1)[1].level==5)
+        list[1],list[65]=list[65],list[1]
+        assert(tick(66,64)[1].level==1)
     elseif mode=="paired" then
         local g=world[2]
         g.cpu=false g.race=p.race

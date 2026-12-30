@@ -182,6 +182,23 @@ def verify(package, stock, main, board):
             click((512, 72), menu, [])
             keyboard(menu, sequence + sequence[:1])
 
+    def provinces():
+        # Fixed stage probes, independent of the functions which draw the
+        # actual hit polygons. Let the original overlay timeline settle.
+        sites = {"K5_Hive": (208, 265), "K5_Pool": (185, 300),
+                 "K5_Ruins": (163, 243), "K5_Wastes": (239, 280),
+                 "K5_Spores": (218, 224)}
+        for enabled in (True, False):
+            load(board, host_action("SetOverlayEnabled", True)
+                 + p.set_field("UIOverlay", "_visible", True)
+                 + p.set_field("", "TerritorySelectionEnabled", enabled))
+            for name, pos in sites.items():
+                expected = [["ButtonRollOver", name], ["PlaySound", "MetaMap/FE_MMSFX_territory_over"],
+                            ["ButtonClicked", name], ["PlaySound", "MetaMap/FE_MMSFX_territory_click"]]
+                click(pos, False, expected if enabled else [])
+                page.mouse.move(42, 428)
+                check(False, expected + [["ButtonRollOut", name]] if enabled else [], "mouse", pos)
+
     def lifecycle(menu):
         actions = host_action("OnScreenEnter") if menu else b""
         load(main if menu else board, actions + p.set_field("", "K5Ready", True), menu)
@@ -221,6 +238,7 @@ def verify(package, stock, main, board):
             main_screen(main, "true")  # string must never arm the routing switch
             main_screen(main, 1)
             main_screen(main, True)
+            provinces()
             for menu in (True, False):
                 lifecycle(menu)
                 for name in (p.MAIN if menu else p.MAP) + ("Exit", "Confirm"):

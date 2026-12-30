@@ -25,13 +25,31 @@ front=unit(add(eye,mul(C,-1)))
 left=unit(cross((0,1,0),front))
 up=cross(front,left)
 ids=['k5_hive','k5_pool','k5_ruins','k5_wastes','k5_spores']
-def norm(j,t,z):
-    # Azimuthal sectors with wavy, shared boundaries
-    az=2*pi*(j+t-.5)/5+.075*sin(z*11)+.055*sin(7*z)+.115*sin(3*z+2*pi*(j+t)/5)*sin(z)*cos(5*z)
-    e=add(mul(front,cos(z)),mul(add(mul(left,sin(az)),mul(up,cos(az))),sin(z)))
-    return unit(add(e,mul(up,.205*max(0,cos(z))**5)))
+# The playable graph is a wheel. In clockwise screen order every outer
+# province borders both of its actual neighbours and the Hive. The WHMs,
+# picker polygons, map anchors and two zoomed overlays share these seams.
+RIM=('k5_ruins','k5_pool','k5_wastes','k5_spores')
+SECTORS=24
+HIVE_ROWS=7
+RIM_ROWS=36
+def direction(turn,z):
+    # Split the difference between the two viewing angles so the west
+    # stays clear of the limb on approach and the east remains clickable.
+    a=turn*pi/2
+    az=a+.042*sin(3*a+9*z)+.021*sin(5*a-17*z)+.029*sin(4*z)
+    return add(mul(hub,cos(z)),mul(add(mul(west,sin(az)),mul(north,cos(az))),sin(z)))
+def boundary(turn):
+    a=turn*pi/2
+    return .365-.026*cos(4*a)+.014*sin(5*a)+.010*sin(9*a)-.040*sin(a)
+def longitude(j,t):
+    return RIM.index(ids[j])+t if j else 4*t
+def site_normal(j):
+    if not j:return hub
+    turn,z={'k5_ruins':(.47,.82),'k5_pool':(1.485,.79),
+            'k5_wastes':(2.515,.78),'k5_spores':(3.55,.858)}[ids[j]]
+    return direction(turn,z)
 def anchor(j):
-    normal=norm(j,.5,.68)
+    normal=site_normal(j)
     pos=add(C,mul(normal,R+.025))
     tangent=unit(cross(up,normal))
     v=cross(normal,tangent)
@@ -45,18 +63,21 @@ def modelbounds(vs):
     return c,r,bvol,pack('6f',*lo,*hi)
 def geometry(j):
     vs=[];ns=[];uv=[];idx=[]
-    cols,rows=22,44
+    cols,rows=(SECTORS,RIM_ROWS) if j else (4*SECTORS,HIVE_ROWS)
     for v in range(rows+1):
         for u in range(cols+1):
-            t=u/cols
-            z=.002+(pi-.004)*v/rows
-            e=norm(j,t,z)
+            t=longitude(j,u/cols)
+            seam=boundary(t)
+            z=seam+(pi-seam)*v/rows if j else seam*v/rows
+            e=direction(t,z)
             ns.append(e);vs.append(add(C,mul(e,R)))
             dot=lambda axis:sum(a*b for a,b in zip(e,axis))
             uv.append((.5-.485*dot(left),.5+.485*dot(up)))
             if v and u:
                 a=len(vs)-1;b=a-1;c=a-cols-1;d=c-1
-                idx.extend([d,c,a,d,a,b])
+                # A pole is a fan. Do not emit its second collapsed triangle.
+                if j or v>1: idx.extend([d,c,a])
+                if not j or v<rows: idx.extend([d,a,b])
     return vs,ns,uv,idx
 def mesh(name,vs,ns,uv,idx,mat):
     c,r,bvol,bbox=modelbounds(vs)
@@ -112,6 +133,10 @@ def flight_keys(label):
 # Orbit to the west instead. The last radius retains the same apparent size.
 OVERVIEW_BACK=unit((.041519156,.608760748,.792266692))
 ATTACK_BACK=unit((-.74,.31,.59))
+
+hub=unit(add(add(mul(front,.47),mul(ATTACK_BACK,.53)),mul(up,-.06)))
+west=unit(cross((0,1,0),hub))
+north=cross(hub,west)
 
 def zoom_pose(t):
     u=t*t*(3-2*t)

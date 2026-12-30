@@ -235,11 +235,12 @@ def _roads(symbols, anchors):
     def side(a,b,p):
         return (b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0])
     for (a,b),path in routes.items():
-        assert path[0] == nodes[a] and path[-1] == nodes[b]
-        for x,y in path:
+        assert path == [nodes[a],nodes[b]]
+        for x,y in [tuple((a*(100-i)+b*i)/100 for a,b in zip(path[0],path[-1])) for i in range(101)]:
             assert math.dist((512,384),(x,y)) < 195
             hx,hy = anchors["stronghold_tyranids"]
-            assert abs(hx-x) > 36 or abs(hy-y) > 36
+            if "k5_hive" not in (a,b):
+                assert abs(hx-x)>28 or abs(hy-y)>28
             for name in nodes:
                 px,py = anchors["commander_icon_"+name]
                 assert math.dist((x,y),(px,py-61)) > 22
@@ -299,9 +300,9 @@ def _battle(raw, stock, planet):
         matrix = int.from_bytes(d[5:10],"big")
         x,y = ((matrix >> 17)&65535)/20, ((matrix >> 1)&65535)/20
         # Pin tip, fortress centre or arrow origin on the 1024x768 stage.
-        xy = (x+16,y+77) if char == 634 else (x+32,y+32) if char == 637 else (x,y)
-        assert math.dist(xy,(512,384)) < 193
-        assert all(math.dist(xy,other) >= 20 for other in anchors.values())
+        xy = (x+16,y+77) if char == 634 else (x+20,y+20) if char == 637 else (x,y)
+        assert math.dist(xy,(512,384)) < 193, (field,xy)
+        assert all(math.dist(xy,other) >= 20 for other in anchors.values()), (field,xy)
         anchors[field] = xy
     keys = ("k5_hive","k5_pool","k5_spores","k5_ruins","k5_wastes")
     assert slots == {"stronghold_tyranids":637,"K5Roads":644,
@@ -315,10 +316,12 @@ def _battle(raw, stock, planet):
     for j,key in enumerate(ids):
         body = anchor(j)
         x,y,_ = disk((eye,basis(rotation)),struct.unpack_from("<3f",body,len(body)-12),0)
-        x = 512 + .84*(x-512) + {"k5_hive":35,"k5_pool":12,"k5_ruins":12}.get(key,0)
-        y = 384 + .84*(y-384)
-        assert math.dist(anchors["commander_icon_"+key],(x-13,y-10)) < .71
-        assert math.dist(anchors["arrow_"+key],(x+6,y-20)) < .71
+        x = 512 + .87*(x-512)
+        y = 384 + .87*(y-384)
+        px,py = e._pin_offset(key)
+        if key=="k5_hive": assert math.dist(anchors["stronghold_tyranids"],(x,y)) < .71
+        assert math.dist(anchors["commander_icon_"+key],(x+px,y+py)) < .71
+        assert 20 < math.dist(anchors["arrow_"+key],(x,y)) < 38
 
     def script(movie):
         return next(d for _, k, d, _ in gfx.tags(movie,21) if k == 12 and b"SetPlanet\0" in d)

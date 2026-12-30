@@ -48,14 +48,14 @@ def edit(s,k,v):
     if not n:raise ValueError(k)
     return s
 if base.exists() and not (base/'k5-build.txt').exists(): raise FileExistsError(base)
-write(base/'k5-build.txt','0.19.3 preview\n')
+write(base/'k5-build.txt','0.19.4 preview\n')
 write(base/'KauravaNative.module','''[global]
 UIName = Kaurava V - Heart of the Hive
 Description = Soulstorm - The invasion of Kaurava V by Hive Fleet Moloch
 DllName = DXP3Mod
 Playable = 1
 ModFolder = Mod
-ModVersion = 0.19.3
+ModVersion = 0.19.4
 TextureFE =
 TextureIcon =
 RuntimeMode = 3
@@ -290,6 +290,8 @@ relay12.build(source,data)
 organisms14.build(data)
 import siege_units14
 siege_units14.build(data)
+import commander194
+commander194.build(data)
 import roles16
 roles16.build(data)
 import siege_research15, remesh15, living15, troops15, air15, reserves15

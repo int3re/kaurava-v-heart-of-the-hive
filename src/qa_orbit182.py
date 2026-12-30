@@ -9,7 +9,7 @@ from pathlib import Path
 from chunks import parts, walk, vals, s
 from gfx import tags
 from world3d import C, R, ids, add, mul, unit
-from metamap import I, order, point, project_raw
+from metamap import I, order, footprint, project_raw
 
 # Conservative world-unit enclosures including clouds, the third planet's
 # rings and the three moons. Do not equate z ordering with screen clearance.
@@ -218,7 +218,7 @@ def check_art(movie):
         button = symbols[sym+2]
         assert fill[sym+2].endswith(name.encode()+b'\0')
         at = 5
-        for flags, ref in [(10,sym),(4,sym+1)]:
+        for flags, ref in [(10,sym),(4,sym+1),(6,620+j)]:
             assert button[at] == flags and not (flags & 1)
             assert I(button[at+1:]) == ref
             assert button[at+5:at+11] == bytes.fromhex('200000000004')
@@ -227,8 +227,11 @@ def check_art(movie):
         for event in ('Clicked','RollOver','RollOut'):
             assert ('FSCommand:Button'+event+'\0'+name+'\0').encode() in button
         assert sym+3 in roads and roads[sym+3]<roads[662]
-        assert bytes.fromhex('ffc592cb') in symbols[sym+3]
-        assert point(j,0,.5)==point((j-1)%5,1,.5)
+        assert bytes.fromhex('d5b88bb5') in symbols[sym+3]
+        assert len(footprint(j)[1]) >= 25
+        import routes7, metamap
+        centres={name:metamap.site(i) for i,name in enumerate(ids)}
+        assert symbols[620+j]==routes7.highlight(j,centres)[6:]
     return symbols, children
 
 

@@ -129,5 +129,9 @@ def patch(raw, key):
     )
     for offset, insertion in reversed(edits):
         text = text[:offset] + insertion + text[offset:]
+    hook = "MetaMap_UpdatePlayerWargear(g_Player1)"
+    if text.count(hook) != 1:
+        raise ValueError(f"{key}: expected one campaign wargear grant")
+    text = text.replace(hook, hook + nl + "if type(pcall)=='function' then pcall(K5Commander_Lock19,g_Player1) end")
     import runtime19
     return runtime19.attach(text).encode("latin1")

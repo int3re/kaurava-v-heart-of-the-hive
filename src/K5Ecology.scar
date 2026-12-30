@@ -120,6 +120,32 @@ function K5Eco_Feed(p,owner,pool,now)
     end
 end
 
+-- A bloom spans 10.8 m. Rotate the first vent every pulse rather than
+-- layering the first six clouds on top of each other at the oldest hive.
+-- This only budgets red spray. The underlying membrane and all its effects
+-- still update at every building, including sites outside this batch.
+function K5Eco_Vents194(sites,now)
+    local n=table.getn(sites)
+    if n==0 or K5FilmNoFX then return end
+    local start=math.mod(math.floor(now/8),n)
+    local vents={}
+    for i=0,n-1 do
+        local site=sites[1+math.mod(i+start,n)]
+        if site.pulse and site.level>=4 then
+            local clear=true
+            for _,other in ipairs(vents) do
+                local dx,dz=site.x-other.x,site.z-other.z
+                if dx*dx+dz*dz<100 then clear=false break end
+            end
+            if clear then
+                K5Eco_Spark("bloom",site)
+                table.insert(vents,site)
+                if table.getn(vents)>=4 then break end
+            end
+        end
+    end
+end
+
 function K5Eco_Update(sites,now,mobile)
     if type(MetaMap_IsCoop)~="function" or MetaMap_IsCoop()~=false
        or MetaMap_GetPlayerRaceName()~="tyranids_race" or K5Brood.active
@@ -143,16 +169,14 @@ function K5Eco_Update(sites,now,mobile)
     elseif now==K5Eco.time then return end
     K5Eco.time=now
     local pool=nil
-    local vents=0
+    local pulse=false
     for _,site in ipairs(sites) do
         if site.slot~=slot then K5Eco={rest={}} return end
         if site.bp=="tyranids_digest_pool" and site.level>=3 and
            (not pool or site.id<pool.id) and K5Film_Level(site,sites)>=3 then pool=site end
-        if site.pulse and site.level>=4 and vents<6 then
-            K5Eco_Spark("bloom",site)
-            vents=vents+1
-        end
+        if site.pulse and site.level>=4 then pulse=true end
     end
+    if pulse then K5Eco_Vents194(sites,now) end
     -- Sample finished buildings before adding any links. A virtual midpoint
     -- must never count as a third structure or earn a second kill payout.
     local ground=sites

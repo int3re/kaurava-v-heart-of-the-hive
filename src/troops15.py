@@ -11,6 +11,7 @@ import numpy as np
 import battle_gear12 as rgd
 import pose15
 import remesh15
+import distance194
 from sga import SGA
 from world3d import walk
 
@@ -80,16 +81,18 @@ def _resolve(data, name):
     return model
 
 
-def _upgrade(raw, name):
-    if name not in DETAIL:
+def _upgrade(raw, name, *, ordered=True):
+    if name not in DETAIL and (not ordered or name not in distance194.TARGETS):
         return remesh15.remesh(raw)
     original = remesh15.read(raw)
-    keep = DETAIL[name]
+    keep = DETAIL.get(name, {mesh.name for mesh in original.meshes})
     assert keep <= {mesh.name for mesh in original.meshes}
     original.meshes = [
         remesh15._subdivide(old, MIN_CURVE.get(name, 1e-5)) if old.name in keep else old
         for old in original.meshes
     ]
+    if ordered:
+        distance194.optimize(name, original, ART)
     return remesh15.write(original)
 
 
@@ -106,10 +109,16 @@ def build(data):
         (data / model).write_bytes(ready[key])
 
 
-def _verify(src, dst, label, archives):
+def _verify(src, dst, label, archives, cache=None):
     import qa_broods192
     staged = dst
-    dst = qa_broods192.reference(label, src, staged)
+    dst = qa_broods192.reference(label, src, staged, ordered=cache is not None)
+    if cache is not None and label in distance194.TARGETS:
+        # Audit original topology against the source and verify the optimized
+        # order separately. Stripping the latter must be lossless.
+        original = _upgrade(src, label, ordered=False)
+        cache += distance194.audit(original, dst)
+        dst = original
     old, new = remesh15.read(src), remesh15.read(dst)
     # Check every unchanged animation, attachment, material name, source
     # vertex and UV. Also verify the edge count across seams and hard edges.
@@ -151,10 +160,15 @@ def check(data):
     shared = Path(os.environ["GAME"]) / "DXP3/DXP3Data-SharedTextures-Full.sga"
     archives = SGA(shared).files
     stats = {}
+    cache = np.zeros((2, len(distance194.SIZES)), dtype=np.int64) if distance194.enabled(data) else None
     for name in ACTIVE:
         model = _resolve(data, name)
         assert (ART / model.with_suffix(".whe")).is_file()
-        stats[name] = _verify((ART / model).read_bytes(), (data / model).read_bytes(), model.stem, archives)
+        stats[name] = _verify((ART / model).read_bytes(), (data / model).read_bytes(), model.stem, archives, cache)
+    if cache is not None:
+        assert (cache[1] < cache[0]).all()
+        print("INDEX PASS - changed opaque ranges only, FIFO 8/16/32 misses", cache[0], "->", cache[1])
+        distance194.check_swarm(data)
     for name in SIEGE:
         old, new, anim = stats[name]
         print("SIEGE MODEL", name, old, "->", new, "triangles incl. variants,", anim, "clips")

@@ -45,7 +45,7 @@ def check7():
     for sprite,children in [(208,{141}),(141,{644}),(644,{140,640,641,642,643})]:
         placed={mm.I(r[3:]) for _,t,r,_ in gfx.tags(defs[sprite],4) if t==26 and r[0]&2}
         assert children<=placed
-    centres={name:mm.point(i,.5,.68) for i,name in enumerate(w.ids)}
+    centres={name:mm.site(i) for i,name in enumerate(w.ids)}
     for path,id in zip(routes7.routes(centres),['k5_ruins','k5_wastes']):
         assert path[0]==centres[id]
         assert min(x for x,y in path)>120 and max(x for x,y in path)<793
@@ -110,12 +110,12 @@ def check7():
             assert b'k5_talon_cross' in (data/'art/ebps/races/tyranids/troops/hivetyrant.whm').read_bytes()
             import qa_titan19
             qa_titan19.check(data)
-        if version in ('0.19.1 preview','0.19.2 preview','0.19.3 preview'):
+        if version in ('0.19.1 preview','0.19.2 preview','0.19.3 preview','0.19.4 preview'):
             import qa_living191
             qa_living191.check(mods,data)
             import qa_crown191
             qa_crown191.check(data)
-        if version in ('0.19.2 preview','0.19.3 preview'):
+        if version in ('0.19.2 preview','0.19.3 preview','0.19.4 preview'):
             import qa_pulse192, qa_roots192, qa_broods192, qa_finish192, qa_discharge192, qa_mass192
             qa_pulse192.check(data)
             qa_roots192.check(data)
@@ -175,6 +175,9 @@ def check7():
         else:
             apex18.check(data)
     battle_gear12.check(data)
+    if version=='0.19.4 preview':
+        import commander194
+        commander194.check(data)
     loading12.check(data)
     if (base/'k5-build.txt').read_text('ascii').strip() in ('0.15.2 preview','0.15.3 preview','0.16.0 preview','0.17.0 preview','0.17.1 preview',*BUILDS_18):
         import garrison15

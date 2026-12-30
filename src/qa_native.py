@@ -22,6 +22,7 @@ INVENTORY_19 = {
     '0.19.1 preview': (793, 56, 7),
     '0.19.2 preview': (806, 56, 8),
     '0.19.3 preview': (806, 56, 8),
+    '0.19.4 preview': (806, 56, 8),
 }
 BUILDS_19=tuple(INVENTORY_19)
 BUILDS_18=('0.18.0 preview','0.18.1 preview','0.18.2 preview','0.18.3 preview','0.18.4 preview','0.18.5 preview','0.18.6 preview','0.18.7 preview','0.18.8 preview',*BUILDS_19)
@@ -203,22 +204,49 @@ def check_surface():
         for (x1,y1),(x2,y2) in zip(poly,poly[1:]+poly[:1]):
             if (y1>y)!=(y2>y) and x<x1+(y-y1)*(x2-x1)/(y2-y1): hits+=1
         return hits%2
-    polygons=[]
+    import routes7
+    # Match the exact, quantized GFx curves against the WHM seams.
+    polygons=[[(round(x*20)/20,round(y*20)/20) for x,y in mm.footprint(j)[0]] for j in range(5)]
+    def picker(pt):
+        return [i for i,poly in enumerate(polygons) if contains(poly,*pt)]
+    def seam(a,b):
+        for i,k in zip(a,b,strict=True):
+            for channel in range(3):
+                assert math.dist(meshes[i[0]][channel][i[1]],meshes[k[0]][channel][k[1]])<1e-6
+    cols=w.SECTORS
+    for i,name in enumerate(w.RIM):
+        j=w.ids.index(name)
+        k=w.ids.index(w.RIM[(i+1)%4])
+        seam([(j,q) for q in range(cols+1)],
+             [(0,w.HIVE_ROWS*(4*cols+1)+i*cols+q) for q in range(cols+1)])
+        seam([(j,row*(cols+1)+cols) for row in range(w.RIM_ROWS+1)],
+             [(k,row*(cols+1)) for row in range(w.RIM_ROWS+1)])
+    tests=0
     for j,(vs,ns,uv,idx) in enumerate(meshes):
-        assert len(vs)==len(ns)==len(uv) and max(idx)<len(vs)
-        for row in range(45):
-            for channel in (0,1,2):
-                assert math.dist(meshes[j][channel][row*23+22],meshes[(j+1)%5][channel][row*23])<1e-6
-        poly=[mm.point(j,0,q/20) for q in range(30)]
-        poly+=[mm.point(j,q/16,1.45) for q in range(1,17)]
-        poly+=[mm.point(j,1,q/20) for q in reversed(range(29))]
-        polygons.append(poly)
-    for j in range(5):
-        for t in (.28,.5,.72):
-            for z in (.38,.68,1.08):
-                pt=mm.point(j,t,z)
-                assert [l for l,p in enumerate(polygons) if contains(p,*pt)]==[j],(j,t,z,pt)
-    print('SURFACE PASS - 225 border vertices, normals and UVs, 45 interior hit tests')
+        assert len(vs)==len(ns)==len(uv) and max(idx)<len(vs) and min(idx)==0
+        # The stored surface is outward-facing in Relic winding order.
+        for a,b,c in zip(idx[::3],idx[1::3],idx[2::3]):
+            n=w.cross(w.add(vs[b],w.mul(vs[a],-1)),w.add(vs[c],w.mul(vs[a],-1)))
+            assert sum(x*y for x,y in zip(n,ns[a]))>0, (j,a,b,c)
+        for t in (.26,.50,.74):
+            turn=w.longitude(j,t)
+            r=w.boundary(turn)
+            for z in ((.1,.2,.3) if j==0 else (r+.12,r+.33,r+.57)):
+                pt=mm.project_raw(w.add(w.C,w.mul(w.direction(turn,z),w.R)))
+                assert picker(pt)==[j],(j,t,z,pt,picker(pt))
+                tests+=1
+    centres={key:mm.site(j) for j,key in enumerate(w.ids)}
+    for (a,b),path in routes7.roads(centres).items():
+        assert path==[centres[a],centres[b]]
+        # A local move crosses exactly one real frontier, never a third province.
+        seen=[]
+        for i in range(101):
+            xy=tuple((u*(100-i)+v*i)/100 for u,v in zip(*path))
+            hit=picker(xy)
+            assert len(hit)==1,(a,b,xy,hit)
+            if not seen or seen[-1]!=hit[0]:seen.append(hit[0])
+        assert seen==[w.ids.index(a),w.ids.index(b)],(a,b,seen)
+    print("SURFACE PASS - 8 WHM seams, %d interior probes, 808 road probes"%tests)
 def check_scar():
     rules=data/'scar/winconditions'
     meta=lua(rules/'K5Brood_local.lua').Localization

@@ -4,19 +4,20 @@ import struct
 import numpy as np
 
 import broods192 as brood
+import distance194
 import pose15
 from qa_crown191 import _contacts
 import remesh15 as whm
 from world3d import walk
 
 
-def reference(label, src, dst):
+def reference(label, src, dst, *, ordered=False):
     """Recover the previous render stage only after verifying the final bytes."""
     if brood.MAT.encode() not in dst:
         return dst
     import troops15
     assert label in brood.NAMES, label
-    base = troops15._upgrade(src, label)
+    base = troops15._upgrade(src, label, ordered=ordered)
     sculpted = brood.patch(label, base)
     if dst != sculpted:
         import finish192
@@ -92,11 +93,11 @@ def _sample(name, model, probes):
     return worst
 
 
-def _unpacked(name, packed):
+def _unpacked(name, packed, ordered):
     """Rebuild the four-section reference for per-joint contact and pose checks."""
     import troops15
     src = (troops15.ART / brood.TROOPS / (name + ".whm")).read_bytes()
-    base = troops15._upgrade(src, name)
+    base = troops15._upgrade(src, name, ordered=ordered)
     whm._audit(whm.read(src), whm.read(base))
     # Keep any final combat animation changes from the staged model.
     ref = whm.read(base)
@@ -141,12 +142,12 @@ def _same_buffers(ref, packed, fields):
         assert np.array_equal(getattr(plates, field), np.vstack((y[h:], x[b:]))), field
 
 
-def _inspect(name, blob):
+def _inspect(name, blob, ordered=False):
     model = whm.read(blob)
     assert whm.write(model) == blob
     packed = model if name in brood.PACKED else None
     if packed:
-        model = _unpacked(name, packed)
+        model = _unpacked(name, packed, ordered)
     keys = [b[4:].decode("ascii") for tag, _, _, b, _ in walk(blob) if tag == "DATASSHR"]
     assert keys[-1] == brood.MAT and keys.count(brood.MAT) == 1
     layout = {}
@@ -182,7 +183,7 @@ def check(data):
     shader = (data / brood.RSH).read_bytes()
     _material(shader)
     assert shader == brood.material((data / brood.chitin18.RSH).read_bytes())
-    stats = [_inspect(name, (data / brood.TROOPS / (name+".whm")).read_bytes())
+    stats = [_inspect(name, (data / brood.TROOPS / (name+".whm")).read_bytes(), distance194.enabled(data))
              for name in brood.NAMES]
     pieces, triangles, crossings = zip(*stats)
     assert pieces == (4, 5, 5, 4, 11, 12, 12, 12, 9, 16)

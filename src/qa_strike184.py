@@ -97,8 +97,28 @@ def check_menu(data):
     print("ENTRY PASS - 121 samples, 3 idle handoffs, max joint gap %.4f, one call" % max(gap))
 
 
+def _particle_load(raw):
+    """Mean live sprites per loop using linear interpolation, no engine jitter."""
+    from lupa.lua51 import LuaRuntime
+    vm=LuaRuntime(register_eval=False, register_builtins=False)
+    vm.execute("io=nil os=nil package=nil debug=nil require=nil loadfile=nil dofile=nil python=nil")
+    vm.execute(raw)
+    fx=vm.globals().fxtypes
+    spray,ring=({p.name:p.value for p in fx[i].fx.properties.values()} for i in (1,2))
+    assert spray["Emitter_Loop"]==1 and ring["Loop"]==0 and ring["Texture"]=="K5/POLLEN.TGA"
+    assert ring["Duration"]<spray["Emitter_Duration"]
+    rate=spray["Emitter_Rate"]
+    knots=[(rate[i],rate[i+1]) for i in range(1,len(rate)+1,2)]
+    assert knots[0][0]==0 and knots[-1][0]==1
+    assert all(0<=a<b<=1 and x>=0 and y>=0 for (a,x),(b,y) in zip(knots,knots[1:]))
+    mean=sum((b-a)*(x+y)*.5 for (a,x),(b,y) in zip(knots,knots[1:]))
+    return mean*ring["Duration"]
+
+
 def check_spores(data):
     fx = data/"art/fx/k5"
+    stamp=data.parent.parent/"k5-build.txt"
+    current=stamp.is_file() and stamp.read_text('ascii').strip()=="0.19.4 preview"
     for name in ("pollen","pollen_west"):
         raw = (fx/(name+".lua")).read_bytes()
         assert b'value="K5/POLLEN.TGA"' in raw and b'value="Data:art/fx/k5/pollen.tga"' not in raw
@@ -106,6 +126,15 @@ def check_spores(data):
         assert b'entry_00={0,0,0,0,0}' in raw and b'entry_03={1,0,0,0,0}' in raw
         events = (data/"art/events/k5"/(name+".events")).read_bytes()
         assert string("k5\\"+name) in events
+        if current:
+            import terrain13
+            assert raw==terrain13._fx(name,False,-1 if name.endswith('_west') else 1)
+            drift=_particle_load(raw)
+            assert 11<drift<11.5
+    if current:
+        fruit=_particle_load((fx/"fruit.lua").read_bytes())
+        assert 6.9<fruit<7.1
+        print(f"SPORE BUDGET PASS | mean sprites per emitter: fields {drift:.3f}, hive {fruit:.3f}")
     raw = (fx/"pollen.tga").read_bytes()
     assert struct.unpack_from("<HHB",raw,12)==(128,128,32)
     pixels = np.frombuffer(raw,"u1",offset=18).reshape(128,128,4).astype(float)

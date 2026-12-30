@@ -14,6 +14,9 @@ def verify(script):
     lua.execute(Path(__file__).with_name("test_adapt19.lua").read_bytes())
     lua.execute(script)
     assert lua.globals().verifyAdapt19() == 525
+    if "function K5Commander_Lock19(" in script:
+        assert lua.globals().verifyCommander19() == 1024
+        print("COMMANDER LOCK PASS | 1024 gear sets, attack, defence, re-entry and 4 controls")
     print("ADAPT PASS | 512 ownership combinations on attack, defence and reload, 13 controls")
 
 
@@ -23,8 +26,11 @@ def check(data, scar):
     data = Path(data)
     if isinstance(scar, bytes):
         scar = scar.decode("ascii")
+    scar = scar.replace("\r\n", "\n")
     section = a.script(a.stock_order())
     assert scar.count(section.strip()) == scar.count("pcall(K5Adapt_Apply19,") == 1
+    if "function K5Commander_Lock19(" in section:
+        assert scar.index("pcall(K5Gear_Report,") < scar.index("pcall(K5Commander_Lock19,")
     verify(section)
     for lang in ("Russian", "English"):
         raw = (data.parent / "Locale" / lang / "K5.ucs").read_text("utf16")
@@ -60,6 +66,8 @@ def check(data, scar):
     for path in forts:
         body = path.read_text("latin1")
         assert body.count(section.strip())==1 and body.count("pcall(K5Adapt_Apply19,p)")==1, path
+        if "function K5Commander_Lock19(" in section:
+            assert body.index("MetaMap_UpdatePlayerWargear(g_Player1)") < body.index("pcall(K5Commander_Lock19,g_Player1)")
     print(f"ADAPT DATA PASS | 9 capitals, {total} troop modifiers, 9 fortress deployments and RU/EN records")
 
 

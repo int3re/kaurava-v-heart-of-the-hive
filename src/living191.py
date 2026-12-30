@@ -168,6 +168,20 @@ def sites(stem):
         yield "object32", (0, 2.78, -2.35), (.27, .32, -1), .99, "gill", (0, 1, 0)
 
 
+def _sides(layer, scale, radii, width, original):
+    # Preserve the main aperture and broad sacs. Use a smaller radial loop
+    # on thin ribs and vessels only. The Bezier path, both poles, every
+    # longitudinal ring and the inherited host weights are unchanged.
+    if original >= 10:
+        return original
+    radius = 1.06 * scale * max(radii) * max(width, 1.)
+    if layer == 0 and radius <= .16:
+        return min(original, 5)
+    if radius <= .26:
+        return min(original, 6)
+    return original
+
+
 def sculpt(tissue, vertex, facing, scale, kind, axis):
     m = tissue.m
     z = living15.norm(np.array(facing, dtype="f8"))
@@ -179,6 +193,7 @@ def sculpt(tissue, vertex, facing, scale, kind, axis):
 
     def tube(layer, a, b, c, radii, width, sides=7):
         u = 64 + 128*layer
+        sides = _sides(layer, scale, radii, width, sides)
         tissue.sweep([a, b, c], radii, (u, 32, u, 480, 53), width, sides)
         # Each entire cluster follows its own anchor, including during
         # construction and collapse. No borrowing skin from a nearby plate.
@@ -243,7 +258,7 @@ def variants(mods, stem):
     donor = whm.read(raw)
     yield ART / (stem + ".whm"), raw, donor
     alias = "k5c_" + stem
-    scenery = whm.remesh(living15.label(raw, alias))
+    scenery = living15.colony_surface(living15.label(raw, alias))
     yield ART / (alias + ".whm"), scenery, donor
 
 

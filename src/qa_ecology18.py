@@ -44,6 +44,8 @@ def check(data,scar):
             assert vm.globals().verifyEco(case),case
             if case=="swarm":
                 print("SWARM ECOLOGY PASS |",vm.globals().swarmStats)
+            if case=="density" and vm.globals().bloomStats:
+                print("BLOOM PASS |",vm.globals().bloomStats)
         except Exception as e:
             raise AssertionError(case) from e
     print("ECOLOGY PASS -",len(CASES),"healing, digestion, reload, exclusion and FX cases")

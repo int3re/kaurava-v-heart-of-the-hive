@@ -45,9 +45,11 @@ def definition(name):
         radii=(0,.42,.26,.34,.85,.16,1,.08)
         path=((0,0,0,0),(.32,.23,1,.14),(.7,.44,2.28,0),(1,.96,2.45,-.43))
     else:
-        life,cycle,extent,texture=4.8,5.75,1.66,'POLLEN'
-        rate=(0,.38,.19,1,.3,5.2,.51,3.8,.78,.2,1,.38)
-        col=((0,255,98,63,0),(.14,255,207,136,228),(.6,254,144,72,177),(1,229,72,60,0))
+        # Leave the exhale peak intact and narrow its trailing plume. The
+        # living hives run 10 or 12 of these loops depending on orientation.
+        life,cycle,extent,texture=4.2,5.75,1.66,'POLLEN'
+        rate=(0,.3,.19,.82,.3,5.2,.51,2.55,.78,.14,1,.3)
+        col=((0,255,98,63,0),(.14,255,207,136,239),(.6,254,144,72,192),(1,229,72,60,0))
         radii=(0,.1,.25,.32,.74,.24,1,.12)
         path=((0,0,0,0),(.24,.02,1.1,.42),(.76,2.28,1.87,.56),(1,3.59,1.3,1.04))
     return spray_effect(life,cycle,extent,texture,rate,col,radii,path,mist,fire)
@@ -90,10 +92,18 @@ def check(data):
     scar=(data/'scar/winconditions/K5Brood.scar').read_text('ascii')
     assert script() in scar
     vm.execute(scar[scar.index('K5PulseGroups=K5PulseGroups or {{},{},{}}'):].split('K5Hive=')[0].split('K5Hive =')[0])
+    marker=data.parent.parent/'k5-build.txt'
+    build=marker.read_text('ascii').strip() if marker.is_file() else ''
     for name,tex in [('bile','vapour'),('fruit','pollen'),('cinder','ember')]:
         assert (data/'art/events/k5'/(name+'.events')).read_bytes()==payload(name)
         code=(data/'art/fx/k5'/(name+'.lua')).read_bytes()
-        assert code==definition(name) and (data/'art/fx/k5'/(tex+'.tga')).is_file()
+        if name=='fruit' and (build.startswith(('0.15.','0.16.','0.17.','0.18.')) or build in (
+                '0.15 preview','0.19.0 preview','0.19.1 preview','0.19.2 preview','0.19.3 preview')):
+            from hashlib import sha256
+            assert sha256(code).hexdigest()=='8fdc0cef7fd46dddd2b2bb0781c4569abe372b59a0f21d54c4c6851b143ab854'
+        else:
+            assert code==definition(name)
+        assert (data/'art/fx/k5'/(tex+'.tga')).is_file()
         vm.execute(code)
         assert vm.eval('#fxtypes==2 and fxtypes[2].fx.style=="STYLE_RING"')
     vm.execute("""

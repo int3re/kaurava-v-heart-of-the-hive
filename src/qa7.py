@@ -110,12 +110,12 @@ def check7():
             assert b'k5_talon_cross' in (data/'art/ebps/races/tyranids/troops/hivetyrant.whm').read_bytes()
             import qa_titan19
             qa_titan19.check(data)
-        if version in ('0.19.1 preview','0.19.2 preview','0.19.3 preview','0.19.4 preview','0.19.5 preview','0.19.6 preview'):
+        if version in ('0.19.1 preview','0.19.2 preview','0.19.3 preview','0.19.4 preview','0.19.5 preview','0.19.6 preview','0.19.7 preview'):
             import qa_living191
             qa_living191.check(mods,data)
             import qa_crown191
             qa_crown191.check(data)
-        if version in ('0.19.2 preview','0.19.3 preview','0.19.4 preview','0.19.5 preview','0.19.6 preview'):
+        if version in ('0.19.2 preview','0.19.3 preview','0.19.4 preview','0.19.5 preview','0.19.6 preview','0.19.7 preview'):
             import qa_pulse192, qa_roots192, qa_broods192, qa_finish192, qa_discharge192, qa_mass192
             qa_pulse192.check(data)
             qa_roots192.check(data)
@@ -175,18 +175,21 @@ def check7():
         else:
             apex18.check(data)
     battle_gear12.check(data)
-    if version in ('0.19.4 preview','0.19.5 preview','0.19.6 preview'):
+    if version in ('0.19.4 preview','0.19.5 preview','0.19.6 preview','0.19.7 preview'):
         import commander194
         commander194.check(data)
-    if version in ('0.19.5 preview','0.19.6 preview'):
+    if version in ('0.19.5 preview','0.19.6 preview','0.19.7 preview'):
         import energy195, fortressvox195, briefing195
         energy195.check(data)
         fortressvox195.check(data)
         briefing195.check(Path(os.environ['GAME']),data)
-    if version=='0.19.6 preview':
+    if version in ('0.19.6 preview','0.19.7 preview'):
         import epilogue196
         epilogue196.check(data)
         epilogue196.check_reel(base/'Mod/Movies/k5_standard.webm')
+    if version=='0.19.7 preview':
+        import reel197
+        reel197.check(base/'Mod/Movies',epilogue196.CUTS)
     loading12.check(data)
     if (base/'k5-build.txt').read_text('ascii').strip() in ('0.15.2 preview','0.15.3 preview','0.16.0 preview','0.17.0 preview','0.17.1 preview',*BUILDS_18):
         import garrison15

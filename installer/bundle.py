@@ -13,8 +13,8 @@ from sga import SGA
 PACK = "Heart-of-the-Hive.k5"
 MOD = "KauravaNative"
 TITLE = "Kaurava V - Heart of the Hive"
-VERSION = "0.19.6-preview.1"
-BUILD_MARKERS = {VERSION, "0.19.6 preview"}
+VERSION = "0.19.7-preview.1"
+BUILD_MARKERS = {VERSION, "0.19.7 preview"}
 KINDS = {".rgd",".dds",".tga",".whm",".fda",".rat",".ter",".lua",".whe",".scar",
          ".race",".events",".sgb",".gfx",".rtx",".rsh",".webm",".ucs",".txt",".module",
          ".map",".mmcamp",".screen",".teamcolour",".ai"}

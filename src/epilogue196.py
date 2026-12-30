@@ -29,8 +29,8 @@ def digest(path):
 
 
 def encode(master, target):
-    if digest(master) != SOURCE or FRAMES != 426:
-        raise ValueError("Check capture and shot boundaries before cutting the epilogue")
+    if digest(master) == SOURCE or FRAMES != 426:
+        raise ValueError("Cut the epilogue from the conformed campaign introduction")
     start = CUTS[0][0]
     # One seek and one encoder. No intermediate frames or audio streams.
     selection = "+".join(f"between(n,{a-start},{b-start-1})" for a,b in CUTS)

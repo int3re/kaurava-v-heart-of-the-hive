@@ -22,11 +22,12 @@ def put(path, data):
     return path
 
 
-def sample(folder, *, movie=b'\x1aE\xdf\xa3epilogue'):
+def sample(folder, *, intro=b'\x1aE\xdf\xa3intro', epilogue=b'\x1aE\xdf\xa3epilogue'):
     b = c.bundle
     raw = {'k5-build.txt': c.MARKER.encode('ascii') + b'\n',
-           'KauravaNative.module': ('UIName = ' + b.TITLE + '\nDllName = DXP3Mod\nModVersion = 0.19.6\n').encode(),
-           'Mod/Movies/k5_standard.webm': movie,
+           'KauravaNative.module': ('UIName = ' + b.TITLE + '\nDllName = DXP3Mod\nModVersion = 0.19.7\n').encode(),
+           'Mod/Movies/k5_intro.webm': intro,
+           'Mod/Movies/k5_standard.webm': epilogue,
            'Mod/Data/'+b.LIVING_RSH: b'Relic Chunky material',
            'Mod/Data/scar/K5Coop19.scar': b'passive',
            'Mod/Data/scar/winconditions/K5Brood.scar': b'brood',
@@ -141,8 +142,9 @@ class Candidate(unittest.TestCase):
             self.assertEqual(text.count('data:image/jpeg;base64,'), 2)
             self.assertNotIn('../../docs/', text)
             for guide in (text,z.read('READ-ME.txt').decode('utf-8-sig')):
-                for phrase in ('0.19.6-preview.1','0.19.5','0.19.4','0.19.3','0.19.2','0.19.1','0.19.0','0.18.8',
-                               '10 построек','Тиран','эпилог','«Далее»','before-0.19.6-from-0.19.5-'):
+                for phrase in ('0.19.7-preview.1','0.19.6','0.19.5','0.19.4','0.19.3','0.19.2','0.19.1','0.19.0','0.18.8',
+                               'Во вступлении','красное тело и чёрный панцирь',
+                               '10 построек','Тиран','эпилог','«Далее»','before-0.19.7-from-0.19.6-'):
                     self.assertIn(phrase,guide)
                 self.assertNotIn('В игре проверены', guide)
         with self.assertRaises(ValueError):
@@ -195,23 +197,38 @@ class Candidate(unittest.TestCase):
         self.assertFalse(self.calls)
         self.cleared()
 
-    def test_epilogue_container(self):
+    def test_movie_containers(self):
         # A valid checksum and a .webm filename cannot turn plain text into a video.
-        self.payload = self.tmp / 'badmovie'
-        sample(self.payload, movie=b'plain text')
-        with self.assertRaisesRegex(ValueError, 'Invalid Tyranid epilogue container'):
+        for role in ('intro', 'epilogue'):
+            with self.subTest(role=role):
+                self.payload = self.tmp / ('bad-' + role)
+                sample(self.payload, **{role: b'plain text'})
+                with self.assertRaisesRegex(ValueError, f'Invalid Tyranid {role} container'):
+                    self.build()
+        self.payload = self.tmp / 'duplicate-movies'
+        sample(self.payload, intro=b'\x1aE\xdf\xa3epilogue')
+        with self.assertRaisesRegex(ValueError, 'Duplicate Tyranid movies'):
             self.build()
         self.assertFalse(self.calls)
         self.cleared()
 
-    def test_missing_or_old_epilogue(self):
+    def test_missing_or_old_movies(self):
         manifest = self.payload / 'build.json'
-        movie = next(r for r in self.index['files'] if r['file'] == 'Mod/Movies/k5_standard.webm')
-        others = [r for r in self.index['files'] if r is not movie]
-        for extra in ([], [{**movie, 'sha': c.OLD_EPILOGUE_SHA, 'item': c.OLD_EPILOGUE_SHA}]):
-            manifest.write_text(json.dumps({**self.index, 'files': others + extra}), 'ascii')
-            with self.assertRaisesRegex(ValueError, 'Missing or obsolete Tyranid epilogue'):
-                self.build()
+        old = {
+            ('intro', 'k5_intro.webm'): ('9d759f031a881d93e4b23e94c273ccb86b4f244bafefa5d8a4e4e0bcd2593b06',),
+            ('epilogue', 'k5_standard.webm'): (
+                '39e1f5cb661f5bf91fdc727be3e5df074712cf038e5a9cd1b2db24d6a3815e19',
+                '86e855667a16f95437a71e4822a0ebd149bb6217d43b649b063072aebf5e1540'),
+        }
+        for (role, name), hashes in old.items():
+            movie = next(r for r in self.index['files'] if r['file'] == 'Mod/Movies/' + name)
+            others = [r for r in self.index['files'] if r is not movie]
+            for digest in (None, *hashes):
+                with self.subTest(role=role, digest=digest):
+                    extra = [{**movie, 'sha': digest, 'item': digest}] if digest else []
+                    manifest.write_text(json.dumps({**self.index, 'files': others + extra}), 'ascii')
+                    with self.assertRaisesRegex(ValueError, f'Missing or obsolete Tyranid {role}'):
+                        self.build()
         self.assertFalse(self.calls)
         self.cleared()
 
@@ -259,7 +276,7 @@ class Candidate(unittest.TestCase):
         for marker in ('0.19.0 preview','0.18.8 preview'):
             self.assertEqual(tuple(sources[marker]), c.legacy16.SOURCES[marker])
         seen=set(sources['0.19.0 preview'][1:])
-        for marker in ('0.19.1', '0.19.2', '0.19.3', '0.19.4', '0.19.5'):
+        for marker in ('0.19.1', '0.19.2', '0.19.3', '0.19.4', '0.19.5', '0.19.6'):
             version,index_hash,tree_hash=c.legacy16.SOURCES[marker+' preview']
             self.assertEqual(version,marker+'-preview.1')
             for digest in (index_hash,tree_hash):

@@ -77,8 +77,8 @@ def current(root,html):
     import strike184 as tail
     from tyrant19 import CAMPAIGN
     marker=(root.parent.parent/'k5-build.txt').read_text("ascii").strip()
-    if marker not in ("0.19.1 preview","0.19.2 preview","0.19.3 preview","0.19.4 preview","0.19.5 preview","0.19.6 preview"):
-        raise ValueError("Expected 0.19.1–0.19.6 Mod/Data")
+    if marker not in ("0.19.1 preview","0.19.2 preview","0.19.3 preview","0.19.4 preview","0.19.5 preview","0.19.6 preview","0.19.7 preview"):
+        raise ValueError("Expected 0.19.1–0.19.7 Mod/Data")
     model = w.read((root / CAMPAIGN).read_bytes())
     clips = [sample(model,name) for name in ('idle_1','move','melee_1')]
     cues = []
@@ -103,8 +103,8 @@ def carnifex(root,html):
     import finish192 as f
     from inputs19 import mod_inputs
     marker=(root.parents[1]/'k5-build.txt').read_text('ascii').strip()
-    if marker not in ("0.19.2 preview","0.19.3 preview","0.19.4 preview","0.19.5 preview","0.19.6 preview"):
-        raise ValueError('Expected 0.19.2–0.19.6 Mod/Data')
+    if marker not in ("0.19.2 preview","0.19.3 preview","0.19.4 preview","0.19.5 preview","0.19.6 preview","0.19.7 preview"):
+        raise ValueError('Expected 0.19.2–0.19.7 Mod/Data')
     model=w.read((root/f.TROOPS/'carnifex.whm').read_bytes())
     clips=[]
     focus=[]
@@ -134,7 +134,7 @@ def main(before,after,html):
     write(info,html)
 if __name__=='__main__':
     if len(sys.argv) not in (3,4):
-        raise SystemExit("Pass 0.19.1–0.19.6 Mod/Data or both 0.18.0 and 0.18.1 Mod/Data, then a new .html path")
+        raise SystemExit("Pass 0.19.1–0.19.7 Mod/Data or both 0.18.0 and 0.18.1 Mod/Data, then a new .html path")
     target=Path(sys.argv[-1])
     if target.suffix.lower()!=".html":
         raise SystemExit("Viewer output must be an .html file")

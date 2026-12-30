@@ -48,14 +48,14 @@ def edit(s,k,v):
     if not n:raise ValueError(k)
     return s
 if base.exists() and not (base/'k5-build.txt').exists(): raise FileExistsError(base)
-write(base/'k5-build.txt','0.19.6 preview\n')
+write(base/'k5-build.txt','0.19.7 preview\n')
 write(base/'KauravaNative.module','''[global]
 UIName = Kaurava V - Heart of the Hive
 Description = Soulstorm - The invasion of Kaurava V by Hive Fleet Moloch
 DllName = DXP3Mod
 Playable = 1
 ModFolder = Mod
-ModVersion = 0.19.6
+ModVersion = 0.19.7
 TextureFE =
 TextureIcon =
 RuntimeMode = 3
@@ -364,7 +364,11 @@ clip='movie = "k5_intro.webm"\naudio = "speech/nis/k5_intro"\nmaintainAspect = '
 write(movies/'k5_intro.lua',clip+'true\n')
 write(movies/'DOWMissions/NIS/k5_intro.lua',clip+'false\n')
 assets=ASSETS
-shutil.copyfile(assets/'K5-Port.webm',movies/'k5_intro.webm')
+import reel197
+master=assets/'K5-Port.webm'
+if epilogue196.digest(master)!=epilogue196.SOURCE:
+    raise ValueError("Check capture and shot boundaries before applying the Moloch grade")
+reel197.intro(master,movies/'k5_intro.webm',job)
 sound=data/'sound/speech/nis'
 sound.mkdir(parents=True,exist_ok=True)
 delta13.audio(sound)
@@ -379,7 +383,7 @@ write(data/'scar/winconditions/K5Brood_local.lua','''Localization = {
 
 
 write(movies/'k5_standard.lua','movie = "k5_standard.webm"\nmaintainAspect = false\n')
-epilogue196.encode(assets/'K5-Port.webm',movies/'k5_standard.webm')
+epilogue196.encode(movies/'k5_intro.webm',movies/'k5_standard.webm')
 
 for key in ('watch','hold','load','cover','away','lost','last'):
     name='k5_port_'+key

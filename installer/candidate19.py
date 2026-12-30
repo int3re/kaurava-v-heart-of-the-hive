@@ -21,10 +21,15 @@ import deps16
 import legacy16
 import workspace19 as work
 
-VERSION = '0.19.6-preview.1'
-MARKER = '0.19.6 preview'
-BASELINES = ('0.18.8', '0.19.0', '0.19.1', '0.19.2', '0.19.3', '0.19.4', '0.19.5')
-OLD_EPILOGUE_SHA = '39e1f5cb661f5bf91fdc727be3e5df074712cf038e5a9cd1b2db24d6a3815e19'
+VERSION = '0.19.7-preview.1'
+MARKER = '0.19.7 preview'
+BASELINES = ('0.18.8', '0.19.0', '0.19.1', '0.19.2', '0.19.3', '0.19.4', '0.19.5', '0.19.6')
+MOVIES = {'intro': 'mod/movies/k5_intro.webm', 'epilogue': 'mod/movies/k5_standard.webm'}
+OBSOLETE_MOVIES = {
+    '39e1f5cb661f5bf91fdc727be3e5df074712cf038e5a9cd1b2db24d6a3815e19',  # 0.19.5 epilogue
+    '86e855667a16f95437a71e4822a0ebd149bb6217d43b649b063072aebf5e1540',  # 0.19.6 epilogue
+    '9d759f031a881d93e4b23e94c273ccb86b4f244bafefa5d8a4e4e0bcd2593b06',  # 0.19.5–6 intro
+}
 NAME = f'Kaurava-V-Heart-of-the-Hive-{VERSION}-Win64.zip'
 ENTRIES = ('K5-Setup.exe', bundle.PACK, 'START.html', 'READ-ME.txt')
 MODULES = ('setup_core', 'setup_gui', 'deps16', 'bundle', 'legacy16', 'sga',
@@ -99,9 +104,13 @@ def check_payload(folder):
     rec = indexed.get('mod/data/' + screen)
     require(rec and tuple(rec.get('input', [])[:2]) == ('DXP2', screen),
             'Missing DXP2 loading widget')
-    epilogue = indexed.get('mod/movies/k5_standard.webm')
-    require(epilogue and 'input' not in epilogue and epilogue['sha'] != OLD_EPILOGUE_SHA,
-            'Missing or obsolete Tyranid epilogue')
+    movies = {}
+    for role, name in MOVIES.items():
+        rec = indexed.get(name)
+        require(rec and 'input' not in rec and rec['sha'] not in OBSOLETE_MOVIES,
+                'Missing or obsolete Tyranid ' + role)
+        movies[role] = rec['item']
+    require(len(set(movies.values())) == len(movies), 'Duplicate Tyranid movies')
     coop = indexed.get('mod/data/scar/k5coop19.scar')
     require(coop is not None and 'input' not in coop, 'Missing passive campaign module')
     # Scope the extra presence checks to this ZIP. Older signed campaigns
@@ -130,8 +139,9 @@ def check_payload(folder):
                 require(stream.read(len(bundle.MAGIC)) == bundle.MAGIC, 'Invalid campaign patch')
         with z.open(material['item']) as stream:
             require(stream.read(12) == b'Relic Chunky', 'Invalid living structure material')
-        with z.open(epilogue['item']) as stream:
-            require(stream.read(4) == b'\x1aE\xdf\xa3', 'Invalid Tyranid epilogue container')
+        for role, item in movies.items():
+            with z.open(item) as stream:
+                require(stream.read(4) == b'\x1aE\xdf\xa3', f'Invalid Tyranid {role} container')
         for row in rows:
             if 'input' not in row:
                 require(row['item'] == row['sha'] and z.getinfo(row['item']).file_size == row['size'],
@@ -224,7 +234,8 @@ def prepare_guides(folder, tmp):
         src = folder / name
         require(work._simple(src, directory=False).st_size < 256_000, 'Oversized guide')
         text = src.read_text('utf-8-sig')
-        for phrase in (VERSION, *BASELINES, 'эпилог', '«Далее»', '10 построек', 'Кооператив пока недоступен',
+        for phrase in (VERSION, *BASELINES, 'во вступлении', 'эпилог', 'красное тело', 'чёрный панцирь',
+                       '«Далее»', '10 построек', 'Кооператив пока недоступен',
                        'лаунчер 1.6', 'K5-Setup.exe'):
             require(phrase.casefold() in text.casefold(), 'Incomplete candidate guide ' + name)
         require(not re.search(r'(?i)https?://|file:|[a-z]:[/\\]|\\AppData\\|\.sav\b|\.cmp\b', text),

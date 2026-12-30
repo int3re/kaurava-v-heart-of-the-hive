@@ -258,7 +258,13 @@ def _pigment():
         else:
             rgb *= (1 + .1 * np.sin(150 * u + 2.5 * np.sin(34 * v)))[..., None]
         colour[coverage] = rgb[coverage]
-    return np.clip(colour + (grain + 7 * ripple)[..., None], 0, 255)
+    import colossi192
+    zones=np.searchsorted([138,248,320,400],z,side="right")
+    # Subsurface veins branch around the individual incubator chambers.
+    fork = np.sin(27*u+3.1*np.sin(19*v+8*u)+.62*ripple)
+    net = np.exp(-46*fork**2) + .61*np.exp(-73*(fork-.46*np.sin(57*v+13*u))**2)
+    colour -= np.where(zones<=1,net,0)[...,None]*[46.,58.,39.]
+    return colossi192.enamel(colour + (grain + 7*ripple)[...,None],zones,u,v,4,3,2)
 
 
 def _material(template):
@@ -502,6 +508,8 @@ def _abdomen(model):
                   g(.48, 5.64 - .23*j, z - .31), [.14, .2, .23, .21, .15, .084], SHELL)
             sweep(g(.52, 4.96 - .19*j, z + .09), g(.63, 5.09 - .21*j, z + .12),
                   g(.53, 5.29 - .22*j, z + .02), [.056, .085, .092, .074], EGG, .98, 8)
+    import colossi192
+    colossi192.carina(belly,shafts,CABLE,HORN,SHELL)
     _append(belly, True)
 
 

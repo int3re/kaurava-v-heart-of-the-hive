@@ -168,8 +168,16 @@ def check(mods, data, reference=None):
         for rel, base, donor in colony.variants(mods, stem):
             blob = (data / rel).read_bytes()
             expected, anchors = colony.graft(stem, base, donor)
-            assert expected == blob, rel
-            model, pieces = _geometry(stem, blob, base, anchors)
+            # Validate the original attachment before the breathing rig
+            # redistributes its outer weights. Sample the shipped poses.
+            if b"k5_pulse_" in blob:
+                import pulse192
+                assert pulse192.animate(stem,expected) == blob, rel
+                _, pieces = _geometry(stem, expected, base, anchors)
+                model = whm.read(blob)
+            else:
+                assert expected == blob, rel
+                model, pieces = _geometry(stem, blob, base, anchors)
             samples, count = _movement(stem, model, anchors, controller)
             clips += len(pose15.animations(model))
             models += 1

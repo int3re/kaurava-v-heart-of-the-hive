@@ -110,11 +110,19 @@ def check7():
             assert b'k5_talon_cross' in (data/'art/ebps/races/tyranids/troops/hivetyrant.whm').read_bytes()
             import qa_titan19
             qa_titan19.check(data)
-        if version=='0.19.1 preview':
+        if version in ('0.19.1 preview','0.19.2 preview'):
             import qa_living191
             qa_living191.check(mods,data)
             import qa_crown191
             qa_crown191.check(data)
+        if version=='0.19.2 preview':
+            import qa_pulse192, qa_roots192, qa_broods192, qa_finish192, qa_discharge192, qa_mass192
+            qa_pulse192.check(data)
+            qa_roots192.check(data)
+            qa_broods192.check(data)
+            qa_finish192.check(mods,data,Path(os.environ["GAME"]))
+            qa_discharge192.check(data)
+            qa_mass192.check(data)
         import gear17,carapace7
         gear17.check(data)
         carapace7.check(mods,data,chitin=version in BROODS_WITH_CHITIN)

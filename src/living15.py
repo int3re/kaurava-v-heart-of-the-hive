@@ -255,6 +255,17 @@ def check(data):
         if alias=='k5nursery':original=org._scaled_model(original)
         before=whm.read(original)
         out=dst.with_suffix('.whm').read_bytes()
+        if b'k5_pulse_' in out:
+            # Reproduce the exact pre-pulse mesh for the original rigid
+            # colony checks. Additional joints are tested by qa_pulse192.
+            import living191, pulse192
+            from inputs19 import mod_inputs
+            assert alias=='k5c_'+stem and stem in living191.BUILDINGS
+            ref,=[(base,donor) for rel,base,donor in living191.variants(mod_inputs(),stem)
+                  if rel==dst.with_suffix('.whm').relative_to(data)]
+            fixed,_=living191.graft(stem,*ref)
+            assert pulse192.animate(stem,fixed)==out
+            out=fixed
         a=whm.read(out)
         assert before.bones==a.bones and whm.write(a)==out
         def anim(b):return [(n,d) for t,n,r,d,p in org.walk(b) if t in ('FOLDANIM','DATAMARK','DATASKEL')]

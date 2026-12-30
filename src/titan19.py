@@ -77,7 +77,8 @@ def atlas(n=512):
     rgb+=np.where(region==SHELL,11*chitin-3,0)[...,None]*np.array([.88,.62,.75])
     rgb+=np.where((region==VEIN)|(region==MUSCLE),
                   20*speck+21*cut+14*chitin-26*mark*ridge,0)[...,None]*np.array([1.,.63,.43])
-    return np.clip(rgb,0,255)
+    import colossi192
+    return colossi192.enamel(rgb,region,x,v,SHELL,TEETH,MUSCLE)
 
 
 class Form:
@@ -243,6 +244,8 @@ def _limb(i):
         m.arc(i,(knee+np.array((0,-.28,0)),knee+np.array((.38*side,.9,j*.2)),
                  knee+np.array((side*(.56-j*.34),1.52-j*.37,-.98+j*1.68))),
               (0,.4,.32,.18,.07,0),SHELL,.7,10,11)
+    import colossi192
+    colossi192.forelimb(m,bone,knee,side,facing,(SHELL,VEIN,TEETH))
     return m
 
 
@@ -381,10 +384,13 @@ def _thorax(m):
 
 
 def creature(bones):
+    import colossi192
     m=Form()
     _thorax(m)
     _head(m)
     _weapons(m)
+    colossi192.cheek(m,(SHELL,VEIN,TEETH))
+    colossi192.guns(m,GUN,(SHELL,VEIN,TEETH,MUSCLE,ACID))
     return [m.skin("body",bones)]+[_limb(i).skin(label,bones)
             for i,label in ((14,"larm"),(25,"rarm"),(6,"lleg"),(10,"rleg"))]
 
@@ -478,7 +484,8 @@ def _pose(bones,rest,name,t,duration):
     swing=sin(phase*(1+int(name in ("idle4","idle5","idle8"))))
     q[2]=_turn(1,swing*(.03+.013*(variation%5)))
     q[3]=_turn(0,.051*sin(phase)-.18*shocked+.25*impact-.39*death)
-    q[4]=_turn(0,.026+.091*sin(phase/2)**2+.29*impact-.21*death)
+    # Fold the extended mandibular hooks in as the thorax hits the floor.
+    q[4]=_turn(0,.026+.091*sin(phase/2)**2+.29*impact-.49*death)
     q[5]=_turn(0,.047*sin(phase))
     q[36]=_turn(1,.17*sin(phase)+.24*death)
     q[37]=_turn(1,.22*sin(phase-.73)+.16*death)

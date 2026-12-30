@@ -26,6 +26,19 @@ crown191.py
 qa_crown191.py
 living191.py
 qa_living191.py
+broods192.py
+qa_broods192.py
+colossi192.py
+discharge192.py
+qa_discharge192.py
+finish192.py
+qa_finish192.py
+pulse192.py
+qa_pulse192.py
+roots192.py
+qa_roots192.py
+test_roots192.lua
+qa_mass192.py
 qa_tyrant19.py
 K5Scenes19.scar
 scenes19.py
@@ -360,6 +373,9 @@ def check_lua():
     import qa_adapt19,qa_front19,qa_tactics19
     qa_adapt19.verify(scenario("K5Adapt19"))
     qa_front19.verify(colony+"\n"+scenario("K5Masts"))
+    import qa_roots192
+    qa_roots192.verify(colony+"\n"+scenario("K5Masts"))
+    print("ROOTS PASS | growth, decay, density cap and missing FX")
     qa_tactics19.verify(scenario("K5Tactics"))
     import qa_scenes19
     qa_scenes19.verify(scenario("K5Scenes19"))

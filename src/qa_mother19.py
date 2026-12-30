@@ -104,6 +104,11 @@ def _records(data):
             if key != g.TYPE and g._string(v)} == {
                 r"abilities\tyranids_synapse_aura.lua", r"abilities\tyranids_synapse_aura_showoff.lua"}
     donor = read(k.EBPS / ("tyranids_" + k.DONOR + ".rgd"))
+    if (data.parents[1]/"k5-build.txt").read_text("ascii").strip()=="0.19.2 preview":
+        # Only the Carnifex acquired SyncKill_4. The Tervigon retains its
+        # original controller and must not be sent into the horn throw.
+        import finish192
+        donor = g._table(finish192._weight(g._pack(donor),1.,0.))
     for field in (0xFE9E5F5A, 0xABCFBB71, 0x1D225EF8):
         assert donor[field] == unit[field]
     label(sub(unit, 0xA279183E, k.INFO), 0)
@@ -127,7 +132,13 @@ def _rig(data):
     import remesh15 as whm
     from troops15 import ART
     from world3d import walk
-    source = whm.read((data / k.MODELS / (k.DONOR + ".whm")).read_bytes())
+    updated=(data.parents[1]/"k5-build.txt").read_text("ascii").strip()=="0.19.2 preview"
+    donor=k.MODELS/(k.DONOR+".whm")
+    raw=(data/donor).read_bytes()
+    if updated:
+        import qa_broods192
+        raw=qa_broods192.reference(k.DONOR,(ART/donor).read_bytes(),raw)
+    source = whm.read(raw)
     mesh = (data / k.MODELS / (k.UNIT + ".whm")).read_bytes()
     model = whm.read(mesh)
     assert whm.write(model) == mesh
@@ -136,7 +147,11 @@ def _rig(data):
     assert len(model.meshes) == len(source.meshes) == 18
     assert pose15.animations(model) == pose15.animations(source) and len(pose15.animations(model)) == 24
     controller = (data / k.MODELS / (k.UNIT + ".whe")).read_bytes()
-    assert controller == (ART / k.MODELS / (k.DONOR + ".whe")).read_bytes()
+    expected=(ART / k.MODELS / (k.DONOR + ".whe")).read_bytes()
+    if updated:
+        import discharge192
+        expected=discharge192.controller(expected,False)
+    assert controller == expected
     assert all(clip in controller for clip in (b"vis_stst", b"move_all_1", b"melee_attack_stfr_1"))
     sim = (data / k.MODELS / (k.UNIT + ".lua")).read_bytes()
     assert sim.count(b"0.78") == 2 and b"0.65" not in sim
@@ -168,7 +183,7 @@ def _rig(data):
             assert np.min(np.linalg.norm(normals, axis=1)) > .00001
             if material.name == k.SKIN:
                 assert (np.sum(normals * new.normals[faces].mean(1), axis=1) > 0).all()
-    assert added == 14275
+    assert added == (19087 if updated else 14275)
     for label, ankle in (("model_legl", 4), ("model_legr", 110)):
         # The whole hip-to-hoof surface is connected. The underneath UV
         # island has a ten-vertex rim with identical bind and skin data, so

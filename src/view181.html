@@ -145,7 +145,7 @@ const models=data.models.map(groups=>groups.map(([slot,pts,mats])=>{
  [3,3,2,4,4].forEach((size,i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,size,gl.FLOAT,false,64,[0,12,24,32,48][i])});
  return {slot,vao,mats:mats.map(([id,s])=>[maps[id],gpu(gl.ELEMENT_ARRAY_BUFFER,s),bytes(s).length/2])}
 }));
-const showcase=!!data.cues;
+const showcase=!!data.cues,beast=!!data.brow;
 let version=models.length-1,act=showcase?3:0,mode=0,mask=0,yaw=.44,pitch=.225,zoom=1,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,time=showcase ? 0 : .15;
 const input=$('#time');
 function tabs(id,index,run){
@@ -157,7 +157,18 @@ if(showcase){
  $('#compare').hidden=true;$('#finisher').hidden=false;
  $('#motion').style.cssText="margin-top:0;padding-top:0;border-top:none";
  $('header small').textContent='СЕРДЦЕ УЛЬЯ  /  '+data.version;
- const portrait=document.createElement('button');portrait.textContent='Голова';$('#views').append(portrait);
+ const portrait=document.createElement('button');portrait.textContent=beast?'Рог':'Голова';$('#views').append(portrait);
+ if(beast){
+   document.title='Карнифекс · Каурава V';
+   $('h1').textContent='Карнифекс';
+   canvas.setAttribute('aria-label','Карнифекс. Перетащите модель для поворота или используйте стрелки');
+   $('#finish button').textContent='Подхват рогом';
+   $('#finish button:last-child').remove();
+   $('#cues button:nth-child(2)').textContent='Встряска';
+   $('#cueinfo').textContent='Остановите движение на нужной фазе. Камера «Рог» следует за головой. В этой сцене показан только Карнифекс.';
+   $('#gear').parentElement.hidden=true;
+   yaw=.78;
+ }
 }else tabs("builds",1,i=>version=i);
 function select(i){
  act=i;time=0;
@@ -173,7 +184,7 @@ const cue=tabs("cues",-1,i=>{
  play(false);time=data.cues[act-3][i]/actions[act].frames;
  input.value=Math.round(time*1000);
 });
-const setView=tabs("views",0,i=>{mode=i;[yaw,pitch]=[[.44,.225],[1.44,.14],[.51,1.05],[-.44,.27]][i];zoom=1});
+const setView=tabs("views",0,i=>{mode=i;[yaw,pitch]=[[beast ? .78 : .44,.225],[1.44,.14],[.51,1.05],[-.44,.27]][i];zoom=1});
 let names=['Хитиновый панцирь','Адреналиновые железы','Имплант-атака','Варп-поле','Ядовитые миазмы','Крылья','Ярость воинов','Защита воинов','Бросок воинов','Адреналин гормогантов'];
 const flags=names.map((s,i)=>{let l=document.createElement("label"),b=document.createElement("input");b.type="checkbox";b.onchange=update;l.append(b,document.createTextNode(s));$('#gear').append(l);return b});
 function update(){mask=0;flags.forEach((b,i)=>{if(b.checked)mask|=1<<i});$('#count').textContent=flags.filter(b=>b.checked).length+" / 10"}
@@ -215,9 +226,14 @@ function draw(now){
  let wing=mask&32,detail=mode>=2,face=mode===3;
  let height=face?4.7:detail?5.45:wing?14:act>=2?10.65:9.65;
  let width=face?4.9:detail?7.7:wing?18:act>=2?14.1:mode===1?12:10;
+ if(beast){height=face?5.4:detail?7.2:act===3?12.4:9.6;width=face?6.6:detail?8.8:13.6}
  let view=Math.max(height,width*h/w)/zoom;
  gl.uniform2f(loc('size'),2*h/(w*view),2/view);
- gl.uniform3f(loc('pivot'),-.118,face?4.56:detail?4.7:wing?4.2:3.12,face ? .52 : detail?-.45:act>=3?-.55:mode===1?-2.4:wing?-1.5:-.72);
+ if(beast){
+   const track=data.brow[act],u=Math.min(time,.99999)*curr.frames,j=Math.floor(u);
+   const focus=track[j].map((x,i)=>x+(track[j+1][i]-x)*(u-j));
+   gl.uniform3f(loc('pivot'),...(face?focus:[0,detail?3.7:act===3?3.94:2.9,act===3 ? .16 : -.51]));
+ }else gl.uniform3f(loc('pivot'),-.118,face?4.56:detail?4.7:wing?4.2:3.12,face ? .52 : detail?-.45:act>=3?-.55:mode===1?-2.4:wing?-1.5:-.72);
  $('#shadow').style.opacity=detail?'0':'1';$('.hint').style.visibility=detail||zoom>1.17?'hidden':'visible';
  for(let g of models[version])if(!g.slot||(mask&g.slot)){
  gl.bindVertexArray(g.vao);

@@ -38,10 +38,11 @@ def texture(path):
     assert code==10 and n==h
     return [n,binary(raw[:n*n])]
 
-def mesh(a):
-    base=['vis_sth','vis_dvl']
-    gear=[slots[i][2] for i in range(6)]+['vis_'+s for s in LAYERS]
-    switches={key:0 for key in p.visible(a,'idle_1',.15,base)}
+def mesh(a,loadout=None):
+    base=['vis_sth','vis_dvl'] if loadout is None else loadout
+    idle='idle_1' if loadout is None else 'idle_all_1'
+    gear=[slots[i][2] for i in range(6)]+['vis_'+s for s in LAYERS] if loadout is None else []
+    switches={key:0 for key in p.visible(a,idle,.15,base)}
     for j,key in enumerate(gear):
         for part in p.visible(a,'idle_1',.15,base+[key]):
             switches.setdefault(part,1<<j)
@@ -55,6 +56,8 @@ def mesh(a):
         mats=[]
         for mat in m.materials:
             idx=2 if mat.name.endswith("k5_chitin1") else int(mat.name.endswith("weapon"))
+            if loadout is not None:
+                idx={'carnifex':0,'k5_elytron':1}[Path(mat.name).name]
             mats.append([idx,binary(mat.faces.astype('<u2').tobytes())])
         groups.append([switches[m.name],binary(data.tobytes()),mats])
     return groups
@@ -73,8 +76,9 @@ def current(root,html):
     import strike19 as talon
     import strike184 as tail
     from tyrant19 import CAMPAIGN
-    if (root.parent.parent/'k5-build.txt').read_text("ascii").strip() != "0.19.1 preview":
-        raise ValueError("Expected 0.19.1 Mod/Data")
+    marker=(root.parent.parent/'k5-build.txt').read_text("ascii").strip()
+    if marker not in ("0.19.1 preview","0.19.2 preview"):
+        raise ValueError("Expected 0.19.1 or 0.19.2 Mod/Data")
     model = w.read((root / CAMPAIGN).read_bytes())
     clips = [sample(model,name) for name in ('idle_1','move','melee_1')]
     cues = []
@@ -90,7 +94,34 @@ def current(root,html):
         cues.append([grab,impact,release])
     textures = [texture(root / (SHARE+'k5titan_fe'+suffix+'.rsh')) for suffix in ('','weapon')]
     write(dict(bones=len(model.bones),clips=clips,textures=textures+[texture(root/RSH)],
-               models=[mesh(model)],cues=cues,version="0.19.1"),html)
+               models=[mesh(model)],cues=cues,version=marker.split()[0]),html)
+
+
+def carnifex(root,html):
+    """Local-only horn throw preview, with the two sets of scything talons."""
+    import broods192
+    import finish192 as f
+    from inputs19 import mod_inputs
+    if (root.parents[1]/'k5-build.txt').read_text('ascii').strip()!='0.19.2 preview':
+        raise ValueError('Expected 0.19.2 Mod/Data')
+    model=w.read((root/f.TROOPS/'carnifex.whm').read_bytes())
+    clips=[]
+    focus=[]
+    bone=next(i for i,b in enumerate(model.bones) if b.name=="carnifexneckhead")
+    brow=np.array([-.183,3.2,3.096,1.])
+    for action in ('idle_all_1','move_all_1','melee_attack_stfr_1',f.CLIP):
+        blob=next(raw for key,raw in p._clips(model) if key==action)
+        count,=struct.unpack_from("<I",blob)
+        if action==f.CLIP and count!=f.COUNT:
+            raise ValueError("Unexpected cast duration")
+        clip=sample(model,action,count-1)
+        clips.append(clip)
+        frames=np.frombuffer(base64.b64decode(clip[2]),"<f4").reshape(count,len(model.bones),3,4)
+        focus.append((frames[:,bone]@brow).round(4).tolist())
+    skin=mod_inputs()/f.tail.ART/(SHARE+'carnifex.rsh')
+    write(dict(bones=len(model.bones),clips=clips,textures=[texture(skin),texture(root/broods192.RSH)],
+               models=[mesh(model,['vis_stfr','vis_stbk'])],cues=[[f.GRAB,76,f.TOSS]],
+               brow=focus,version='0.19.2'),html)
 
 
 def main(before,after,html):
@@ -102,8 +133,11 @@ def main(before,after,html):
     write(info,html)
 if __name__=='__main__':
     if len(sys.argv) not in (3,4):
-        raise SystemExit("Pass 0.19.1 Mod/Data or both 0.18.0 and 0.18.1 Mod/Data, then a new .html path")
+        raise SystemExit("Pass 0.19.1 or 0.19.2 Mod/Data or both 0.18.0 and 0.18.1 Mod/Data, then a new .html path")
     target=Path(sys.argv[-1])
     if target.suffix.lower()!=".html":
         raise SystemExit("Viewer output must be an .html file")
-    (current if len(sys.argv)==3 else main)(*map(Path,sys.argv[1:]))
+    if len(sys.argv)==4 and sys.argv[1]=='--carnifex':
+        carnifex(Path(sys.argv[2]),target)
+    else:
+        (current if len(sys.argv)==3 else main)(*map(Path,sys.argv[1:]))

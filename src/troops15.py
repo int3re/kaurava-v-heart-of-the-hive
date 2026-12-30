@@ -103,6 +103,9 @@ def build(data):
 
 
 def _verify(src, dst, label, archives):
+    import qa_broods192
+    staged = dst
+    dst = qa_broods192.reference(label, src, staged)
     old, new = remesh15.read(src), remesh15.read(dst)
     # Check every unchanged animation, attachment, material name, source
     # vertex and UV. Also verify the edge count across seams and hard edges.
@@ -122,6 +125,10 @@ def _verify(src, dst, label, archives):
         elif b.palette:
             assert np.allclose(b.weights.sum(1), 1, atol=2e-5), b.name
             assert all(new.bones[j].name.lower() == key.lower() for key, j in b.palette), b.name
+    if staged != dst:
+        # Charge new shells and clips to the same full combat model budget.
+        new = remesh15.read(staged)
+        assert remesh15.write(new) == staged, label
     animations = pose15.animations(new)
     idle = next(n for n in animations if n.startswith("idle") and "aim" not in n)
     # Sample actual transforms, including attachments and blended skin weights.
@@ -149,5 +156,5 @@ def check(data):
         print("SIEGE MODEL", name, old, "->", new, "triangles incl. variants,", anim, "clips")
     old, new, anim = map(sum, zip(*stats.values()))
     print("ARMY PASS -", len(stats), "combat WHMs,", old, "->", new, "triangles incl. variants,",
-          anim, "unchanged clips, materials and costs preserved")
+          anim, "clips, source geometry and squad costs verified")
     return stats

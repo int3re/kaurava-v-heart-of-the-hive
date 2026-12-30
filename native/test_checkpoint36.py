@@ -38,8 +38,8 @@ def check_data(data):
         return gear._table(gear._read((data / "attrib" / (rel + ".rgd")).read_bytes()))
 
     marker = (data.parent.parent / "k5-build.txt").read_bytes().strip()
-    need(marker in (b"0.19.0 preview", b"0.19.1 preview"),
-         "Expected staged Kaurava V 0.19.0 or 0.19.1 preview")
+    need(marker in (b"0.19.0 preview", b"0.19.1 preview", b"0.19.2 preview"),
+         "Expected staged Kaurava V 0.19.0, 0.19.1 or 0.19.2 preview")
     campaign = text("kaurava.map")
     sites = re.findall(r'^\s*"([^"]+)"', block(campaign, "Territories"), re.M)
     need(len(sites) == 36 and sites[31:] == ["K5_Hive", "K5_Pool", "K5_Spores", "K5_Ruins", "K5_Wastes"],

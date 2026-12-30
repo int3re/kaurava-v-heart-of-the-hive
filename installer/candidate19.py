@@ -21,13 +21,13 @@ import deps16
 import legacy16
 import workspace19 as work
 
-VERSION = '0.19.1-preview.1'
-MARKER = '0.19.1 preview'
+VERSION = '0.19.2-preview.1'
+MARKER = '0.19.2 preview'
 NAME = f'Kaurava-V-Heart-of-the-Hive-{VERSION}-Win64.zip'
 ENTRIES = ('K5-Setup.exe', bundle.PACK, 'START.html', 'READ-ME.txt')
 MODULES = ('setup_core', 'setup_gui', 'deps16', 'bundle', 'legacy16', 'sga',
            'jobs19', 'rotation19', 'disabled19')
-PICTURES = ('tervigon19.png', 'hierophant19.png')
+PICTURES = ('tervigon192.jpg', 'hierophant192.jpg')
 JOB = 'candidate19'
 
 
@@ -73,7 +73,7 @@ def check_payload(folder):
             'Use the '+VERSION+' installer')
     rows = bundle.validate_index(index)
     require(all(legacy16.SOURCES.get(v+' preview', (None,))[0] == v+'-preview.1'
-                for v in ('0.18.8', '0.19.0'))
+                for v in ('0.18.8', '0.19.0', '0.19.1'))
             and deps16.expected() == legacy16.DEPS, 'Missing baseline or dependency mismatch')
     require(0 < index['bytes'] == work._simple(pack, directory=False).st_size < 2**31
             and digest(pack) == index['payload'], 'Payload digest or size mismatch')
@@ -208,7 +208,7 @@ def prepare_guides(folder, tmp):
         src = folder / name
         require(work._simple(src, directory=False).st_size < 256_000, 'Oversized guide')
         text = src.read_text('utf-8-sig')
-        for phrase in (VERSION, '0.18.8', '0.19.0', '10 построек', 'Кооператив пока недоступен',
+        for phrase in (VERSION, '0.18.8', '0.19.0', '0.19.1', '10 построек', 'Кооператив пока недоступен',
                        'лаунчер 1.6', 'K5-Setup.exe'):
             require(phrase.casefold() in text.casefold(), 'Incomplete candidate guide ' + name)
         require(not re.search(r'(?i)https?://|file:|[a-z]:[/\\]|\\AppData\\|\.sav\b|\.cmp\b', text),
@@ -222,7 +222,7 @@ def prepare_guides(folder, tmp):
                 require(text.count(link) == 1 and work._simple(src, directory=False).st_size < 3_000_000,
                         'Check offline guide preview ' + image)
                 encoded = base64.b64encode(src.read_bytes()).decode('ascii')
-                text = text.replace(link, 'data:image/png;base64,' + encoded)
+                text = text.replace(link, 'data:image/jpeg;base64,' + encoded)
         with (tmp / name).open('x', encoding='utf-8-sig', newline='\r\n') as target:
             target.write(text)
 

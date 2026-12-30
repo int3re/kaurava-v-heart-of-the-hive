@@ -196,7 +196,14 @@ def _vanilla(data, path):
     def undo(hit):
         key = int(hit[1][::2]) - locale7.OFFSET
         return ("$"+str(key)).encode("utf-16le") if 16000000 <= key < 16100000 else hit[0]
-    assert locale7.ID.sub(undo, current) == source, path
+    expected=source
+    if path.name in ("tyranids_carnifex.rgd","tyranids_carnifex_skiller.rgd"):
+        stamp=data.parents[1]/"k5-build.txt"
+        if stamp.is_file() and stamp.read_text("ascii").strip()=="0.19.2 preview":
+            import finish192
+            assert path.parent==finish192.ATTR
+            expected=finish192._weight(source)
+    assert locale7.ID.sub(undo, current) == expected, path
     return rgd._table(current)
 
 

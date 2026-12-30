@@ -10,7 +10,7 @@ import workspace19 as work
 
 ROOT = Path(__file__).resolve().parent
 MODULE = "KauravaNative"
-LABEL = "0.19.5 preview"
+LABEL = "0.19.6 preview"
 STAMP = "verified.json"
 OLD = "verified-before-publish"
 

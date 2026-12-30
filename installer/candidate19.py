@@ -21,8 +21,10 @@ import deps16
 import legacy16
 import workspace19 as work
 
-VERSION = '0.19.5-preview.1'
-MARKER = '0.19.5 preview'
+VERSION = '0.19.6-preview.1'
+MARKER = '0.19.6 preview'
+BASELINES = ('0.18.8', '0.19.0', '0.19.1', '0.19.2', '0.19.3', '0.19.4', '0.19.5')
+OLD_EPILOGUE_SHA = '39e1f5cb661f5bf91fdc727be3e5df074712cf038e5a9cd1b2db24d6a3815e19'
 NAME = f'Kaurava-V-Heart-of-the-Hive-{VERSION}-Win64.zip'
 ENTRIES = ('K5-Setup.exe', bundle.PACK, 'START.html', 'READ-ME.txt')
 MODULES = ('setup_core', 'setup_gui', 'deps16', 'bundle', 'legacy16', 'sga',
@@ -73,7 +75,7 @@ def check_payload(folder):
             'Use the '+VERSION+' installer')
     rows = bundle.validate_index(index)
     require(all(legacy16.SOURCES.get(v+' preview', (None,))[0] == v+'-preview.1'
-                for v in ('0.18.8', '0.19.0', '0.19.1', '0.19.2', '0.19.3', '0.19.4'))
+                for v in BASELINES)
             and deps16.expected() == legacy16.DEPS, 'Missing baseline or dependency mismatch')
     require(0 < index['bytes'] == work._simple(pack, directory=False).st_size < 2**31
             and digest(pack) == index['payload'], 'Payload digest or size mismatch')
@@ -82,16 +84,24 @@ def check_payload(folder):
     # Keep these checks release-specific. The launcher must still accept
     # intact earlier signed manifests with four-planet UI overlays.
     indexed = {name.casefold(): row for name, row in by_name.items()}
+    patches = []
     for template in (bundle.REINFORCE, bundle.AUTORESOLVE,
                      'art/ui/swf/metamap.gfx', 'art/ui/swf/metamap_mainmenu.gfx',
-                     'art/ui/swf/loadingscreen.gfx'):
+                     'art/ui/swf/loadingscreen.gfx', *bundle.CAMPAIGN_PAGES):
         rec = indexed.get('mod/data/' + template)
         require(rec and tuple(rec.get('input', [])[:2]) == ('DXP3', template),
                 'Missing DXP3 campaign screen ' + template)
+        if template in bundle.CAMPAIGN_PAGES:
+            require(rec['item'] != rec['sha'] and rec['input'][2] != rec['sha'],
+                    'Unmodified DXP3 campaign screen ' + template)
+            patches.append(rec['item'])
     screen = 'art/ui/screens/gameloadscreen.screen'
     rec = indexed.get('mod/data/' + screen)
     require(rec and tuple(rec.get('input', [])[:2]) == ('DXP2', screen),
             'Missing DXP2 loading widget')
+    epilogue = indexed.get('mod/movies/k5_standard.webm')
+    require(epilogue and 'input' not in epilogue and epilogue['sha'] != OLD_EPILOGUE_SHA,
+            'Missing or obsolete Tyranid epilogue')
     coop = indexed.get('mod/data/scar/k5coop19.scar')
     require(coop is not None and 'input' not in coop, 'Missing passive campaign module')
     # Scope the extra presence checks to this ZIP. Older signed campaigns
@@ -99,7 +109,6 @@ def check_payload(folder):
     material = indexed.get('mod/data/' + bundle.LIVING_RSH)
     require(material and 'input' not in material, 'Missing living structure material')
     donors = {}
-    patches = []
     for path, (_, source) in bundle.LIVING_ART.items():
         rec = indexed.get('mod/data/' + path)
         require(rec and rec['item'] != rec['sha'] and rec['input'][2] != rec['sha'],
@@ -118,9 +127,11 @@ def check_payload(folder):
                         'Damaged campaign block')
         for item in patches:
             with z.open(item) as stream:
-                require(stream.read(len(bundle.MAGIC)) == bundle.MAGIC, 'Invalid living structure patch')
+                require(stream.read(len(bundle.MAGIC)) == bundle.MAGIC, 'Invalid campaign patch')
         with z.open(material['item']) as stream:
             require(stream.read(12) == b'Relic Chunky', 'Invalid living structure material')
+        with z.open(epilogue['item']) as stream:
+            require(stream.read(4) == b'\x1aE\xdf\xa3', 'Invalid Tyranid epilogue container')
         for row in rows:
             if 'input' not in row:
                 require(row['item'] == row['sha'] and z.getinfo(row['item']).file_size == row['size'],
@@ -213,7 +224,7 @@ def prepare_guides(folder, tmp):
         src = folder / name
         require(work._simple(src, directory=False).st_size < 256_000, 'Oversized guide')
         text = src.read_text('utf-8-sig')
-        for phrase in (VERSION, '0.18.8', '0.19.0', '0.19.1', '0.19.2', '0.19.3', '0.19.4', '10 построек', 'Кооператив пока недоступен',
+        for phrase in (VERSION, *BASELINES, 'эпилог', '«Далее»', '10 построек', 'Кооператив пока недоступен',
                        'лаунчер 1.6', 'K5-Setup.exe'):
             require(phrase.casefold() in text.casefold(), 'Incomplete candidate guide ' + name)
         require(not re.search(r'(?i)https?://|file:|[a-z]:[/\\]|\\AppData\\|\.sav\b|\.cmp\b', text),

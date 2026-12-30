@@ -216,6 +216,7 @@ troops15.py
 distance194.py
 commander194.py
 briefing195.py
+epilogue196.py
 energy195.py
 fortressvox195.py
 K5FortressVox195.scar

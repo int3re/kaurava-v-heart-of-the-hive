@@ -48,14 +48,14 @@ def edit(s,k,v):
     if not n:raise ValueError(k)
     return s
 if base.exists() and not (base/'k5-build.txt').exists(): raise FileExistsError(base)
-write(base/'k5-build.txt','0.19.5 preview\n')
+write(base/'k5-build.txt','0.19.6 preview\n')
 write(base/'KauravaNative.module','''[global]
 UIName = Kaurava V - Heart of the Hive
 Description = Soulstorm - The invasion of Kaurava V by Hive Fleet Moloch
 DllName = DXP3Mod
 Playable = 1
 ModFolder = Mod
-ModVersion = 0.19.5
+ModVersion = 0.19.6
 TextureFE =
 TextureIcon =
 RuntimeMode = 3
@@ -275,6 +275,8 @@ import hud7
 hud7.build(mods,data)
 import briefing195
 briefing195.build(game,data)
+import epilogue196
+epilogue196.build(data)
 import retinue17
 retinue17.build(mods,data)
 import menu17
@@ -377,7 +379,7 @@ write(data/'scar/winconditions/K5Brood_local.lua','''Localization = {
 
 
 write(movies/'k5_standard.lua','movie = "k5_standard.webm"\nmaintainAspect = false\n')
-shutil.copyfile(assets/'k5_standard.webm',movies/'k5_standard.webm')
+epilogue196.encode(assets/'K5-Port.webm',movies/'k5_standard.webm')
 
 for key in ('watch','hold','load','cover','away','lost','last'):
     name='k5_port_'+key

@@ -13,8 +13,8 @@ from sga import SGA
 PACK = "Heart-of-the-Hive.k5"
 MOD = "KauravaNative"
 TITLE = "Kaurava V - Heart of the Hive"
-VERSION = "0.19.5-preview.1"
-BUILD_MARKERS = {VERSION, "0.19.5 preview"}
+VERSION = "0.19.6-preview.1"
+BUILD_MARKERS = {VERSION, "0.19.6 preview"}
 KINDS = {".rgd",".dds",".tga",".whm",".fda",".rat",".ter",".lua",".whe",".scar",
          ".race",".events",".sgb",".gfx",".rtx",".rsh",".webm",".ucs",".txt",".module",
          ".map",".mmcamp",".screen",".teamcolour",".ai"}
@@ -56,6 +56,8 @@ def rebuild(source,delta,size):
 MENU = "art/ui/screens/mainmenu.screen"
 REINFORCE = "art/ui/swf/reinforcescreen.gfx"
 AUTORESOLVE = "art/ui/swf/autoresolve.gfx"
+CAMPAIGN_PAGES = ("art/ui/screens/metamapcampaignnugget.screen", "art/ui/swf/campaignnugget.gfx",
+                  "art/ui/screens/metamapmaphistory.screen", "art/ui/swf/history.gfx")
 POINT_WHE = frozenset("art/ebps/environment/gameplay/" + name + ".whe"
                       for name in ("strategic_point", "strategic_objective", "relic"))
 NPC = {"attrib/ebps/races/npc/structures/k5_queen_nest.rgd":
@@ -77,6 +79,7 @@ LIVING_RSH = "art/ebps/races/tyranids/texture_share/k5_lacunae.rsh"
 SPECIAL = {MENU: ("Engine", MENU), REINFORCE: ("DXP3", REINFORCE),
            "art/ui/screens/gameloadscreen.screen": ("DXP2", "art/ui/screens/gameloadscreen.screen"),
            "art/ui/swf/loadingscreen.gfx": ("DXP3", "art/ui/swf/loadingscreen.gfx"),
+           **{name: ("DXP3", name) for name in CAMPAIGN_PAGES},
            **LIVING_ART,
            AUTORESOLVE: ("DXP3", AUTORESOLVE),
            **{name: ("DXP3WHM", name) for name in POINT_WHE},

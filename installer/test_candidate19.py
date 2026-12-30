@@ -22,17 +22,18 @@ def put(path, data):
     return path
 
 
-def sample(folder):
+def sample(folder, *, movie=b'\x1aE\xdf\xa3epilogue'):
     b = c.bundle
     raw = {'k5-build.txt': c.MARKER.encode('ascii') + b'\n',
-           'KauravaNative.module': ('UIName = ' + b.TITLE + '\nDllName = DXP3Mod\nModVersion = 0.19.5\n').encode(),
+           'KauravaNative.module': ('UIName = ' + b.TITLE + '\nDllName = DXP3Mod\nModVersion = 0.19.6\n').encode(),
+           'Mod/Movies/k5_standard.webm': movie,
            'Mod/Data/'+b.LIVING_RSH: b'Relic Chunky material',
            'Mod/Data/scar/K5Coop19.scar': b'passive',
            'Mod/Data/scar/winconditions/K5Brood.scar': b'brood',
            'Mod/Data/scenarios/sp/kaurava.map': b'map'}
     maps = ('art/ui/swf/metamap.gfx', 'art/ui/swf/metamap_mainmenu.gfx')
     for rel in (b.MENU, b.REINFORCE, b.AUTORESOLVE, *maps, *b.NPC, *b.LIVING_ART,
-                'art/ui/screens/gameloadscreen.screen', 'art/ui/swf/loadingscreen.gfx'):
+                'art/ui/screens/gameloadscreen.screen', 'art/ui/swf/loadingscreen.gfx', *b.CAMPAIGN_PAGES):
         raw['Mod/Data/' + rel] = rel.encode()
     rows = []
     folder.mkdir()
@@ -42,9 +43,9 @@ def sample(folder):
             rel = name.removeprefix('Mod/Data/')
             record = dict(file=name)
             block = value
-            if rel in b.LIVING_ART:
-                donor = b.LIVING_ART[rel][1].encode()
-                record['input'] = [*b.LIVING_ART[rel], b.digest(donor)]
+            if rel in b.LIVING_ART or rel in b.CAMPAIGN_PAGES:
+                donor = b.SPECIAL[rel][1].encode()
+                record['input'] = [*b.SPECIAL[rel], b.digest(donor)]
                 value = donor + b' NEW '+value
                 block = make_payload.delta(donor, value)
             elif rel in b.SPECIAL:
@@ -140,7 +141,8 @@ class Candidate(unittest.TestCase):
             self.assertEqual(text.count('data:image/jpeg;base64,'), 2)
             self.assertNotIn('../../docs/', text)
             for guide in (text,z.read('READ-ME.txt').decode('utf-8-sig')):
-                for phrase in ('0.19.5-preview.1','0.19.4','0.19.3','0.19.2','0.19.1','0.19.0','0.18.8','10 построек','Тиран'):
+                for phrase in ('0.19.6-preview.1','0.19.5','0.19.4','0.19.3','0.19.2','0.19.1','0.19.0','0.18.8',
+                               '10 построек','Тиран','эпилог','«Далее»','before-0.19.6-from-0.19.5-'):
                     self.assertIn(phrase,guide)
                 self.assertNotIn('В игре проверены', guide)
         with self.assertRaises(ValueError):
@@ -162,12 +164,54 @@ class Candidate(unittest.TestCase):
         manifest = self.payload / 'build.json'
         for path in (c.bundle.REINFORCE, c.bundle.AUTORESOLVE,
                      'art/ui/swf/metamap.gfx', 'art/ui/swf/metamap_mainmenu.gfx', 'scar/K5Coop19.scar',
-                     'art/ui/screens/gameloadscreen.screen', 'art/ui/swf/loadingscreen.gfx'):
+                     'art/ui/screens/gameloadscreen.screen', 'art/ui/swf/loadingscreen.gfx', *c.bundle.CAMPAIGN_PAGES):
             with self.subTest(path=path):
                 rows = [r for r in self.index['files'] if r['file'] != 'Mod/Data/' + path]
                 manifest.write_text(json.dumps({**self.index, 'files': rows}), 'ascii')
                 with self.assertRaisesRegex(ValueError, 'Missing (DXP3 campaign screen|DXP2 loading widget|passive campaign module)'):
                     self.build()
+        self.assertFalse(self.calls)
+        self.cleared()
+
+    def test_epilogue_and_history_must_use_retail_layouts(self):
+        manifest = self.payload / 'build.json'
+        expected = ('art/ui/screens/metamapcampaignnugget.screen', 'art/ui/swf/campaignnugget.gfx',
+                    'art/ui/screens/metamapmaphistory.screen', 'art/ui/swf/history.gfx')
+        self.assertCountEqual(expected, c.bundle.CAMPAIGN_PAGES)
+        for path in expected:
+            name = 'Mod/Data/' + path
+            row = next(r for r in self.index['files'] if r['file'] == name)
+            source = row['input'][2]
+            for donor in (None, ['DXP2', path, source], ['DXP3', c.bundle.REINFORCE, source],
+                          ['DXP3', path, row['sha']]):
+                with self.subTest(path=path, donor=donor), patch.dict(row):
+                    if donor is None:
+                        del row['input']
+                    else:
+                        row['input'] = donor
+                    manifest.write_text(json.dumps(self.index), 'ascii')
+                    with self.assertRaises(ValueError):
+                        self.build()
+        self.assertFalse(self.calls)
+        self.cleared()
+
+    def test_epilogue_container(self):
+        # A valid checksum and a .webm filename cannot turn plain text into a video.
+        self.payload = self.tmp / 'badmovie'
+        sample(self.payload, movie=b'plain text')
+        with self.assertRaisesRegex(ValueError, 'Invalid Tyranid epilogue container'):
+            self.build()
+        self.assertFalse(self.calls)
+        self.cleared()
+
+    def test_missing_or_old_epilogue(self):
+        manifest = self.payload / 'build.json'
+        movie = next(r for r in self.index['files'] if r['file'] == 'Mod/Movies/k5_standard.webm')
+        others = [r for r in self.index['files'] if r is not movie]
+        for extra in ([], [{**movie, 'sha': c.OLD_EPILOGUE_SHA, 'item': c.OLD_EPILOGUE_SHA}]):
+            manifest.write_text(json.dumps({**self.index, 'files': others + extra}), 'ascii')
+            with self.assertRaisesRegex(ValueError, 'Missing or obsolete Tyranid epilogue'):
+                self.build()
         self.assertFalse(self.calls)
         self.cleared()
 
@@ -215,7 +259,7 @@ class Candidate(unittest.TestCase):
         for marker in ('0.19.0 preview','0.18.8 preview'):
             self.assertEqual(tuple(sources[marker]), c.legacy16.SOURCES[marker])
         seen=set(sources['0.19.0 preview'][1:])
-        for marker in ('0.19.1', '0.19.2', '0.19.3', '0.19.4'):
+        for marker in ('0.19.1', '0.19.2', '0.19.3', '0.19.4', '0.19.5'):
             version,index_hash,tree_hash=c.legacy16.SOURCES[marker+' preview']
             self.assertEqual(version,marker+'-preview.1')
             for digest in (index_hash,tree_hash):

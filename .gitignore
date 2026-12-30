@@ -276,6 +276,7 @@
 !/src/distance194.py
 !/src/commander194.py
 !/src/briefing195.py
+!/src/epilogue196.py
 !/src/energy195.py
 !/src/fortressvox195.py
 !/src/K5FortressVox195.scar
@@ -352,6 +353,7 @@
 !/native/MENU31-RU.md
 !/native/party32.py
 !/native/test_movie32.py
+!/native/test_epilogue196.py
 !/native/test_party32.py
 !/native/PARTY32-RU.md
 !/native/steam33.hpp

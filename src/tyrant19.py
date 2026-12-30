@@ -263,6 +263,8 @@ def sculpt(model,source):
     # open/closed state, membrane creases, UV chart pairs and hard joints.
     i = next(i for i,m in enumerate(model.meshes) if m.name=="wings")
     model.meshes[i] = whm._refine(model.meshes[i],1400)
+    import crown191
+    crown191.sculpt(model,space)
 
 
 def regular_model(raw,campaign):

@@ -65,6 +65,8 @@ class Package(unittest.TestCase):
             write(self.mods / mod, mod + '.module', mod.encode('ascii'))
         for source in b.NPC.values():
             write(self.mods / 'Tyranids/Tyranids/Data', source, Archive(None).read(source))
+        for _,source in sorted(set(b.LIVING_ART.values())):
+            write(self.mods / 'Tyranids_Art/Tyranids_Art/Data', source, Archive(None).read(source)+b' donor')
         digests = {name: d.tree_hash(self.mods / name) for name in d.NAMES}
         stack.enter_context(patch.object(d, 'expected', return_value=digests))
         stack.enter_context(patch.object(legacy, 'DEPS', digests))
@@ -152,6 +154,31 @@ class Package(unittest.TestCase):
         resources.parent.mkdir()
         self.mods.rename(resources)
         return mod
+
+    def test_building_sources_and_original_material(self):
+        with ExitStack() as stack:
+            mod = self.payload_inputs(stack)
+            b = qa.bundle
+            mods = self.work/'resources/Mods'
+            # An unrelated file with the same name must not displace the art
+            # donor or turn an independent material into a dependency.
+            for name in (b.STRUCTURES+'hq.whm', b.LIVING_RSH.replace('/k5_','/')):
+                write(mods/'Tyranids/Tyranids/Data',name,b'wrong donor')
+            write(mod/'Mod/Data',b.LIVING_RSH,b'Relic Chunky new material')
+            dest = self.root/'release'
+            qa.make_payload.build(mod,dest,self.game)
+            index = qa.api.read(dest/'build.json')
+            files = {r['file'].removeprefix('Mod/Data/'):r for r in index['files']}
+            self.assertNotIn('input',files[b.LIVING_RSH])
+            self.assertEqual(files[b.LIVING_RSH]['item'],files[b.LIVING_RSH]['sha'])
+            for path,source in b.LIVING_ART.items():
+                self.assertEqual(tuple(files[path]['input'][:2]),source)
+            rebuilt = self.root/'restored'
+            b.restore(index,dest/b.PACK,self.game,{name:mods/name for name in qa.deps16.NAMES},
+                      rebuilt,lambda _:None)
+            for path in (*b.LIVING_ART,b.LIVING_RSH):
+                self.assertEqual((mod/'Mod/Data'/path).read_bytes(),(rebuilt/'Mod/Data'/path).read_bytes())
+        self.clean()
 
     def test_payload_retry_and_no_replacement(self):
         with ExitStack() as stack:

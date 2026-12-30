@@ -74,6 +74,31 @@ function verifyResin(test)
     if mode=="alone" then
         tick(0,1) tick(2,0) tick(6,0)
         return tick(8,1)[1].level==1
+    elseif mode=="stagger" then
+        -- A newly finished hive must not restart its neighbour's fade ramp.
+        assert(tick(0,1)[1].x==0)
+        list[2]=unit(12,18,0)
+        assert(tick(4,1)[1].x==18)
+        for i=1,6 do
+            local x=tick(i*8,1)[1]
+            local y=tick(i*8+4,1)[1]
+            assert(x.x==0 and y.x==18 and x.level==2 and y.level==2)
+        end
+        a.hp=0 tick(56,0)
+        return tick(60,1)[1].level==1
+    elseif mode=="reorder" then
+        -- The engine may enumerate structures in a different order after a
+        -- load. Keep the same root drawing at each building as it matures.
+        local b=unit(12,18,0)
+        list[2]=b
+        local first=tick(0,2)
+        assert(first[1].variant~=first[2].variant)
+        p.entities={b,a}
+        K5Film_Init()
+        tick(6,0)
+        local next=tick(8,2)
+        return next[1].variant==first[2].variant and next[2].variant==first[1].variant
+            and next[1].level==2 and next[2].level==2
     elseif mode=="levels" or mode=="loss" then
         for i=2,7 do list[i]=unit(i,i,0) end
         for i=1,6 do assert(tick((i-1)*8,7)[1].level==i) end

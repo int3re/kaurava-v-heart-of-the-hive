@@ -24,27 +24,32 @@ LEFT = ("sthlbone00", "sthlbone01", "sthlbone02", "sthlbone03")
 
 # World tracks in game metres. The victim begins upright on its actual
 # infantry marker, 3.5 m from the Tyrant. Never move a unit in the RGD.
-LIFT = ((0,2.38,2.16,1.35), (7,2.9,2.54,1.07), (14,3.54,3.60,.79),
-        (18,3.62,3.34,1.48), (20,3.21,2.98,2.07), (23,1.53,1.97,3.21),
-        (26,0,1.335,3.5), (27,-.11,1.406,3.48), (29,-.18,1.53,3.43),
-        (31,-.17,1.64,3.41), (38,.12,2.05,3.11),
+LIFT = ((0,2.38,2.16,1.35), (7,2.9,2.54,1.07), (13,3.54,3.60,.79),
+        (16,3.62,3.50,1.19), (19,2.88,2.72,2.3), (22,1.55,1.86,3.13),
+        (24,.57,1.415,3.405), (26,0,1.335,3.5), (28,-.19,1.48,3.48),
+        (31,-.17,1.65,3.41), (38,.12,2.05,3.11),
         (51,.4,3.28,2.58), (56,.33,3.43,2.47), (63,.07,3.14,2.47),
-        (70,-.06,2.63,2.52), (72,-.05,2.54,2.56), (76,.25,2.12,2.7),
+        (69,-.075,2.69,2.515), (72,-.05,2.54,2.56), (76,.25,2.12,2.7),
         (83,.72,2.09,2.78), (94,.06,1.65,2.45), (98,-.19,1.84,2.54),
         (103,1.05,2.62,2.92), (106,2.05,3.28,2.72), (111,3.28,3.7,1.81),
         (119,3.42,3.5,.71), (129,2.93,2.38,.67), (145,2.35,2.14,1.43))
+# The second blade runs past the near side of the loaded claw. Keep it
+# against the torso for three samples, then let its momentum carry it low.
 CROSS = ((0,-2.88,1.84,.93), (20,-2.36,2.04,1.36), (34,-2.73,1.76,.91),
-         (48,-3.22,2.54,1.12), (59,-3.37,3.77,.98), (64,-3.28,4.2,1.35),
-         (67,-2.91,4.11,1.86), (69,-2.07,3.75,2.2), (72,-.19,2.71,2.57),
-         (74,.48,1.96,2.22), (78,.64,1.32,1.92), (86,-.57,1.23,1.92),
+         (48,-3.22,2.54,1.12), (58,-3.37,3.77,.98), (62,-3.28,4.2,1.35),
+         (65,-2.58,3.94,1.9), (68,-1.05,3.2,2.26), (70,-.37,2.81,2.418),
+         (72,-.125,2.623,2.441), (74,.06,2.34,2.416), (78,.62,1.36,2.01),
+         (81,.55,1.21,1.91), (86,-.57,1.23,1.92),
          (98,-1.47,1.64,2.06), (110,-2.65,2.38,1.), (126,-2.95,2.19,.7),
          (145,-2.88,1.84,.93))
-# Chest pitch and yaw. The head tracks the prey while the chest leans back.
-TORSO = ((0,0,0), (15,-6,16), (28,13,-21), (33,14,-20), (56,-12,-6),
-         (66,-7,-13), (75,8,15), (83,5,8), (98,13,-16), (111,-10,19),
+# Start the chest turn before the cut and counter-rotate the neck. The
+# snout follows the lifted body, then follows through after the throw.
+TORSO = ((0,0,0), (14,-6,16), (29,13,-21), (33,14,-20), (55,-12,-6),
+         (63,-8,-14), (76,8,15), (84,5,8), (98,13,-16), (112,-10,19),
          (120,-8,14), (133,5,3), (150,0,0))
-HEAD = ((0,0,0), (16,9,-18), (30,11,21), (55,-15,14), (67,-8,10),
-        (78,14,-10), (94,8,16), (111,-13,13), (125,-9,-8), (150,0,0))
+HEAD = ((0,0,0), (14,9,-18), (27,7,26), (38,-5,24), (55,-11,12),
+        (65,-9,10), (73,-12,-16), (78,-4,-15), (87,0,5), (97,-2,15),
+        (107,-18,27), (113,-14,34), (128,-4,-6), (150,0,0))
 ROLL = ((26,0,0,0), (34,6,5,-4), (47,-21,13,9), (57,-33,1,14),
         (66,-17,-18,6), (72,5,-12,0), (78,31,17,5), (90,49,9,16),
         (99,56,-23,23), (106,34,11,10), (116,6,31,0))
@@ -58,6 +63,21 @@ def _mix(a, b, weight):
     if a @ b < 0:
         b = -b
     return tail._unit(a * (1-weight) + b * weight)
+
+
+def _sweep(arc, f):
+    """Round the blade path before solving the limb, never its bone lengths."""
+    distance = abs(f-CUT)
+    if arc is LIFT:
+        # Pin the grab, the release and the two samples defining the WHE
+        # launch tangent. A symmetric filter introduces no event delay.
+        distance = min(distance,abs(f-GRAB),max(0,abs(f-RELEASE)-1))
+    center = tail._curve(arc,f)
+    if not distance:
+        return center
+    smooth = (tail._curve(arc,f-2) + 4*tail._curve(arc,f-1) + 6*center
+              + 4*tail._curve(arc,f+1) + tail._curve(arc,f+2))/16.
+    return center + tail._ease(distance/4.)*(smooth-center)
 
 
 def _elbow(begin, end, length_a, length_b, pole):
@@ -112,7 +132,8 @@ def _tip(model, part, chain):
     if mesh.indices[index,0]!=wrist or mesh.weights[index,0]<.99999:
         raise ValueError("The blade point must follow the wrist")
     bind = pose15.world_matrices(model.bones)[wrist]
-    return .95 * bind[:3,:3].T @ (mesh.positions[index] - bind[:3,3])
+    # Leave about 5 cm of the actual blade beyond its contact point.
+    return .98 * bind[:3,:3].T @ (mesh.positions[index] - bind[:3,3])
 
 
 def _frame(model, tracks, tips, f):
@@ -157,7 +178,7 @@ def _frame(model, tracks, tips, f):
         old,rot = local[leaf]
         local[leaf] = (1-weight)*old + weight*tips[leaf],rot
         initial = [transform(k) for k in chain]
-        target = tail._curve(arc,f)
+        target = _sweep(arc,f)
         shape = _arm(np.stack([v for v,_ in initial])*tail.SCALE,target,sign)
         for i,k in enumerate(chain[:-1]):
             # Keep each segment's authored roll while the plane of its
@@ -179,7 +200,10 @@ def _frame(model, tracks, tips, f):
                 desired = tail._turn(desired,np.asarray(delta))
             xyz,q = local[leaf]
             rel = tail._product(_conjugate(transform(parent[leaf])[1]),desired)
-            local[leaf] = xyz,_mix(q,rel,weight)
+            # The free leaf can finish rotating after the wind-up. Its
+            # orientation must be exact for the entire attached interval.
+            settle = tail._ease(f/21)*tail._ease((151-f)/23)
+            local[leaf] = xyz,_mix(q,rel,settle)
         position = transform(leaf)[0]*tail.SCALE
         if weight==1. and np.linalg.norm(position-target) > .00001:
             raise ValueError("IK residual on "+leaf)

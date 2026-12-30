@@ -6,6 +6,15 @@
 *{box-sizing:border-box}body{margin:0;background:#111014;color:#eae0ce;font:15px/1.35 "Segoe UI",sans-serif}button,input{font:inherit;cursor:pointer;accent-color:#e4b46e}button{border:1px solid #494043;background:#201e22;color:#e9dfd4;padding:9px 13px;border-radius:4px}button:hover{background:#393035;border-color:#967454}button:focus-visible,input:focus-visible{outline:2px solid #ffca7a;outline-offset:2px}button[aria-pressed=true]{color:#ffda99;background:#432822;border-color:#bc8750}header,.row,.foot,nav{display:flex;align-items:center;gap:10px}header,.foot,.row{justify-content:space-between}header{height:65px;border-bottom:1px solid #473538;background:#17151a;padding:0 3vw;font:600 13px/1.2 "Segoe UI";letter-spacing:.16em;color:#d7b688}header svg{height:39px;width:39px;margin-right:12px;vertical-align:middle}header small{font-weight:500;letter-spacing:.12em;color:#b9adb1}main{display:grid;grid-template-columns:1fr clamp(314px,24vw,365px);height:calc(100dvh - 65px);min-height:640px}#stage{position:relative;overflow:hidden;background:radial-gradient(ellipse at 49% 49%,#493539 1%,#271c23 46%,#120f14 80%)}#stage:before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 62%,#21171be6 77%,#100e12 99%);pointer-events:none}
 canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}canvas:active{cursor:grabbing}.title{position:absolute;top:3.3%;left:4%;pointer-events:none;text-shadow:0 1px 5px #0e090f}h1{font:normal clamp(30px,3.8vw,60px)/1.2 Georgia,serif;margin:3px 0}.gold,h3{font-size:11px;font-weight:600;letter-spacing:.17em;text-transform:uppercase;color:#daa874}h3{margin:0 0 10px}#views{position:absolute;top:4%;right:4%}nav{gap:5px}#views button{font-size:13px;background-color:#1b161bd9;padding:7px 10px}#shadow{position:absolute;left:23%;width:54%;height:12%;top:75%;background:radial-gradient(closest-side,#070509ce,transparent);pointer-events:none}.bar{position:absolute;bottom:3%;left:4%;right:4%}input[type=range]{width:100%;min-width:50px;height:7px}output{color:#d1beb1;min-width:88px;font-variant-numeric:tabular-nums;text-align:right}.hint{pointer-events:none;text-align:center;font-size:13px;letter-spacing:.02em;color:#b6a8a4;margin-bottom:15px;text-shadow:0 1px 5px #000}.foot button{min-width:83px;padding:7px}.foot{gap:15px}#slow{min-width:52px;font-size:13px}#stage{isolation:isolate}#stage:after{position:absolute;content:"";inset:auto 0 0;height:12%;pointer-events:none;background:linear-gradient(transparent,#100d12b8 73%)}.bar{z-index:2}aside{background:linear-gradient(115deg,#231f23,#161518);padding:clamp(17px,2.1vw,34px);border-left:1px solid #514045;overflow:auto}aside nav button{flex:1;padding:8px 4px}aside section+section{border-top:1px solid #473a3d;margin-top:22px;padding-top:21px}aside label{display:flex;gap:10px;align-items:center;cursor:pointer;min-height:33px;color:#ddd4cb}aside label:hover,aside label:has(input:checked){color:#ffd39e}aside input{margin:0;width:16px;height:16px}aside p{font-size:13px;color:#c3b4b1;margin:15px 0 0}#gear{margin-bottom:13px}.row button{font-size:13px;padding:7px 9px}.row h3{margin:0}#bad{position:absolute;inset:37% 10% auto;text-align:center;background:#21191e;padding:24px;border:1px solid #67483d}#count{font-size:13px;color:#e0bb81;letter-spacing:.06em}
 @media(max-width:950px){#views{top:14%;left:4%;right:auto}#views button{font-size:12px}.hint{font-size:12px}}@media(max-width:725px){main{display:block;height:auto}#stage{height:73dvh;min-height:450px}aside{border-left:0;border-top:1px solid #41373c}#gear{display:grid;grid-template-columns:1fr 1fr;gap:4px}aside label{font-size:13px}header{font-size:11px;height:56px}header svg{width:26px;margin-right:5px}header small{font-size:9px;letter-spacing:.05em}#views{top:18%}.hint{display:none}.foot{gap:7px}output{font-size:12px;min-width:65px}}@media(max-height:810px){aside label{min-height:27px}aside p{margin:11px 0 0}aside section+section{padding-top:14px;margin-top:16px}aside{padding:18px}}
+[hidden]{display:none!important}
+#finish{margin-top:11px}
+#cues{margin-top:12px}
+#cues button{color:#e6c19a;font-size:13px;border-color:#654337}
+#cues button[aria-pressed=true]{border-color:#eaaa6b;background:#63332a}
+#finish button{font-size:14px}
+#finish button[aria-pressed=true]{background:linear-gradient(140deg,#742b24,#3f191b);color:#ffdcac}
+#cueinfo{font-size:12px;margin:9px 0 0;color:#c9b8ab}
+@media(max-width:440px){header small{font-size:8px}#gear{grid-template-columns:1fr}.foot button{min-width:66px}.foot{gap:4px}#views{top:17%;gap:3px}#views button{padding:6px}#slow{min-width:42px}}
 </style>
 <header><div><svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M22 2L38 14 33 32 22 42 11 32 6 14Z M22 7Q5 21 22 36 39 21 22 7Z M9 15Q1 23 16 34M35 15Q43 23 28 34"/><path fill="currentColor" d="M22 14L25 22 22 29 19 22Z"/></svg>КАУРАВА V</div><small>СЕРДЦЕ УЛЬЯ &nbsp; / &nbsp; 0.18.1</small></header>
 <main><div id="stage"><div id="shadow"></div><canvas aria-label="Объёмная модель Тирана Улья. Для поворота перетащите модель или используйте стрелки" tabindex="0"></canvas>
@@ -15,8 +24,14 @@ canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action
 <div hidden id="bad">Для просмотра модели откройте файл в браузере с поддержкой WebGL 2 и аппаратным ускорением.</div>
 </div>
 <aside>
-<section><h3>Сравнить версии</h3><nav id="builds"><button>0.18.0</button><button>0.18.1</button></nav></section>
-<section><h3>Анимация</h3><nav id="acts"><button>Покой</button><button>Шаг</button><button>Удар</button></nav></section>
+<section id="compare"><h3>Сравнить версии</h3><nav id="builds"><button>0.18.0</button><button>0.18.1</button></nav></section>
+<section id="motion"><h3>Анимация</h3><nav id="acts"><button>Покой</button><button>Шаг</button><button>Удар</button></nav></section>
+<section id="finisher" hidden>
+<h3>Добивания</h3>
+<nav id="finish" aria-label="Добивание"><button>Скрестить когти</button><button>Удар хвостом</button></nav>
+<nav id="cues" aria-label="Остановить на фазе добивания"><button>Захват</button><button>Удар</button><button>Бросок</button></nav>
+<p id="cueinfo">Выберите фазу для стоп-кадра. Показаны движения Тирана без противника.</p>
+</section>
 <section><div class="row"><h3>Биоморфы</h3><span id="count"></span></div>
 <div id="gear"></div><div class="row"><button id="reset">Снять всё</button><button id="all">Выбрать всё</button></div>
 <p>Примерка не меняет кампанию. Освещение в игре может отличаться.</p></section>
@@ -130,16 +145,35 @@ const models=data.models.map(groups=>groups.map(([slot,pts,mats])=>{
  [3,3,2,4,4].forEach((size,i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,size,gl.FLOAT,false,64,[0,12,24,32,48][i])});
  return {slot,vao,mats:mats.map(([id,s])=>[maps[id],gpu(gl.ELEMENT_ARRAY_BUFFER,s),bytes(s).length/2])}
 }));
-let version=1,act=0,mode=0,mask=0,yaw=.44,pitch=.225,zoom=1,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,time=.15;
+const showcase=!!data.cues;
+let version=models.length-1,act=showcase?3:0,mode=0,mask=0,yaw=.44,pitch=.225,zoom=1,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,time=showcase ? 0 : .15;
 const input=$('#time');
 function tabs(id,index,run){
  const list=[...document.querySelectorAll('#'+id+' button')];
  const set=i=>list.forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
  list.forEach((b,i)=>b.onclick=()=>{set(i);run(i)});set(index);return set
 }
-tabs("builds",1,i=>version=i);
-tabs("acts",0,i=>{act=i;time=.08});
-const setView=tabs("views",0,i=>{mode=i;[yaw,pitch]=[[.44,.225],[1.44,.14],[.51,1.05]][i];zoom=1});
+if(showcase){
+ $('#compare').hidden=true;$('#finisher').hidden=false;
+ $('#motion').style.cssText="margin-top:0;padding-top:0;border-top:none";
+ $('header small').textContent='СЕРДЦЕ УЛЬЯ  /  '+data.version;
+ const portrait=document.createElement('button');portrait.textContent='Голова';$('#views').append(portrait);
+}else tabs("builds",1,i=>version=i);
+function select(i){
+ act=i;time=0;
+ input.value=0;
+ ordinary(i<3?i:-1);finish(i-3);
+ $('#cues').hidden=i<3;
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)play(true);
+}
+const ordinary=tabs("acts",act,i=>select(i));
+const finish=tabs("finish",act-3,i=>select(3+i));
+const cue=tabs("cues",-1,i=>{
+ if(act<3)return;
+ play(false);time=data.cues[act-3][i]/actions[act].frames;
+ input.value=Math.round(time*1000);
+});
+const setView=tabs("views",0,i=>{mode=i;[yaw,pitch]=[[.44,.225],[1.44,.14],[.51,1.05],[-.44,.27]][i];zoom=1});
 let names=['Хитиновый панцирь','Адреналиновые железы','Имплант-атака','Варп-поле','Ядовитые миазмы','Крылья','Ярость воинов','Защита воинов','Бросок воинов','Адреналин гормогантов'];
 const flags=names.map((s,i)=>{let l=document.createElement("label"),b=document.createElement("input");b.type="checkbox";b.onchange=update;l.append(b,document.createTextNode(s));$('#gear').append(l);return b});
 function update(){mask=0;flags.forEach((b,i)=>{if(b.checked)mask|=1<<i});$('#count').textContent=flags.filter(b=>b.checked).length+" / 10"}
@@ -159,11 +193,15 @@ canvas.onwheel=e=>{e.preventDefault();scale(Math.exp(-.001*e.deltaY))};
 canvas.onkeydown=e=>{let cmd={ArrowUp:()=>turn(0,.1),ArrowDown:()=>turn(0,-.1),ArrowLeft:()=>turn(-.1,0),ArrowRight:()=>turn(.1,0),'+':()=>scale(1.1),'-':()=>scale(.91),' ':()=>play(!playing)}[e.key];if(cmd){e.preventDefault();cmd()}};
 let prev=0,last="";
 function draw(now){
- if(prev&&now-prev<30){requestAnimationFrame(draw);return}
+ if(prev&&playing&&now-prev<30){requestAnimationFrame(draw);return}
  let delta=Math.min(.075,(now-prev)/1000);prev=now;
  let curr=actions[act];
  if(playing)time=(time+delta*(slow ? .5 : 1)/curr.sec)%1;
  input.value=Math.round(time*1000);
+ if(act>=3){
+   const steps=data.cues[act-3];
+   cue(steps.indexOf(Math.round(time*curr.frames)));
+ }
  $('#clock').textContent=(time*curr.sec).toFixed(1)+' / '+curr.sec.toFixed(1)+' с';
  let w=canvas.clientWidth,h=canvas.clientHeight,ratio=Math.min(1.6,devicePixelRatio);
  let key=[version,act,mode,time,mask,w,h,ratio,yaw,pitch,zoom].join(',');
@@ -174,12 +212,12 @@ function draw(now){
  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(T,curr.img);gl.activeTexture(gl.TEXTURE0);
  gl.uniform1f(loc("time"),Math.min(time,.99999)*curr.frames);
  gl.uniform4f(loc("turn"),Math.cos(yaw),Math.sin(yaw),Math.cos(pitch),Math.sin(pitch));
- let wing=mask&32,detail=mode===2;
- let height=detail?5.45:wing?14:act===2?10.65:9.65;
- let width=detail?7.7:wing?18:act===2?14.1:mode===1?12:10;
+ let wing=mask&32,detail=mode>=2,face=mode===3;
+ let height=face?4.7:detail?5.45:wing?14:act>=2?10.65:9.65;
+ let width=face?4.9:detail?7.7:wing?18:act>=2?14.1:mode===1?12:10;
  let view=Math.max(height,width*h/w)/zoom;
  gl.uniform2f(loc('size'),2*h/(w*view),2/view);
- gl.uniform3f(loc('pivot'),-.118,detail?4.7:wing?4.2:3.12,detail?-.45:mode===1?-2.4:wing?-1.5:-.72);
+ gl.uniform3f(loc('pivot'),-.118,face?4.56:detail?4.7:wing?4.2:3.12,face ? .52 : detail?-.45:act>=3?-.55:mode===1?-2.4:wing?-1.5:-.72);
  $('#shadow').style.opacity=detail?'0':'1';$('.hint').style.visibility=detail||zoom>1.17?'hidden':'visible';
  for(let g of models[version])if(!g.slot||(mask&g.slot)){
  gl.bindVertexArray(g.vao);

@@ -1,26 +1,86 @@
+from hashlib import sha256
 from pathlib import Path
 import numpy as np
 from lupa.lua51 import LuaRuntime
 from world3d import walk
 import resin18
 
-CASES="other skirmish no_fx error end alone levels loss range loaded building owners cap paired".split()
+CASES=("other skirmish no_fx error end alone levels loss range loaded building owners cap paired "
+       "stagger reorder").split()
+
+# One digest per 0.19.0 variant, in the order TGA then events 1 through 6.
+# This verifies the actual legacy bytes without retaining the old generator.
+PUBLISHED_190 = (
+    "6f6ee9d05d6668aab58e360af8dc94f3f2c8fdc8f02ebc8a694593ccd8c80414",
+    "34cf7edb44736c30244d0d49be74b52be656a6fe390d0391d8799a584b3b8652",
+)
+
+
+def _texture(blob, legacy=False):
+    # Uncompressed 512 x 512 BGRA with eight alpha bits. A clear guard band
+    # prevents the footprint acquiring a square frame under minification.
+    assert blob[:18] == bytes.fromhex("000002000000000000000000000200022008")
+    pixels = np.frombuffer(blob, dtype=np.uint8, offset=18).reshape(512,512,4)
+    if legacy:
+        alpha = pixels[:,:,3]
+        assert not alpha[[0,-1],:].any() and not alpha[:,[0,-1]].any()
+        assert alpha[170:342,170:342].mean() > 165 and 32 < alpha.mean() < 95
+        assert pixels[:,:,2].mean() > 2*pixels[:,:,1].mean()
+        return alpha.astype('f') / 255
+    alpha = pixels[:,:,3].astype('f') / 255
+    radius = np.hypot(*np.ogrid[-255.5:256, -255.5:256])
+    assert not alpha[radius >= 248].any()
+    assert .65 < alpha[170:342,170:342].mean() < .9 and .20 < alpha.mean() < .32
+    # Keep bright wet ridges sparse. Main branches must stay legible in
+    # the outer band occupied by thin capillary tips.
+    red = pixels[:,:,2]
+    assert red.mean() > 2*pixels[:,:,1].mean()
+    assert (red[alpha>.5] > 200).mean() < .015
+    assert (alpha > .9).mean() < .065
+    assert np.count_nonzero((radius > 192) & (alpha > .65)) >= 120
+    assert (alpha[radius > 208] > .5).mean() < .03
+    for level, diameter in enumerate(resin18.DIAMETERS, 1):
+        # Match the outer edge of K5Eco_Level's recovery area. The thin
+        # outer film should reach that far without drawing a targeting ring.
+        edge = 512*(4+2*level)/diameter
+        assert .10 < alpha[np.abs(radius-edge) < 2].mean() < .25
+    return alpha
+
+
+def _renewal(opts):
+    period = 8
+    lifetime = float(opts["decal_lifetime"])
+    attack = float(opts["decal_fade_in"])
+    release = float(opts["decal_fade_out"])
+    assert lifetime == 9 and attack > 0 and release > 0
+    # Linear source-over model of two coincident pulses. At 8 s the old
+    # patch still covers the footprint while the next begins to appear.
+    def opacity(age):
+        return np.clip(np.minimum(age/attack, (lifetime-age)/release), 0, 1)
+    age = np.linspace(0, period, 161)
+    mix = 1 - (1-opacity(age)) * (1-opacity(age+period))
+    assert mix.min() >= .75 and opacity(lifetime) == 0
 
 
 def check(data,scar):
     if isinstance(scar,bytes):
         scar=scar.decode('ascii')
     assert resin18.SRC.read_text('ascii').strip() in scar
+    assert resin18.DIAMETERS == (16,21,26,31,36,41)
+    marker = data.parent.parent / 'k5-build.txt'
+    legacy = marker.is_file() and marker.read_text('ascii').strip() == '0.19.0 preview'
+    layers = []
     for v in (0,1):
-        p=data/f'art/decals/k5/resin_{v}.tga'
-        pixels=np.frombuffer(p.read_bytes(),dtype=np.uint8,offset=18).reshape(512,512,4)
-        alpha=pixels[:,:,3]
-        assert not alpha[[0,-1],:].any() and not alpha[:,[0,-1]].any()
-        assert alpha[170:342,170:342].mean()>165 and 32<alpha.mean()<95
-        assert pixels[:,:,2].mean()>2*pixels[:,:,1].mean()
+        blob=(data/f'art/decals/k5/resin_{v}.tga').read_bytes()
+        layers.append(_texture(blob,legacy))
+        if legacy:
+            digest=sha256(blob)
         for level,d in enumerate(resin18.DIAMETERS,1):
             payload=(data/f'art/events/k5/resin_{v}_{level}.events').read_bytes()
-            assert payload==resin18.event(v,level)
+            if legacy:
+                digest.update(payload)
+            else:
+                assert payload==resin18.event(v,level)
             raw,=[b for k,_,_,b,_ in walk(payload) if k=='DATAEVNT']
             assert int.from_bytes(raw[:4],'little')==7
             pos=4
@@ -34,11 +94,17 @@ def check(data,scar):
             opts={take():take() for _ in range(7)}
             assert opts['decal']==f'k5\\resin_{v}' and pos==len(raw)
             assert abs(float(opts['decal_texel_size'])*512-d)<.001
-            assert float(opts['decal_lifetime'])>8 and float(opts['decal_fade_out'])<8
+            if legacy:
+                assert (opts['decal_lifetime'],opts['decal_fade_in'],opts['decal_fade_out']) == ('9','2','3')
+            else:
+                _renewal(opts)
+        if legacy:
+            assert digest.hexdigest() == PUBLISHED_190[v], v
+    assert np.abs(layers[0]-layers[1]).mean() > .05
     for case in CASES:
         vm=LuaRuntime(register_eval=False,register_builtins=False)
         vm.execute("io=nil os=nil package=nil debug=nil require=nil loadfile=nil dofile=nil python=nil print=function() end")
         vm.execute(Path(__file__).with_name("test_resin18.lua").read_bytes())
         vm.execute(scar)
         assert vm.globals().verifyResin(case),case
-    print("RESIN PASS - 2 membranes, 12 timed decals, 14 density, placement and lifetime cases")
+    print("RESIN PASS - 2 membranes, 12 timed decals,",len(CASES),"density, placement and lifetime cases")

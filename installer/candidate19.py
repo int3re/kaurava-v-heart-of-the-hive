@@ -21,8 +21,8 @@ import deps16
 import legacy16
 import workspace19 as work
 
-VERSION = '0.19.0-preview.1'
-MARKER = '0.19.0 preview'
+VERSION = '0.19.1-preview.1'
+MARKER = '0.19.1 preview'
 NAME = f'Kaurava-V-Heart-of-the-Hive-{VERSION}-Win64.zip'
 ENTRIES = ('K5-Setup.exe', bundle.PACK, 'START.html', 'READ-ME.txt')
 MODULES = ('setup_core', 'setup_gui', 'deps16', 'bundle', 'legacy16', 'sga',
@@ -70,9 +70,10 @@ def check_payload(folder):
     raw = manifest.read_bytes()
     index = json.loads(raw)
     require(bundle.VERSION == VERSION and MARKER in bundle.BUILD_MARKERS,
-            'Use the 0.19.0-preview.1 installer')
+            'Use the '+VERSION+' installer')
     rows = bundle.validate_index(index)
-    require(legacy16.SOURCES['0.18.8 preview'][0] == '0.18.8-preview.1'
+    require(all(legacy16.SOURCES.get(v+' preview', (None,))[0] == v+'-preview.1'
+                for v in ('0.18.8', '0.19.0'))
             and deps16.expected() == legacy16.DEPS, 'Missing baseline or dependency mismatch')
     require(0 < index['bytes'] == work._simple(pack, directory=False).st_size < 2**31
             and digest(pack) == index['payload'], 'Payload digest or size mismatch')
@@ -88,6 +89,20 @@ def check_payload(folder):
                 'Missing DXP3 campaign screen ' + template)
     coop = indexed.get('mod/data/scar/k5coop19.scar')
     require(coop is not None and 'input' not in coop, 'Missing passive campaign module')
+    # Scope the extra presence checks to this ZIP. Older signed campaigns
+    # have only the scenery versions and must remain readable by the client.
+    material = indexed.get('mod/data/' + bundle.LIVING_RSH)
+    require(material and 'input' not in material, 'Missing living structure material')
+    donors = {}
+    patches = []
+    for path, (_, source) in bundle.LIVING_ART.items():
+        rec = indexed.get('mod/data/' + path)
+        require(rec and rec['item'] != rec['sha'] and rec['input'][2] != rec['sha'],
+                'Missing living structure patch ' + path)
+        source_hash = rec['input'][2]
+        require(donors.setdefault(source, source_hash) == source_hash,
+                'Different art sources for playable and scenery versions of ' + source)
+        patches.append(rec['item'])
     with zipfile.ZipFile(pack) as z:
         require(len(expected) == len(z.infolist()) and set(z.namelist()) == expected,
                 'Unexpected or duplicate data blocks')
@@ -96,6 +111,11 @@ def check_payload(folder):
             with z.open(info) as stream:
                 require(hashlib.file_digest(stream, 'sha256').hexdigest() == info.filename,
                         'Damaged campaign block')
+        for item in patches:
+            with z.open(item) as stream:
+                require(stream.read(len(bundle.MAGIC)) == bundle.MAGIC, 'Invalid living structure patch')
+        with z.open(material['item']) as stream:
+            require(stream.read(12) == b'Relic Chunky', 'Invalid living structure material')
         for row in rows:
             if 'input' not in row:
                 require(row['item'] == row['sha'] and z.getinfo(row['item']).file_size == row['size'],
@@ -106,7 +126,7 @@ def check_payload(folder):
             return z.read(item['item']).decode('ascii').strip()
         require(text('k5-build.txt') == MARKER, 'Wrong installed marker')
         module = text(bundle.MOD + '.module').splitlines()
-        require('ModVersion = 0.19.0' in module and 'UIName = ' + bundle.TITLE in module
+        require('ModVersion = '+VERSION.split('-')[0] in module and 'UIName = ' + bundle.TITLE in module
                 and [line for line in module if line.lower().startswith('dllname')] == ['DllName = DXP3Mod'],
                 'Wrong module version or title')
     return hashlib.sha256(raw).hexdigest(), index['payload'], len(rows)
@@ -188,7 +208,8 @@ def prepare_guides(folder, tmp):
         src = folder / name
         require(work._simple(src, directory=False).st_size < 256_000, 'Oversized guide')
         text = src.read_text('utf-8-sig')
-        for phrase in (VERSION, '0.18.8', 'Кооператив пока недоступен', 'лаунчер 1.5', 'K5-Setup.exe'):
+        for phrase in (VERSION, '0.18.8', '0.19.0', '10 построек', 'Кооператив пока недоступен',
+                       'лаунчер 1.6', 'K5-Setup.exe'):
             require(phrase.casefold() in text.casefold(), 'Incomplete candidate guide ' + name)
         require(not re.search(r'(?i)https?://|file:|[a-z]:[/\\]|\\AppData\\|\.sav\b|\.cmp\b', text),
                 'External link, save or local path in ' + name)

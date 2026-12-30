@@ -2,7 +2,7 @@
 from qa_native import *
 import locale7,routes7
 import zlib,struct
-BROODS_WITH_CHITIN=('0.18.1 preview','0.18.2 preview','0.18.3 preview','0.18.4 preview','0.18.5 preview','0.18.6 preview','0.18.7 preview','0.18.8 preview','0.19.0 preview')
+BROODS_WITH_CHITIN=('0.18.1 preview','0.18.2 preview','0.18.3 preview','0.18.4 preview','0.18.5 preview','0.18.6 preview','0.18.7 preview','0.18.8 preview',*BUILDS_19)
 def rewards():
     ids=seq(lua(sp/'kaurava.map').Races)
     costs={}
@@ -62,12 +62,14 @@ def check7():
     cast={data/roles16.SBPS/(dst+'.rgd') for _,dst in roles16.roles()}
     assert len(cast)==13 and cast<=set(rgds) and not cast&scenery
     version=(base/'k5-build.txt').read_text('ascii').strip()
-    balanced=version in ('0.18.5 preview','0.18.6 preview','0.18.7 preview','0.18.8 preview','0.19.0 preview')
-    split=version in ('0.18.6 preview','0.18.7 preview','0.18.8 preview','0.19.0 preview')
-    if version in ('0.18.7 preview','0.18.8 preview','0.19.0 preview'):
+    difficulty=version in ('0.18.8 preview',*BUILDS_19)
+    journey=difficulty or version=='0.18.7 preview'
+    split=journey or version=='0.18.6 preview'
+    balanced=split or version=='0.18.5 preview'
+    if journey:
         import qa_journey187
         qa_journey187.check(data)
-    if version in ('0.18.8 preview','0.19.0 preview'):
+    if difficulty:
         import qa_difficulty188
         qa_difficulty188.check(data)
     if split:
@@ -78,8 +80,8 @@ def check7():
         qa_balance185.check(data)
     # Nine adaptations. Two new creatures, their two SBPs, three weapons
     # and five neutral research flags. Existing hive RGDs stay in place.
-    learned=9+5+5+2 if version=="0.19.0 preview" else 0
-    assert len(set(rgds)-scenery-cast)==248+int(balanced)+int(split)+int(version in ("0.18.8 preview","0.19.0 preview"))+learned, (len(rgds),len(scenery))
+    learned=9+5+5+2 if version in BUILDS_19 else 0
+    assert len(set(rgds)-scenery-cast)==248+int(balanced)+int(split)+int(difficulty)+learned, (len(rgds),len(scenery))
     if (base/'k5-build.txt').read_text('ascii').strip() in ('0.9 preview','0.10 preview','0.11 preview','0.12 preview','0.13 preview','0.14 preview','0.15 preview','0.15.1 preview','0.15.2 preview','0.15.3 preview','0.16.0 preview','0.17.0 preview','0.17.1 preview',*BUILDS_18):
         import invasion9
         assert {f.stem for f in scenery}=={model for bio in invasion9.biomes for model in bio[-1]}|{'relichive'}
@@ -99,22 +101,27 @@ def check7():
     if (base/'k5-build.txt').read_text('ascii').strip() in ('0.17.0 preview','0.17.1 preview',*BUILDS_18):
         import menu17,choice17
         menu17.check(data)
-        marker=(base/'k5-build.txt').read_text('ascii').strip()
-        choice17.check(mods,data,grounded=marker in ('0.18.4 preview','0.18.5 preview','0.18.6 preview','0.18.7 preview','0.18.8 preview','0.19.0 preview'))
-        if marker in ('0.18.4 preview','0.18.5 preview','0.18.6 preview','0.18.7 preview','0.18.8 preview','0.19.0 preview'):
+        grounded=balanced or version=='0.18.4 preview'
+        choice17.check(mods,data,grounded=grounded)
+        if grounded:
             import qa_strike184
             qa_strike184.check(Path(os.environ["GAME"]),mods,data)
-        if marker=='0.19.0 preview':
+        if version in BUILDS_19:
             assert b'k5_talon_cross' in (data/'art/ebps/races/tyranids/troops/hivetyrant.whm').read_bytes()
             import qa_titan19
             qa_titan19.check(data)
+        if version=='0.19.1 preview':
+            import qa_living191
+            qa_living191.check(mods,data)
+            import qa_crown191
+            qa_crown191.check(data)
         import gear17,carapace7
         gear17.check(data)
-        carapace7.check(mods,data,chitin=marker in BROODS_WITH_CHITIN)
-        if marker=='0.18.2 preview':
+        carapace7.check(mods,data,chitin=version in BROODS_WITH_CHITIN)
+        if version=='0.18.2 preview':
             import qa_orbit182
             qa_orbit182.check(data)
-        if marker in ('0.18.3 preview','0.18.4 preview','0.18.5 preview','0.18.6 preview','0.18.7 preview','0.18.8 preview','0.19.0 preview'):
+        if grounded or version=='0.18.3 preview':
             import qa_orbit183
             qa_orbit183.check(data)
         import retinue17,elite17,flag17
@@ -151,7 +158,7 @@ def check7():
         # The 0.18.0 single-material topology is the input to the later
         # multi-material pass. Check each generation with its own invariants.
         import apex18
-        if marker in BROODS_WITH_CHITIN:
+        if version in BROODS_WITH_CHITIN:
             import qa_chitin18
             previous=os.environ.get('K5_APEX_REF')
             ref=Path(previous) if previous else None

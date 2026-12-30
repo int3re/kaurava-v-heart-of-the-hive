@@ -25,6 +25,15 @@ def main():
         parent = work.initialize(raw / "isolated")
         active, old = parent / "current", parent / build.OLD
         with mock.patch.dict(os.environ, K5_WORK_ROOT=str(parent)):
+            # The previous verified tree stays usable during an upgrade, but
+            # the new builder must never publish an older candidate over it.
+            previous = "0.19.0 preview"
+            require(build.LABEL == "0.19.1 preview")
+            with mock.patch.object(build, "LABEL", previous), work.session("build") as tmp:
+                build.recover(parent, tmp)
+                prior = candidate(tmp / "publish", b"prior", previous)
+                require(build.promote(parent, tmp) == prior and not old.exists())
+            require(build.verify_current() == prior)
             with work.session("build") as tmp:
                 build.recover(parent, tmp)
                 first = candidate(tmp / 'publish', b'first')
@@ -32,6 +41,10 @@ def main():
                 require(not old.exists())
                 reject(build.verify_current, (work.Busy,))
             require(build.verify_current() == first)
+            with work.session("build") as tmp:
+                candidate(tmp / "publish", b"prior", previous)
+                reject(lambda: build.promote(parent, tmp))
+            require(build.verify_current() == first and not old.exists())
             with work.session("build") as tmp:
                 copy = candidate(tmp / "publish", b"first")
                 before = work._signature(active)
@@ -83,7 +96,7 @@ def main():
                 reject(lambda: build.recover(parent, tmp))
             require(save.read_bytes() == b"protected")
             require(build.verify_current() == third and not list((parent/'temp').iterdir()))
-            print("PASS publish | success, duplicate, version, changes, interrupted rename, "
+            print("PASS publish | upgrade, downgrade rejected, duplicate, version, changes, interrupted rename, "
                   "recovery, bounded rotation, read-only verify, active owner, protected save")
 
 

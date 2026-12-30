@@ -22,6 +22,10 @@ test_front19.lua
 test_tactics19.lua
 strike19.py
 tyrant19.py
+crown191.py
+qa_crown191.py
+living191.py
+qa_living191.py
 qa_tyrant19.py
 K5Scenes19.scar
 scenes19.py
@@ -199,6 +203,7 @@ troops15.py
 victory14.py
 view181.html
 view181.py
+qa_view191.py
 world3d.py""".split())
 BATTLE = ("K5Brood", "K5Evac", "K5Port", "K5Masts", "K5Gear", "K5Escort", "K5Landing")
 # Stub indices only. The private builder reads the actual territory order.
@@ -262,7 +267,7 @@ def check_source():
                 external.add("party32")
             if name == "colony15.py":
                 external.add("render_assets19")
-            if name == "qa_guard187.py":
+            if name in ("qa_guard187.py","qa_view191.py"):
                 external.add("playwright")
             for node in ast.walk(ast.parse(text)):
                 if isinstance(node, ast.Import):

@@ -48,14 +48,14 @@ def edit(s,k,v):
     if not n:raise ValueError(k)
     return s
 if base.exists() and not (base/'k5-build.txt').exists(): raise FileExistsError(base)
-write(base/'k5-build.txt','0.19.0 preview\n')
+write(base/'k5-build.txt','0.19.1 preview\n')
 write(base/'KauravaNative.module','''[global]
 UIName = Kaurava V - Heart of the Hive
 Description = Soulstorm - The invasion of Kaurava V by Hive Fleet Moloch
 DllName = DXP3Mod
 Playable = 1
 ModFolder = Mod
-ModVersion = 0.19.0
+ModVersion = 0.19.1
 TextureFE =
 TextureIcon =
 RuntimeMode = 3
@@ -338,6 +338,8 @@ titan19.build(data)
 siege19.build(data)
 titanunit19.build(data)
 siege19.tune(data)
+import living191
+living191.build(mods,data)
 sys.path.insert(0,str(Path(__file__).resolve().parents[1] / 'native'))
 import party32
 if set(party32.install(game,data)) != set(party32.FILES):

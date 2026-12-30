@@ -92,6 +92,10 @@ class Local(bundle.Inputs):
         name=name[len("Mod/Data/"):].lower()
         if name == bundle.POINT_OP:
             raise ValueError("Personal Objective Points overlay present. Build with include_op=False.")
+        if name == bundle.LIVING_RSH:
+            # Generated material. The generic /k5_ alias must not attach an
+            # unrelated local lacunae.rsh as a new installation dependency.
+            return None
         if name in bundle.SPECIAL:
             return bundle.SPECIAL[name]
         for candidate in aliases(name):

@@ -15,7 +15,21 @@ base=Path(os.environ['K5_OUTPUT']).resolve()
 data=base/'Mod/Data'
 sp=data/'scenarios/sp'
 root=Path(__file__).parent
-BUILDS_18=('0.18.0 preview','0.18.1 preview','0.18.2 preview','0.18.3 preview','0.18.4 preview','0.18.5 preview','0.18.6 preview','0.18.7 preview','0.18.8 preview','0.19.0 preview')
+# The ten colony aliases already existed. Their live counterparts and one
+# shared material are new files in 0.19.1, with no change to the RGD budget.
+INVENTORY_19 = {
+    '0.19.0 preview': (782, 46, 6),
+    '0.19.1 preview': (793, 56, 7),
+}
+BUILDS_19=tuple(INVENTORY_19)
+BUILDS_18=('0.18.0 preview','0.18.1 preview','0.18.2 preview','0.18.3 preview','0.18.4 preview','0.18.5 preview','0.18.6 preview','0.18.7 preview','0.18.8 preview',*BUILDS_19)
+
+def check_inventory19(folder, marker):
+    suffixes = [p.suffix.lower() for p in folder.rglob('*') if p.is_file()]
+    counts = len(suffixes), suffixes.count('.whm'), suffixes.count('.rsh')
+    assert counts == INVENTORY_19[marker], (marker, counts, INVENTORY_19[marker])
+    print('INVENTORY PASS - %d files, %d WHM, %d RSH' % counts)
+
 def fresh():
     vm=LuaRuntime(encoding='latin1',register_eval=False, register_builtins=False)
     vm.execute('io=nil os=nil package=nil debug=nil require=nil loadfile=nil dofile=nil python=nil')
@@ -65,6 +79,9 @@ def check_graph():
     invasion9.verify(sp)
     print('GRAPH PASS - 10 races, 36 territories, 1 Tyranid, 4 Guard, income',money,'2 reciprocal exits')
 def check_engine_data():
+    marker=(base/'k5-build.txt').read_text('ascii').strip()
+    if marker in BUILDS_19:
+        check_inventory19(base,marker)
     for key in ('background_victory','background_loss','wargear_awarded'):
         f=data/'art/ui/swf/icons'/(key+'_tyranids_race.dds')
         assert f.is_file()
@@ -84,10 +101,10 @@ def check_engine_data():
     used={n for n in expected if locale7.remap(n) in strings}
     assert {16026140,16025435}<=used
     expected={locale7.remap(n):expected[n] for n in used}
-    if (base/'k5-build.txt').read_text('ascii').strip() in BUILDS_18:
+    if marker in BUILDS_18:
         import ecology18
         expected.update(ecology18.strings("Russian"))
-    if (base/'k5-build.txt').read_text('ascii').strip() in ('0.18.7 preview','0.18.8 preview','0.19.0 preview'):
+    if marker in ('0.18.7 preview','0.18.8 preview',*BUILDS_19):
         import journey187
         expected.update(journey187.strings("Russian"))
     assert all(strings[i]==v for i,v in expected.items())
@@ -205,7 +222,7 @@ def check_scar():
     meta=lua(rules/'K5Brood_local.lua').Localization
     assert not meta.exclusive and not meta.always_on and not meta.victory_condition
     scar=(rules/'K5Brood.scar').read_text('ascii')
-    if (base/'k5-build.txt').read_text('ascii').strip()=='0.19.0 preview':
+    if (base/'k5-build.txt').read_text('ascii').strip() in BUILDS_19:
         import qa_adapt19,qa_front19,qa_tactics19,runtime19
         runtime19.check(data)
         sys.path.insert(0,str(root.resolve().parent / 'native'))

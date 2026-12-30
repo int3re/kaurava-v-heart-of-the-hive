@@ -151,7 +151,7 @@ class Setup:
 
         self.details.configure(yscrollcommand=on_scroll)
         self.describe("Запустите игру один раз через Steam и закройте её. Распакуйте весь ZIP.\n"
-                      "При обновлении с 0.16.0, 0.17.0–0.17.1 или 0.18.0–0.18.8 сохранится резервная копия. Кооператив пока недоступен.")
+                      "При обновлении с 0.16.0, 0.17.0–0.17.1, 0.18.0–0.18.8 или 0.19.0 сохранится резервная копия. Кооператив пока недоступен.")
         root.update_idletasks()
         w, h = px(710), root.winfo_reqheight()
         root.minsize(w, h)
@@ -228,8 +228,9 @@ class Setup:
     def source_text(self):
         if self.cache is None:
             self.source.configure(text="Выбрать локальный кэш…")
-            self.info.configure(text="Для чистой установки понадобятся 2 ГБ места, "
-                                "Tyranid Mod 0.5b3 и FreeUI 2.78. Из сети загрузится около 101 МБ с распаковщиком. Обновление с 0.16.0, 0.17.0–0.17.1 или 0.18.0–0.18.8 доступно без сети.")
+            self.info.configure(text="Для чистой установки оставьте около 3 ГБ места. "
+                                "Tyranid Mod 0.5b3, FreeUI 2.78 и распаковщик займут около 101 МБ при загрузке. "
+                                "Целые установки 0.16.0, 0.17.0–0.17.1, 0.18.0–0.18.8 и 0.19.0 обновляются без сети.")
         else:
             self.source.configure(text="Вернуться к загрузке из сети")
             name = self.cache.name or self.cache.anchor

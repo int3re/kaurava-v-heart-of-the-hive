@@ -32,8 +32,9 @@ def _tuning(data):
     vanilla, tuned = (g._table(g._read(x)) for x in (src, dst))
     # Only the two campaign tables may change, never the skirmish tuning.
     expected = {data / b.TUNING}
-    titan=(data.parents[1] / "k5-build.txt").read_text("ascii").strip()=="0.19.0 preview"
-    if (data.parents[1] / "k5-build.txt").read_text("ascii").strip() in ("0.18.8 preview","0.19.0 preview"):
+    marker=(data.parents[1] / "k5-build.txt").read_text("ascii").strip()
+    titan=marker in ("0.19.0 preview","0.19.1 preview")
+    if marker=="0.18.8 preview" or titan:
         import difficulty188
         expected.add(data / difficulty188.ENEMY)
     assert set((data / b.TUNING.parent).glob("*.rgd")) == expected

@@ -284,6 +284,9 @@ def check(game,mods,data):
     installed = mods/strike.ART/strike.TROOPS/"hivetyrant"
     reference = None
     talons = b"k5_talon_cross" in (data/whm.MODELS[0]).read_bytes()
+    if talons:
+        import qa_tyrant19
+        legacy = qa_tyrant19.published_190(data)
     for stem in ("hivetyrant","k5titan_fe"):
         raw = _check_action(data,stem)
         assert talons==(b"k5_talon_cross" in raw)
@@ -292,9 +295,11 @@ def check(game,mods,data):
             controller = strike.controller_patch(installed.with_suffix(".whe").read_bytes())
             if talons:
                 import tyrant19
-                expected = tyrant19.regular_model(expected,(data/whm.MODELS[0]).read_bytes())
+                if not legacy:
+                    expected = tyrant19.regular_model(expected,(data/whm.MODELS[0]).read_bytes())
                 controller = tyrant19.talon.controller_patch(controller)
-            assert raw==expected
+            if not talons or not legacy:
+                assert raw==expected
             assert (data/strike.TROOPS/"hivetyrant.whe").read_bytes()==controller
         model = whm.read(raw)
         grip = _play(model)
@@ -305,7 +310,6 @@ def check(game,mods,data):
             np.testing.assert_allclose(grip,reference,atol=1.e-5)
         print("SYNCKILL PASS -",stem,"156 poses, 8 events, 3 markers,",_gear(model),"loadouts")
     if talons:
-        import qa_tyrant19
         qa_tyrant19.check(game,data)
 
 

@@ -1,4 +1,4 @@
-"""Offline viewer generator for the two local K5 preview builds."""
+"""Local WHM viewer. Accept a current campaign or two historical previews."""
 from dataclasses import replace
 from pathlib import Path
 import base64
@@ -17,10 +17,11 @@ from math import ceil
 def binary(b):
     return base64.b64encode(b).decode("ascii")
 
-def sample(a,name):
+def sample(a,name,keys=None):
     tracks,_,duration=p._tracks(a,name)
     inv=np.linalg.inv(p.world_matrices(a.bones))
-    keys=max(32,ceil(duration*(12 if name=='idle_1' else 36)))
+    if keys is None:
+        keys=max(32,ceil(duration*(12 if name=='idle_1' else 36)))
     def frame(t):
         result=[]
         for bone in a.bones:
@@ -58,20 +59,51 @@ def mesh(a):
         groups.append([switches[m.name],binary(data.tobytes()),mats])
     return groups
 
+def write(info,html):
+    template = Path(__file__).with_name('view181.html').read_text('utf-8')
+    if template.count('/*K5DATA*/null') != 1:
+        raise ValueError("Invalid local viewer template")
+    text = template.replace('/*K5DATA*/null',json.dumps(info,separators=(',',':'),allow_nan=False))
+    with html.open("xb") as target:
+        target.write(text.encode('utf-8'))
+    print(html.name,html.stat().st_size,"bytes",len(info["models"]),"models",len(info["clips"]),"clips")
+
+
+def current(root,html):
+    import strike19 as talon
+    import strike184 as tail
+    from tyrant19 import CAMPAIGN
+    if (root.parent.parent/'k5-build.txt').read_text("ascii").strip() != "0.19.1 preview":
+        raise ValueError("Expected 0.19.1 Mod/Data")
+    model = w.read((root / CAMPAIGN).read_bytes())
+    clips = [sample(model,name) for name in ('idle_1','move','melee_1')]
+    cues = []
+    for name, grab, impact, release in (
+            (talon.CLIP,talon.GRAB,talon.CUT,talon.RELEASE),
+            (tail.CLIP,tail.GRAB,tail.SLAM,tail.RELEASE)):
+        raw, = [raw for key,raw in p._clips(model) if key == name]
+        count, = struct.unpack_from("<I",raw)
+        if count != tail.COUNT or not 0 < grab < impact < release < count:
+            raise ValueError("Unexpected finisher timing")
+        # One sample per source key. Phase buttons seek to the exact joint pose.
+        clips.append(sample(model,name,count-1))
+        cues.append([grab,impact,release])
+    textures = [texture(root / (SHARE+'k5titan_fe'+suffix+'.rsh')) for suffix in ('','weapon')]
+    write(dict(bones=len(model.bones),clips=clips,textures=textures+[texture(root/RSH)],
+               models=[mesh(model)],cues=cues,version="0.19.1"),html)
+
+
 def main(before,after,html):
     a,b=[w.read((root/w.MODELS[0]).read_bytes()) for root in (before,after)]
     assert a.bones==b.bones
     info=dict(bones=len(a.bones),clips=[sample(b,c) for c in ('idle_1','move','melee_1')],
               textures=[texture(before/(SHARE+'k5titan_fe'+suffix+'.rsh')) for suffix in ('','weapon')]+[texture(after/RSH)],
               models=[mesh(a),mesh(b)])
-    tpl=Path(__file__).with_name('view181.html').read_text('utf-8')
-    with html.open("xb") as target:
-        target.write(tpl.replace('/*K5DATA*/null',json.dumps(info,separators=(',',':'))).encode('utf-8'))
-    print(html.name,html.stat().st_size,len(info['models'][0]),len(info['models'][1]))
+    write(info,html)
 if __name__=='__main__':
-    if len(sys.argv)!=4:
-        raise SystemExit("Pass 0.18.0 Mod/Data, 0.18.1 Mod/Data, then a new .html path")
-    target=Path(sys.argv[3])
+    if len(sys.argv) not in (3,4):
+        raise SystemExit("Pass 0.19.1 Mod/Data or both 0.18.0 and 0.18.1 Mod/Data, then a new .html path")
+    target=Path(sys.argv[-1])
     if target.suffix.lower()!=".html":
         raise SystemExit("Viewer output must be an .html file")
-    main(*map(Path,sys.argv[1:]))
+    (current if len(sys.argv)==3 else main)(*map(Path,sys.argv[1:]))

@@ -12,6 +12,7 @@ import warnings
 import zipfile
 
 import candidate19 as c
+import make_payload
 
 
 def put(path, data):
@@ -24,26 +25,36 @@ def put(path, data):
 def sample(folder):
     b = c.bundle
     raw = {'k5-build.txt': c.MARKER.encode('ascii') + b'\n',
-           'KauravaNative.module': ('UIName = ' + b.TITLE + '\nDllName = DXP3Mod\nModVersion = 0.19.0\n').encode(),
+           'KauravaNative.module': ('UIName = ' + b.TITLE + '\nDllName = DXP3Mod\nModVersion = 0.19.1\n').encode(),
+           'Mod/Data/'+b.LIVING_RSH: b'Relic Chunky material',
            'Mod/Data/scar/K5Coop19.scar': b'passive',
            'Mod/Data/scar/winconditions/K5Brood.scar': b'brood',
            'Mod/Data/scenarios/sp/kaurava.map': b'map'}
     maps = ('art/ui/swf/metamap.gfx', 'art/ui/swf/metamap_mainmenu.gfx')
-    for rel in (b.MENU, b.REINFORCE, b.AUTORESOLVE, *maps, *b.NPC):
+    for rel in (b.MENU, b.REINFORCE, b.AUTORESOLVE, *maps, *b.NPC, *b.LIVING_ART):
         raw['Mod/Data/' + rel] = rel.encode()
     rows = []
     folder.mkdir()
     pack = folder / b.PACK
     with zipfile.ZipFile(pack, 'x') as out:
         for name, value in raw.items():
-            ident = b.digest(value)
-            out.writestr(ident, value)
-            record = dict(file=name, size=len(value), item=ident, sha=ident)
             rel = name.removeprefix('Mod/Data/')
-            if rel in b.SPECIAL:
-                record['input'] = [*b.SPECIAL[rel], ident]
+            record = dict(file=name)
+            block = value
+            if rel in b.LIVING_ART:
+                donor = b.LIVING_ART[rel][1].encode()
+                record['input'] = [*b.LIVING_ART[rel], b.digest(donor)]
+                value = donor + b' NEW '+value
+                block = make_payload.delta(donor, value)
+            elif rel in b.SPECIAL:
+                record['input'] = [*b.SPECIAL[rel], b.digest(value)]
             elif rel in maps:
-                record['input'] = ['DXP3', rel, ident]
+                record['input'] = ['DXP3', rel, b.digest(value)]
+            record.update(size=len(value),item=b.digest(block),sha=b.digest(value))
+            # Different source models can share a byte-identical delta. Store
+            # each block once, just as make_payload does in the full package.
+            if record['item'] not in out.NameToInfo:
+                out.writestr(record['item'], block)
             rows.append(record)
     meta = dict(files=rows, version=c.VERSION, name=b.MOD, format=1,
                 payload=c.digest(pack), bytes=pack.stat().st_size)
@@ -127,7 +138,10 @@ class Candidate(unittest.TestCase):
             text = z.read('START.html').decode('utf-8-sig')
             self.assertEqual(text.count('data:image/png;base64,'), 2)
             self.assertNotIn('../../docs/', text)
-            self.assertIn('0.19.0-preview.1', z.read('READ-ME.txt').decode('utf-8-sig'))
+            for guide in (text,z.read('READ-ME.txt').decode('utf-8-sig')):
+                for phrase in ('0.19.1-preview.1','0.19.0','0.18.8','10 построек','Тиран'):
+                    self.assertIn(phrase,guide)
+                self.assertNotIn('В игре проверены', guide)
         with self.assertRaises(ValueError):
             self.build()
         self.assertEqual(len(self.calls), 2)
@@ -154,6 +168,49 @@ class Candidate(unittest.TestCase):
                     self.build()
         self.assertFalse(self.calls)
         self.cleared()
+
+    def test_require_buildings_scenery_and_material(self):
+        manifest = self.payload / 'build.json'
+        self.assertEqual(len(c.bundle.LIVING_ART),20)
+        self.assertEqual(len(set(c.bundle.LIVING_ART.values())),10)
+        for path in (*c.bundle.LIVING_ART, c.bundle.LIVING_RSH):
+            with self.subTest(path=path):
+                rows = [r for r in self.index['files'] if r['file'] != 'Mod/Data/'+path]
+                manifest.write_text(json.dumps({**self.index,'files':rows}), 'ascii')
+                with self.assertRaisesRegex(ValueError,'Missing living structure'):
+                    self.build()
+        self.assertFalse(self.calls)
+        self.cleared()
+
+    def test_refuse_wrong_building_donor_or_raw_model(self):
+        name = 'Mod/Data/'+c.bundle.STRUCTURES+'hq.whm'
+        hq = next(row for row in self.index['files'] if row['file']==name)
+        good = hq['input']
+        for value in (None, ['T',*good[1:]], ['A',good[1].replace('hq.','elitehive.'),good[2]],
+                      ['A',good[1],'0'*64]):
+            with self.subTest(value=value):
+                if value:
+                    hq['input'] = value
+                else:
+                    hq.pop('input')
+                (self.payload/'build.json').write_text(json.dumps(self.index),'ascii')
+                with self.assertRaises(ValueError):
+                    self.build()
+        self.assertFalse(self.calls)
+        self.cleared()
+
+    def test_published_index_and_migration_fingerprints(self):
+        # The real channel tests authenticate this file with the public key.
+        # Here we can check its format and migration data in the build venv.
+        data = json.loads((c.HERE.parent/'updates/preview.json').read_bytes())['release']
+        index = data['index']
+        with patch.object(c.bundle,'VERSION',index['version']):
+            rows = c.bundle.validate_index(index)
+        sources = dict(data['sources'])
+        digest = c.legacy16.fingerprint((r['file'].lower(),r['size'],r['sha']) for r in rows)
+        sources[data['marker']] = [index['version'],data['index_sha'],digest]
+        for marker in ('0.19.0 preview','0.18.8 preview'):
+            self.assertEqual(tuple(sources[marker]), c.legacy16.SOURCES[marker])
 
     def test_bad_payload_and_header(self):
         manifest = self.payload / 'build.json'

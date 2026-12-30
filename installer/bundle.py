@@ -13,8 +13,8 @@ from sga import SGA
 PACK = "Heart-of-the-Hive.k5"
 MOD = "KauravaNative"
 TITLE = "Kaurava V - Heart of the Hive"
-VERSION = "0.19.0-preview.1"
-BUILD_MARKERS = {VERSION, "0.19.0 preview"}
+VERSION = "0.19.1-preview.1"
+BUILD_MARKERS = {VERSION, "0.19.1 preview"}
 KINDS = {".rgd",".dds",".tga",".whm",".fda",".rat",".ter",".lua",".whe",".scar",
          ".race",".events",".sgb",".gfx",".rtx",".rsh",".webm",".ucs",".txt",".module",
          ".map",".mmcamp",".screen",".teamcolour",".ai"}
@@ -64,7 +64,18 @@ NPC = {"attrib/ebps/races/npc/structures/k5_queen_nest.rgd":
        "attrib/ebps/races/tyranids/structures/tyranids_capillary_tower.rgd"}
 POINT_WHM = frozenset(path[:-4]+".whm" for path in POINT_WHE)
 POINT_OP = "art/ebps/environment/gameplay/strategic_point_op.whe"
+# Both the playable structure and its scenery variant must reconstruct
+# from the same verified Tyranids_Art file. Never fall back to a raw WHM.
+STRUCTURES = "art/ebps/races/tyranids/structures/"
+LIVING_ART = {
+    STRUCTURES + prefix + stem + ".whm": ("A", STRUCTURES + stem + ".whm")
+    for stem in ("hq", "capillarytower", "magmavent", "sporechimney", "reclamationpool",
+                 "heavyhive", "elitehive", "relichive", "troophive", "warriorhive")
+    for prefix in ("", "k5c_")
+}
+LIVING_RSH = "art/ebps/races/tyranids/texture_share/k5_lacunae.rsh"
 SPECIAL = {MENU: ("Engine", MENU), REINFORCE: ("DXP3", REINFORCE),
+           **LIVING_ART,
            AUTORESOLVE: ("DXP3", AUTORESOLVE),
            **{name: ("DXP3WHM", name) for name in POINT_WHE},
            **{name: ("W40KWHM", name) for name in POINT_WHM},
@@ -123,6 +134,8 @@ def validate_index(index):
         relative = name.lower().removeprefix("mod/data/")
         if relative == POINT_OP:
             raise ValueError("Набор для чистой установки не должен содержать Objective Points")
+        if relative == LIVING_RSH and "input" in rec:
+            raise ValueError("Материал дыхалец должен входить в пакет целиком")
         if relative in SPECIAL and tuple(rec.get("input", [])[:2]) != SPECIAL[relative]:
             raise ValueError("Нужны изменения проверенного исходного файла интерфейса или постройки")
         if 'input' in rec:

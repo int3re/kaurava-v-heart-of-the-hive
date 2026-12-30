@@ -2,6 +2,8 @@
 
 # Каурава V · Сердце улья
 
+В разработке **0.19.1** · [Сравнить модели Тирана, живые постройки и заражение](docs/QA-0.19.1.md). Кнопки ниже ведут к опубликованной версии 0.19.0.
+
 **0.19.0 preview.1 · Живой фронт** · Одиночная кампания *Soulstorm* для *Warhammer 40,000: Dawn of War – Definitive Edition*
 
 [![Скачать приложение для Windows x64, EXE, 50 МБ](docs/images/app.svg)](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.6/Kaurava-V.exe) [![Скачать архив мода для Windows x64, ZIP, 390 МБ](docs/images/download.svg)](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.19.0-preview.1/Kaurava-V-Heart-of-the-Hive-0.19.0-preview.1-Win64.zip)

@@ -1,4 +1,4 @@
--- One surviving line squad may leave an ordinary province on the last
+-- Up to two survivors may leave an ordinary province on the last
 -- annihilation check. Only a committed conquest can authorize its return.
 function K5Ret20_Unit(race)
     local units={
@@ -46,18 +46,97 @@ function K5Ret20_Destination(b)
     return best
 end
 
+-- Fixed slots keep the contents of profile strings separate from asset names.
+-- Slot one is line infantry, slot two is a mobile single-model support unit.
+function K5Ret20_Kit(race,slot)
+    local inf=K5Ret20_Unit(race)
+    if not inf then return end
+    if slot==1 then
+        local weapons={
+            guard_race={"guard_grenade_launcher_guardsmen","guard_plasma_gun_guardsmen"},
+            space_marine_race={"space_marine_flamer_tactical","space_marine_heavy_bolter_tactical",
+                "space_marine_missile_launcher_tactical","space_marine_plasma_gun"},
+            ork_race={"ork_burna_slugga"},
+            chaos_marine_race={"chaos_heavy_bolter_tactical","chaos_plasma_gun_tactical"},
+            sisters_race={"sisters_flamer_battle_sister","sisters_heavy_bolter_battle_sister"}
+        }
+        return {bp=inf[1],cap=inf[2],guns=weapons[race] or {}}
+    end
+    if slot~=2 then return end
+    local vehicles={
+        guard_race={"guard_squad_sentinel",2},
+        space_marine_race={"space_marine_squad_dreadnought_hellfire",3},
+        ork_race={"ork_squad_killa_kan",4,"ork_rokkit_launcha_killakan"},
+        tau_race={"tau_hammerhead_gunship_squad",3},
+        necron_race={"necron_destroyer_squad",3},
+        chaos_marine_race={"chaos_squad_defiler",3},
+        sisters_race={"sisters_squad_penitent_engine",4},
+        eldar_race={"eldar_squad_wraithlord",3,"eldar_brightlance_wraithlord"},
+        dark_eldar_race={"dark_eldar_squad_talos",4}
+    }
+    local v=vehicles[race]
+    return {bp=v[1],cap=v[2],guns={v[3]}}
+end
+
+function K5Ret20_Pack(q)
+    local num=K5Base17_Num
+    local packed=num(q.slot,1)..num(q.n,1)..num(q.hp,3)..num(q.pct,2)..num(q.morale,2)
+    for i=1,4 do packed=packed..num(q.guns[i] or 0,1) end
+    return packed
+end
+
+function K5Ret20_Unpack(foe,packed)
+    local function get(a,b) return K5Base17_Value(string.sub(packed,a,b)) end
+    local q={slot=get(1,1),n=get(2,2),hp=get(3,5),pct=get(6,7),morale=get(8,9),guns={}}
+    local kit=K5Ret20_Kit(foe,q.slot)
+    if not kit or q.n<1 or q.n>24 or q.hp<1 or q.hp>100000 or
+       q.pct<1 or q.pct>1000 or q.morale>1000 or (q.slot==2 and q.n~=1) then return end
+    local total=0
+    for i=1,4 do
+        local n=get(9+i,9+i)
+        if n>0 and not kit.guns[i] then return end
+        total=total+n
+        q.guns[i]=n
+    end
+    if total<=q.n then return q end
+end
+
+function K5Ret20_Encode(r,first)
+    local packed=""
+    for i=first,table.getn(r.items) do packed=packed..K5Ret20_Pack(r.items[i]) end
+    if packed=="" then return "used" end
+    local body=table.concat({"R2",r.src,r.dst,r.race,r.foe,r.seq,r.seal,r.intel,packed},"_")
+    return body..K5Base17_Tail(body)
+end
+
 function K5Ret20_Decode(raw)
     if type(raw)~="string" or string.len(raw)>96 or string.len(raw)<20 then return end
     local body=string.sub(raw,1,-7)
     if K5Base17_Tail(body)~=string.sub(raw,-6) then return end
-    local _,_,source,target,race,kind,n,hp,pct,morale,seq,seal=string.find(body,
-        "^R1_(%d+)_(%d+)_(%d+)_([a-z_]+)_(%d+)_(%d+)_(%d+)_(%d+)_(%d+)_(%w%w%w)$")
-    if not source or not K5Ret20_Unit(kind) then return end
+    local _,_,source,target,race,kind,seq,seal,intel,packed=string.find(body,
+        "^R2_(%d+)_(%d+)_(%d+)_([a-z_]+)_(%d+)_(%w%w%w)_([0-3])_(%w+)$")
+    local items={}
+    if source then
+        if string.len(packed)~=13 and string.len(packed)~=26 then return end
+        for offset=1,string.len(packed),13 do
+            local q=K5Ret20_Unpack(kind,string.sub(packed,offset,offset+12))
+            if not q or (items[1] and items[1].slot==2) then return end
+            table.insert(items,q)
+        end
+    else
+        -- Accept a verified 0.20.5 infantry record exactly once.
+        local n,hp,pct,morale
+        _,_,source,target,race,kind,n,hp,pct,morale,seq,seal=string.find(body,
+            "^R1_(%d+)_(%d+)_(%d+)_([a-z_]+)_(%d+)_(%d+)_(%d+)_(%d+)_(%d+)_(%w%w%w)$")
+        if not source or not K5Ret20_Unit(kind) then return end
+        local old={n=tonumber(n),hp=tonumber(hp),pct=tonumber(pct),morale=tonumber(morale),slot=1,guns={}}
+        if old.n<1 or old.n>24 or old.hp<1 or old.hp>100000 or old.pct<1 or old.pct>1000 or old.morale>1000 then return end
+        items[1]=old
+        intel="0"
+    end
     local r={src=tonumber(source),dst=tonumber(target),race=tonumber(race),foe=kind,
-        n=tonumber(n),hp=tonumber(hp),pct=tonumber(pct),morale=tonumber(morale),seq=tonumber(seq),seal=seal}
-    if not K5Ret20_Link(r.src,r.dst) or not K5Base17_RaceID(r.race) or r.n<1 or r.n>24 or
-       r.hp<1 or r.hp>100000 or r.pct<1 or r.pct>1000 or r.morale>1000 or
-       r.seq<1 or r.seq>9999999 then return end
+        seq=tonumber(seq),seal=seal,items=items,intel=tonumber(intel)}
+    if not K5Ret20_Link(r.src,r.dst) or not K5Base17_RaceID(r.race) or r.seq<1 or r.seq>9999999 then return end
     return r
 end
 
@@ -77,34 +156,46 @@ function K5Ret20_Eligible(q,cpu,bp)
     return {hp=hp,n=n,pct=math.floor(hp*1000/maxhp),morale=morale}
 end
 
--- Read the live roster before the stock elimination destroys its handles.
--- No deletion or change to the result. The defeated side loses the province.
+-- Only a squad previously ordered out and still at its own post may escape.
+-- Never use a fresh replacement to fill the slot of a lost squad.
 function K5Ret20_Snapshot(cpu)
-    local b=K5Base17
+    local b,s=K5Base17,K5Field20
     if not b or not b.ready or b.defend or b.foes~=1 or World_GetPlayerCount()~=2 or
-       not K5Ret20_Unit(b.foe) or not Cpu_IsCpuPlayer(cpu) or not Player_IsAlive(cpu) or
+       not s or not s.exit or s.site~=b.site or s.foe~=b.foe or s.cpu~=Player_GetID(cpu) or
+       s.human~=b.humanID or not Cpu_IsCpuPlayer(cpu) or not Player_IsAlive(cpu) or
        Player_GetRaceName(cpu)~=b.foe or b.defence~=MetaMap_GetDefenderRaceIndex() or
        MetaMap_IsCoop()~=false or MetaMap_GetDefendingTerritoryIndex()~=b.site or
        MetaMap_GetTerritoryOwnerRaceIndex(b.site)~=b.defence then return end
-    local all=Player_GetSquads(cpu)
-    local home=Player_GetStartPosition(cpu)
-    local best
-    for i=1,SGroup_CountSpawned(all) do
-        local q=SGroup_GetSpawnedSquadAt(all,i)
-        local record=K5Ret20_Eligible(q,cpu,K5Ret20_Unit(b.foe)[1])
-        if record and K5T19_Dist(home,Squad_GetPosition(q))<=90^2 and
-           (not best or record.hp>best.hp) then best=record end
+    local post=K5Command21_Post(cpu,s.exit)
+    if not post then return end
+    local dst=K5Ret20_Destination(b)
+    if not dst or dst~=s.exit.dst then return end
+    local items={}
+    for i=1,2 do
+        local q=K5Command21_Member("sg_k5ret21_exit"..i,cpu)
+        if q and K5T19_Dist(post,Squad_GetPosition(q))<=14^2 then
+            local slot=s.exit[i]
+            local kit=K5Ret20_Kit(b.foe,slot)
+            local rec=K5Ret20_Eligible(q,cpu,kit.bp)
+            if rec and (slot==1 or rec.n==1) then
+                rec.slot,rec.guns=slot,{}
+                for j,name in ipairs(kit.guns) do
+                    local count=Squad_WeaponCount(q,name)
+                    if count<0 or count>rec.n or count~=math.floor(count) then return end
+                    rec.guns[j]=count
+                end
+                if rec.hp<=100000 and K5Ret20_Unpack(b.foe,K5Ret20_Pack(rec)) then table.insert(items,rec) end
+            end
+        end
     end
-    if not best then return end
-    best.dst=K5Ret20_Destination(b)
-    if not best.dst then return end
-    best.src,best.foe,best.race,best.base=b.site,b.foe,b.defence,b.raw
-    best.old=PlayerProfile_GetVar(K5Ret20_Key(best.dst))
-    if best.old~="" and best.old~="used" then
-        local prior=K5Ret20_Decode(best.old)
-        if not prior or prior.dst~=best.dst then return end
+    if not items[1] then return end
+    local prior=PlayerProfile_GetVar(K5Ret20_Key(dst))
+    if prior~="" and prior~="used" then
+        local old=K5Ret20_Decode(prior)
+        if not old or old.dst~=dst then return end
     end
-    K5Ret20Pending=best
+    K5Ret20Pending={src=b.site,dst=dst,foe=b.foe,race=b.defence,base=b.raw,old=prior,
+        items=items,intel=K5Command21_Intel(s)}
 end
 
 function K5Ret20_Save(change)
@@ -115,13 +206,12 @@ function K5Ret20_Save(change)
     local win=K5Base17_Decode(change.new)
     if not win or win.race~=b.race then return end
     local key=K5Ret20_Key(r.dst)
-    local body=table.concat({"R1",r.src,r.dst,r.race,r.foe,r.n,r.hp,r.pct,r.morale,
-        win.seq,string.sub(change.new,-5,-3)},"_")
-    local value=body..K5Base17_Tail(body)
+    r.seq,r.seal=win.seq,string.sub(change.new,-5,-3)
+    local value=K5Ret20_Encode(r,1)
     if not K5Ret20_Decode(value) or PlayerProfile_GetVar(key)~=r.old then return end
     PlayerProfile_SetVar(key,value)
     if PlayerProfile_GetVar(key)==value then
-        print("K5Ret20 escaped "..r.src.." -> "..r.dst.." count "..r.n)
+        print("K5Ret20 escaped "..r.src.." -> "..r.dst.." groups "..table.getn(r.items))
     end
 end
 
@@ -152,34 +242,45 @@ function K5Ret20_Check(s,raw)
 end
 
 function K5Ret20_Restore(s,r,cpu,pos)
-    local unit=K5Ret20_Unit(r.foe)
-    local q=Squad_Create(unit[1],cpu,pos,r.n)
+    local rec=r.items[1]
+    local kit=K5Ret20_Kit(r.foe,rec.slot)
+    local q=Squad_Create(kit.bp,cpu,pos,rec.n)
     if not q then return end
     local ok=pcall(function()
         Squad_Spawn(q,pos)
-        if Squad_GetBlueprintName(q)~=unit[1] or Squad_Count(q)~=r.n or
-           Squad_GetMax(q)<r.n or Player_GetID(Squad_GetPlayerOwner(q))~=s.cpu then error("wrong squad") end
+        if Squad_GetBlueprintName(q)~=kit.bp or Squad_Count(q)~=rec.n or
+           Squad_GetMax(q)<rec.n or Player_GetID(Squad_GetPlayerOwner(q))~=s.cpu then error("wrong squad") end
+        -- Only replace weapons counted on survivors. Never pass zero to the
+        -- engine: zero requests an upgrade for the entire squad.
+        for j,name in ipairs(kit.guns) do
+            local required=rec.guns[j] or 0
+            local missing=required-Squad_WeaponCount(q,name)
+            if missing>0 and Squad_ForceUpgradeWeapons(q,name,missing)~=missing then error("missing weapon") end
+        end
+        for j,name in ipairs(kit.guns) do
+            if Squad_WeaponCount(q,name)~=(rec.guns[j] or 0) then error("weapon mismatch") end
+        end
         local maximum=Squad_GetHealthMax(q)
         if maximum<=0 then error("empty squad") end
-        Squad_SetHealth(q,math.min(r.pct/1000,r.hp/maximum))
-        if Squad_HasMorale(q) then Squad_SetMorale(q,r.morale/1000) end
-        if Squad_GetHealth(q)<=0 or Squad_GetHealth(q)>r.hp+.01 or Squad_Count(q)~=r.n then
+        Squad_SetHealth(q,math.min(rec.pct/1000,rec.hp/maximum))
+        if Squad_HasMorale(q) then Squad_SetMorale(q,rec.morale/1000) end
+        if Squad_GetHealth(q)<=0 or Squad_GetHealth(q)>rec.hp+.01 or Squad_Count(q)~=rec.n then
             error("changed survivors")
         end
-        SGroup_Add(SGroup_Create("sg_k5ret20_arrived"),q)
+        local name="sg_k5ret20_arrived"
+        local g=SGroup_Exists(name) and SGroup_FromName(name) or SGroup_Create(name)
+        SGroup_Add(g,q)
     end)
     if not ok then
-        -- Only this newly created, unverified squad can be discarded.
         pcall(Squad_Destroy,q)
         return
     end
+    print("K5Ret20 arrived "..r.src.." -> "..s.site.." count "..rec.n)
+    if s.returned then return end
     s.returned=r.src
-    print("K5Ret20 arrived "..r.src.." -> "..s.site.." count "..r.n)
     local notice=18149000
     if r.src>=32 and r.src<=35 then notice=18149001+r.src-32 end
-    s.notice="$"..notice
-    s.hide=s.clock+8
-    if type(W40k_ShowSystemMessage)=="function" then pcall(W40k_ShowSystemMessage,s.notice) end
+    K5Command21_Message(s,notice)
 end
 
 function K5Ret20_Hide(s)
@@ -194,29 +295,32 @@ function K5Ret20_Update(s,cpu,home,alert)
     if s.retDone or s.clock<40 or (s.retAt and s.clock<s.retAt) then return end
     local key=K5Ret20_Key(s.site)
     if not s.incoming then
-        -- Bind once at deployment, never acquire a later transfer on reload.
         s.retDone=true
         if s.clock~=40 or not K5Base17 or not K5Base17.ready then return end
         local raw=PlayerProfile_GetVar(key)
-        if not K5Ret20_Check(s,raw) then return end
+        local r=K5Ret20_Check(s,raw)
+        if not r then return end
         s.incoming=raw
-        s.retAt=120
-        if s.depth<0 then s.retAt=168 end
+        s.intel=r.intel
+        s.retAt=s.depth<0 and 168 or 120
         s.retUntil=s.retAt+120
         s.retDone=false
         return
     end
     if s.clock>s.retUntil then s.retDone=true return end
     s.retAt=s.clock+12
-    if alert.count>0 or alert.warning or SGroup_Exists("sg_k5ret20_arrived") then return end
-    -- The regular counter deliberately ignores a lone Hive Tyrant.
+    if alert.count>0 or alert.warning then return end
     for _,report in pairs(alert.reports) do if report.d<=70^2 then return end end
     local raw=PlayerProfile_GetVar(key)
     local r=K5Ret20_Check(s,raw)
     if raw~=s.incoming or not r then s.retDone=true return end
     if Player_GetID(cpu)~=s.cpu or not Cpu_IsCpuPlayer(cpu) or Player_GetRaceName(cpu)~=r.foe or
-       not Player_IsAlive(cpu) or not Cpu_IsEnabled(cpu) or
-       Player_GetCurrentSquadCap(cpu,CT_SquadCap)+K5Ret20_Unit(r.foe)[2]>Player_GetMaxSquadCap(cpu,CT_SquadCap) then return end
+       not Player_IsAlive(cpu) or not Cpu_IsEnabled(cpu) then return end
+    local rec=r.items[1]
+    local cap=CT_SquadCap
+    if rec.slot==2 then cap=CT_Support end
+    local kit=K5Ret20_Kit(r.foe,rec.slot)
+    if cap==nil or Player_GetCurrentSquadCap(cpu,cap)+kit.cap>Player_GetMaxSquadCap(cpu,cap) then return end
     local human=K5T19_Sides(K5Tactics19)
     if not human or Player_GetID(human)~=s.human or type(Squad_Destroy)~="function" then return end
     local best
@@ -225,11 +329,18 @@ function K5Ret20_Update(s,cpu,home,alert)
            (not best or p.d<best.d) then best=p end
     end
     if not best then return end
-    -- At most once even on a failed spawn or a pre-arrival save reloaded
-    -- after delivery. A failed write cannot authorize an additional squad.
+    -- Consume a single record before its spawn. Stale saves cannot replay
+    -- either half of a column. The second group has its own cap check.
     s.retDone=true
+    local nextValue=K5Ret20_Encode(r,2)
     if PlayerProfile_GetVar(key)~=raw then return end
-    PlayerProfile_SetVar(key,"used")
-    if PlayerProfile_GetVar(key)~="used" then return end
+    PlayerProfile_SetVar(key,nextValue)
+    if PlayerProfile_GetVar(key)~=nextValue then return end
+    if nextValue~="used" then
+        s.incoming=nextValue
+        s.retAt=s.clock+36
+        s.retUntil=s.retAt+120
+        s.retDone=false
+    end
     K5Ret20_Restore(s,r,cpu,best.p)
 end

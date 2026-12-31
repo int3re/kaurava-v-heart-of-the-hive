@@ -168,6 +168,7 @@ function K5T19_Contacts(human,cpu,base)
 end
 
 function K5T19_Free(q)
+    if type(K5Command21_Busy)=="function" and K5Command21_Busy(q) then return false end
     return SQUADSTATEID_Idle~=nil and Squad_GetActiveCommand(q)==SQUADSTATEID_Idle and
            not Squad_IsAttached(q) and not Squad_IsUnderAttack(q) and
            not Squad_IsReinforcing(q) and not Squad_IsUpgrading(q) and Squad_GetHealth(q)>0

@@ -127,7 +127,7 @@ def check(data):
             # One personal health row on Normal, while Tyranid-only UI damage
             # overrides still follow the same callbacks as the stock HUD.
             before, after = 4002, 5200
-            if (data.parents[1]/"k5-build.txt").read_text("ascii").strip() in ("0.20.0 preview","0.20.4 preview","0.20.5 preview"):
+            if (data.parents[1]/"k5-build.txt").read_text("ascii").strip() in ("0.20.0 preview","0.20.4 preview","0.20.5 preview","0.21.0 preview"):
                 after = 2600
         for race in ("tyranids_race", "guard_race", "tau_race"):
             for melee in (0, "0", "0.0", "71-78", 73, "—"):

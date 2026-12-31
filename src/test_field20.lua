@@ -59,15 +59,31 @@ local function runTo(sec)
         assert(not invalid,invalid)
         assert(not failed,failed)
         if K5Field20 then
-            for key,v in pairs(K5Field20) do assert(type(v)~="table",key) end
+            -- Saved operational state may include scalar-only records. No handles.
+            for key,v in pairs(K5Field20) do
+                if type(v)=="table" then
+                    assert(key=="plan" or key=="observed" or key=="convoy" or key=="exit",key)
+                    for _,val in pairs(v) do
+                        assert(type(val)=="number" or type(val)=="string" or type(val)=="boolean",key)
+                    end
+                else
+                    assert(type(v)~="userdata" and type(v)~="function",key)
+                end
+            end
         end
     end
 end
 
-function testField20(case,site,race,hq,shape,disconnected)
+function testField20(case,site,race,hq,shape,disconnected,commandMode)
     local function pos(x,z) return World_Pos(x-96,1,(z or 0)-96) end
     config={attacker="tyranids_race",player="tyranids_race",site=site,enemy=race,strong=false,coop=false}
     config.isolated=disconnected
+    if commandMode then
+        K5Base17={ready=true,defend=false,foes=1,foe=race,site=site,humanID=13,defence=6}
+        function Entity_GetHealthMax() return 100 end
+        function MetaMap_GetTerritoryMilitaryStrength(id) return 7 end
+        function PlayerProfile_GetVar() return "" end
+    end
     K5Brood={active=false}
     if not K5HQ17_Ordinary then function K5HQ17_Ordinary(i) return i==site end end
     if not K5Base17_Maps then
@@ -210,7 +226,7 @@ function testField20(case,site,race,hq,shape,disconnected)
             assert(#calls.move==1 and calls.move[1].pos==threat.pos and not s.launched and s.muster==0)
             return true
         end
-        runTo(396)
+        runTo(commandMode and 416 or 396)
         assert(not s.done)
         if case=="lost" or case=="hidden" or case=="underbuilt" or case=="understaffed" or case=="incomplete"
            or case=="weak" or case=="busy" or case=="morale" then

@@ -17,6 +17,7 @@ K5Guard20.scar
 K5Doctrine20.scar
 K5Supply20.scar
 K5Withdrawal20.scar
+K5Command21.scar
 operations20.py
 withdrawal20.py
 qa_operations20.py

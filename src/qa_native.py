@@ -29,6 +29,7 @@ INVENTORY_19 = {
     '0.20.0 preview': (815, 56, 8),
     '0.20.4 preview': (815, 56, 8),
     '0.20.5 preview': (815, 56, 8),
+    '0.21.0 preview': (815, 56, 8),
 }
 BUILDS_19=tuple(INVENTORY_19)
 BUILDS_18=('0.18.0 preview','0.18.1 preview','0.18.2 preview','0.18.3 preview','0.18.4 preview','0.18.5 preview','0.18.6 preview','0.18.7 preview','0.18.8 preview',*BUILDS_19)
@@ -268,10 +269,10 @@ def check_scar():
         print("CAMPAIGN MENU PASS - 2 original DXP3 movies, reversible bindings, 5 provinces")
         qa_adapt19.check(data,scar)
         qa_front19.check(scar)
-        if (base/"k5-build.txt").read_text("ascii").strip() in ("0.20.4 preview","0.20.5 preview"):
+        if (base/"k5-build.txt").read_text("ascii").strip() in ("0.20.4 preview","0.20.5 preview","0.21.0 preview"):
             import qa_operations20
             qa_operations20.check(data,scar)
-            if (base/"k5-build.txt").read_text("ascii").strip()=="0.20.5 preview":
+            if (base/"k5-build.txt").read_text("ascii").strip()=="0.21.0 preview":
                 import qa_withdrawal20
                 qa_withdrawal20.check(data,scar)
         qa_tactics19.check(data,scar)
@@ -302,7 +303,9 @@ def check_scar():
             qa_ecology18.check(data,scar)
     doc=(Path(os.environ['GAME'])/'Tools/ScarDoc/function_list.htm').read_text('utf16')
     for f in set(re.findall(r'\b([A-Z]\w+_\w+)\b',scar)):
-        if f=='RT_Requisition':
+        if f=='CT_Support':
+            assert "CT_Support to get current support cap" in doc
+        elif f=='RT_Requisition':
             assert re.search(rb'\bRT_Requisition\b',gfx.a.read('scar/tutorial/tutorial-imperialguard.scar'))
         elif f=='SCMD_Move':
             assert re.search(rb'\bSCMD_Move\b',gfx.a.read('scar/command.scar'))

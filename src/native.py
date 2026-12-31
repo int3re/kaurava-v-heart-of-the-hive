@@ -48,14 +48,14 @@ def edit(s,k,v):
     if not n:raise ValueError(k)
     return s
 if base.exists() and not (base/'k5-build.txt').exists(): raise FileExistsError(base)
-write(base/'k5-build.txt','0.20.0 preview\n')
+write(base/'k5-build.txt','0.20.4 preview\n')
 write(base/'KauravaNative.module','''[global]
 UIName = Kaurava V - Heart of the Hive
 Description = Soulstorm - The invasion of Kaurava V by Hive Fleet Moloch
 DllName = DXP3Mod
 Playable = 1
 ModFolder = Mod
-ModVersion = 0.20.0
+ModVersion = 0.20.4
 TextureFE =
 TextureIcon =
 RuntimeMode = 3
@@ -245,7 +245,7 @@ masts=Path(__file__).with_name('K5Masts.scar').read_text('ascii')
 masts=re.sub(r'@(\w+)@',lambda m:str(keys.index(m[1])),masts)
 battleGear=Path(__file__).with_name('K5Gear.scar').read_text('ascii')
 escort=Path(__file__).with_name('K5Escort.scar').read_text('ascii')
-import resin18, tactics19
+import resin18, tactics19, operations20
 front=Path(__file__).with_name('K5Front19.scar').read_text('ascii')
 restore=Path(__file__).with_name('K5Restore.scar').read_text('ascii')
 write(data/'scar/winconditions/K5Brood.scar','\n'.join([
@@ -253,7 +253,7 @@ write(data/'scar/winconditions/K5Brood.scar','\n'.join([
     delta13.script(keys),scenes19.script(keys),mother19.script(),hive14.script(keys),
     hq17.script(sp,keys),base17.script(sp,keys),
     front,ecology18.SRC.read_text('ascii'),siege19.script(),resin18.SRC.read_text('ascii'),
-    tactics19.script(sp,keys),restore]))
+    tactics19.script(sp,keys),operations20.script(sp,keys),restore]))
 import selection
 selection.build(data)
 

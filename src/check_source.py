@@ -12,6 +12,13 @@ SOURCES = frozenset("""K5Base17.scar
 K5Adapt19.scar
 K5Front19.scar
 K5Tactics.scar
+K5Field20.scar
+K5Guard20.scar
+K5Doctrine20.scar
+K5Supply20.scar
+operations20.py
+qa_operations20.py
+test_field20.lua
 opening20.py
 economy20.py
 qa_economy20.py
@@ -392,6 +399,8 @@ def check_lua():
     qa_roots192.verify(colony+"\n"+scenario("K5Masts"))
     print("ROOTS PASS | growth, decay, density cap and missing FX")
     qa_tactics19.verify(scenario("K5Tactics"))
+    import qa_operations20
+    qa_operations20.verify()
     import qa_scenes19
     qa_scenes19.verify(scenario("K5Scenes19"))
     import qa_mother19

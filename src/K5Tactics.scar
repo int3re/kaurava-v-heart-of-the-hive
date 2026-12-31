@@ -97,7 +97,7 @@ function K5T19_Sides(s)
 end
 
 function K5T19_Home(cpu,profile)
-    local home={buildings={}}
+    local home={buildings={},finished=0}
     local group=Player_GetEntities(cpu)
     local start=Player_GetStartPosition(cpu)
     for i=1,EGroup_CountSpawned(group) do
@@ -106,6 +106,7 @@ function K5T19_Home(cpu,profile)
             local pos=Entity_GetPosition(e)
             table.insert(home.buildings,pos)
             if Entity_GetBuildingProgress(e)==1 then
+                home.finished=home.finished+1
                 local bp=Entity_GetBlueprintName(e)
                 if (bp==profile.hq or bp==profile.hq.."_sp_dxp3" or bp==profile.hq.."_sp_dxp3_player") and
                    (not home.pos or K5T19_Dist(start,pos)<K5T19_Dist(start,home.pos)) then
@@ -132,7 +133,7 @@ function K5T19_Contacts(human,cpu,base)
         genestealer="brood",termagant="brood",hormagaunt="brood",gargoyle="brood",
         ravener="brood",spinegaunt="brood",biovores="brood",hive_guard="brood"
     }
-    local alert={count=0}
+    local alert={count=0,reports={},visible=0}
     local group=Player_GetSquads(human)
     for i=1,SGroup_CountSpawned(group) do
         local q=SGroup_GetSpawnedSquadAt(group,i)
@@ -142,14 +143,21 @@ function K5T19_Contacts(human,cpu,base)
             name=string.gsub(name,"^k5_","")
             name=string.gsub(name,"_max$","")
             local kind=types[string.gsub(name,"^tyranids_squad_","")]
+            local hero=name=="tyranids_squad_hive_tyrant_hg_dxp3" or name=="tyranids_squad_hive_tyrant"
+            if hero or name=="tyranids_squad_k5nis_warrior" then kind="synapse" end
             if name=="zz_k5_tervigon_squad" or name=="zz_k5_hierophant_squad" then kind="heavy" end
             if kind then
                 local pos=Squad_GetPosition(q)
                 local d=K5T19_Dist(base,pos)
+                if d<=195^2 then
+                    alert.visible=alert.visible+1
+                    local prior=alert.reports[kind]
+                    if not prior or d<prior.d then alert.reports[kind]={d=d,pos=pos,unit=q} end
+                end
                 if kind=="heavy" and d<=158^2 and (not alert.warning or d<alert.warning.d) then
                     alert.warning={d=d,pos=pos}
                 end
-                if d<=70^2 then
+                if d<=70^2 and not hero then
                     alert.count=alert.count+1
                     if not alert[kind] or d<alert[kind].d then alert[kind]={d=d,pos=pos,unit=q} end
                 end
@@ -317,7 +325,13 @@ function K5T19_Step(s)
     -- Results and retreat can leave both armies alive for the final ticks.
     if World_IsGameOver()~=false then return false end
     s.clock=s.clock+4
-    if s.clock<40 then return true end
+    if s.clock<40 then
+        if type(K5Field20_Update)=="function" and type(Cpu_EnableComponent)=="function" then
+            local human,cpu=K5T19_Sides(s)
+            if human then K5Field20_Update(s,cpu,nil,nil) end
+        end
+        return true
+    end
     local human,cpu=K5T19_Sides(s)
     if not human then return false end
     if not s.checked and K5T19_Plots(s.site) then
@@ -330,6 +344,7 @@ function K5T19_Step(s)
     local home=K5T19_Home(cpu,profile)
     if not home then return false end
     local alert=K5T19_Contacts(human,cpu,home.pos)
+    if type(K5Field20_Update)=="function" then K5Field20_Update(s,cpu,home,alert) end
     if alert.warning then
         s.lastX,s.lastZ=alert.warning.pos.x,alert.warning.pos.z
         s.untilTime=s.clock+100
@@ -339,7 +354,7 @@ function K5T19_Step(s)
     if guns or alert.heavy or alert.count>=3 then reserves=K5T19_Reserves(cpu,home) end
     K5T19_Line(s,cpu,profile,alert,reserves.idle)
     if guns then K5T19_Battery(s,cpu,home,reserves) end
-    return s.calls<3 or (s.foe=="guard_race" and not s.upgraded)
+    return (K5Field20 and not K5Field20.done) or s.calls<3 or (s.foe=="guard_race" and not s.upgraded)
 end
 
 function K5T19_Tick()
@@ -348,6 +363,7 @@ function K5T19_Tick()
     local ok,active=pcall(K5T19_Step,s)
     if not ok or not active then
         s.done=true
+        if type(K5Field20_Close)=="function" then K5Field20_Close() end
         if not ok then print("K5T19 disabled "..tostring(active)) end
         Rule_Remove(K5T19_Tick)
     end
@@ -367,11 +383,13 @@ Scar_AddInit(K5T19_Init)
 -- never a new order allowance, target or squad. Each tick rechecks both IDs.
 function K5T19_Load()
     local s=K5Tactics19
-    if type(s)~="table" or s.done or type(Rule_Exists)~="function" or
-       Rule_Exists(K5T19_Tick) then return end
+    if type(s)~="table" or s.done or type(Rule_Exists)~="function" then return end
     local ok,site,foe=pcall(K5T19_Context)
     if ok and site and site==s.site and foe==s.foe then
-        Rule_AddInterval(K5T19_Tick,4)
-    end
+        if not Rule_Exists(K5T19_Tick) then Rule_AddInterval(K5T19_Tick,4) end
+        if K5Field20 and K5Field20.held and not Rule_Exists(K5Field20_Resume) then
+            Rule_AddOneShot(K5Field20_Resume,math.max(1,420-s.clock))
+        end
+    elseif type(K5Field20_Close)=="function" then K5Field20_Close() end
 end
 if type(Scar_AddLoad)=="function" then Scar_AddLoad(K5T19_Load) end

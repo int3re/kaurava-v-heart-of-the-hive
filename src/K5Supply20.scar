@@ -1,0 +1,88 @@
+-- Read a snapshot of the defender's actual holdings once, after deployment.
+-- The attacking province is not a friendly link. No campaign save mutation.
+function K5Field20_Route(site,goal,roads,held)
+    if not held[site] or not held[goal] then return -1 end
+    local depth={[site]=0}
+    local queue={site}
+    local head=1
+    while head<=table.getn(queue) do
+        local at=queue[head]
+        head=head+1
+        if at==goal then return depth[at] end
+        for _,id in ipairs(roads[at]) do
+            if held[id] and not depth[id] then
+                depth[id]=depth[at]+1
+                table.insert(queue,id)
+            end
+        end
+    end
+    return -1
+end
+
+function K5Field20_Supply(site,foe)
+    local roads,capitals=K5Field20_Graph()
+    local race=MetaMap_GetDefenderRaceIndex()
+    if type(race)~="number" or race<0 or race>10 or race~=math.floor(race) or
+        not capitals[foe] or not roads[site] then return -1 end
+    local held={}
+    for i=0,35 do held[i]=MetaMap_GetTerritoryOwnerRaceIndex(i)==race end
+    return K5Field20_Route(site,capitals[foe],roads,held)
+end
+
+-- Carry one local reserve from the rear to a forward post. An isolated
+-- garrison shortens its line and falls back when a position is lost.
+function K5Field20_Transfer(s,cpu,home,line,posts)
+    if s.clock<s.transferAt then return false end
+    s.transferAt=s.clock+16
+    local d=K5Field20_Doctrine(s.foe)
+    local reach=d.guard+(s.depth<0 and 0 or math.max(12,46-s.depth*6))
+    local best,prev
+    for _,post in ipairs(posts) do
+        if post.held then
+            if s.rx==post.p.x and s.rz==post.p.z then prev=post end
+            if post.d<=reach^2 and (not best or post.d>best.d) then best=post end
+        end
+    end
+    local key="sg_k5field20_detail"
+    if s.rx and prev then
+        local g
+        if SGroup_Exists(key) then g=SGroup_FromName(key) end
+        if g and SGroup_CountSpawned(g)==1 then
+            local q=SGroup_GetSpawnedSquadAt(g,1)
+            if Player_GetID(Squad_GetPlayerOwner(q))==s.cpu and Squad_GetHealth(q)>0 then return false end
+        end
+        if g then SGroup_Destroy(g) end
+        s.rx,s.rz=nil,nil
+        s.transferAt=s.clock+48
+        return false
+    end
+    if s.rx and not prev then
+        local lost={x=s.rx,z=s.rz}
+        s.rx,s.rz=nil,nil
+        -- Only withdraw the detail that was deployed to that location.
+        if SGroup_Exists(key) then
+            local g=SGroup_FromName(key)
+            local target=best and best.p or home.pos
+            for _,u in ipairs(line.units) do
+                if u.free and SGroup_ContainsSquad(g,u.q) and K5T19_Dist(lost,u.pos)<24^2 then
+                    K5Field20_Send(cpu,u,target,false)
+                    break
+                end
+            end
+            SGroup_Destroy(g)
+        end
+        s.transferAt=s.clock+56
+        return true
+    end
+    if not best or prev or line.n<(s.depth<0 and 4 or 3) then return false end
+    for _,u in ipairs(line.units) do
+        if K5T19_Dist(u.pos,best.p)<=12^2 then return false end
+    end
+    if SGroup_Exists(key) then return false end
+    local unit=K5Field20_Pick(line,{"line","heavy"},36)
+    if not K5Field20_Send(cpu,unit,best.p,false) then return false end
+    SGroup_Add(SGroup_Create(key),unit.q)
+    s.rx,s.rz=best.p.x,best.p.z
+    s.transferAt=s.clock+32
+    return true
+end

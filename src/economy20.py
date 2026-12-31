@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 
 import gfx
+import operations20
 
 SETTINGS = tuple(Path(f"ai/metamap/settings{i}.ai") for i in range(3))
 RANKS = ("Easy", "Standard", "Hard", "Advanced")
@@ -92,4 +93,4 @@ def build(data):
         dest = data/path
         dest.parent.mkdir(parents=True,exist_ok=True)
         with dest.open("xb") as out:
-            out.write(single_command(source))
+            out.write(operations20.strategy(single_command(source)))

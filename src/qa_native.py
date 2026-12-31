@@ -27,6 +27,7 @@ INVENTORY_19 = {
     '0.19.6 preview': (812, 56, 8),
     '0.19.7 preview': (812, 56, 8),
     '0.20.0 preview': (815, 56, 8),
+    '0.20.4 preview': (815, 56, 8),
 }
 BUILDS_19=tuple(INVENTORY_19)
 BUILDS_18=('0.18.0 preview','0.18.1 preview','0.18.2 preview','0.18.3 preview','0.18.4 preview','0.18.5 preview','0.18.6 preview','0.18.7 preview','0.18.8 preview',*BUILDS_19)
@@ -266,6 +267,9 @@ def check_scar():
         print("CAMPAIGN MENU PASS - 2 original DXP3 movies, reversible bindings, 5 provinces")
         qa_adapt19.check(data,scar)
         qa_front19.check(scar)
+        if (base/"k5-build.txt").read_text("ascii").strip()=="0.20.4 preview":
+            import qa_operations20
+            qa_operations20.check(data,scar)
         qa_tactics19.check(data,scar)
         import qa_scenes19
         qa_scenes19.check(data,scar)
@@ -301,6 +305,7 @@ def check_scar():
         elif f=='SCMD_Entrench':
             assert b'SCMD_Entrench' in gfx.a.read('scenarios/sp/meta_introscenes6.scar')
         elif f in ('STANCE_StandGround','STANCE_CeaseFire','OS_Complete','RS_Complete','MAT_Player','MUT_Addition',
+                   'AD_Advanced','AD_Hard','CT_Attacking','SQUADSTATEID_Move',
                    'RT_Power','CT_SquadCap','SQUADSTATEID_Idle','STATEID_Idle','RS_Available'):
             assert f in doc or f.encode() in gfx.a.read('scar/tutorial/tutorial.scar'),f
         else:assert f.startswith('K5') or ('name="'+f+'"') in doc,f

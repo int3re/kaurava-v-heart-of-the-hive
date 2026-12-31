@@ -106,6 +106,11 @@ SOURCES = {
         "10867506b2be0347367af743aed7b86da6f7cde04da56d9491dc22da94fec119",
         "9e0ecc3695a6fd9e02b368a9efab2d2d9a0210c0e316942145b73d6d9bb47190",
     ),
+    "0.20.0 preview": (
+        "0.20.0-preview.1",
+        "74c567ea1ec98554c38ff390eb4907ce42379ae63b4207976758f4863ac466d7",
+        "042a898ab71765932abbc2a88e05e240ca7eac25bb3b1353834f3f89454fee8d",
+    ),
     "0.19.7 preview": (
         "0.19.7-preview.1",
         "026cf2c6856bf186caaea87e3f6b364c283897ed4f36586d59e0bb556ba328d4",

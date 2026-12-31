@@ -31,7 +31,10 @@ def _commands(data):
     for level,path in enumerate(econ.SETTINGS):
         original = gfx.a.read(path.as_posix())
         staged = (data/path).read_bytes()
-        assert staged.split(b"DifficultySettings =")[0]==original.split(b"DifficultySettings =")[0]
+        prefix=original.split(b"DifficultySettings =")[0]
+        if (data.parent.parent/"k5-build.txt").read_bytes().strip()==b"0.20.4 preview":
+            prefix=econ.operations20.strategy(prefix)
+        assert staged.split(b"DifficultySettings =")[0]==prefix
         live = _read(staged).globals()
         # The strategic AI and the battle AI have distinct budgets.
         assert [(p.RequisitionCap, p.AttackProbability) for p in seq(live.Phases)] == [

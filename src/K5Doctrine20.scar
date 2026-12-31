@@ -1,0 +1,122 @@
+-- Only mobile field units. No builders, heroes, transports or mission teams.
+function K5Field20_Doctrine(race)
+    local d={roles={},lead={"line","heavy","fast"},follow={"heavy","line","fast"},
+             delay=0,focus="brood",guard=35,relief=75}
+    local function role(name,units)
+        for _,id in ipairs(units) do d.roles[id]=name end
+    end
+    if race=="guard_race" then
+        d.style,d.delay,d.guard="screen",20,42
+        role("line",{"guard_squad_guardsmen","guard_squad_kasrkin"})
+        role("fast",{"guard_squad_sentinel"})
+        role("heavy",{"guard_squad_lemanruss","guard_squad_hellhound","guard_squad_ogryns"})
+        role("gun",{"guard_squad_basilisk"})
+    elseif race=="space_marine_race" then
+        d.style,d.focus="pin","synapse"
+        d.follow={"fast","heavy","line"}
+        role("scout",{"space_marine_squad_scout"})
+        role("line",{"space_marine_squad_tactical","space_marine_squad_grey_knights"})
+        role("fast",{"space_marine_squad_assault"})
+        role("heavy",{"space_marine_squad_predator","space_marine_squad_dreadnought_hellfire"})
+    elseif race=="ork_race" then
+        d.style,d.relief="rush",56
+        d.lead={"fast","heavy","line"}
+        d.follow={"line","fast","heavy"}
+        role("line",{"ork_squad_slugga","ork_squad_shoota_boy","ork_squad_tankbusta"})
+        role("fast",{"ork_squad_stormboy"})
+        role("heavy",{"ork_squad_nob","ork_squad_killa_kan","ork_squad_looted_tank"})
+    elseif race=="tau_race" then
+        d.style,d.focus,d.guard,d.delay="range","heavy",30,24
+        d.lead={"fast","line"}
+        role("scout",{"tau_stealth_team_squad","tau_pathfinder_squad"})
+        role("line",{"tau_fire_warrior_squad"})
+        role("fast",{"tau_kroot_carnivore_squad","tau_crisis_suit_squad"})
+        role("heavy",{"tau_hammerhead_gunship_squad"})
+    elseif race=="necron_race" then
+        d.style,d.focus,d.guard,d.delay="phalanx","heavy",26,40
+        d.follow={"line","heavy"}
+        role("line",{"necron_basic_warrior_squad","necron_immortal_squad"})
+        role("fast",{"necron_wraith_squad","necron_destroyer_squad"})
+        role("heavy",{"necron_heavy_destroyer_squad","necron_pariah_squad"})
+    elseif race=="chaos_marine_race" then
+        d.style,d.focus,d.delay="breach","synapse",12
+        d.lead={"heavy","line"}
+        d.follow={"fast","line","heavy"}
+        role("scout",{"chaos_squad_cultist"})
+        role("line",{"chaos_marine_squad","chaos_squad_khorne_berserker","chaos_squad_horror"})
+        role("fast",{"chaos_squad_raptor","chaos_squad_possessed_marine"})
+        role("heavy",{"chaos_squad_predator","chaos_squad_obliterator","chaos_squad_defiler"})
+    elseif race=="sisters_race" then
+        d.style,d.guard,d.relief="purge",48,64
+        d.lead={"heavy","line"}
+        d.follow={"line","fast"}
+        role("scout",{"sisters_squad_missionary"})
+        role("line",{"sisters_squad_battle_sister","sisters_squad_celestian"})
+        role("fast",{"sisters_squad_seraphim"})
+        role("heavy",{"sisters_squad_immolator_tank","sisters_squad_penitent_engine"})
+    elseif race=="eldar_race" then
+        d.style,d.focus,d.relief="flank","synapse",60
+        d.lead={"fast","line"}
+        role("scout",{"eldar_squad_rangers"})
+        role("line",{"eldar_guardian_squad","eldar_squad_dark_reapers","eldar_squad_fire_dragon"})
+        role("fast",{"eldar_squad_banshees"})
+        role("heavy",{"eldar_squad_fire_prism","eldar_squad_wraithlord"})
+    elseif race=="dark_eldar_race" then
+        d.style,d.focus,d.relief="raid","synapse",52
+        d.lead={"fast","scout","line"}
+        d.follow={"fast","line"}
+        role("scout",{"dark_eldar_squad_mandrake"})
+        role("line",{"dark_eldar_squad_warrior","dark_eldar_squad_scourge"})
+        role("fast",{"dark_eldar_squad_reaver","dark_eldar_squad_hellion","dark_eldar_squad_wych"})
+        role("heavy",{"dark_eldar_squad_ravager","dark_eldar_squad_talos"})
+    else return end
+    return d
+end
+
+-- Use a real strategic point as the approach, never an offset on an
+-- untested piece of terrain. Attack-move only to the last observed position.
+function K5Field20_Aim(d,u,hq,spot,posts,lead)
+    local side=(d.style=="flank" and lead) or (d.style=="raid" and not lead) or
+               (d.style=="pin" and not lead and u.role=="fast")
+    local hold=(d.style=="range" and u.role~="fast") or
+               (d.style=="screen" and not lead) or (d.style=="phalanx" and not lead)
+    if not side and not hold then return spot end
+    local best,value
+    local reach=K5T19_Dist(hq,spot)
+    for _,post in ipairs(posts) do
+        local p=post.p
+        local dist=K5T19_Dist(p,spot)
+        local cross=(p.x-hq.x)*(spot.z-hq.z)-(p.z-hq.z)*(spot.x-hq.x)
+        local lateral=cross^2/math.max(reach,1)
+        if post.d<reach and dist<reach and
+           ((side and lateral>=15^2 and dist<=75^2) or (hold and dist<=50^2 and dist>=18^2)) then
+            local score=side and lateral-.2*dist or -math.abs(dist-32^2)
+            if not best or score>value then best,value=p,score end
+        end
+    end
+    return best or spot
+end
+
+-- Light contact only. The existing two-team emergency rule has priority
+-- against large threats. No attack on an enemy that has disappeared.
+function K5Field20_React(s,cpu,home,line,mark,d)
+    if s.clock<s.responseAt or line.n<2 or not Player_CanSeeSquad(cpu,mark.unit,true) then return end
+    local order=d.lead
+    local target=mark.pos
+    if d.style=="raid" or d.style=="pin" or d.style=="flank" then
+        order={"fast","line"}
+        if d.style=="raid" and line.n<3 then return end
+    elseif d.style=="range" or d.style=="phalanx" or d.style=="screen" then
+        order={"line","heavy"}
+        target=K5Field20_Aim(d,{role="line"},home.pos,mark.pos,K5Field20_Posts(cpu,home.pos),false)
+        if target==mark.pos and mark.d>d.guard^2 then return end
+    elseif d.style=="purge" and mark.d>48^2 then return
+    elseif d.style=="breach" then order={"fast","heavy","line"} end
+    if d.style=="flank" then
+        target=K5Field20_Aim(d,{role="fast"},home.pos,mark.pos,K5Field20_Posts(cpu,home.pos),true)
+    end
+    local u=K5Field20_Pick(line,order,65)
+    if u and K5T19_Dist(u.pos,target)>10^2 and K5Field20_Send(cpu,u,target,true) then
+        s.responseAt=s.clock+d.relief
+    end
+end

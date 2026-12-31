@@ -1,0 +1,81 @@
+-- The named relay gun, trenches, hospital detail and pumps belong to their
+-- missions. General-purpose fire support uses a real idle field Basilisk.
+function K5Field20_StopGun(s)
+    if not s.shell then return end
+    local key="sg_k5field20_gun"
+    s.shell=nil
+    if not SGroup_Exists(key) then return end
+    local group=SGroup_FromName(key)
+    if SGroup_CountSpawned(group)==1 then
+        local q=SGroup_GetSpawnedSquadAt(group,1)
+        local p=Squad_GetPlayerOwner(q)
+        if Player_GetID(p)==s.cpu and Cpu_IsCpuPlayer(p) and
+           Squad_GetBlueprintName(q)=="guard_squad_basilisk" and
+           Squad_GetActiveCommand(q)~=SQUADSTATEID_Move then
+            Cmd_StopSquads(key)
+        end
+    end
+    SGroup_Destroy(group)
+end
+
+function K5Field20_Clear(cpu,home,spot)
+    for _,p in ipairs(home.buildings) do
+        if K5T19_Dist(p,spot)<22^2 then return false end
+    end
+    local all=Player_GetSquads(cpu)
+    for i=1,SGroup_CountSpawned(all) do
+        if K5T19_Dist(Squad_GetPosition(SGroup_GetSpawnedSquadAt(all,i)),spot)<22^2 then
+            return false
+        end
+    end
+    return true
+end
+
+function K5Field20_Salvo(s,cpu,home,line,alert)
+    local mark=alert.reports.heavy or alert.reports.synapse or alert.reports.brood
+    if not mark or s.clock<s.fireAt or (not alert.reports.heavy and alert.visible<3) then return end
+    local key="sg_k5field20_gun"
+    if SGroup_Exists(key) then return end
+    for _,u in ipairs(line.units) do
+        if u.role=="gun" and u.free and u.hp>=.55 then
+            local range=K5T19_Dist(mark.pos,u.pos)
+            if range>=36^2 and range<=110^2 and Player_CanSeeSquad(cpu,mark.unit,true) and
+               Player_CanSeePosition(cpu,mark.pos) and K5Field20_Clear(cpu,home,mark.pos) then
+                local group=SGroup_Create(key)
+                SGroup_Add(group,u.q)
+                s.shell=true
+                s.fireAt=s.clock+36-4*s.level
+                -- Cut off attack-ground on the next sample. No target handle
+                -- is retained and a lost spotter cannot refresh the mission.
+                Cmd_AttackGroundPos(key,mark.pos)
+                return
+            end
+        end
+    end
+end
+
+function K5Field20_Guard(s,cpu,home,line,alert)
+    if not alert.reports or alert.visible==0 then return end
+    K5Field20_Salvo(s,cpu,home,line,alert)
+    local special=alert.reports.synapse or alert.reports.heavy
+    if (not special and alert.visible<3) or s.clock<s.gearAt or s.gear>=4 then return end
+    local weapon,cost="guard_grenade_launcher_guardsmen",20
+    if special then weapon,cost="guard_plasma_gun_guardsmen",35 end
+    -- Keep the crew budget untouched while a heavy-weapon order is pending.
+    local extra=0
+    if alert.warning and not K5Tactics19.ordered then extra=225 end
+    if not K5T19_CanSpend(cpu,cost+extra,15+(extra>0 and 50 or 0)) then return end
+    for _,u in ipairs(line.units) do
+        if u.bp=="guard_squad_guardsmen" and u.hp>=.60 and u.free and u.d<=90^2 and
+           Squad_WeaponCount(u.q,weapon)<2 and Squad_CanUpgradeWeapon(u.q,weapon) then
+            s.gearAt=s.clock+48
+            -- Normal technology and slot checks, no forced loadouts.
+            if Squad_UpgradeWeapon(u.q,weapon) then
+                u.free=false
+                s.gear=s.gear+1
+                print("K5Field20 weapon "..weapon)
+            end
+            return
+        end
+    end
+end

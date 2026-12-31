@@ -1,4 +1,23 @@
 # Common lifetime for native test tools. Dot-source from check*.ps1.
+# The four jobs in check-all19 share one process and thus one compiler
+# environment. Entering DevShell repeatedly can overflow cmd's line limit.
+function Initialize-K5Compiler19 {
+    $batch = Get-Variable -Name K5NativeGroup19 -ValueOnly -ErrorAction SilentlyContinue
+    if ($batch -and $batch['Compiler19']) {
+        $current = (Get-Command cl.exe -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
+        if ($current -ne $batch['Compiler19']) { throw 'MSVC path changed between native checks' }
+        return
+    }
+    $vswhere=Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'Microsoft Visual Studio\Installer\vswhere.exe'
+    $vs=& $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+    if(!$vs){throw 'MSVC x64 required'}
+    Import-Module (Join-Path $vs 'Common7\Tools\Microsoft.VisualStudio.DevShell.dll')
+    Enter-VsDevShell -VsInstallPath $vs -SkipAutomaticLocation -DevCmdArguments '-arch=x64 -host_arch=x64' | Out-Null
+    $compiler = (Get-Command cl.exe -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
+    if (!$compiler -or $env:VSCMD_ARG_TGT_ARCH -ne 'x64') { throw 'MSVC x64 environment unavailable' }
+    if ($batch) { $batch['Compiler19'] = $compiler }
+}
+
 function Send-K5Native19 {
     param([Diagnostics.Process]$Worker, [hashtable]$Request)
     $raw = ConvertTo-Json -InputObject $Request -Depth 4 -Compress

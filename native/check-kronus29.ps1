@@ -37,11 +37,7 @@ if($Battle){
 . (Join-Path $PSScriptRoot 'lab19.ps1')
 Invoke-K5Native19 -Name 'kronus29' -Protected $protected -Output $Output -Run {
     param([string]$lab)
-    $vswhere=Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'Microsoft Visual Studio\Installer\vswhere.exe'
-    $vs=& $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
-    if(!$vs){throw 'MSVC x64 required'}
-    Import-Module (Join-Path $vs 'Common7\Tools\Microsoft.VisualStudio.DevShell.dll')
-    Enter-VsDevShell -VsInstallPath $vs -SkipAutomaticLocation -DevCmdArguments '-arch=x64 -host_arch=x64' | Out-Null
+    Initialize-K5Compiler19
     Push-Location -LiteralPath $lab
     try {
         $opt=@('/nologo','/std:c++17','/W4','/WX','/utf-8','/EHsc','/permissive-','/O2',"/I$owners/include","/I$native")

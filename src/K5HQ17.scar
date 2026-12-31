@@ -26,6 +26,7 @@ function K5HQ17_Observe(player,side,exceptions)
 end
 
 function K5HQ17_Status()
+    K5Ret20Pending=nil
     if type(K5Brood)~="table" or type(MetaMap_GetPlayerRaceName)~="function" or
        MetaMap_GetPlayerRaceName()~="tyranids_race" then return end
     local site=MetaMap_GetDefendingTerritoryIndex()
@@ -101,6 +102,11 @@ function K5HQ17_Status()
         end
         -- No numeric keys. CheckAnnihilate will evaluate the original rule
         -- for every slot, even while the Monolith is moving.
+        if type(K5Ret20_Snapshot)=="function" then
+            pcall(function()
+                if not Player_HasBuildingsExcept(enemy.player,exceptions) then K5Ret20_Snapshot(enemy.player) end
+            end)
+        end
         return {watch=watch}
     end
     if not state or state.site~=site or state.foe~=foe or state.team~=home.team or state.otherTeam~=enemy.team then
@@ -126,6 +132,9 @@ function K5HQ17_Status()
         -- Preserve the original game's tie handling when both sides lose
         -- their bases in the same interval. Never select a winner by slot.
         if not home.hq and not enemy.hq then return end
+        if not enemy.hq and type(K5Ret20_Snapshot)=="function" then
+            pcall(K5Ret20_Snapshot,enemy.player)
+        end
         for i=0,count-1 do
             if members[i] then result[i]=not members[i].hq end
         end

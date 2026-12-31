@@ -16,9 +16,13 @@ K5Field20.scar
 K5Guard20.scar
 K5Doctrine20.scar
 K5Supply20.scar
+K5Withdrawal20.scar
 operations20.py
+withdrawal20.py
 qa_operations20.py
+qa_withdrawal20.py
 test_field20.lua
+test_withdrawal20.lua
 opening20.py
 economy20.py
 qa_economy20.py

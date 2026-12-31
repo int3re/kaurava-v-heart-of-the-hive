@@ -28,6 +28,7 @@ function K5Field20_Close()
     if not s then return end
     s.done=true
     pcall(K5Field20_StopGun,s)
+    if type(K5Ret20_Hide)=="function" then pcall(K5Ret20_Hide,s) end
     K5Field20_Resume()
 end
 
@@ -239,6 +240,13 @@ function K5Field20_Run(t,cpu,home,alert)
     if s.held and (s.clock>=420 or (s.launched and s.clock-s.launched>=60)) then K5Field20_Enable(s) end
     K5Field20_StopGun(s)
     if not home or not alert then return end
+    if type(K5Ret20_Update)=="function" and not s.retFault then
+        local ok=pcall(K5Ret20_Update,s,cpu,home,alert)
+        if not ok then
+            s.retFault=true
+            print("K5Ret20 unavailable")
+        end
+    end
     local d=K5Field20_Doctrine(s.foe)
     local contact=K5Field20_Contact(s,alert,d.focus)
     if not contact then

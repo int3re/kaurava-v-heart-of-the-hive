@@ -163,9 +163,13 @@
 !/src/K5Guard20.scar
 !/src/K5Doctrine20.scar
 !/src/K5Supply20.scar
+!/src/K5Withdrawal20.scar
 !/src/operations20.py
+!/src/withdrawal20.py
 !/src/qa_operations20.py
+!/src/qa_withdrawal20.py
 !/src/test_field20.lua
+!/src/test_withdrawal20.lua
 !/src/air15.py
 !/src/apex18.py
 !/src/artwork.py

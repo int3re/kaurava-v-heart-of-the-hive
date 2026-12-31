@@ -749,6 +749,7 @@ function K5Base17_Commit(change)
     PlayerProfile_SetVar(key,change.new)
     local actual=PlayerProfile_GetVar(key)
     if actual==change.new then
+        if type(K5Ret20_Save)=="function" then pcall(K5Ret20_Save,change) end
         print("K5Base17 committed site="..change.site.." buildings="..change.count.." lost="..tostring(change.lost))
     elseif type(actual)=="string" and string.len(actual)<string.len(change.new) and
        actual==string.sub(change.new,1,string.len(actual)) then

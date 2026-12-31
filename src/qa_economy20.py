@@ -32,7 +32,7 @@ def _commands(data):
         original = gfx.a.read(path.as_posix())
         staged = (data/path).read_bytes()
         prefix=original.split(b"DifficultySettings =")[0]
-        if (data.parent.parent/"k5-build.txt").read_bytes().strip()==b"0.20.4 preview":
+        if (data.parent.parent/"k5-build.txt").read_bytes().strip() in (b"0.20.4 preview",b"0.20.5 preview"):
             prefix=econ.operations20.strategy(prefix)
         assert staged.split(b"DifficultySettings =")[0]==prefix
         live = _read(staged).globals()

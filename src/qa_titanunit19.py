@@ -231,7 +231,7 @@ def check(data):
         elif f.relative_to(data)==tuning.TUNING:
             # Only the two entity-specific health adjustments are permitted.
             rows = difficulty.read_health(difficulty.levels(f.read_bytes()))
-            fair = (data.parents[1]/"k5-build.txt").read_text("ascii").strip() in ("0.20.0 preview","0.20.4 preview")
+            fair = (data.parents[1]/"k5-build.txt").read_text("ascii").strip() in ("0.20.0 preview","0.20.4 preview","0.20.5 preview")
             assert [r.get(titan.ENTITY, 1) for r in rows] == ([.5,.5,1] if fair else [.8,.9,1])
             assert b.count(b"zz_k5_hierophant")==2
         elif f.relative_to(data)!=titan.WARREN:

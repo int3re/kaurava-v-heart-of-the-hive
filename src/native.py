@@ -48,14 +48,14 @@ def edit(s,k,v):
     if not n:raise ValueError(k)
     return s
 if base.exists() and not (base/'k5-build.txt').exists(): raise FileExistsError(base)
-write(base/'k5-build.txt','0.20.4 preview\n')
+write(base/'k5-build.txt','0.20.5 preview\n')
 write(base/'KauravaNative.module','''[global]
 UIName = Kaurava V - Heart of the Hive
 Description = Soulstorm - The invasion of Kaurava V by Hive Fleet Moloch
 DllName = DXP3Mod
 Playable = 1
 ModFolder = Mod
-ModVersion = 0.20.4
+ModVersion = 0.20.5
 TextureFE =
 TextureIcon =
 RuntimeMode = 3
@@ -221,8 +221,8 @@ for lang in ('Russian','English'):
     localized.update(ecology18.strings(lang))
     journey187.update(localized, lang)
     difficulty188.localize(localized, lang)
-    import fortressvox195
-    for extension in (adapt19,scenes19,mother19,siege19,titanunit19,fortressvox195):
+    import fortressvox195, withdrawal20
+    for extension in (adapt19,scenes19,mother19,siege19,titanunit19,fortressvox195,withdrawal20):
         labels=extension.strings(lang)
         if set(labels).intersection(localized):
             raise ValueError(f"Duplicate campaign labels in {extension.__name__}")
@@ -253,7 +253,7 @@ write(data/'scar/winconditions/K5Brood.scar','\n'.join([
     delta13.script(keys),scenes19.script(keys),mother19.script(),hive14.script(keys),
     hq17.script(sp,keys),base17.script(sp,keys),
     front,ecology18.SRC.read_text('ascii'),siege19.script(),resin18.SRC.read_text('ascii'),
-    tactics19.script(sp,keys),operations20.script(sp,keys),restore]))
+    tactics19.script(sp,keys),operations20.script(sp,keys),withdrawal20.script(),restore]))
 import selection
 selection.build(data)
 

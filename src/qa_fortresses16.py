@@ -381,6 +381,45 @@ def _controls(key, raw, nis, legacy):
         raise AssertionError((key, name, "negative control went unnoticed"))
 
 
+def _breakout(raw, data=None):
+    """Run the actual objective chain, including the early Vect death path."""
+    import battle_gear12 as gear
+    if data is not None:
+        p = data / "attrib/ebps/races/tyranids/structures/tyranids_hq.rgd"
+        fields = gear._table(gear._read(p.read_bytes()))
+        for key in (0xE3506FDF, 0x8A6E8012, 0xE7056DB7):
+            fields = gear._table(fields[key][1])
+        for key, amount in ((0x95C6E512, 60), (0x150FB7E0, 0), (0xE330DA1C, 0)):
+            assert struct.unpack_from("<f", fields[key][1])[0] == amount
+    assert "attrib/modifiers/faith_max_modifier.rgd" in gfx.a.files
+    binary = gfx.a.read("scenarios/sp/stronghold_dark_eldar.sgb")
+    for cage in (7, 8, 9):
+        assert f"mkr_prisonerCage_{cage}".encode() + struct.pack("<I", 12) + b"basic_marker" in binary
+    init = re.search(rb"g_array_prisonerCage_prisoner\s*=\s*\{\s*g_prisoner_blueprint_1.*?\}", raw, re.S)
+    start = raw.index(b"-- Restrict the Player From Building Bases")
+    end = raw.index(b"-- Remove this rule so that it never runs again", start)
+    setup = raw[raw.rfind(b"\n", 0, raw.rfind(b"\n", 0, start)) + 1:end]
+    assert b"K5Breakout211_Start()" in setup
+    code = b"function TestLock()\n" + setup + b"\nend\n"
+    code += Path(__file__).with_name("test_breakout211.lua").read_bytes()
+    count = 0
+    for case in ("manual", "early", "destroy", "refund", "cancel", "defeat",
+                 "cpu", "coop", "foreign", "defender"):
+        for first in (7, 8, 9):
+            for amount in (0, 20, 72) if case in ("manual", "early") else (20,):
+                for before in (False, True):
+                    vm = _vm(raw, K5, before, False)
+                    _initial(vm, False)
+                    vm.execute(init[0])
+                    vm.execute(code, name="@test_breakout211.lua")
+                    try:
+                        vm.globals().TestBreakout211(case, first, amount)
+                    except LuaError as err:
+                        raise AssertionError((case, first, amount, before, str(err))) from err
+                    count += 1
+    print("BREAKOUT 211 PASS -", count, "Dark Eldar cage, HQ, Vect and isolation cases")
+
+
 def check(data=None):
     if data is not None:
         data = Path(data)
@@ -395,6 +434,8 @@ def check(data=None):
         patched = strongholds16._patched(original, key) if legacy else fortress16._patch(key, original)
         if data is not None:
             assert (data / path).read_bytes() == patched, key
+        if key == "dark_eldar":
+            _breakout(patched, data)
         # Both patchers must keep every original line in its original order.
         lines = iter(patched.splitlines(keepends=True))
         assert all(line in lines for line in original.splitlines(keepends=True)), key

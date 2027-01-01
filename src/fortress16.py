@@ -103,6 +103,34 @@ def _patch(name, original, *, patrol=True):
     add(branch.start(), ''.join('    ' + line for line in _branch(name).splitlines(True)))
 
     if name == 'dark_eldar':
+        # The retail objective still controls the entire victory chain.
+        helper = Path(__file__).with_name("K5Breakout211.scar").read_text("ascii")
+        hq = _one(text, r"^[ \t]*--Does Player Have HQ\?", name)
+        setup = _one(text, r"^[ \t]*-- Restrict the Player From Building Bases", name)
+        add(setup.start(), "        K5Breakout211_Start()\n")
+        # Leave the stock HQ unlock intact. Only defer its five siblings.
+        unlock = _one(text, r"^[ \t]*Player_UnRestrictBuilding\( g_Player1, g_HQ_blueprint \)", name)
+        first = text.index("if g_bonus_generator ~= 0 then", unlock.end())
+        last = _one(text, r"^[ \t]*-- if the objective exists & all the player HQ is built", name)
+        assert setup.end() < unlock.start() < first < last.start() < hq.start()
+        add(text.rfind('\n', 0, first)+1, "        if not K5Breakout211 then\n")
+        add(last.start(), "        end\n")
+        add(hq.start(), "    K5Breakout211_Site()\n")
+        built = _one(text, r"^[ \t]*g_playerHQ_built = true", name)
+        add(text.index(nl, built.end()), "\n            K5Breakout211_Stop()")
+        for stop in re.finditer(r"^[ \t]*Rule_RemoveAll\(\)", text, re.M):
+            add(stop.start(), "    K5Breakout211_Stop()\n")
+        # Never query an empty group or remove a nonexistent ping if Vect
+        # died before the HQ objective. Keep the final stock victory rule.
+        start = text.index("function Rule_KillVect_Objective()")
+        end = text.index("function Rule_EstablishBaseOfOperation_Objective()", start)
+        for token, test in (("g_vect_ping = Objective_PingPosition", 'SGroup_Count("sg_Vect_Objective") > 0'),
+                            ("Objective_PingRemove(Objective_KillVect.title_id", "g_vect_ping ~= nil")):
+            pos = text.index(token, start, end)
+            left = text.rfind("\n", start, pos) + 1
+            right = text.index(nl, pos, end)
+            add(left, "        if not K5Breakout211_Solo() or " + test + " then\n")
+            add(right, "\n        end")
         pattern = r'Util_CreateSquadsAtMarkerEx\(g_Player1, "sg_player_freePrisoner"\.\.i,g_array_prisonerCage_prisoner\[i\], "mkr_prisonerCage_"\.\.i, 1,20\)'
         condition = _RACE + ' and i >= 7 and i <= 9'
         args = '"sg_player_freePrisoner"..i, "mkr_prisonerCage_"..i'
@@ -125,6 +153,11 @@ def _patch(name, original, *, patrol=True):
     for pos, extra in sorted(edits, reverse=True):
         text = text[:pos] + extra + text[pos:]
     result = escort16.patch(hints16.patch(text.encode('latin1'), name), name)
+    if name == "dark_eldar":
+        marker = _RACE_FN.encode("ascii")
+        if result.count(marker) != 1:
+            raise ValueError("Missing or repeated stronghold setup")
+        result = result.replace(marker, (helper + "\n").replace("\n", nl).encode("ascii") + marker)
     if patrol and name=="imperial_guard":
         import opening20
         return opening20.patch(result)

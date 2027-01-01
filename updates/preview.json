@@ -2,7 +2,7 @@
  "release": {
   "channel": "int3re/kaurava-v-heart-of-the-hive",
   "schema": 1,
-  "marker": "0.19.0 preview",
+  "marker": "0.21.2 preview",
   "sources": {
    "0.16.0 preview": [
     "0.16.0 preview",
@@ -63,22 +63,115 @@
     "0.18.8-preview.1",
     "bdf60e3bf2623232fd9eb5a784daaf7958a5b2df1625868f8a5ec1b4c7f93099",
     "fbf2db4c313a1a9edcce48f898519d57a1f9097f3a8de3483aa0bf9b8ee18736"
+   ],
+   "0.19.0 preview": [
+    "0.19.0-preview.1",
+    "03168363ac003237f1478d7e75b052068bd615e1337b20128333ef8d535083fc",
+    "615b359385c0a7359f22f10f402a8bbdea5be76bef04efd67d1b73bda116048a"
+   ],
+   "0.19.1 preview": [
+    "0.19.1-preview.1",
+    "0e3c8aa19c09ee32fa1114eebf514400d52ae59657cd6a43b95964c269dda9ae",
+    "75b6fd11c841f16b4affd518e4ee1a244e3829c24c2926835159116306bae18a"
+   ],
+   "0.19.2 preview": [
+    "0.19.2-preview.1",
+    "0d1d40b11afb488f4e0fc074c5ef6a48699c9543f54d298652906828cdd6190c",
+    "7986a4107c00a931579f23d7334c37898c73155c13b25544aaabc648dee75078"
+   ],
+   "0.19.3 preview": [
+    "0.19.3-preview.1",
+    "117f70492dc29edd585e703c6300f2db08f076b326143f430c14a4e36aea0038",
+    "cad3f0f13eca4ebdeaf9e043444227ca01eed8f15dd6bb62ccbda0f54c94e1a2"
+   ],
+   "0.19.4 preview": [
+    "0.19.4-preview.1",
+    "a518c1552b5f240c1b122f75f8f255b3881cf58f4280f3d6e6aeccdaabdac6e3",
+    "2ea9efb859048ca12274f8b617da894ba3be5a5bebb4dfa1ae9a93f9933ab4ca"
+   ],
+   "0.19.5 preview": [
+    "0.19.5-preview.1",
+    "007eaad90494bceae1dca72fbcf57b072fb19fb10f86a0845138d4a1593c2788",
+    "e6e5c4836dcf64a8c4c75d946598016382735de15357374fcbe887e9abb6f287"
+   ],
+   "0.19.6 preview": [
+    "0.19.6-preview.1",
+    "10867506b2be0347367af743aed7b86da6f7cde04da56d9491dc22da94fec119",
+    "9e0ecc3695a6fd9e02b368a9efab2d2d9a0210c0e316942145b73d6d9bb47190"
+   ],
+   "0.21.0 preview": [
+    "0.21.0-preview.1",
+    "74a9f3e70f1caa4cd925c58e28a054524fc7e8e762489df85bf5964768a758f4",
+    "761ceeeb406d79a63cb4c18ccf8a5124db04ac7918e928ae655c3a8b36196607"
+   ],
+   "0.20.5 preview": [
+    "0.20.5-preview.1",
+    "09880e6f9ac4a93be470591624b819f28692766f1d6a3c1ce3200af172378664",
+    "33070303d2b17aaa131af4178dbae4937c39e331aa452af63485620d02c83ae7"
+   ],
+   "0.20.4 preview": [
+    "0.20.4-preview.1",
+    "c5b704333b970fdee9082679ea89b6477f063cfafbeb077b5aa587c3a2ba47b9",
+    "71681f59c45e4e2d9ef1defb4f12995b61e1ba5e3eea08abfa570a7c3ff7b8dc"
+   ],
+   "0.20.0 preview": [
+    "0.20.0-preview.1",
+    "74c567ea1ec98554c38ff390eb4907ce42379ae63b4207976758f4863ac466d7",
+    "042a898ab71765932abbc2a88e05e240ca7eac25bb3b1353834f3f89454fee8d"
+   ],
+   "0.19.7 preview": [
+    "0.19.7-preview.1",
+    "026cf2c6856bf186caaea87e3f6b364c283897ed4f36586d59e0bb556ba328d4",
+    "0217f9f637e9ef5a997087075599a7e47a248a1649e14b86122ca80ccbd8fb26"
    ]
   },
   "index": {
-   "bytes": 374348741,
+   "bytes": 379840054,
    "files": [
     {
      "file": "k5-build.txt",
-     "item": "8de19ae1f447230f1cc8bd7cd826d6b335ccdca26c57e9e83260fdd51dd5322b",
-     "sha": "8de19ae1f447230f1cc8bd7cd826d6b335ccdca26c57e9e83260fdd51dd5322b",
+     "item": "1ce88dd42b0ad29ef2300798e4467c430dde67c42f7abdf5cd1254844dab2736",
+     "sha": "1ce88dd42b0ad29ef2300798e4467c430dde67c42f7abdf5cd1254844dab2736",
      "size": 16
     },
     {
      "file": "KauravaNative.module",
-     "item": "a22cc02bb76571d355589a1d14ba4dbdf0bc9182e85932663de344ac8e512a17",
-     "sha": "a22cc02bb76571d355589a1d14ba4dbdf0bc9182e85932663de344ac8e512a17",
+     "item": "12f62c4cd9cac82d3a265a99196c037185cad5be8c6d159c4f196e1f34da2ee5",
+     "sha": "12f62c4cd9cac82d3a265a99196c037185cad5be8c6d159c4f196e1f34da2ee5",
      "size": 455
+    },
+    {
+     "file": "Mod/Data/ai/metamap/settings0.ai",
+     "input": [
+      "DXP3",
+      "ai/metamap/settings0.ai",
+      "d438ed59eaddeab6d31221bff3bf03c7f35f29ce8659bb294636d3b7b4f5bdcd"
+     ],
+     "item": "58112c8929e763bf9123b86ee07d739fed5c7a3bbbd87a8dc17d3787368429d0",
+     "sha": "6909762f81ca24aae241f3310c5c7278f1f6873661415fee5d3dd8382dbd6e41",
+     "size": 6405
+    },
+    {
+     "file": "Mod/Data/ai/metamap/settings1.ai",
+     "input": [
+      "DXP3",
+      "ai/metamap/settings1.ai",
+      "5cc2960c74a5732208a552060d09b0b1be6a72b91feb46cfc255f59bc900091b"
+     ],
+     "item": "3691c2ff43ab0682f60e59e99106c3d5fbe03d81d9c60e702590b14044df41a8",
+     "sha": "829b9c342972668ca62e4cdf9629668c88d291bf51bfa886c26a7b281617a5d2",
+     "size": 6412
+    },
+    {
+     "file": "Mod/Data/ai/metamap/settings2.ai",
+     "input": [
+      "DXP3",
+      "ai/metamap/settings2.ai",
+      "0b9bab3535e6aa2d41989d2819fd0e3e157d4922f2d83fca2371ac0625547f56"
+     ],
+     "item": "0b69ae170e2a23fb0f778dea269567843de539bc66b1eff86a47290d535401c9",
+     "sha": "0751bb1243b131a28cfc683b71dcf6cc8de7e2d85b5714e2b0791c18d3ccb4cb",
+     "size": 6405
     },
     {
      "file": "Mod/Data/ai/races/chaos_marine_race/info/chaosunitstats.ai",
@@ -295,15 +388,27 @@
     },
     {
      "file": "Mod/Data/art/decals/k5/resin_0.tga",
-     "item": "9eb493412f5dac2a114ebf30faa4faead2f3d6ba6b35238cc3257470374d65f6",
-     "sha": "9eb493412f5dac2a114ebf30faa4faead2f3d6ba6b35238cc3257470374d65f6",
+     "item": "bdae5342ea20ebd5822da6831b7ec10425c17fa57e1513f1bf2cd564c05d399c",
+     "sha": "bdae5342ea20ebd5822da6831b7ec10425c17fa57e1513f1bf2cd564c05d399c",
      "size": 1048594
     },
     {
      "file": "Mod/Data/art/decals/k5/resin_1.tga",
-     "item": "a561ba20d5e528d38055fa6648caece323c50846bc006ec8785411e2b0e40265",
-     "sha": "a561ba20d5e528d38055fa6648caece323c50846bc006ec8785411e2b0e40265",
+     "item": "12257f595ef22420dd97a60d8769bb24d43d983924fe1083c60727416a98978b",
+     "sha": "12257f595ef22420dd97a60d8769bb24d43d983924fe1083c60727416a98978b",
      "size": 1048594
+    },
+    {
+     "file": "Mod/Data/art/decals/k5/root192_0.tga",
+     "item": "3b1255b2d7a185e1c0935615418c5a56ce02347423527dc05d7e041efec90199",
+     "sha": "3b1255b2d7a185e1c0935615418c5a56ce02347423527dc05d7e041efec90199",
+     "size": 65554
+    },
+    {
+     "file": "Mod/Data/art/decals/k5/root192_1.tga",
+     "item": "b3813f4d1f2e66fbff28cabfd009df06fb79282d6346241fd340a585b8775fdb",
+     "sha": "b3813f4d1f2e66fbff28cabfd009df06fb79282d6346241fd340a585b8775fdb",
+     "size": 65554
     },
     {
      "file": "Mod/Data/art/decals/k5/root_0_0.tga",
@@ -432,6 +537,50 @@
      "size": 330307
     },
     {
+     "file": "Mod/Data/art/ebps/races/tyranids/structures/capillarytower.whm",
+     "input": [
+      "A",
+      "art/ebps/races/tyranids/structures/capillarytower.whm",
+      "7a39f161437085d9f42aa86ad345ed81cc68373e183d92512d9293a97d8f0432"
+     ],
+     "item": "54bc831e636998650d4203a8eb23992fe88a023a95f53964ecfa6f857e53b895",
+     "sha": "7348b2100aaa8a4840ef9ac12ec0e5b77cd95365db961bacb3aa772190bc3cd1",
+     "size": 293175
+    },
+    {
+     "file": "Mod/Data/art/ebps/races/tyranids/structures/elitehive.whm",
+     "input": [
+      "A",
+      "art/ebps/races/tyranids/structures/elitehive.whm",
+      "73e45fd6b2700850768ba8f0a2c2d22725cefc7732758a3d42cf442384587827"
+     ],
+     "item": "11862da3fdf65320ab598ba6656f04117b9ada9365a7ba8ad4ad08902350539b",
+     "sha": "a823f1eac8f6ea1f540f4f8bf0aca4bda7996a990789c0065e4e9b24b678e66f",
+     "size": 294926
+    },
+    {
+     "file": "Mod/Data/art/ebps/races/tyranids/structures/heavyhive.whm",
+     "input": [
+      "A",
+      "art/ebps/races/tyranids/structures/heavyhive.whm",
+      "15c208bae921f25bd0d9d03ae606275acf1fcec3af4fbe4369b806f2a4cd0414"
+     ],
+     "item": "80dba9f35bea1968842227bdb3a843314b9d783a0277549ca21f8fa9f721c5f9",
+     "sha": "32fd698504b2949f4855e50e34fb8dca5e8f0b35a0edaa6f86d25a2068f3d729",
+     "size": 358922
+    },
+    {
+     "file": "Mod/Data/art/ebps/races/tyranids/structures/hq.whm",
+     "input": [
+      "A",
+      "art/ebps/races/tyranids/structures/hq.whm",
+      "15b0b32fae0882526474c3198497b16726fa76a7c08d42eb803fc44b03329358"
+     ],
+     "item": "06e4d88bf9cb0a499dbc927751ea2705a5cd14c4af8cb468e6eded706e0818c8",
+     "sha": "7584891b89dbd4ddc3f16047d9f40331564ab252d270c7834ba2828ba50ab682",
+     "size": 500491
+    },
+    {
      "file": "Mod/Data/art/ebps/races/tyranids/structures/k5c_capillarytower.lua",
      "input": [
       "A",
@@ -460,9 +609,9 @@
       "art/ebps/races/tyranids/structures/capillarytower.whm",
       "7a39f161437085d9f42aa86ad345ed81cc68373e183d92512d9293a97d8f0432"
      ],
-     "item": "268786b035bf5a71d6de4bb42d3d1dcec35e91fcc55c04f38d88138e3c9e61a7",
-     "sha": "ceb30ea82f69f0211b61ee275c1ad086d09739242455f6ab3d383b19f20a8bc2",
-     "size": 85202
+     "item": "fd6f486361278258a495292fe71bc4d6a70c1904705bf11cb23eae7a6b9c1597",
+     "sha": "d95013c05ba8102b5bf6b4dfca8b41166b797c6488191cd99697b00a91a6a213",
+     "size": 321403
     },
     {
      "file": "Mod/Data/art/ebps/races/tyranids/structures/k5c_elitehive.lua",
@@ -493,9 +642,9 @@
       "art/ebps/races/tyranids/structures/elitehive.whm",
       "73e45fd6b2700850768ba8f0a2c2d22725cefc7732758a3d42cf442384587827"
      ],
-     "item": "da15c2f4725aff2df8519b3738d032c520bb144af54a4570ded28130a521a5c6",
-     "sha": "da16c584d41b31810986319f1018236789ac5f3df40a435e64bce5512a217365",
-     "size": 441737
+     "item": "44da9f57e8443db725c10a4c52f6f06552f9e1ec98213bbf5c468befcaa28c58",
+     "sha": "d140c95ed510f5c66fba3d1f63b4216efc034557194af0e4d98dbc36c69d22fa",
+     "size": 456738
     },
     {
      "file": "Mod/Data/art/ebps/races/tyranids/structures/k5c_heavyhive.lua",
@@ -526,9 +675,9 @@
       "art/ebps/races/tyranids/structures/heavyhive.whm",
       "15c208bae921f25bd0d9d03ae606275acf1fcec3af4fbe4369b806f2a4cd0414"
      ],
-     "item": "d268c89ef79c918391a7b0e44f111e8cd0c5a6119446cad540497b512b9db162",
-     "sha": "9c83f9a572c23b262d9bd3a9e70a34f5bb95e44e8f3a6b6dd21c0923d068dd89",
-     "size": 513553
+     "item": "e863f0a6e108cbab88e9efaaf168fbf66434f7f61e221a746478d9458cde49ff",
+     "sha": "04b636587fe884dd645fc941bcd7fbddd18aca524a4efd765fdf746ccf9cea95",
+     "size": 500538
     },
     {
      "file": "Mod/Data/art/ebps/races/tyranids/structures/k5c_hq.lua",
@@ -559,9 +708,9 @@
       "art/ebps/races/tyranids/structures/hq.whm",
       "15b0b32fae0882526474c3198497b16726fa76a7c08d42eb803fc44b03329358"
      ],
-     "item": "60b5643287df8d2eb861e80ba1127128c3f5397a3438cd4a1999542d3f7842f2",
-     "sha": "b52dee6bc1a3166292e0db07baf51cb31befdcf025304949b46e987e58005062",
-     "size": 480130
+     "item": "c872ee69ea63a127023f44d4ac532ddfd6b3c520f981a61c62d179bd6b048df0",
+     "sha": "298473680fd6e40aa9e4d6d55f65806d6eefba492f28e2ebdbec009ac9f1ab7b",
+     "size": 702695
     },
     {
      "file": "Mod/Data/art/ebps/races/tyranids/structures/k5c_magmavent.lua",
@@ -592,9 +741,9 @@
       "art/ebps/races/tyranids/structures/magmavent.whm",
       "c9b597e183cacd6569d4b9368b816053aa0de84b6c777fd7b45220b7b723b8e8"
      ],
-     "item": "de1c05a8f20c5778f62b529545568d87398f47abd2ab001c368557376dbc9f14",
-     "sha": "1c712118094d22ed35bf06d5a9b9d9626ce2bff7e83317d829615e04aeb61eed",
-     "size": 38227
+     "item": "9b458247fe5622901cc8dd32509b91d84f3b16bca99d3640fa37ebd35992d3f9",
+     "sha": "bc2e6c92bd13fdb188232c7501f893d9929d3f4c1c2b1ba59af03afc884ce54c",
+     "size": 116412
     },
     {
      "file": "Mod/Data/art/ebps/races/tyranids/structures/k5c_reclamationpool.lua",
@@ -625,9 +774,9 @@
       "art/ebps/races/tyranids/structures/reclamationpool.whm",
       "634d3e350cba1f61dd620359577408f380087c42da3f688e0300467d7af301d9"
      ],
-     "item": "152041ab84ff2ff583723a1b8f6c7fa8a3b605f81f901ab00000dd9adb7c0bdd",
-     "sha": "111e65f0fba5ffee7db3a626b2d967b30cb0bfb4a66bcc9a0b1f74ed81d72fd3",
-     "size": 297897
+     "item": "d24711c90f7d8e8eeaa88f929dd9cb08b9cf9dad5bfaa2b5e70f45e755e966f9",
+     "sha": "490414b7c2e639305d724ddabd91471040f4e41d06166ea7b880129401b43223",
+     "size": 375326
     },
     {
      "file": "Mod/Data/art/ebps/races/tyranids/structures/k5c_relichive.lua",
@@ -658,9 +807,9 @@
       "art/ebps/races/tyranids/structures/relichive.whm",
       "b1f3ab123382d16ff73077894ec1f4d952b435da7c955c9d9856dcbb970a4133"
      ],
-     "item": "61f0b80dd7f5cb0c1300f3e624079111b25572fca0013e453cae8c9477ee5fce",
-     "sha": "8036134a87d5316164c7555b65bf67a7a3bcd08f922c7866609357aaa5d16dfc",
-     "size": 244530
+     "item": "841812378f57a4726bc041ce1e30deee6c280b19fffe9cb85176f44132bdd14a",
+     "sha": "d1db1a501f4ea9695d5038356334caa0ee1058e848d951d521641fe2011d793d",
+     "size": 362295
     },
     {
      "file": "Mod/Data/art/ebps/races/tyranids/structures/k5c_sporechimney.lua",
@@ -691,9 +840,9 @@
       "art/ebps/races/tyranids/structures/sporechimney.whm",
       "32673317deeb3738f0b4a179905653f96a1af9c06aef8c1edad8b1b18253d766"
      ],
-     "item": "48dc222262221795a18c4d160e202e1c28749d2436ac95b512064150f4798b50",
-     "sha": "5ecacf1c4caecabd619454b09e5e5ef25b06a33085238f8a52ec96df2080b356",
-     "size": 232315
+     "item": "666cac1ee5b795bcf1c177b8d9e6e1a694651eee4f5209ac3edfaf9ddcf35f26",
+     "sha": "cacfe5f6ba572811fd93a3402df9c18c11cc5a273857e1ec81ac895956509c21",
+     "size": 352694
     },
     {
      "file": "Mod/Data/art/ebps/races/tyranids/structures/k5c_stealerhive.lua",
@@ -724,9 +873,9 @@
       "art/ebps/races/tyranids/structures/stealerhive.whm",
       "f4448ee0dd8a0b5d4316726ea4de49713f78081576eaa2dcecd889c7c31eca9a"
      ],
-     "item": "499fc5272b5d609d3ba6c0e39adf533b9c686b8312e0fe52d6e643e472df8719",
-     "sha": "206514fe52f8f214da1b21fc74090213a80e7eedf7fa3e6a6f0b0e24a3748f15",
-     "size": 591113
+     "item": "b45ced443db96a6f529fb096d0cef693904badb52d05ed4db9030ffeb0733e26",
+     "sha": "70e91d460de22a8d9eeb1d326eea3c1a821e00b4c5658ab5297345b86d7eafa7",
+     "size": 365609
     },
     {
      "file": "Mod/Data/art/ebps/races/tyranids/structures/k5c_troophive.lua",
@@ -757,9 +906,9 @@
       "art/ebps/races/tyranids/structures/troophive.whm",
       "2eeda960d10ce4fd7735d4bfe8a16aae88186d3ec89aa5b129e2caacb3063a09"
      ],
-     "item": "ddfec08a19f505bb6051bb8ed9446ec24d5e9dd6b353e4044674936db7fcd58e",
-     "sha": "8ccced18e724b35b988a81d64ef30d1c42e2c385a98a6fca866b780210f76cfa",
-     "size": 624838
+     "item": "12eb34360ba3ae85481e805a1ed68f3bd4787291caafd08094161bc07a757f1d",
+     "sha": "e6a6e5e5dbf65927412a6334dae8d660a9236e943415e7cf9b5b12c9db57e529",
+     "size": 529123
     },
     {
      "file": "Mod/Data/art/ebps/races/tyranids/structures/k5c_warriorhive.lua",
@@ -790,9 +939,9 @@
       "art/ebps/races/tyranids/structures/warriorhive.whm",
       "1b21dcb15928ad90652fdf53d3d27db79d3fa52e5625acb93303f74a47025580"
      ],
-     "item": "3f69b96c7077686d7addaeb4aa3441c63e3d05ae755589b6eb726ab8fcc0ab54",
-     "sha": "d233e9fade16c6ef690223cc4d64b8df36302b9127a59ca09bf297193b2676a1",
-     "size": 472272
+     "item": "4b86cf7f3ee5cbe6e0fbf9fca244f639b606dbf5a5226fc3bf55daa888cdc0aa",
+     "sha": "5808326f2dd70602a9e36e94d632eedd6bf061b2530e13bf1615c2569b854dc5",
+     "size": 477637
     },
     {
      "file": "Mod/Data/art/ebps/races/tyranids/structures/k5nursery.lua",
@@ -861,15 +1010,93 @@
      "size": 252185
     },
     {
+     "file": "Mod/Data/art/ebps/races/tyranids/structures/magmavent.whm",
+     "input": [
+      "A",
+      "art/ebps/races/tyranids/structures/magmavent.whm",
+      "c9b597e183cacd6569d4b9368b816053aa0de84b6c777fd7b45220b7b723b8e8"
+     ],
+     "item": "2dff2b3fc5c4ac3749e33f90b350f57889e3b0a01d5ece2a1aa204e763a04cac",
+     "sha": "fe35fd47ab9f009339cc17c72930ed1e9f566c25bebf5aa2e85b7fee9089dbaf",
+     "size": 110768
+    },
+    {
+     "file": "Mod/Data/art/ebps/races/tyranids/structures/reclamationpool.whm",
+     "input": [
+      "A",
+      "art/ebps/races/tyranids/structures/reclamationpool.whm",
+      "634d3e350cba1f61dd620359577408f380087c42da3f688e0300467d7af301d9"
+     ],
+     "item": "7bd9eebfe6ef51471faca92057f37d452fbd93f46258baa1d93fce6279feb1cd",
+     "sha": "b4ba5f7f47d94fffec1c92ae46487eab19a284a59ad80bb13afdb01ac53858d7",
+     "size": 277546
+    },
+    {
+     "file": "Mod/Data/art/ebps/races/tyranids/structures/relichive.whm",
+     "input": [
+      "A",
+      "art/ebps/races/tyranids/structures/relichive.whm",
+      "b1f3ab123382d16ff73077894ec1f4d952b435da7c955c9d9856dcbb970a4133"
+     ],
+     "item": "9edd37d180e15e543f38b89e42fe4de1aea6fb8bd6fe77f85d079d16d9e6b61b",
+     "sha": "62fa908979191987b5a314c8aa3a97141f9d7e9290878c551565693ea2cba304",
+     "size": 262679
+    },
+    {
+     "file": "Mod/Data/art/ebps/races/tyranids/structures/sporechimney.whm",
+     "input": [
+      "A",
+      "art/ebps/races/tyranids/structures/sporechimney.whm",
+      "32673317deeb3738f0b4a179905653f96a1af9c06aef8c1edad8b1b18253d766"
+     ],
+     "item": "a6dd7324dee49c8d13a95346d3665c6a1909360ce4487eb76762de7ed0f0976c",
+     "sha": "45fb5c7bd2f28656b554c643ce7663373dc6dda10f9e91a90d063277d5ae6640",
+     "size": 255098
+    },
+    {
+     "file": "Mod/Data/art/ebps/races/tyranids/structures/troophive.whm",
+     "input": [
+      "A",
+      "art/ebps/races/tyranids/structures/troophive.whm",
+      "2eeda960d10ce4fd7735d4bfe8a16aae88186d3ec89aa5b129e2caacb3063a09"
+     ],
+     "item": "6600257407e536334dc8654026545800d5266f0bc1014e5bb94dd497414a3d58",
+     "sha": "580e314ea61284fce886f3153d6f90f67707b01b10457c60d71f638e9c415c98",
+     "size": 393043
+    },
+    {
+     "file": "Mod/Data/art/ebps/races/tyranids/structures/warriorhive.whm",
+     "input": [
+      "A",
+      "art/ebps/races/tyranids/structures/warriorhive.whm",
+      "1b21dcb15928ad90652fdf53d3d27db79d3fa52e5625acb93303f74a47025580"
+     ],
+     "item": "b6e0759591a6bc9728e83c6e26d5d7998665e92b3b77f36e098a3dc5d32f75f4",
+     "sha": "c0484349b7f7fdcaaed94345ea13ac56fc4ff4e0a5f7481e5af903c4562e9ed4",
+     "size": 352833
+    },
+    {
      "file": "Mod/Data/art/ebps/races/tyranids/texture_share/k5_chitin1.rsh",
      "item": "b559ba715e50f0792aebfb02f1d7fbb7b834d077dfaa0908c4654b4a94e4179f",
      "sha": "b559ba715e50f0792aebfb02f1d7fbb7b834d077dfaa0908c4654b4a94e4179f",
      "size": 351028
     },
     {
+     "file": "Mod/Data/art/ebps/races/tyranids/texture_share/k5_elytron.rsh",
+     "item": "902fca7097474af5f4865e15347ae37f2fc15e8bee2429845b69f6b8ad0a30a5",
+     "sha": "902fca7097474af5f4865e15347ae37f2fc15e8bee2429845b69f6b8ad0a30a5",
+     "size": 351028
+    },
+    {
+     "file": "Mod/Data/art/ebps/races/tyranids/texture_share/k5_lacunae.rsh",
+     "item": "23937b92d24b301b5b3a4a1dfc54aa47f454b6acd717fc282940c0dafefeba93",
+     "sha": "23937b92d24b301b5b3a4a1dfc54aa47f454b6acd717fc282940c0dafefeba93",
+     "size": 351028
+    },
+    {
      "file": "Mod/Data/art/ebps/races/tyranids/texture_share/k5_marrow1.rsh",
-     "item": "e45091a6d24a700ff386d965a29d8727ae635a51e13ba9ccd5dbc70be8cd4c85",
-     "sha": "e45091a6d24a700ff386d965a29d8727ae635a51e13ba9ccd5dbc70be8cd4c85",
+     "item": "e738da1f57943b5bd4b3bef084810c67b55bf98f43867beb016ff41cad23781e",
+     "sha": "e738da1f57943b5bd4b3bef084810c67b55bf98f43867beb016ff41cad23781e",
      "size": 351028
     },
     {
@@ -880,8 +1107,8 @@
     },
     {
      "file": "Mod/Data/art/ebps/races/tyranids/texture_share/k5broodbag.rsh",
-     "item": "361caa4d550e0f28d0897e096d7a88ec61b68a51263d57b21333c3e32d66121f",
-     "sha": "361caa4d550e0f28d0897e096d7a88ec61b68a51263d57b21333c3e32d66121f",
+     "item": "9b692ed89d4ef204edeaa575d1f8a6a64242b7673971cdea6701c3687e164bfd",
+     "sha": "9b692ed89d4ef204edeaa575d1f8a6a64242b7673971cdea6701c3687e164bfd",
      "size": 351028
     },
     {
@@ -940,15 +1167,26 @@
      "size": 1053420
     },
     {
+     "file": "Mod/Data/art/ebps/races/tyranids/troops/carnifex.whe",
+     "input": [
+      "A",
+      "art/ebps/races/tyranids/troops/carnifex.whe",
+      "46b980c188b7d21ac12f6e5a5d11e616b539043b1efa541007cdf7bd83e6ac69"
+     ],
+     "item": "d248e4f194cdf753b41c9f30723d5a9409eeb1bcdf74cc1cea3b326a0ac42e34",
+     "sha": "aab9188fe612aa3c9a94fa90036875fe92d99cc6df6c5b1545ca94660e0101cd",
+     "size": 22447
+    },
+    {
      "file": "Mod/Data/art/ebps/races/tyranids/troops/carnifex.whm",
      "input": [
       "A",
       "art/ebps/races/tyranids/troops/carnifex.whm",
       "cb9d431d56a119d8ab3ac815b231c36239e7c2a1414278543871d18746ac9358"
      ],
-     "item": "13b20665a4dd4d3efad163c1164fce892f1444ae38c4b5004b2aa3aeab618df3",
-     "sha": "58bdbd778dfd8bf5e481ca4d0fbd6b84c322c66644b752e2e2e8aaf9517b50e1",
-     "size": 1991389
+     "item": "a0812ca700c8d19cd57387d4896b904610b617d4f3a824d4dee63e4e230d5591",
+     "sha": "cdc74c679403f00a8d4a9f23d2fdfcdca4b4d92f0be5833f86c7cd15d6d632c8",
+     "size": 2207399
     },
     {
      "file": "Mod/Data/art/ebps/races/tyranids/troops/carnifex_khazi.whm",
@@ -957,9 +1195,20 @@
       "art/ebps/races/tyranids/troops/carnifex_khazi.whm",
       "cb9d431d56a119d8ab3ac815b231c36239e7c2a1414278543871d18746ac9358"
      ],
-     "item": "13b20665a4dd4d3efad163c1164fce892f1444ae38c4b5004b2aa3aeab618df3",
-     "sha": "58bdbd778dfd8bf5e481ca4d0fbd6b84c322c66644b752e2e2e8aaf9517b50e1",
-     "size": 1991389
+     "item": "04b679422634a29ee1ed3a25cb6d2ef3ea871bd79fedcdf5dc783631d75242a5",
+     "sha": "8ddd9cb33fb6c29995870a3dd3d362beba904cbe78dc2a7c86f7c17f954281bf",
+     "size": 2077550
+    },
+    {
+     "file": "Mod/Data/art/ebps/races/tyranids/troops/carnifex_skiller.whe",
+     "input": [
+      "A",
+      "art/ebps/races/tyranids/troops/carnifex_skiller.whe",
+      "46b980c188b7d21ac12f6e5a5d11e616b539043b1efa541007cdf7bd83e6ac69"
+     ],
+     "item": "d248e4f194cdf753b41c9f30723d5a9409eeb1bcdf74cc1cea3b326a0ac42e34",
+     "sha": "aab9188fe612aa3c9a94fa90036875fe92d99cc6df6c5b1545ca94660e0101cd",
+     "size": 22447
     },
     {
      "file": "Mod/Data/art/ebps/races/tyranids/troops/carnifex_skiller.whm",
@@ -968,9 +1217,9 @@
       "art/ebps/races/tyranids/troops/carnifex_skiller.whm",
       "cb9d431d56a119d8ab3ac815b231c36239e7c2a1414278543871d18746ac9358"
      ],
-     "item": "13b20665a4dd4d3efad163c1164fce892f1444ae38c4b5004b2aa3aeab618df3",
-     "sha": "58bdbd778dfd8bf5e481ca4d0fbd6b84c322c66644b752e2e2e8aaf9517b50e1",
-     "size": 1991389
+     "item": "6456ea9daf24a3017c13454b9cf58b64add02c29feb0a49a8bd5956e100d8293",
+     "sha": "63d2efde5e4f2dbce28c274f0ee4b5884895371607218c71d3925dd9ce0badd1",
+     "size": 2207399
     },
     {
      "file": "Mod/Data/art/ebps/races/tyranids/troops/gargoyle.whm",
@@ -990,9 +1239,9 @@
       "art/ebps/races/tyranids/troops/genestealer.whm",
       "25ab035e44408ad35d7a376cba17647af4ed6624a2dfe77bf412903ad9779faa"
      ],
-     "item": "37afa366efd9d53ecd241ca051c9986b06dc7ca0a12a7d5abb647992fa08f24a",
-     "sha": "70883afa8c03fefd8c56f59a1cd21eeb412d06426fe841f97c9f195d83883a7d",
-     "size": 3966929
+     "item": "84682f2af83737977e8e2658ecfae6df9ee13de54dad949aed6188aca51da86c",
+     "sha": "f571ed4e20910849bc9fa5d74202c50c6208a699a844d442fbd30f7e05f45100",
+     "size": 4052487
     },
     {
      "file": "Mod/Data/art/ebps/races/tyranids/troops/hivetyrant.whe",
@@ -1012,9 +1261,9 @@
       "art/ebps/races/tyranids/troops/hivetyrant.whm",
       "e1f0cac9e43abf65397b5f6dc59b29290cb940ff3cb37ecabd1836108cb4207b"
      ],
-     "item": "810ba768d9d350a0efda333971c5bb9eefbb56c685f8336149bc3277a2bdfe10",
-     "sha": "4b051edac863f23469466d8b4249ba202fd4f344854f91ca0f0c7ee6beab20ca",
-     "size": 3793405
+     "item": "4ae9fb12e7127b232255b5cac502356829b79e690936df86cf6c4072b6b28086",
+     "sha": "da25284146f55e77f909b2036c597cfb4655bba0d2a3ad47ab34aac76c8479bf",
+     "size": 3906157
     },
     {
      "file": "Mod/Data/art/ebps/races/tyranids/troops/hormagaunt.whm",
@@ -1023,9 +1272,9 @@
       "art/ebps/races/tyranids/troops/hormagaunt.whm",
       "dc3c4aedba83801b7d7fbe063128ab9e1ee9c60c9cd283259ed56b7af16974cb"
      ],
-     "item": "d5452dfe0ae7e3b9f07be6ae4da1d4d5bbbdafb55d293454e4ad3696448be03a",
-     "sha": "8782e80b2aa3e84fa98e3054e8a324c15d383f80f58748c06d2730a4dc008ecf",
-     "size": 1356029
+     "item": "89cf915faa98f112f3d8ef13b509724fd010139a079d9fe23865db9238fdc443",
+     "sha": "3b44c7bcbefee0b536f01f07c6c5976839d327c9a4e85e19ebe8e7db9ca97ddd",
+     "size": 1358236
     },
     {
      "file": "Mod/Data/art/ebps/races/tyranids/troops/k5hierophant.lua",
@@ -1045,9 +1294,9 @@
       "art/ebps/races/tyranids/troops/biovore.whe",
       "da4272d68f5d51db7b9caee3891c1cacc4f10eb96dc39bae32d39be4e8c5b328"
      ],
-     "item": "413c35dc24f646d560592f4dc09b9658ef16931ac78047d7584d596489eafc3a",
-     "sha": "477c1eeef12e93da225c73d990d7ec191834e564defe7c390be0bec09a7247f9",
-     "size": 11922
+     "item": "7c46e82bac41f9ef7e8ef6b57979a7ddfe8fdaa04c0bc801ee31b8f9c96d65d0",
+     "sha": "1ede19525944bab64f93258226f59c7660ed6c60e7742b9c2b7cbb079596df32",
+     "size": 12137
     },
     {
      "file": "Mod/Data/art/ebps/races/tyranids/troops/k5hierophant.whm",
@@ -1056,9 +1305,9 @@
       "art/ebps/races/tyranids/troops/biovore.whm",
       "ba58328bfbf3403be2829112b5def62f0e602e9f1a76162495421c7b53ba8969"
      ],
-     "item": "1319e44847b24e334d4130a6614c5baeaa49615dbf92fbc35afed7e0835a6056",
-     "sha": "19be5bd87af4410571fb2b5a839c4b4c6c59861f576de0233de1c0538b25127e",
-     "size": 4052330
+     "item": "2bc87642850f5567faed403c329b9567ec29a0fe0d79bfa0aa12d668e61432fe",
+     "sha": "3f61c46280936d813acac8aff9d0ec0a2ad9588700c3df0bb8f8550a9bf79113",
+     "size": 4441298
     },
     {
      "file": "Mod/Data/art/ebps/races/tyranids/troops/k5titan_fe.lua",
@@ -1089,9 +1338,9 @@
       "art/ebps/races/tyranids/troops/hivetyrant.whm",
       "e1f0cac9e43abf65397b5f6dc59b29290cb940ff3cb37ecabd1836108cb4207b"
      ],
-     "item": "5a50edf436a9a4f0473ffadefa63792562cf353b408ec7ec51eb27535afd046a",
-     "sha": "006482f7934b454dbe93cff1eaf33116bbaaa867b8a677dc25796981f8a6ac8c",
-     "size": 3924089
+     "item": "2391be33644a0047904a7856071dbb664049772a421cbbabdd1f788d140b0925",
+     "sha": "5d1edb6bf3458514047de8d1f6e6482c43a2926f1386107a8b567dfc65a7a333",
+     "size": 4036841
     },
     {
      "file": "Mod/Data/art/ebps/races/tyranids/troops/lictor.whm",
@@ -1111,9 +1360,9 @@
       "art/ebps/races/tyranids/troops/oldoneeye.whm",
       "f020594b50771b7fbc4e7d7d559ca2c9efef9d1600356f1ab109822c3cdce754"
      ],
-     "item": "935eaebad8ea3be9abba319b296f514254369ba9abc651ea9209af5632564b92",
-     "sha": "2838d6f01af85391699cbb79bceb88a6337f0c10f29cb0f5c0b60eb497993f4c",
-     "size": 1980198
+     "item": "4592ff2279c1bdf164858aac1411527f1d1e739f4d17ed8b52fbb4c8cbf6dd06",
+     "sha": "1639e0753483502a42f817364475eb26574739a08c1fddc97b81a1f2ec7450b9",
+     "size": 2050167
     },
     {
      "file": "Mod/Data/art/ebps/races/tyranids/troops/rangedgaunt.whm",
@@ -1122,9 +1371,9 @@
       "art/ebps/races/tyranids/troops/rangedgaunt.whm",
       "a320235dae738b3a07a5f2f15b0ad45165532ac5dc8f650ac40f7f263bd52fe2"
      ],
-     "item": "25dcd7625edab498b41fcf8e9f8002aaeaf26fd8cb2c360da08191ff1d29a796",
-     "sha": "b704326860a10fa9897387e813326ac4b8b11e4d2e83cb48178c6847ced1c326",
-     "size": 1992650
+     "item": "d42b578fbcc680e22fa987a287a39a1ff8987fe33c976ede9f305fcf53a9c647",
+     "sha": "ff726bac1afdb64a186acb5fc14a404bd687617c1103daf2c9a5a5fa98f18c4b",
+     "size": 1993206
     },
     {
      "file": "Mod/Data/art/ebps/races/tyranids/troops/ravener.whm",
@@ -1144,9 +1393,9 @@
       "art/ebps/races/tyranids/troops/spinegaunt.whm",
       "db24d87fd1b2a56075c7c55690b16e1bc56655f2b5fa5e84a59734e4dd6c00ca"
      ],
-     "item": "0978d231ded6580f2e5d79e8e29afec8efdd9e140f22010db9da4df0b06b19c2",
-     "sha": "ef45705a3d647ae022d07ae50dc960cef626604b90631c890dbcf159cfb14873",
-     "size": 1778504
+     "item": "9a5d85383d81930666e0aebd95df33f9f8eb615eff38fa5bd08f2471a40b5281",
+     "sha": "2688231d58691f81b4ceeef0a17c086fffc147cb02780ebc4a7825562974f732",
+     "size": 1762104
     },
     {
      "file": "Mod/Data/art/ebps/races/tyranids/troops/trygon.whm",
@@ -1155,9 +1404,9 @@
       "art/ebps/races/tyranids/troops/trygon.whm",
       "8941dc16b308f4326a54e973bf154da1461c63a83b58c05219884e3901b480ae"
      ],
-     "item": "da9e1535c21d67443b0312236e3921986d377fcfdc471f33c37a049d1e59599e",
-     "sha": "7e4a567d07d6dcad9eaa5e17fdceb48f084c24671be43fbf5c7375e717b78d24",
-     "size": 1591361
+     "item": "89bbd8a537245684101fe95eeb030338f7bf9bc414f29d4119c721fcdb25ec9b",
+     "sha": "25963798ff92f50173c61a117adf0b252749f3a6626563abb7c09526b1caccce",
+     "size": 1693890
     },
     {
      "file": "Mod/Data/art/ebps/races/tyranids/troops/warrior.whm",
@@ -1166,9 +1415,9 @@
       "art/ebps/races/tyranids/troops/warrior.whm",
       "5754838067c694763d603f5b7801861864983fbda4b022733e93c29cc2efd127"
      ],
-     "item": "e4c19239cbebf2fb74366721af71ddb7a1217767aee220c88af944197819b4e4",
-     "sha": "9169aeb31b33049ebfb6fd68e179694bdfc0933e0984c6596164ff955e35cebf",
-     "size": 10161703
+     "item": "ce8444a52137d9c29b709bed82a8437096e8bf638878c5baa03e98810b3ebafb",
+     "sha": "47546165c3af97a1b179c5e035eb64e4607e413f109958fe2767f2b59f1ff4eb",
+     "size": 10195108
     },
     {
      "file": "Mod/Data/art/ebps/races/tyranids/troops/zoanthrope.whm",
@@ -1199,9 +1448,9 @@
       "art/ebps/races/tyranids/troops/carnifex_skiller.whe",
       "46b980c188b7d21ac12f6e5a5d11e616b539043b1efa541007cdf7bd83e6ac69"
      ],
-     "item": "85b7c3e3c899236330d40b80c8bda66cd0e276f810a54fdd217f1dc05d4e9df2",
-     "sha": "46b980c188b7d21ac12f6e5a5d11e616b539043b1efa541007cdf7bd83e6ac69",
-     "size": 21647
+     "item": "5135a45540c4efccb9b3d8e24ac0f55dad8b29487c2a3cdb8789c0ccc5aadeb4",
+     "sha": "ee02d64a1043f937d4e0a1d743babcfba51e36200ba94bf68ccac250d1f9c72b",
+     "size": 21859
     },
     {
      "file": "Mod/Data/art/ebps/races/tyranids/troops/zz_k5_tervigon.whm",
@@ -1210,9 +1459,9 @@
       "art/ebps/races/tyranids/troops/carnifex_skiller.whm",
       "cb9d431d56a119d8ab3ac815b231c36239e7c2a1414278543871d18746ac9358"
      ],
-     "item": "3a86ec29b21c1bbe3a8aab33ab9d605c938c89551fa1f8be91675fd8ee7bed00",
-     "sha": "bc43c60b333dd5ed1be207e8cb1560aa1eb07bc34e5e000a9584af827d660458",
-     "size": 2467581
+     "item": "f9b9ac882d90e7821f1fe2d8170e80bc932280fbd886dd335cebc70e2d70db1e",
+     "sha": "d6743f758b7047bc6bbdc6894c0216f8e3cc303cfc40dce8943e7caf8b15c455",
+     "size": 2605581
     },
     {
      "file": "Mod/Data/art/events/k5/bile.events",
@@ -1276,75 +1525,87 @@
     },
     {
      "file": "Mod/Data/art/events/k5/resin_0_1.events",
-     "item": "03feacc961abdf3d775fc4d3592769dfbe9e20a1167c0d81b587c4bfda8918da",
-     "sha": "03feacc961abdf3d775fc4d3592769dfbe9e20a1167c0d81b587c4bfda8918da",
+     "item": "0a8de54db527b60195d6cf964d62e9ac7c7ab431d39825ab98efb7a096632c58",
+     "sha": "0a8de54db527b60195d6cf964d62e9ac7c7ab431d39825ab98efb7a096632c58",
      "size": 260
     },
     {
      "file": "Mod/Data/art/events/k5/resin_0_2.events",
-     "item": "9435b2eed0cb751c37f258db9fba73242976405ee11acb8e29d67b0949dfbb49",
-     "sha": "9435b2eed0cb751c37f258db9fba73242976405ee11acb8e29d67b0949dfbb49",
+     "item": "72cee353052bfcf172108f3daf1fb813f80c178d0039b562ba21949b61b81ded",
+     "sha": "72cee353052bfcf172108f3daf1fb813f80c178d0039b562ba21949b61b81ded",
      "size": 260
     },
     {
      "file": "Mod/Data/art/events/k5/resin_0_3.events",
-     "item": "5d6d5b4604d8684ef653f1c5ec4899ed180686a9ce964e440b17441c60114750",
-     "sha": "5d6d5b4604d8684ef653f1c5ec4899ed180686a9ce964e440b17441c60114750",
+     "item": "e4b37611da93b5ecb5f1fac9e377c68572ea1e753cd87189a26401d6dfe81da7",
+     "sha": "e4b37611da93b5ecb5f1fac9e377c68572ea1e753cd87189a26401d6dfe81da7",
      "size": 260
     },
     {
      "file": "Mod/Data/art/events/k5/resin_0_4.events",
-     "item": "c6634156f527897ef9911e8de50da2818731e5ad3fec0bb8843ad264ec6331dd",
-     "sha": "c6634156f527897ef9911e8de50da2818731e5ad3fec0bb8843ad264ec6331dd",
+     "item": "846eda2ee172e8740a814635c13993c63e81d65bb871080a46d16f62daaffbde",
+     "sha": "846eda2ee172e8740a814635c13993c63e81d65bb871080a46d16f62daaffbde",
      "size": 260
     },
     {
      "file": "Mod/Data/art/events/k5/resin_0_5.events",
-     "item": "ac6d55634c48d47e8c3badfec45646f558e41fdbc9f742aba4608379121ebf20",
-     "sha": "ac6d55634c48d47e8c3badfec45646f558e41fdbc9f742aba4608379121ebf20",
+     "item": "ee9fc57b00add1d9698b8fe69bd9ee23e4240359156ce4771c7df37cabca9c05",
+     "sha": "ee9fc57b00add1d9698b8fe69bd9ee23e4240359156ce4771c7df37cabca9c05",
      "size": 260
     },
     {
      "file": "Mod/Data/art/events/k5/resin_0_6.events",
-     "item": "3e57122d15ed9112d3efd2151bd893d797cebb420de0a021450b06b7aca5da03",
-     "sha": "3e57122d15ed9112d3efd2151bd893d797cebb420de0a021450b06b7aca5da03",
+     "item": "919ecf620bf0a120372cbf437d09c4a1259113b331511895d53e8a9a532d0084",
+     "sha": "919ecf620bf0a120372cbf437d09c4a1259113b331511895d53e8a9a532d0084",
      "size": 260
     },
     {
      "file": "Mod/Data/art/events/k5/resin_1_1.events",
-     "item": "1aee6ee0e91241435ff53539dc4e108dd0b2c00fae35b912883cd7b45928fa37",
-     "sha": "1aee6ee0e91241435ff53539dc4e108dd0b2c00fae35b912883cd7b45928fa37",
+     "item": "6e53cef97126ca7ac5885cdbf5269f00fbaec87463ccf9870220bb877b616740",
+     "sha": "6e53cef97126ca7ac5885cdbf5269f00fbaec87463ccf9870220bb877b616740",
      "size": 260
     },
     {
      "file": "Mod/Data/art/events/k5/resin_1_2.events",
-     "item": "5096035aa2769e3d9295d7a14a143091a903736b3ffb816bb59572fa8f6d7bd8",
-     "sha": "5096035aa2769e3d9295d7a14a143091a903736b3ffb816bb59572fa8f6d7bd8",
+     "item": "17621c31a3f64badf495fdd16504a54a331e3bec37348a11f3d00dbcdeb197d7",
+     "sha": "17621c31a3f64badf495fdd16504a54a331e3bec37348a11f3d00dbcdeb197d7",
      "size": 260
     },
     {
      "file": "Mod/Data/art/events/k5/resin_1_3.events",
-     "item": "5c2d07d80f5827ff688d9d74fdd3c20c9f7c16719948b2b47ef32fd390feeca9",
-     "sha": "5c2d07d80f5827ff688d9d74fdd3c20c9f7c16719948b2b47ef32fd390feeca9",
+     "item": "0c7b90694fc82105e6aa1203a61ca9552b4e964e6401881f30bd9144aa2e4d90",
+     "sha": "0c7b90694fc82105e6aa1203a61ca9552b4e964e6401881f30bd9144aa2e4d90",
      "size": 260
     },
     {
      "file": "Mod/Data/art/events/k5/resin_1_4.events",
-     "item": "103863055aee30bffb38b367495423e8ed6e4aafe578cc4fc94199dc69cf6e3e",
-     "sha": "103863055aee30bffb38b367495423e8ed6e4aafe578cc4fc94199dc69cf6e3e",
+     "item": "6897f43d78c77c9660a9413052e14124fd5980bff597d70dca1c1e3132a5b5d4",
+     "sha": "6897f43d78c77c9660a9413052e14124fd5980bff597d70dca1c1e3132a5b5d4",
      "size": 260
     },
     {
      "file": "Mod/Data/art/events/k5/resin_1_5.events",
-     "item": "37f7db6e6a00cbfaafb7071dbd876bae93b8b076e02c714e4058aea0898fafe4",
-     "sha": "37f7db6e6a00cbfaafb7071dbd876bae93b8b076e02c714e4058aea0898fafe4",
+     "item": "ad0461ab0260c2ac5e90650d37eabca9c5538331d935fa1198c3166c3f77da3c",
+     "sha": "ad0461ab0260c2ac5e90650d37eabca9c5538331d935fa1198c3166c3f77da3c",
      "size": 260
     },
     {
      "file": "Mod/Data/art/events/k5/resin_1_6.events",
-     "item": "e7f30ff80b6fb28e08a939bb7ea5b30ed2d39b55f600b32305936236a323237f",
-     "sha": "e7f30ff80b6fb28e08a939bb7ea5b30ed2d39b55f600b32305936236a323237f",
+     "item": "d2098706ce5877682954f3722c194f5f46a1089b3b8d5069b379334faa1e47fa",
+     "sha": "d2098706ce5877682954f3722c194f5f46a1089b3b8d5069b379334faa1e47fa",
      "size": 260
+    },
+    {
+     "file": "Mod/Data/art/events/k5/root192_0.events",
+     "item": "57851f04688d877d162fcfda4d246e8f5872044b8f6ac05aa90014ca336c272e",
+     "sha": "57851f04688d877d162fcfda4d246e8f5872044b8f6ac05aa90014ca336c272e",
+     "size": 265
+    },
+    {
+     "file": "Mod/Data/art/events/k5/root192_1.events",
+     "item": "2272b7389345e0732304e9574bddf706a03cf5d4ccac6a084027a209be021983",
+     "sha": "2272b7389345e0732304e9574bddf706a03cf5d4ccac6a084027a209be021983",
+     "size": 265
     },
     {
      "file": "Mod/Data/art/events/k5/scene19_arc.events",
@@ -1401,6 +1662,18 @@
      "size": 133
     },
     {
+     "file": "Mod/Data/art/fx/k5/acid192.lua",
+     "item": "4847af53abd21292756a87fae8212237cd43c00b80404ea1b4f056976eeaf876",
+     "sha": "4847af53abd21292756a87fae8212237cd43c00b80404ea1b4f056976eeaf876",
+     "size": 3588
+    },
+    {
+     "file": "Mod/Data/art/fx/k5/acid192.tga",
+     "item": "6258603698849d1b6b44fde79ce3f10a6f26b56974bb97f104721a486491c396",
+     "sha": "6258603698849d1b6b44fde79ce3f10a6f26b56974bb97f104721a486491c396",
+     "size": 65554
+    },
+    {
      "file": "Mod/Data/art/fx/k5/bile.lua",
      "item": "7aeeebfa08a6fcb81585a257656b9cd78a02eb56583c06662a18d0a14323384c",
      "sha": "7aeeebfa08a6fcb81585a257656b9cd78a02eb56583c06662a18d0a14323384c",
@@ -1438,9 +1711,21 @@
     },
     {
      "file": "Mod/Data/art/fx/k5/fruit.lua",
-     "item": "8fdc0cef7fd46dddd2b2bb0781c4569abe372b59a0f21d54c4c6851b143ab854",
-     "sha": "8fdc0cef7fd46dddd2b2bb0781c4569abe372b59a0f21d54c4c6851b143ab854",
-     "size": 3603
+     "item": "8b82d2a59b3aab15659dbcb0d3b3e7c22f89685011f21730f5261ae6ff0c38e8",
+     "sha": "8b82d2a59b3aab15659dbcb0d3b3e7c22f89685011f21730f5261ae6ff0c38e8",
+     "size": 3606
+    },
+    {
+     "file": "Mod/Data/art/fx/k5/ichor192.lua",
+     "item": "901dd1930317c385c6a0b8be89430604eaf49fc2fb928c0d53e3686400e6c98e",
+     "sha": "901dd1930317c385c6a0b8be89430604eaf49fc2fb928c0d53e3686400e6c98e",
+     "size": 3578
+    },
+    {
+     "file": "Mod/Data/art/fx/k5/ichor192.tga",
+     "item": "f7943e4624465ae8dd04b44d2bd3d37e88de4d8bdbe80dec9f94bb2d1639e35d",
+     "sha": "f7943e4624465ae8dd04b44d2bd3d37e88de4d8bdbe80dec9f94bb2d1639e35d",
+     "size": 65554
     },
     {
      "file": "Mod/Data/art/fx/k5/mend.lua",
@@ -1455,10 +1740,22 @@
      "size": 3585
     },
     {
-     "file": "Mod/Data/art/fx/k5/pollen.lua",
-     "item": "4ac2c6d1fddb3f11f59eadda2aaca4a9d6fa8f4adfb3e83e20447050a0960a1f",
-     "sha": "4ac2c6d1fddb3f11f59eadda2aaca4a9d6fa8f4adfb3e83e20447050a0960a1f",
+     "file": "Mod/Data/art/fx/k5/ova192.lua",
+     "item": "13426c50c1fdb822d4e5405cf2fbf1e1f445500719162371e70c770aeb084b9e",
+     "sha": "13426c50c1fdb822d4e5405cf2fbf1e1f445500719162371e70c770aeb084b9e",
      "size": 3595
+    },
+    {
+     "file": "Mod/Data/art/fx/k5/ova192.tga",
+     "item": "49514a11e14c472285ba25bb7004133eb2d5a0fee75cb1cf37be14b0ed543917",
+     "sha": "49514a11e14c472285ba25bb7004133eb2d5a0fee75cb1cf37be14b0ed543917",
+     "size": 65554
+    },
+    {
+     "file": "Mod/Data/art/fx/k5/pollen.lua",
+     "item": "c09445837cf2ccec3e3bd8543e2236f48b4398342a0b92ffea391283b238225d",
+     "sha": "c09445837cf2ccec3e3bd8543e2236f48b4398342a0b92ffea391283b238225d",
+     "size": 3596
     },
     {
      "file": "Mod/Data/art/fx/k5/pollen.tga",
@@ -1468,9 +1765,9 @@
     },
     {
      "file": "Mod/Data/art/fx/k5/pollen_west.lua",
-     "item": "666ef4fa0e83a7a4e7e740df0db61e2588f51cee9bd18baa51e10a289f2f7b34",
-     "sha": "666ef4fa0e83a7a4e7e740df0db61e2588f51cee9bd18baa51e10a289f2f7b34",
-     "size": 3597
+     "item": "52e042950ac2617017f1969b10ccaa3fe72a85732a4b1328d6a04a8fbcab35fa",
+     "sha": "52e042950ac2617017f1969b10ccaa3fe72a85732a4b1328d6a04a8fbcab35fa",
+     "size": 3598
     },
     {
      "file": "Mod/Data/art/fx/k5/scene19_arc.lua",
@@ -1561,57 +1858,57 @@
       "art/ui/3d_models/tyranids_frontend.whm",
       "09830bfe0a462930cd0efb0be9b0835b45677c47a068c9243f0b50e0927abb7b"
      ],
-     "item": "4263dc738edb811564446a2f099b0a2b623ba28ba579cbf3a6312a109d9edbd9",
-     "sha": "3d11fe11eec22fb4fdb7bc277d3796912b4740000bb4e79732e9f4c3e6bd7aa9",
-     "size": 2584183
+     "item": "e8e12eedb99468a3ae36e1326d9834bda422e655b0f7a0b72006d96e0089b185",
+     "sha": "f676cfe41e828a3d5135f118a7aeb43e3bfd02da746f0ca080f9828e4348f276",
+     "size": 2696935
     },
     {
      "file": "Mod/Data/art/ui/3d_models/k5_hive.whe",
-     "item": "b74f37794bf84ed0b8958844db9be193ae3fb77f9493a3aece3ea14581dae83b",
-     "sha": "b74f37794bf84ed0b8958844db9be193ae3fb77f9493a3aece3ea14581dae83b",
+     "item": "06ec68fe9559e7c0239aa178da1de59aee466b2f75614afd0eb148c4fdfe7ffb",
+     "sha": "06ec68fe9559e7c0239aa178da1de59aee466b2f75614afd0eb148c4fdfe7ffb",
      "size": 553
     },
     {
      "file": "Mod/Data/art/ui/3d_models/k5_hive.whm",
-     "item": "e4f75a39aaa5b619cb85c678798451eae2b246c95b56cc60a1cc9a3e75afa86e",
-     "sha": "e4f75a39aaa5b619cb85c678798451eae2b246c95b56cc60a1cc9a3e75afa86e",
-     "size": 57894
+     "item": "2ec29f219ae6bb182d4a476fe4f4e8bc46835cb88ae9978c3e638717b73db31e",
+     "sha": "2ec29f219ae6bb182d4a476fe4f4e8bc46835cb88ae9978c3e638717b73db31e",
+     "size": 45478
     },
     {
      "file": "Mod/Data/art/ui/3d_models/k5_pool.whe",
-     "item": "41d68d7965fced7b9859401694148812590c2706ec60507b2c615e6e0031a8c7",
-     "sha": "41d68d7965fced7b9859401694148812590c2706ec60507b2c615e6e0031a8c7",
+     "item": "e1b085ae516e5de30dfd19319c4aa42cb0411c2bfd71ee96292ca1694d46f650",
+     "sha": "e1b085ae516e5de30dfd19319c4aa42cb0411c2bfd71ee96292ca1694d46f650",
      "size": 553
     },
     {
      "file": "Mod/Data/art/ui/3d_models/k5_pool.whm",
-     "item": "2e060f84e13e3c033a35bcd1098084244a88e3857861d3ebf1b01d4dc3087b1d",
-     "sha": "2e060f84e13e3c033a35bcd1098084244a88e3857861d3ebf1b01d4dc3087b1d",
-     "size": 57894
+     "item": "85adca6ae50ce2e093d2aabce6ba2e4492ac8d2daf7ca33cf5a7c043e9762b7c",
+     "sha": "85adca6ae50ce2e093d2aabce6ba2e4492ac8d2daf7ca33cf5a7c043e9762b7c",
+     "size": 52982
     },
     {
      "file": "Mod/Data/art/ui/3d_models/k5_ruins.whe",
-     "item": "fbbe9697443988f987700022c2071654f0fbcc15855ade252f8e9414538d6aa4",
-     "sha": "fbbe9697443988f987700022c2071654f0fbcc15855ade252f8e9414538d6aa4",
+     "item": "8d4ea341e97d9742b35113d20995f173bed86a2950f7054c42cec0d54f6ea23a",
+     "sha": "8d4ea341e97d9742b35113d20995f173bed86a2950f7054c42cec0d54f6ea23a",
      "size": 553
     },
     {
      "file": "Mod/Data/art/ui/3d_models/k5_ruins.whm",
-     "item": "11e39f31a9bd072e0b894cc2a0bdfa2b47443925fa0e2ad7322cf117fce49232",
-     "sha": "11e39f31a9bd072e0b894cc2a0bdfa2b47443925fa0e2ad7322cf117fce49232",
-     "size": 57905
+     "item": "abb7701eef4c9faf7b91dc61b0b5dd6114be12430749b82618b278133dc2518f",
+     "sha": "abb7701eef4c9faf7b91dc61b0b5dd6114be12430749b82618b278133dc2518f",
+     "size": 52993
     },
     {
      "file": "Mod/Data/art/ui/3d_models/k5_spores.whe",
-     "item": "a9a4e0873086d2b6ea8c680e29458024e047f8428a688ab3c549636f3e9b7a54",
-     "sha": "a9a4e0873086d2b6ea8c680e29458024e047f8428a688ab3c549636f3e9b7a54",
+     "item": "d48dd8e1559ecf6f9fa22d7a7acfe19c8b7c5c09c190e6b9a096d836eaf5d864",
+     "sha": "d48dd8e1559ecf6f9fa22d7a7acfe19c8b7c5c09c190e6b9a096d836eaf5d864",
      "size": 553
     },
     {
      "file": "Mod/Data/art/ui/3d_models/k5_spores.whm",
-     "item": "8332d3cd9269b94ca5a7e48151cc6b05504e517b191bce92fadb8848142bacd3",
-     "sha": "8332d3cd9269b94ca5a7e48151cc6b05504e517b191bce92fadb8848142bacd3",
-     "size": 57916
+     "item": "a9caa77d2154e687ac7bc3772932fefc3cfa62373192b82032020cc5651bd1ef",
+     "sha": "a9caa77d2154e687ac7bc3772932fefc3cfa62373192b82032020cc5651bd1ef",
+     "size": 53004
     },
     {
      "file": "Mod/Data/art/ui/3d_models/k5_wargear.whe",
@@ -1631,21 +1928,21 @@
       "art/ui/3d_models/tyranids_frontend.whm",
       "09830bfe0a462930cd0efb0be9b0835b45677c47a068c9243f0b50e0927abb7b"
      ],
-     "item": "510cd5ccefe103bd6c581aad7f7ac02d651e8b9e7fdc16aa95a9e9b03449c274",
-     "sha": "703e36b31c4c07c8b573e0f5bcc9d8c43569ae7c9b97b84ba3eacc979a2f61d0",
-     "size": 2718933
+     "item": "e8a74c7e7311e69a5091ed2746791942eedd27933f51863e1e239320cfb097df",
+     "sha": "65975985683e213db02a20e1d2dd8cc21848f923b7eb86c3aa1ff6fc01546bfb",
+     "size": 2831685
     },
     {
      "file": "Mod/Data/art/ui/3d_models/k5_wastes.whe",
-     "item": "1944c476ffc4e186d382c0612d5a34518ebc61911e72b21db2587ca7378a4b73",
-     "sha": "1944c476ffc4e186d382c0612d5a34518ebc61911e72b21db2587ca7378a4b73",
+     "item": "d5f331346ff914647e2fda156414126fdc58ada032edb9f78764a1b703d72909",
+     "sha": "d5f331346ff914647e2fda156414126fdc58ada032edb9f78764a1b703d72909",
      "size": 553
     },
     {
      "file": "Mod/Data/art/ui/3d_models/k5_wastes.whm",
-     "item": "9656ddaf67a075a03aeed31291389553bd50475b3f80ccd69f6ceaf39176092e",
-     "sha": "9656ddaf67a075a03aeed31291389553bd50475b3f80ccd69f6ceaf39176092e",
-     "size": 57916
+     "item": "1d5225ed15fbd2ffc76fad265804ee32e40590650795735cab9ca3214a101174",
+     "sha": "1d5225ed15fbd2ffc76fad265804ee32e40590650795735cab9ca3214a101174",
+     "size": 53004
     },
     {
      "file": "Mod/Data/art/ui/3d_models/kaurava_v.whe",
@@ -1665,8 +1962,8 @@
       "art/ui/3d_models/kaurava_v.whm",
       "732a3048dcc621c373b51dfcae1aa3cbf1922b96f2c4a3f4352bec501907a118"
      ],
-     "item": "b74f646d1e1cfd59ba753cc7ec610c4b46ab555194872465905fb0bd32196b05",
-     "sha": "3e2860c8f51cdf94dd35b06206b9689f05bc52cb8f48638d592bb7c231e33a6e",
+     "item": "4b5c9efaedeef7fa18688defbe99db52f296f437bee8d6f1369d58b15009129b",
+     "sha": "b90089f393a00583dd4b9daa8be95fa81e389cef3acf100950a9cb83162f9204",
      "size": 5930
     },
     {
@@ -1676,8 +1973,8 @@
       "art/ui/3d_models/meta_map_menu.whm",
       "556726a4fa52569544a5954b9a76cff73b357c8e8f511b5afe7867a71fbd135d"
      ],
-     "item": "a0b9cc3198d8807e971624029a2b7b2a2db4b6c9a047dd49e912597f42c5f3a7",
-     "sha": "114d9706f56a85e99d279734f51e9b00d1182bc6e58fd2525ab0841ad98fdd0d",
+     "item": "7ee98e488af1b92068658b826648f50e1cc48b370f18eff311bd9cd2101bce87",
+     "sha": "d73ae1974eefea4951c401103451b38a21c3b5ed0374280a8c99e1d4b8544fdf",
      "size": 918592
     },
     {
@@ -1687,8 +1984,8 @@
       "art/ui/3d_models/meta_map_menu_low.whm",
       "cf3890caca6eab5d43c275036aaa4a8496d8f9d4808652cfeeff41d050edb9f7"
      ],
-     "item": "f6c56df11c7cfa7516988531ac6da2b4f4e989668e8145b2bfeb3e166d326980",
-     "sha": "c1a7c99c9bf8edf5686b655e4876aa85230db5697102055b9d14b7b750f15ad2",
+     "item": "44537772f1912f36162cae9752e42acafec7dd0e1ecaec3fb4b0f70b61d947bc",
+     "sha": "240aab0616e2aeebace888813bd36ba4295e7b32f3c34e1c347e869e4e87a6fb",
      "size": 9605077
     },
     {
@@ -1699,38 +1996,38 @@
     },
     {
      "file": "Mod/Data/art/ui/ingame/tyranids_icons/i_k5_tervigon.tga",
-     "item": "c3fb9f44225c49446e5d86d74ca6c355c244fb100d0e992fb96b71835e19e9e4",
-     "sha": "c3fb9f44225c49446e5d86d74ca6c355c244fb100d0e992fb96b71835e19e9e4",
+     "item": "868c319cce4c5aab268824956dad872581a04461235918bf351af8bd86d3307f",
+     "sha": "868c319cce4c5aab268824956dad872581a04461235918bf351af8bd86d3307f",
      "size": 65554
     },
     {
      "file": "Mod/Data/art/ui/ingame/tyranids_icons/k5_hierophant.tga",
-     "item": "7a8942b557eb49747c107a64f39121f8826b8165cbc3775370503747fdf54083",
-     "sha": "7a8942b557eb49747c107a64f39121f8826b8165cbc3775370503747fdf54083",
+     "item": "843e3651508dcf0ef466b16f5e28073569a6d3f5cd78351f905e1c6644acc30a",
+     "sha": "843e3651508dcf0ef466b16f5e28073569a6d3f5cd78351f905e1c6644acc30a",
      "size": 65554
     },
     {
      "file": "Mod/Data/art/ui/ingame/tyranids_icons/k5_hierophant__multi.tga",
-     "item": "7a8942b557eb49747c107a64f39121f8826b8165cbc3775370503747fdf54083",
-     "sha": "7a8942b557eb49747c107a64f39121f8826b8165cbc3775370503747fdf54083",
+     "item": "843e3651508dcf0ef466b16f5e28073569a6d3f5cd78351f905e1c6644acc30a",
+     "sha": "843e3651508dcf0ef466b16f5e28073569a6d3f5cd78351f905e1c6644acc30a",
      "size": 65554
     },
     {
      "file": "Mod/Data/art/ui/ingame_disabled/tyranids_icons/i_k5_tervigon.tga",
-     "item": "9eb8bc5fa9c1f50ff46373ccbd1f5a308d6a90cbb15b865ce0f4bb961e5d1f61",
-     "sha": "9eb8bc5fa9c1f50ff46373ccbd1f5a308d6a90cbb15b865ce0f4bb961e5d1f61",
+     "item": "f92aae98206958186001fb9ff6fda94635d3a9809161483dbe9ede872d1f9e53",
+     "sha": "f92aae98206958186001fb9ff6fda94635d3a9809161483dbe9ede872d1f9e53",
      "size": 65554
     },
     {
      "file": "Mod/Data/art/ui/ingame_disabled/tyranids_icons/k5_hierophant.tga",
-     "item": "501ea30ac9309a5c7e9d0242dad8d60694a8ca7a4cee54237733061a9e90477d",
-     "sha": "501ea30ac9309a5c7e9d0242dad8d60694a8ca7a4cee54237733061a9e90477d",
+     "item": "b630d1c19ed715886b6760ecf436631089b6f6b32a3e7921edf3a1788e4a9d10",
+     "sha": "b630d1c19ed715886b6760ecf436631089b6f6b32a3e7921edf3a1788e4a9d10",
      "size": 65554
     },
     {
      "file": "Mod/Data/art/ui/ingame_disabled/tyranids_icons/k5_hierophant__multi.tga",
-     "item": "501ea30ac9309a5c7e9d0242dad8d60694a8ca7a4cee54237733061a9e90477d",
-     "sha": "501ea30ac9309a5c7e9d0242dad8d60694a8ca7a4cee54237733061a9e90477d",
+     "item": "b630d1c19ed715886b6760ecf436631089b6f6b32a3e7921edf3a1788e4a9d10",
+     "sha": "b630d1c19ed715886b6760ecf436631089b6f6b32a3e7921edf3a1788e4a9d10",
      "size": 65554
     },
     {
@@ -1738,6 +2035,17 @@
      "item": "e25215521ec69c3b9b614f656f02b6d1cea04e6199634635d8a4cb47873cb53e",
      "sha": "e25215521ec69c3b9b614f656f02b6d1cea04e6199634635d8a4cb47873cb53e",
      "size": 1582254
+    },
+    {
+     "file": "Mod/Data/art/ui/screens/gameloadscreen.screen",
+     "input": [
+      "DXP2",
+      "art/ui/screens/gameloadscreen.screen",
+      "bdda862a111bfa668eba109ec0e7c72585d899a37c8b386f3b65513b78433079"
+     ],
+     "item": "ab5b2e526f7db99482fae3cde566b1a1964a2f57accc3d404c586cdad64aa63a",
+     "sha": "632da755ce95be6cd9bb8e18ee16305211d567a6fe8f13dcd1ecbecd5d6d7324",
+     "size": 59356
     },
     {
      "file": "Mod/Data/art/ui/screens/gamescreen.screen",
@@ -1762,15 +2070,48 @@
      "size": 31721
     },
     {
+     "file": "Mod/Data/art/ui/screens/metamapcampaignnugget.screen",
+     "input": [
+      "DXP3",
+      "art/ui/screens/metamapcampaignnugget.screen",
+      "7817b6a2614b54571652130bc23163c6cc1eb4eb732d1e91c36bbd4abe60aa31"
+     ],
+     "item": "df894313a4b1091e316b382e43ac8deb903d2fdfd88593095286817386520b44",
+     "sha": "86cd2ac99051f695883779de11876135013b175a7fc534ace2c8357da987aefe",
+     "size": 2740
+    },
+    {
+     "file": "Mod/Data/art/ui/screens/metamapmaphistory.screen",
+     "input": [
+      "DXP3",
+      "art/ui/screens/metamapmaphistory.screen",
+      "02fdf4af48d5dd001ca0a0c4f9c13f98b064d71693d3772461e5cf5c9a2a85f0"
+     ],
+     "item": "674bf015027684dce7a782da37345573bd55b5df296cfa02121128ea62246369",
+     "sha": "cb69a1f87ad43b21ea9011d2c9303af5b25b3acd35a5be55c2b85e7de288f609",
+     "size": 2005
+    },
+    {
      "file": "Mod/Data/art/ui/swf/autoresolve.gfx",
      "input": [
       "DXP3",
       "art/ui/swf/autoresolve.gfx",
       "34c7deda5d527b7eb45c463987f82b969ee044046bbcf61475b299badb214a68"
      ],
-     "item": "1d65260ad383f5e662bf06aab817f4d896716d579e6f6cb0b1688e43d2a81033",
-     "sha": "4b84658554f58391df04bcfd72afed0a0641757bf35683da7c137cd2848266b4",
-     "size": 58748
+     "item": "1561345e332e455ab4117e9751dedbaaea3713de48c512d74e39ed3e46825b23",
+     "sha": "1be429584a85d3ff1b490bda904453924c8e777a400b6cf676037a202f1249b9",
+     "size": 57266
+    },
+    {
+     "file": "Mod/Data/art/ui/swf/campaignnugget.gfx",
+     "input": [
+      "DXP3",
+      "art/ui/swf/campaignnugget.gfx",
+      "4a333d4888e2cb9d0390d48d1fbee6acf6ac72d3978fee85b386c64be15b4db3"
+     ],
+     "item": "51f62c8a2ce0ecceea631fdecfe81927dfeb7468c749ac65aeec1c11ec535da8",
+     "sha": "4dafb0ec244c61c09e63b50c722037c54c0c671e0775a43e8167c148466ccfe6",
+     "size": 10681
     },
     {
      "file": "Mod/Data/art/ui/swf/commanderscreen.gfx",
@@ -1779,9 +2120,20 @@
       "art/ui/swf/commanderscreen.gfx",
       "cc0a389f83dd5de96ea5828c5e1a8691b553fef1a024e8368fdf5950b3406aa7"
      ],
-     "item": "7a7b42cb1c4fe2f8487e7c9f36fb59ecb07325b71a2cae85a7658fb7d228c5f0",
-     "sha": "0c4df90891f25b2afe92910194b30f374298e628df93a6c1a9668d0cbdc2b367",
-     "size": 50671
+     "item": "b9e911faf83747c2d062aba1c4c3489cdc029bd5197f255d8a01c1b7ae4f14f2",
+     "sha": "61cb9108125294a99cd5bef37dde6de77c2d53aa095b4e777847b5455f75ac30",
+     "size": 51975
+    },
+    {
+     "file": "Mod/Data/art/ui/swf/history.gfx",
+     "input": [
+      "DXP3",
+      "art/ui/swf/history.gfx",
+      "7f6bad98de2027a568fa62c5a51b813cbda23af28e6af1cd2b64ab51760d4b33"
+     ],
+     "item": "28addf5ab7dd6dfec44744e8d5d2b7ecd83a59b8f2b9bdc6dc4a7a9836eb2c96",
+     "sha": "ee75c69bb5155c9f3fb5b6afe262ef11cc2d5152a885a6183a8ab1c44437079e",
+     "size": 5664
     },
     {
      "file": "Mod/Data/art/ui/swf/icons/background_loss_tyranids_race.dds",
@@ -2312,15 +2664,26 @@
      "size": 5616
     },
     {
+     "file": "Mod/Data/art/ui/swf/loadingscreen.gfx",
+     "input": [
+      "DXP3",
+      "art/ui/swf/loadingscreen.gfx",
+      "3564376fb7c54d395addd642a5e2707f168d477207e4fc68a2f9f72362aeb05e"
+     ],
+     "item": "fcf82daa977156135750738dad6f944a5b7ab2a21cdcfd0b267383e06a787c5e",
+     "sha": "549c02cc01a3d63ef9e9c8a495ae88c1cd9d2a225a2cdfb59a5594844bd57956",
+     "size": 477
+    },
+    {
      "file": "Mod/Data/art/ui/swf/metamap.gfx",
      "input": [
       "DXP3",
       "art/ui/swf/metamap.gfx",
       "23d621034be10b409945fa6db91150546fd34b0e762a966ef4434cfe03c41d32"
      ],
-     "item": "c9900195ee0bc823fb3aed608ca8f2b61e5f0a7acba3735e297b62dc0f7b7ef5",
-     "sha": "5506e3309952dcbb0c7cf878a687673e0aa3955ea92f1d068654b50f6372ebde",
-     "size": 270779
+     "item": "e5a88b5280807440a58a0cb4979c6fca36ca9f29924da19405450af330d33f67",
+     "sha": "b29b5a29a412827587aa335d253c2563fc0198ef8cfb89d693afada6250cfd0d",
+     "size": 273847
     },
     {
      "file": "Mod/Data/art/ui/swf/metamap_mainmenu.gfx",
@@ -2351,9 +2714,9 @@
       "art/ui/swf/reinforcescreen.gfx",
       "71adfa5c2025b7a0b3f79ac099f37e6f8be4d0e23b9f36ccfc8451f2f46f9360"
      ],
-     "item": "ace48aeb5bfb7a9836260007a75a2494fc1680c22567631243b4bb3542675b1d",
-     "sha": "4a5aacc7e59511c283701245184185adee2f31a192848a26b79eaa09ab3d54b3",
-     "size": 92350
+     "item": "5eed7c5a286555c3d20a17a09ccc384de7b7444db9a6d3ee4b6c610c2606bb49",
+     "sha": "598247cc3e2cc7517fe332c22da9b0361477fb0683b483ac305c7892d75b277a",
+     "size": 90868
     },
     {
      "file": "Mod/Data/art/ui/swf/selectdifficultyscreen.gfx",
@@ -2373,9 +2736,9 @@
       "art/ui/swf/wargear.gfx",
       "abe4afcbccc7d4d350107fc29011c5ec0bda1ab64c0112517ed0b2abb824c474"
      ],
-     "item": "0736a45bbf5410835772f769024444f86e823e749f74babb20ec3afc816adad3",
-     "sha": "2f797571c7dabde1478cf94bec2a4dcfacaa2442f1aab4198b535836e13d8814",
-     "size": 48224
+     "item": "51474295c28d39159df6449769411179d88b62ce12fd71073614f76a07807412",
+     "sha": "dba729f2e9926bc0316d59a6474e786538eb5a12227c9444631d4c90f2616c80",
+     "size": 49458
     },
     {
      "file": "Mod/Data/art/ui/victoryscreens/k5defeat.dds",
@@ -3250,9 +3613,9 @@
       "attrib/ebps/races/tyranids/structures/tyranids_warrior_hive.rgd",
       "8cb68a6a15b02b13a0ab4f2a337c5e987a6e272870ecd1904126133b545dbe01"
      ],
-     "item": "c00a489f03dd98bbe222f6b11652f0d2fc251cfb4392f428d47232c1994f42d4",
-     "sha": "2f74274d052b4d9c3c5258c3f05a27b4ab9bd5b4cc482811a11555d544106cd1",
-     "size": 168252
+     "item": "8a1e4d0ac0abbe242bd25ef7d58fde5e3c74e6690d7fe24f2025707b5dbb20b2",
+     "sha": "b93a7a6f7feffdd8dca442bb2c6d439c0c2cf2830bde18f91bd19f9c05c25fe6",
+     "size": 168312
     },
     {
      "file": "Mod/Data/attrib/ebps/races/tyranids/structures/tyranids_xeno_hive.rgd",
@@ -3305,8 +3668,8 @@
       "attrib/ebps/races/tyranids/troops/tyranids_carnifex.rgd",
       "36b0f3ae2974363087df7433f8bec7c38d6a762194d450d4e604e648a7470c25"
      ],
-     "item": "5489a6c0bd9b4b035aba291ca21018edefa08759851c1f331c0668df38f286f3",
-     "sha": "a7780ac96fb814c4dcc9233fdfb5186c5f346c8451b012d4c72dea9013a89be0",
+     "item": "b8ca4cd886541d399ca00bd7e61664b61edcfd920940400a4e19faf2045b2b63",
+     "sha": "4116fe55b798eee6e34b1363040a99bed923fbf4511ee799649aa965cf421aef",
      "size": 265366
     },
     {
@@ -3327,8 +3690,8 @@
       "attrib/ebps/races/tyranids/troops/tyranids_carnifex_skiller.rgd",
       "516d00f9cb7a6818db04092028081410d527d86510d01f5c36897a2f5d131a92"
      ],
-     "item": "298ea00f3e17e91c9df9ffa8b28145c103a49371f4d56687566a59d8e4b5f77f",
-     "sha": "70aeea5cfd1f1a891b672e52d3e97be307ad91e81b7703bcfc361077b50db6f9",
+     "item": "625d2cf52d0e3628bb37b1699107e4eece10072c6748f0a0ed80fddc90636477",
+     "sha": "b15e97191aad8474e7347f143c2e3b3a57264aceefda745200bd7b11771b70a2",
      "size": 264966
     },
     {
@@ -4983,9 +5346,9 @@
       "attrib/sbps/races/tyranids/tyranids_squad_hive_tyrant.rgd",
       "cc56ca3575f91dd20f24f1359ceff0334bc9af4214324c345d0a186422d47b40"
      ],
-     "item": "103e9b722947493012cee35ea942a4bb251d4f46ae2d8dde925bc1a9cbf9eba5",
-     "sha": "da898d47bddf5e5f8d006b6407473ddffa596e3956a98832bb8b9c154b98c5ac",
-     "size": 97057
+     "item": "a127cbfbdff3670d667e4c490cb9e45c17c8b85a6fab1342d301742c0bf1df02",
+     "sha": "909e5f5068c99a38a35d213427d2f444861568941f0148bbb56ab8fded25df49",
+     "size": 97433
     },
     {
      "file": "Mod/Data/attrib/sbps/races/tyranids/tyranids_squad_hive_tyrant_hg_dxp3.rgd",
@@ -4994,9 +5357,9 @@
       "attrib/sbps/races/tyranids/tyranids_squad_hive_tyrant_hg_dxp3.rgd",
       "18635e97bc4ac4313384a411f9193d20784f37a4324aa96c0809088a2f3813eb"
      ],
-     "item": "e7e3211fb70fd37c3b059169cf8f3adbfd778dd1220f94fd24574f945f75ac62",
-     "sha": "45fef64911fcdb33e5ef0e9963bc15163cea892f3cefac25046a301fa8c070df",
-     "size": 97101
+     "item": "54c2b77d02d886ebfe107e9d1f70a8157aaf6a0cd064f724cf4d4df9092aace6",
+     "sha": "e6266542704a0d42e86fa8838586fea4b898e50d0071db2d40e93ba2b8164be9",
+     "size": 97441
     },
     {
      "file": "Mod/Data/attrib/sbps/races/tyranids/tyranids_squad_hormagaunt.rgd",
@@ -5082,9 +5445,9 @@
       "attrib/sbps/races/tyranids/tyranids_squad_hive_tyrant_hg_dxp3.rgd",
       "18635e97bc4ac4313384a411f9193d20784f37a4324aa96c0809088a2f3813eb"
      ],
-     "item": "e7e3211fb70fd37c3b059169cf8f3adbfd778dd1220f94fd24574f945f75ac62",
-     "sha": "45fef64911fcdb33e5ef0e9963bc15163cea892f3cefac25046a301fa8c070df",
-     "size": 97101
+     "item": "54c2b77d02d886ebfe107e9d1f70a8157aaf6a0cd064f724cf4d4df9092aace6",
+     "sha": "e6266542704a0d42e86fa8838586fea4b898e50d0071db2d40e93ba2b8164be9",
+     "size": 97441
     },
     {
      "file": "Mod/Data/attrib/sbps/races/tyranids/tyranids_squad_k5nis_termagant.rgd",
@@ -5324,9 +5687,9 @@
       "attrib/tuning/player_metamap_difficulty_modifiers.rgd",
       "88854ad378a65a97f01c62e07864d4c8cd5c2e2c4c97e9b96338d0040348ddad"
      ],
-     "item": "79e519ee6ea0f8882a8fc9437853547b0a2e20316f6d05fb50fa44874b647490",
-     "sha": "7711a16050d39d53794fc4853bb9d181c4b103b6726fa7c790dc2a3df2cf8ce6",
-     "size": 50026
+     "item": "55032b99cef214b887bad48056c05dfbae85804b6b8aa27ffff907945ab77a54",
+     "sha": "35beb62da9a508a16bcae170538d6f21e560b97b6cd5d984460a6623d1a96395",
+     "size": 50686
     },
     {
      "file": "Mod/Data/attrib/type_armour/tp_tyranid_hive.rgd",
@@ -5759,9 +6122,9 @@
     },
     {
      "file": "Mod/Data/scar/K5Coop19.scar",
-     "item": "d432746003eb46e4de58c5daf1e5834e20e768045c9cc263e940e378e78ce56f",
-     "sha": "d432746003eb46e4de58c5daf1e5834e20e768045c9cc263e940e378e78ce56f",
-     "size": 27110
+     "item": "99677b2168913963de90b6c5508606c5b1caf65b0812f680d13be9139e95e321",
+     "sha": "99677b2168913963de90b6c5508606c5b1caf65b0812f680d13be9139e95e321",
+     "size": 29542
     },
     {
      "file": "Mod/Data/scar/Tyranids.scar",
@@ -5787,9 +6150,9 @@
     },
     {
      "file": "Mod/Data/scar/winconditions/K5Brood.scar",
-     "item": "68b8e40653dd1517797e4e699507094cdbc4333fb2afda1ece0e4bcb61a221d8",
-     "sha": "68b8e40653dd1517797e4e699507094cdbc4333fb2afda1ece0e4bcb61a221d8",
-     "size": 181687
+     "item": "6599932231292d3eb6714d26efb4ad52db325b6a350757cc67e86a609efe282d",
+     "sha": "6599932231292d3eb6714d26efb4ad52db325b6a350757cc67e86a609efe282d",
+     "size": 244211
     },
     {
      "file": "Mod/Data/scar/winconditions/K5Brood_local.lua",
@@ -6455,9 +6818,9 @@
       "scenarios/sp/stronghold_chaos_marines.scar",
       "0b5272c646e25cdb9f77cf73b6a57885896ef88ac7983656ddb6f7cd92d0eeb6"
      ],
-     "item": "ff21c7aac77e228d8705b8ea7c94ea384c482bbb0b4e3c47480ca098c4b9918f",
-     "sha": "faeb61131094390dfb4df7955ee1a738b13dff8b031ad2e790f8137b0ea307bc",
-     "size": 134785
+     "item": "d5bbab59f5d77a4222097d0f192c08adba0f65ce9e4d89fb189f0119a7a998a0",
+     "sha": "61f3eb37577091e70d6675ba71e62d2eab7ba0c2c3c53ad2036cfe5814efefbd",
+     "size": 139533
     },
     {
      "file": "Mod/Data/scenarios/sp/stronghold_dark_eldar.scar",
@@ -6466,9 +6829,9 @@
       "scenarios/sp/stronghold_dark_eldar.scar",
       "b832785a295a76862191a412170f557ae49f4461222655edc0e61851b39e431a"
      ],
-     "item": "7b261b3b9ac16d2ff26b3511e63f36fcf87ada0f914d0ccdbbb5e54709287f3c",
-     "sha": "4c63b19b490ae0cb69c0cbb3efad85f4f100f3e65148e2be81cac684c765dbe2",
-     "size": 232856
+     "item": "dd076266e0abbcc14930b3c6439e01cb0167e1280fa73dfd81fbb38c45b05011",
+     "sha": "5b0e32927fcdb137ada7d27421d35330214702a6f9b330e1d15cc08d0ad19e55",
+     "size": 242428
     },
     {
      "file": "Mod/Data/scenarios/sp/stronghold_eldar.scar",
@@ -6477,9 +6840,9 @@
       "scenarios/sp/stronghold_eldar.scar",
       "87812c01fb752e1c0875b4fef76402fe78120cc301f838b780135357d70a204f"
      ],
-     "item": "9273f9cafa8e6c3f694317e41199d19c2f882d7cc8436d21f003f30e8f1f0d81",
-     "sha": "f28cc7c451fd07cc7e49964a0c8d9df94e0d2320ab07ae47796165c858a1903b",
-     "size": 223433
+     "item": "74f9ef60692084a8b443c3fa5b39f716b4906146f45d3bf014e85ccdbe7649ac",
+     "sha": "1de1d40085839819187743745dc0c80a5246d43fbb459ec54dfe7d471c1ad647",
+     "size": 228741
     },
     {
      "file": "Mod/Data/scenarios/sp/stronghold_imperial_guard.scar",
@@ -6488,9 +6851,9 @@
       "scenarios/sp/stronghold_imperial_guard.scar",
       "ae4100e61ef21dd8543446d03eef3fcf700c4ed163ea8f5c15325e99d264d387"
      ],
-     "item": "2bd07a0d3646aeb524b56c6a35a6128073a6f87b8739c735a2f12d7c0d8e7854",
-     "sha": "0a4475453f21a9dc16aa8b869491c4e95b8ae263868a8f77b07ac3ebae1f79c4",
-     "size": 295144
+     "item": "9a8dd036e42fd6f77678113f884100369ef181432591528a16efb7b10e07d714",
+     "sha": "decf368fecb4d2f16344ee8f9c6e3f4c46423d7d207429f1df39e557c9faf73e",
+     "size": 302287
     },
     {
      "file": "Mod/Data/scenarios/sp/stronghold_necron.scar",
@@ -6499,9 +6862,9 @@
       "scenarios/sp/stronghold_necron.scar",
       "c24a649d28621fd8d47554ba467e8ac5ba41d2baea7941bf5a802d601686fe8a"
      ],
-     "item": "e75fc4fb21685e6125dd5d782c05d2362be7fd0876562007e2156a749906275f",
-     "sha": "81a03c2eca5437984b71c7fa7e4de2c4315ce13bd57b2486e56b77d52dc311d2",
-     "size": 167658
+     "item": "1975a0e1169a47ba0189bd2ed4237080fb66858fdd06215d9d0c305cfb8561b3",
+     "sha": "5adf6f5818db08361f5ce749a415446d90a367a628fdab85a2950c69a68cbd89",
+     "size": 172408
     },
     {
      "file": "Mod/Data/scenarios/sp/stronghold_ork.scar",
@@ -6510,9 +6873,9 @@
       "scenarios/sp/stronghold_ork.scar",
       "fee6e025fe121a811ba1f84206526cd17ce3309959bdbea691f7a55b6b683fc4"
      ],
-     "item": "2edc8dbc67216b9452fc63dc5bbd02bd9663c361de9c00b1a29b67fe12bb93f5",
-     "sha": "ab90c00b04ea514a31f489a013eb6905f4adee1dc27d293be3dcf22090bc6475",
-     "size": 131553
+     "item": "9fe3a1305d7e11dc2cb561971aa8455f9d3fa14133645f6fad8f35284f12010a",
+     "sha": "b757b98d9995df8c2f5ac7fafed81c2df8a549f19227130fc8eda5047ab5b0b3",
+     "size": 136006
     },
     {
      "file": "Mod/Data/scenarios/sp/stronghold_sisters.scar",
@@ -6521,9 +6884,9 @@
       "scenarios/sp/stronghold_sisters.scar",
       "716429efd14157de6e942f6231a81d461a7c8a1245815ab2f6c00d3a9b6fc4cf"
      ],
-     "item": "4024836b416810b49f604b3b815ded0452e05076d80e01e7030a38b434617480",
-     "sha": "d08afc55bcff0291b783781ac42289a866ae68aae6a70078db35ff4b60b11792",
-     "size": 173212
+     "item": "9ac72201f533c1e804901c45129908ec3ef6b6f2d7353682bcad059ab9aac9ee",
+     "sha": "443a69f838d466ccb715970d50532e542da0ae03507e9d38e0b3d9fb6f98da99",
+     "size": 178423
     },
     {
      "file": "Mod/Data/scenarios/sp/stronghold_space_marines.scar",
@@ -6532,9 +6895,9 @@
       "scenarios/sp/stronghold_space_marines.scar",
       "b48f5abe1bed3ce18dbd394a595eac633e993664c8c075ade778edd6aa5bf7b9"
      ],
-     "item": "faabf6cd0a40e66cee01b0bb9eb6b1e579ae3c1063179739b05e2a5647def9b5",
-     "sha": "a3317d4058bda6165ce61f276040548e6c126f9e4394c2ec6fd91ea0ec13d495",
-     "size": 165657
+     "item": "f50d0646c73d3ed890107a187daeb6384a5617e8479b4e7dff4bde7f688f72c7",
+     "sha": "6321a464e2618143bedabb3534b271f5c22d35f780420643d71be548dbbf32cd",
+     "size": 170404
     },
     {
      "file": "Mod/Data/scenarios/sp/stronghold_tau.scar",
@@ -6543,9 +6906,9 @@
       "scenarios/sp/stronghold_tau.scar",
       "144fb7a6527c625aedf91ac4f6c7fb83fc4f62ff35463ef51ae99bdd6c9b7fc1"
      ],
-     "item": "6a735633da436e5efd57318aa8a80ebfcc41360c2ab37a4769925442995bc9e7",
-     "sha": "544913fb3101ffacc63b315fe570336fcbc2bfcbc04449caa3861c2fee3e9a90",
-     "size": 250719
+     "item": "708ac21f6284e3a17b39ff6d0dcf257bfcbd0702bc8baec2580c8b765581bca7",
+     "sha": "5bc5211076b6316e19c1ac8a89827cb4e0c287bf5ad641d08c3b4b2541e59ab3",
+     "size": 256298
     },
     {
      "file": "Mod/Data/scenarios/sp/tristram_plains.ter",
@@ -7025,15 +7388,15 @@
     },
     {
      "file": "Mod/Locale/English/K5.ucs",
-     "item": "992dc9c918d066b7ed386faa833e6dd306fbbee6d1cfce5d247eef4be0391169",
-     "sha": "992dc9c918d066b7ed386faa833e6dd306fbbee6d1cfce5d247eef4be0391169",
-     "size": 105558
+     "item": "d97bbcb80a5f1fec2ff78f6054f2416d1e1d402416dc95c2e591f1ce71def3f0",
+     "sha": "d97bbcb80a5f1fec2ff78f6054f2416d1e1d402416dc95c2e591f1ce71def3f0",
+     "size": 108896
     },
     {
      "file": "Mod/Locale/Russian/K5.ucs",
-     "item": "e3c014b9315958389ece427bdf440103c3114b8bbdf28d6b87a68a4065e5cd42",
-     "sha": "e3c014b9315958389ece427bdf440103c3114b8bbdf28d6b87a68a4065e5cd42",
-     "size": 99720
+     "item": "6516ca33b25cb267f1ef8da57e0455ac7de4c967a8dc67410b733af3dbca942b",
+     "sha": "6516ca33b25cb267f1ef8da57e0455ac7de4c967a8dc67410b733af3dbca942b",
+     "size": 102758
     },
     {
      "file": "Mod/Movies/DOWMissions/NIS/k5_intro.lua",
@@ -7049,9 +7412,9 @@
     },
     {
      "file": "Mod/Movies/k5_intro.webm",
-     "item": "9d759f031a881d93e4b23e94c273ccb86b4f244bafefa5d8a4e4e0bcd2593b06",
-     "sha": "9d759f031a881d93e4b23e94c273ccb86b4f244bafefa5d8a4e4e0bcd2593b06",
-     "size": 208835011
+     "item": "bb4ba492c2b24859b13c35acfa324a6bee72283665e19582e25ec9c962915b84",
+     "sha": "bb4ba492c2b24859b13c35acfa324a6bee72283665e19582e25ec9c962915b84",
+     "size": 211728308
     },
     {
      "file": "Mod/Movies/k5_standard.lua",
@@ -7061,25 +7424,25 @@
     },
     {
      "file": "Mod/Movies/k5_standard.webm",
-     "item": "39e1f5cb661f5bf91fdc727be3e5df074712cf038e5a9cd1b2db24d6a3815e19",
-     "sha": "39e1f5cb661f5bf91fdc727be3e5df074712cf038e5a9cd1b2db24d6a3815e19",
-     "size": 13267408
+     "item": "100cc0bf280e67ceb471ccf35f27488bd3f8a8d4aabfc54e1c8dc23fe14c7863",
+     "sha": "100cc0bf280e67ceb471ccf35f27488bd3f8a8d4aabfc54e1c8dc23fe14c7863",
+     "size": 12079457
     }
    ],
    "format": 1,
    "name": "KauravaNative",
-   "payload": "c22cff6b35e3f7c73249ab11380192780e4a39011460a82b5438fb8ba873bba1",
-   "version": "0.19.0-preview.1"
+   "payload": "09b57b3ab1bf5d639b2a5321f74a868bc02f120a669b94085cdb61abbbaa3f8f",
+   "version": "0.21.2-preview.1"
   },
-  "index_sha": "03168363ac003237f1478d7e75b052068bd615e1337b20128333ef8d535083fc",
-  "title": "0.19.0 · Живой фронт",
+  "index_sha": "ae40c9cd193ad73dbaa94de4f50114721be91eab3a71fdd048ee94b475249faa",
+  "title": "Штурм крепости тёмных эльдар",
   "notes": [
-   "Тервигон выводит термагантов. После трёх крепостей можно открыть Иерофанта.",
-   "В 20 провинциях восстанавливается часть базы. Эвакуация из города влияет на Пустоши.",
-   "Исправлены подлёт к Каураве V и восемь маршрутов. Выпуск для одиночной игры."
+   "Рой начинает штурм с 60 влияния на Шпиль улья.",
+   "Освободите строителя. Другие постройки откроются после завершения Шпиля.",
+   "Загрузите сохранение до боя и начните штурм заново. Тестовый выпуск."
   ],
-  "size": 390342228,
-  "sha256": "85e9ca7532815a3747d561d60a40eec7919eb2fb17f36595f5f2d963d01c5191"
+  "size": 393836931,
+  "sha256": "b03f0307786853617c9cf664769aabdcdb292507c7bb7be7fbac26d605e8af0c"
  },
- "signature": "4db93dd5849cfcdef647f3aa90e4be8fbb4bd8b0fc89dbd16e8110a5ea439b087ff16be4ea5ba1fda79e713d9a20afc9d4b35721ee01896e75677eac21efdc07"
+ "signature": "b1919dd71e83ccf63f09bd3a8054f24346e7bac5c1fc09dc9958b9c7f84f45c5c342e759ab810ad77b5f05949e6d06b5c9d9ad64abfc19de6d1fc4fad83d9503"
 }

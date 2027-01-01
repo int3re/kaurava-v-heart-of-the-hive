@@ -27,7 +27,7 @@ PUBLIC = "cadc47d79d58e9e842ba5e7c91ac7ec418156731a0490b763d853fff8309c706"
 LIMIT = 2_000_000
 # Minimum signed public release supported by this launcher. An unreleased
 # development build must not make the bundled offline feed unusable.
-FLOOR = "0.19.0-preview.1"
+FLOOR = "0.21.2-preview.1"
 KEY = Ed25519PublicKey.from_public_bytes(bytes.fromhex(PUBLIC))
 
 

@@ -1,0 +1,62 @@
+-- Dark Eldar stronghold only. Stock cages pay requisition and power.
+function K5Breakout211_Solo()
+    return g_raceName=="tyranids_race" and g_HQ_blueprint=="tyranids_hq" and
+        MetaMap_GetPlayerRaceName()==g_raceName and
+        type(MetaMap_IsCoop)=="function" and MetaMap_IsCoop()==false and
+        type(MetaMap_GetAttackerRaceName)=="function" and MetaMap_GetAttackerRaceName()==g_raceName and
+        type(Player_GetRaceName)=="function" and Player_GetRaceName(g_Player1)==g_raceName and
+        type(Cpu_IsCpuPlayer)=="function" and Cpu_IsCpuPlayer(g_Player1)==false
+end
+
+-- The retail mission locks the HQ and five types of forward bases.
+-- Cover the rest of the Tyranid build menu and the two paid orbital broods.
+function K5Breakout211_Fund()
+    local current=Player_GetResource(g_Player1,RT_Faith)
+    if current<60 then
+        Player_AddResource(g_Player1,RT_Faith,60-current)
+    end
+end
+
+function K5Breakout211_Start()
+    if K5Breakout211 or not K5Breakout211_Solo() then return end
+    local s={
+        extra={"tyranids_adv_magma_vent","tyranids_carnifex_hive",
+               "tyranids_relic_hive","tyranids_spore_chimney"},
+        broods={"tyranids_squad_spore_cluster_orbit","tyranids_squad_ripperswarm_global"}
+    }
+    K5Breakout211=s
+    for i=1,table.getn(s.extra) do Player_RestrictBuilding(g_Player1,s.extra[i]) end
+    for i=1,table.getn(s.broods) do Player_RestrictSquad(g_Player1,s.broods[i]) end
+    -- No builder is required to hold the initial reserve. Capacity is
+    -- temporary, including when a Will of the Hive is already present.
+    s.cap=K5Escort_Apply(g_Player1,"faith_max_modifier",60)
+    K5Breakout211_Fund()
+end
+
+function K5Breakout211_Stop()
+    local s=K5Breakout211
+    if not s or s.done then return end
+    s.done=true
+    K5Escort_Drop(s.cap)
+    s.cap=nil
+    for i=1,table.getn(s.broods) do Player_UnRestrictSquad(g_Player1,s.broods[i]) end
+    for i=1,table.getn(s.extra) do Player_UnRestrictBuilding(g_Player1,s.extra[i]) end
+    Player_UnRestrictBuilding(g_Player1,g_bonus_generator)
+    Player_UnRestrictBuilding(g_Player1,g_bonus_turret)
+    Player_UnRestrictBuilding(g_Player1,g_bonus_barracks)
+    Player_UnRestrictBuilding(g_Player1,g_bonus_barracks2)
+    Player_UnRestrictBuilding(g_Player1,g_bonus_research)
+end
+
+function K5Breakout211_Site()
+    local s=K5Breakout211
+    if not s or s.done then return end
+    if EGroup_ContainsBlueprints(Player_GetEntities(g_Player1),Util_MakeBlueprintTable(g_HQ_blueprint),true) then
+        s.started=true
+    elseif s.started then
+        -- A cancelled or destroyed foundation can leave a partial refund.
+        -- Restore only the missing part once per lost site, never on a timer.
+        s.started=false
+        K5Breakout211_Fund()
+    end
+end

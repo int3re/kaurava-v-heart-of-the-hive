@@ -2,13 +2,13 @@
 
 # Каурава V · Сердце улья
 
-В разработке **0.21.0 preview.1** · [Отход, перехват колонн и командование девяти армий](docs/COMMAND21.md) · [Разведка, тактика девяти фракций и снабжение](docs/OPERATIONS20.md) · [Экономика и здоровье Роя](docs/FAIR20.md) · [Цвета «Молоха» в роликах](docs/QA-0.19.7.md) · [Эпилог крепости и история провинции](docs/QA-0.19.6.md) · [Прототип кооператива](docs/QA-0.19.3.md). Кнопки ниже ведут к опубликованной версии 0.19.0.
+[Штаб Тиранидов и победа над Вектом](docs/BREAKOUT211.md) · [Отход, перехват колонн и командование девяти армий](docs/COMMAND21.md) · [Разведка, тактика девяти фракций и снабжение](docs/OPERATIONS20.md) · [Экономика и здоровье Роя](docs/FAIR20.md) · [Цвета «Молоха» в роликах](docs/QA-0.19.7.md) · [Эпилог крепости и история провинции](docs/QA-0.19.6.md) · [Прототип кооператива](docs/QA-0.19.3.md).
 
-**0.19.0 preview.1 · Живой фронт** · Одиночная кампания *Soulstorm* для *Warhammer 40,000: Dawn of War – Definitive Edition*
+**0.21.2 preview.1 · Тестовый выпуск** · Одиночная кампания *Soulstorm* для *Warhammer 40,000: Dawn of War – Definitive Edition*
 
-[![Скачать приложение для Windows x64, EXE, 50 МБ](docs/images/app.svg)](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.6/Kaurava-V.exe) [![Скачать архив мода для Windows x64, ZIP, 390 МБ](docs/images/download.svg)](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.19.0-preview.1/Kaurava-V-Heart-of-the-Hive-0.19.0-preview.1-Win64.zip)
+[![Скачать приложение для Windows x64, EXE, 50 МБ](docs/images/app.svg)](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.6/Kaurava-V.exe) [![Скачать архив мода для Windows x64, ZIP, 394 МБ](docs/images/download.svg)](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.21.2-preview.1/Kaurava-V-Heart-of-the-Hive-0.21.2-preview.1-Win64.zip)
 
-[Лаунчер 1.6 с автообновлением](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.6/Kaurava-V.exe) · [SHA-256 приложения](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.6/Kaurava-V.exe.sha256) · [Установочный ZIP](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.19.0-preview.1/Kaurava-V-Heart-of-the-Hive-0.19.0-preview.1-Win64.zip) · [SHA-256 архива](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.19.0-preview.1/Kaurava-V-Heart-of-the-Hive-0.19.0-preview.1-Win64.zip.sha256) · [Релиз](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/tag/v0.19.0-preview.1) · [English](#english)
+[Лаунчер 1.6 с автообновлением](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.6/Kaurava-V.exe) · [SHA-256 приложения](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.6/Kaurava-V.exe.sha256) · [Установочный ZIP](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.21.2-preview.1/Kaurava-V-Heart-of-the-Hive-0.21.2-preview.1-Win64.zip) · [SHA-256 архива](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.21.2-preview.1/Kaurava-V-Heart-of-the-Hive-0.21.2-preview.1-Win64.zip.sha256) · [Релиз](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/tag/v0.21.2-preview.1) · [English](#english)
 
 Начните в Сердце улья, отрежьте пути эвакуации Гвардии в Мёртвом городе и прорвитесь к вратам через заражённые провинции. **Unification не требуется.** [Ход разработки кооператива](docs/QA-0.19.0.md#кооперативный-прототип).
 
@@ -16,13 +16,15 @@
 | --- | --- |
 | [![Пять провинций на карте атаки](docs/images/routes19.jpg)](docs/images/routes19.jpg) | [![Иерофант с двумя биопушками](docs/images/titan19.jpg)](docs/images/titan19.jpg) |
 
-**Новое в этом выпуске**
+## Штурм крепости тёмных эльдар
 
-* [Тервигон](docs/MOTHER19.md) приводит два выводка термагантов. На поздних этапах кампании можно вырастить [биотитана Иерофанта](docs/TITANUNIT19.md).
-* [Живые структуры](docs/FRONT19.md) соединяются и лечат раненых. При ручной обороне [20 провинций](docs/BASE19.md) можно вернуть часть построек и исследований.
-* Успех эвакуации Гвардии в Мёртвом городе меняет бой в Пустошах. Исправлены камера при подлёте, герб и пути на карте штурма.
+Закройте игру и откройте лаунчер. После обновления до **0.21.2-preview.1** начните штурм со стратегической карты. В сохранении внутри старого боя может остаться прежний сценарий.
 
-[Снимки и проверки выпуска](docs/QA-0.19.0.md) · [Что изменилось](docs/CHANGELOG.md) · [Инструкция для друга](docs/TEST.md)
+Рой начинает с **60 влияния**. Освободите строителя, выберите «Флот-улей на орбите» и поставьте «Шпиль улья». Остальные постройки откроются, когда Шпиль вырастет. Если Вект уже убит, завершите строительство штаба.
+
+[Как пройти и что проверено автономно](docs/BREAKOUT211.md) · [Изменения баланса](docs/FAIR20.md) · [Разведка и снабжение](docs/OPERATIONS20.md) · [Отступление и перехват колонн](docs/COMMAND21.md)
+
+[Снимки и проверки 0.19.0](docs/QA-0.19.0.md) · [Что изменилось](docs/CHANGELOG.md) · [Инструкция для друга](docs/TEST.md)
 
 ## Как запустить
 
@@ -156,7 +158,9 @@
 
 **Kaurava V — Heart of the Hive** is a fan-made single-player campaign project for *Dawn of War – Definitive Edition: Soulstorm*. Begin in a mining district overrun by Hive Fleet Moloch and face the Imperial Guard across four neighbouring provinces.
 
-[Download the Windows updater](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.6/Kaurava-V.exe) · **[Download the Windows x64 installer and campaign (ZIP, 390 MB)](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.19.0-preview.1/Kaurava-V-Heart-of-the-Hive-0.19.0-preview.1-Win64.zip)** · [SHA-256](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.19.0-preview.1/Kaurava-V-Heart-of-the-Hive-0.19.0-preview.1-Win64.zip.sha256)
+[Download the Windows updater](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.6/Kaurava-V.exe) · **[Download the Windows x64 installer and campaign (ZIP, 394 MB)](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.21.2-preview.1/Kaurava-V-Heart-of-the-Hive-0.21.2-preview.1-Win64.zip)** · [SHA-256](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.21.2-preview.1/Kaurava-V-Heart-of-the-Hive-0.21.2-preview.1-Win64.zip.sha256)
+
+**0.21.2 preview.1** reserves 60 Influence at the start of the Dark Eldar stronghold. Restart the attack from the campaign map, rescue a builder and place the Hive to unlock other buildings. Tested offline only.
 
 **0.19.0 preview.1** adds the Tervigon and Hierophant, links the evacuation of the Dead City to the Wastes, and carries parts of your base into manual defence across 20 provinces. See the [test report and gameplay screenshots](docs/QA-0.19.0.md). Start a new campaign in a separate save slot. Story text is primarily in Russian. Unification is not required.
 

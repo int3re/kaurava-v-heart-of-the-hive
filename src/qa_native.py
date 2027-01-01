@@ -30,6 +30,7 @@ INVENTORY_19 = {
     '0.20.4 preview': (815, 56, 8),
     '0.20.5 preview': (815, 56, 8),
     '0.21.0 preview': (815, 56, 8),
+    '0.21.2 preview': (815, 56, 8),
 }
 BUILDS_19=tuple(INVENTORY_19)
 BUILDS_18=('0.18.0 preview','0.18.1 preview','0.18.2 preview','0.18.3 preview','0.18.4 preview','0.18.5 preview','0.18.6 preview','0.18.7 preview','0.18.8 preview',*BUILDS_19)
@@ -269,10 +270,10 @@ def check_scar():
         print("CAMPAIGN MENU PASS - 2 original DXP3 movies, reversible bindings, 5 provinces")
         qa_adapt19.check(data,scar)
         qa_front19.check(scar)
-        if (base/"k5-build.txt").read_text("ascii").strip() in ("0.20.4 preview","0.20.5 preview","0.21.0 preview"):
+        if (base/"k5-build.txt").read_text("ascii").strip() in ("0.20.4 preview","0.20.5 preview","0.21.0 preview","0.21.2 preview"):
             import qa_operations20
             qa_operations20.check(data,scar)
-            if (base/"k5-build.txt").read_text("ascii").strip()=="0.21.0 preview":
+            if (base/"k5-build.txt").read_text("ascii").strip() in ("0.21.0 preview","0.21.2 preview"):
                 import qa_withdrawal20
                 qa_withdrawal20.check(data,scar)
         qa_tactics19.check(data,scar)

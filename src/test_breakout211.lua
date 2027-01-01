@@ -1,5 +1,5 @@
 -- Run after the complete generated fortress script and OnGameSetup.
-function TestBreakout211(case,first,n)
+function TestBreakout211(case,first,n,before)
     local enemy="sg_Vect_Objective"
     local status,rules,cells={},{},{}
     local cash,limit,grants,borrows=n,20,0,0
@@ -28,7 +28,16 @@ function TestBreakout211(case,first,n)
     function MetaMap_GetAttackerRaceName() return case=="defender" and "guard_race" or race end
     function MetaMap_IsCoop() return case=="coop" end
     function Cpu_IsCpuPlayer(p) return case=="cpu" end
-    function Player_GetResource(p,k) assert(p==0 and k==4) return cash end
+    function Player_GetResource(p,k)
+        if k==RT_Requisition then return first==9 and 2200 or 1000 end
+        assert(p==0 and k==4)
+        return cash
+    end
+    function Player_SetResource(p,k,value)
+        if k~=RT_Faith then return end
+        assert(p==0 and value==20)
+        cash=value
+    end
     function Player_AddResource(p,k,value)
         if k~=RT_Faith then return end
         assert(p==0 and value>0 and value+cash==60)
@@ -36,11 +45,13 @@ function TestBreakout211(case,first,n)
         cash=math.min(cash+value,limit)
     end
     function Modifier_Create(a,key,b,exclusive,amount,target)
+        if key=="resource_per_tick_faith_modifier" then return key end
         assert(a==1 and b==2 and exclusive==false and target=="")
         assert(key=="faith_max_modifier" and amount==60)
         return key
     end
     function Modifier_ApplyToPlayer(m,p)
+        if m=="resource_per_tick_faith_modifier" then return 801 end
         assert(m=="faith_max_modifier" and p==0)
         limit=limit+60
         borrows=borrows+1
@@ -84,43 +95,65 @@ function TestBreakout211(case,first,n)
     function Entity_GetBuildingProgress() return build end
     function Entity_CreateBuildingMarker() error("automatic HQ placement") end
     Entity_CreateBuildingPosition=Entity_CreateBuildingMarker
-    TestLock()
-    assert(locked.tyranids_hq)
-    local budget=normal and n or math.max(60,n)
-    local count=budget>n and 1 or 0
-    assert(cash==budget and grants==count)
-    if not normal then
-        verifyLocks(true)
-        assert(borrows==1 and limit==80)
-    end
+    Rule_SetupMusicPlaylist,Rule_Create_All_Ai_Initial_Units,Rule_UI_Game_Timer=noop,noop,noop
+    Tyranids_Players_Number,g_TyranidsPlayersIDs=1,{0}
+    g_TyranidsBuildersSGroupIDs,g_TyranidsBuildersIDs,g_TyranidsBuildersPOS={},{},{}
+    function World_GetPlayerIndex(p) assert(p==0) return 0 end
+    function Player_GetStartPosition(p) return "home" end
+    function Squad_GetPosition(sq) return "home" end
+    function SGroup_ForEach(g,f) for i=1,table.getn(g) do f(g,i,g[i]) end end
+    function SGroup_IsEmpty(name) return SGroup_Count(name)==0 end
+    Util_CreateSquadsAtPosition=Util_CreateSquadsAtMarker
+    function Objective_ShowScreen() end
     g_prisonerCage_numFreed,g_ie_FirstCage_Played,g_ie_FreeMostTroops_Played=0,false,false
     g_array_prisonerCage_freed={}
     for i=1,10 do g_array_prisonerCage_freed[i]=false end
     g_PrimaryObjectives,g_playerHQ_built=0,false
-    Rule_Objective_Define()
+    if before then
+        Influence_StartingResAndBuilders()
+        assert(cash==20)
+        cash=n
+    end
+    Rule_GameStart()
+    assert(rules[Rule_EstablishBaseOfOperation_Objective])
+    if not before then Influence_StartingResAndBuilders() end
+    local fleet="tyranids_squad_woth"
+    assert(groups.sg_builder0==fleet and g_TyranidsBuildersIDs[0]==fleet)
     Rule_EstablishBaseOfOperation_Objective()
-    Rule_FreeBuilders_Objective()
-    cells[1]=true
-    Rule_PrisonerCage_FreeCage()
-    Rule_FreeBuilders_Objective()
-    assert(not rules[Rule_BuildHQ_Objective] and cash==budget and grants==count)
-    cells[first]=true
-    Rule_PrisonerCage_FreeCage()
-    Rule_FreeBuilders_Objective()
-    assert(rules[Rule_BuildHQ_Objective] and not rules[Rule_KillVect_Objective])
-    playing=true
-    Rule_BuildHQ_Objective()
-    assert(cash==budget and locked.tyranids_hq)
-    playing=false
-    Rule_BuildHQ_Objective()
-    assert(unlocked.tyranids_hq and not g_player_hq_created)
     if normal then
-        assert(cash==n and limit==20 and grants==0 and not K5Breakout211)
+        assert(locked.tyranids_hq and not K5Breakout211 and grants==0)
+        assert(rules[Rule_FreeBuilders_Objective] and not rules[Rule_BuildHQ_Objective])
+        Rule_FreeBuilders_Objective()
+        cells[1]=true
+        Rule_PrisonerCage_FreeCage()
+        Rule_FreeBuilders_Objective()
+        assert(not rules[Rule_BuildHQ_Objective])
+        cells[first==0 and 7 or first]=true
+        Rule_PrisonerCage_FreeCage()
+        Rule_FreeBuilders_Objective()
+        assert(rules[Rule_BuildHQ_Objective])
+        Rule_BuildHQ_Objective()
+        assert(unlocked.tyranids_hq and cash==20 and limit==20 and grants==0)
         verifyLocks(false)
         return
     end
+    local budget=math.max(60,n)
+    local count=budget>n and 1 or 0
+    assert(cash==budget and grants==count and borrows==1 and limit==80)
+    assert(not locked.tyranids_hq and not unlocked.tyranids_hq)
+    assert(rules[Rule_BuildHQ_Objective] and rules[Rule_FreeTroops_Objective])
+    assert(not rules[Rule_FreeBuilders_Objective] and not rules[Rule_EndGame_Defeat_Builders])
+    assert(Objective_EstablishBaseOfOperation.help_tip_id==18145809)
+    assert(Objective_BuildHQ.short_desc_id==18145810)
+    playing=true
+    Rule_BuildHQ_Objective()
+    assert(not status[Objective_BuildHQ.title_id])
+    playing=false
+    Rule_BuildHQ_Objective()
+    Rule_FreeTroops_Objective()
+    assert(status[Objective_BuildHQ.title_id] and not status[Objective_FreeBuilders.title_id])
+    assert(not g_player_hq_created and not rules[Rule_KillVect_Objective])
     verifyLocks(true)
-    assert(cash==budget and grants==count)
     if case=="defeat" then
         hasBuildings,hasSquads=false,false
         Rule_EndGame_Defeat()
@@ -128,9 +161,19 @@ function TestBreakout211(case,first,n)
         verifyLocks(false)
         return
     end
-    for i=7,9 do cells[i]=true end
-    Rule_PrisonerCage_FreeCage()
-    Rule_FreeBuilders_Objective()
+    if first>0 then
+        cells[first]=true
+        Rule_PrisonerCage_FreeCage()
+        for i=1,10 do cells[i]=true end
+        Rule_PrisonerCage_FreeCage()
+        Rule_FreeTroops_Objective()
+        assert(status[Objective_FreeTroops.title_id]==2)
+        assert(groups.sg_player_freePrisoner1 and g_prisonerCage_numFreed==10)
+        for i=7,9 do assert(not groups["sg_player_freePrisoner"..i]) end
+    end
+    local ships=0
+    for i=1,table.getn(army) do if army[i]==fleet then ships=ships+1 end end
+    assert(ships==1 and not defeated)
     for i=1,100 do Rule_BuildHQ_Objective() end
     assert(cash==budget and grants==count and forward==0 and not g_player_hq_created)
     verifyLocks(true)
@@ -174,4 +217,5 @@ function TestBreakout211(case,first,n)
     playing=false
     nextEvent()
     assert(ended and not defeated)
+    if first==0 then assert(g_prisonerCage_numFreed==0) end
 end

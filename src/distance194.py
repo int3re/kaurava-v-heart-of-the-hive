@@ -20,7 +20,7 @@ SKINS = {BASE + n for n in ("hormagaunt", "spinegaunt", "termagaunt", "warrior",
 
 def enabled(data):
     marker = Path(data).parents[1] / "k5-build.txt"
-    return marker.is_file() and marker.read_text("ascii").strip() in ("0.19.4 preview","0.19.5 preview","0.19.6 preview","0.19.7 preview","0.20.0 preview","0.20.4 preview","0.20.5 preview","0.21.0 preview","0.21.2 preview")
+    return marker.is_file() and marker.read_text("ascii").strip() in ("0.19.4 preview","0.19.5 preview","0.19.6 preview","0.19.7 preview","0.20.0 preview","0.20.4 preview","0.20.5 preview","0.21.0 preview","0.21.2 preview","0.21.3 preview")
 
 
 @lru_cache(maxsize=12)

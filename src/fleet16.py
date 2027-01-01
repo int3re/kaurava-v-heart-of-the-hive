@@ -1,7 +1,7 @@
 """Localize the seven in-battle controls defined by the standalone Tyranids script.
 
-Only patch UCS identifiers on the original buttons. Preserve all code, line
-endings, hotkeys and loaded race behavior in the source installation.
+Localize button labels and protect the Dark Eldar assault reserve if race
+initialization finishes after mission setup. Never modify the installed source.
 """
 from collections import Counter
 import re
@@ -34,10 +34,23 @@ def _map(b):
         raise ValueError(f'Incompatible Tyranids tooltips {counts}')
     return out
 
+_RESET = b"Player_SetResource( g_TyranidsPlayersIDs[i], RT_Faith, 20 )"
+_KEEP = (b"if not (K5Breakout211 and g_TyranidsPlayersIDs[i]==g_Player1) then "
+         + _RESET + b" end")
+
+
+def _reserve(script):
+    # The stock one-shot runs after 0.4 s. Preserve only our attacker's
+    # balance, including a payment already made, for either resource preset.
+    if script.count(_RESET) != 2 or b"K5Breakout211" in script:
+        raise ValueError("Unexpected Tyranid starting influence rules")
+    return script.replace(_RESET, _KEEP)
+
+
 def build(mods,data,ru,private):
     base=mods/'Tyranids/Tyranids'
     en=original(base/'Locale/English/Tyranids.ucs')
-    script=_map((base/'Data/scar/Tyranids.scar').read_bytes())
+    script=_reserve(_map((base/'Data/scar/Tyranids.scar').read_bytes()))
     for lang,labels in [('Russian',ru),('English',en)]:
         for i in EXPECTED:
             key=remap(i)
@@ -67,5 +80,5 @@ def check(mods,data):
         old=b'$'+str(n).encode('ascii')
         assert b.count(new)==count and old not in b
         b=b.replace(new,old)
-    assert b==src
-    print('K5 FLEET PASS -',sum(EXPECTED.values()),'tooltip references, 2 languages, byte-perfect code')
+    assert b.count(_KEEP)==2 and b.replace(_KEEP,_RESET)==src
+    print('K5 FLEET PASS -',sum(EXPECTED.values()),'tooltip references, 2 languages, two scoped start guards')

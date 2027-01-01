@@ -2,7 +2,7 @@
  "release": {
   "channel": "int3re/kaurava-v-heart-of-the-hive",
   "schema": 1,
-  "marker": "0.21.2 preview",
+  "marker": "0.21.3 preview",
   "sources": {
    "0.16.0 preview": [
     "0.16.0 preview",
@@ -99,6 +99,11 @@
     "10867506b2be0347367af743aed7b86da6f7cde04da56d9491dc22da94fec119",
     "9e0ecc3695a6fd9e02b368a9efab2d2d9a0210c0e316942145b73d6d9bb47190"
    ],
+   "0.21.2 preview": [
+    "0.21.2-preview.1",
+    "ae40c9cd193ad73dbaa94de4f50114721be91eab3a71fdd048ee94b475249faa",
+    "55c829abcdda465b3d2b2364d6a690eb53a4b485bc768875a5781729c58f40e8"
+   ],
    "0.21.0 preview": [
     "0.21.0-preview.1",
     "74a9f3e70f1caa4cd925c58e28a054524fc7e8e762489df85bf5964768a758f4",
@@ -126,18 +131,18 @@
    ]
   },
   "index": {
-   "bytes": 379840054,
+   "bytes": 379840378,
    "files": [
     {
      "file": "k5-build.txt",
-     "item": "1ce88dd42b0ad29ef2300798e4467c430dde67c42f7abdf5cd1254844dab2736",
-     "sha": "1ce88dd42b0ad29ef2300798e4467c430dde67c42f7abdf5cd1254844dab2736",
+     "item": "b59b3496848ec3d46be8511c192bc0f14152bafe6dc227e9a1d8346cae3d9ba8",
+     "sha": "b59b3496848ec3d46be8511c192bc0f14152bafe6dc227e9a1d8346cae3d9ba8",
      "size": 16
     },
     {
      "file": "KauravaNative.module",
-     "item": "12f62c4cd9cac82d3a265a99196c037185cad5be8c6d159c4f196e1f34da2ee5",
-     "sha": "12f62c4cd9cac82d3a265a99196c037185cad5be8c6d159c4f196e1f34da2ee5",
+     "item": "492cc7e0f90c5862f36968fa55bc1f525c75c151f2d50e6e5ee8c8117ed1b667",
+     "sha": "492cc7e0f90c5862f36968fa55bc1f525c75c151f2d50e6e5ee8c8117ed1b667",
      "size": 455
     },
     {
@@ -6133,9 +6138,9 @@
       "scar/tyranids.scar",
       "5628432b8f4ffbddd9785cda79478bd678496649fc0c9f49218b943b1b7344f7"
      ],
-     "item": "4a908189df15d9bd0bc11181a74cfe611e74c7e74f686a5b08c5cb929ea1471c",
-     "sha": "31b331ce1a188e737337b40587a8174608085ec301776e564a5f707b7add0740",
-     "size": 23925
+     "item": "eb68259fc47d054fb0810013696a8406a18e566f43f233df9de04c721ba136f4",
+     "sha": "b40fc7a0c2d7c310f83ed301c8c7d196a9c4031811691901bdaa8f6433ea161b",
+     "size": 24067
     },
     {
      "file": "Mod/Data/scar/winconditions/annihilate.scar",
@@ -6829,9 +6834,9 @@
       "scenarios/sp/stronghold_dark_eldar.scar",
       "b832785a295a76862191a412170f557ae49f4461222655edc0e61851b39e431a"
      ],
-     "item": "dd076266e0abbcc14930b3c6439e01cb0167e1280fa73dfd81fbb38c45b05011",
-     "sha": "5b0e32927fcdb137ada7d27421d35330214702a6f9b330e1d15cc08d0ad19e55",
-     "size": 242428
+     "item": "35a42202b6fc949aa073d26a8cd6d864f60dcbfb1ac472f61c3bd8cf5d8eadce",
+     "sha": "37796a96137bd88f34cee0345bb58233368d67a1e24ea0b2559d605d6b62baab",
+     "size": 243144
     },
     {
      "file": "Mod/Data/scenarios/sp/stronghold_eldar.scar",
@@ -7388,15 +7393,15 @@
     },
     {
      "file": "Mod/Locale/English/K5.ucs",
-     "item": "d97bbcb80a5f1fec2ff78f6054f2416d1e1d402416dc95c2e591f1ce71def3f0",
-     "sha": "d97bbcb80a5f1fec2ff78f6054f2416d1e1d402416dc95c2e591f1ce71def3f0",
-     "size": 108896
+     "item": "b921bdc877b9cb5e688ac108ed2887bd3aac0c786df5843d19d9460f4e6161d9",
+     "sha": "b921bdc877b9cb5e688ac108ed2887bd3aac0c786df5843d19d9460f4e6161d9",
+     "size": 108884
     },
     {
      "file": "Mod/Locale/Russian/K5.ucs",
-     "item": "6516ca33b25cb267f1ef8da57e0455ac7de4c967a8dc67410b733af3dbca942b",
-     "sha": "6516ca33b25cb267f1ef8da57e0455ac7de4c967a8dc67410b733af3dbca942b",
-     "size": 102758
+     "item": "9c5815037e26ada5b84b6a9ba180b279e7f1f1baae06ef67bb0b652f105eb5b9",
+     "sha": "9c5815037e26ada5b84b6a9ba180b279e7f1f1baae06ef67bb0b652f105eb5b9",
+     "size": 102728
     },
     {
      "file": "Mod/Movies/DOWMissions/NIS/k5_intro.lua",
@@ -7431,18 +7436,18 @@
    ],
    "format": 1,
    "name": "KauravaNative",
-   "payload": "09b57b3ab1bf5d639b2a5321f74a868bc02f120a669b94085cdb61abbbaa3f8f",
-   "version": "0.21.2-preview.1"
+   "payload": "bcc698eb9715e06125eb94db1db58a509960a25c7926c9a2733d6e362f5ddf24",
+   "version": "0.21.3-preview.1"
   },
-  "index_sha": "ae40c9cd193ad73dbaa94de4f50114721be91eab3a71fdd048ee94b475249faa",
-  "title": "Штурм крепости тёмных эльдар",
+  "index_sha": "c5fc720cb3a008044dd8457dcb5690f95791551eb9eeacaf49be724bce6a5e98",
+  "title": "Шпиль улья с орбиты",
   "notes": [
-   "Рой начинает штурм с 60 влияния на Шпиль улья.",
-   "Освободите строителя. Другие постройки откроются после завершения Шпиля.",
-   "Загрузите сохранение до боя и начните штурм заново. Тестовый выпуск."
+   "В крепости тёмных эльдар у Роя сразу есть 60 влияния.",
+   "Нажмите значок мозга «Флот-улей на орбите» и высадите Шпиль. Клетки необязательны.",
+   "Начните штурм заново с карты кампании. Тестовый выпуск."
   ],
-  "size": 393836931,
-  "sha256": "b03f0307786853617c9cf664769aabdcdb292507c7bb7be7fbac26d605e8af0c"
+  "size": 393837320,
+  "sha256": "f29b92ad482e6e08486d6347119644c88967d4cd667b93dea008933a5b1f87f9"
  },
- "signature": "b1919dd71e83ccf63f09bd3a8054f24346e7bac5c1fc09dc9958b9c7f84f45c5c342e759ab810ad77b5f05949e6d06b5c9d9ad64abfc19de6d1fc4fad83d9503"
+ "signature": "509d28dac949cb6ae2a554997ca776c57054883ccb9bc972e9ce85562fb839f54d3579c30c22b8627ed9d7305a5bc46a4cad5e3476426e0107780fb4e3f94d08"
 }

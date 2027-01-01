@@ -118,7 +118,7 @@ def _particle_load(raw):
 def check_spores(data):
     fx = data/"art/fx/k5"
     stamp=data.parent.parent/"k5-build.txt"
-    current=stamp.is_file() and stamp.read_text('ascii').strip() in ("0.19.4 preview","0.19.5 preview","0.19.6 preview","0.19.7 preview","0.20.0 preview","0.20.4 preview","0.20.5 preview","0.21.0 preview","0.21.2 preview")
+    current=stamp.is_file() and stamp.read_text('ascii').strip() in ("0.19.4 preview","0.19.5 preview","0.19.6 preview","0.19.7 preview","0.20.0 preview","0.20.4 preview","0.20.5 preview","0.21.0 preview","0.21.2 preview","0.21.3 preview")
     for name in ("pollen","pollen_west"):
         raw = (fx/(name+".lua")).read_bytes()
         assert b'value="K5/POLLEN.TGA"' in raw and b'value="Data:art/fx/k5/pollen.tga"' not in raw

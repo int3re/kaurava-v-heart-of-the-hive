@@ -21,9 +21,9 @@ import deps16
 import legacy16
 import workspace19 as work
 
-VERSION = '0.21.2-preview.1'
-MARKER = '0.21.2 preview'
-BASELINES = ('0.18.8', '0.19.0', '0.19.1', '0.19.2', '0.19.3', '0.19.4', '0.19.5', '0.19.6', '0.19.7', '0.20.0', '0.20.4', '0.20.5', '0.21.0')
+VERSION = '0.21.3-preview.1'
+MARKER = '0.21.3 preview'
+BASELINES = ('0.18.8', '0.19.0', '0.19.1', '0.19.2', '0.19.3', '0.19.4', '0.19.5', '0.19.6', '0.19.7', '0.20.0', '0.20.4', '0.20.5', '0.21.0', '0.21.2')
 MOVIES = {'intro': 'mod/movies/k5_intro.webm', 'epilogue': 'mod/movies/k5_standard.webm'}
 OBSOLETE_MOVIES = {
     '39e1f5cb661f5bf91fdc727be3e5df074712cf038e5a9cd1b2db24d6a3815e19',  # 0.19.5 epilogue

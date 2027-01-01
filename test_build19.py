@@ -28,7 +28,7 @@ def main():
             # The previous verified tree stays usable during an upgrade, but
             # the new builder must never publish an older candidate over it.
             previous = "0.19.1 preview"
-            require(build.LABEL == "0.21.2 preview")
+            require(build.LABEL == "0.21.3 preview")
             with mock.patch.object(build, "LABEL", previous), work.session("build") as tmp:
                 build.recover(parent, tmp)
                 prior = candidate(tmp / "publish", b"prior", previous)

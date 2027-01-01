@@ -1,12 +1,12 @@
-[К проекту](../README.md) · [Проверки 0.21.2](BREAKOUT211.md) · [История версий](CHANGELOG.md)
+[К проекту](../README.md) · [Проверки 0.21.3](BREAKOUT211.md) · [История версий](CHANGELOG.md)
 
 # Установка и проверка кампании
 
-[Скачать Kaurava-V.exe](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.6/Kaurava-V.exe) · [SHA-256 приложения](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.6/Kaurava-V.exe.sha256) · [Скачать ZIP](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.21.2-preview.1/Kaurava-V-Heart-of-the-Hive-0.21.2-preview.1-Win64.zip) · [SHA-256 архива](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.21.2-preview.1/Kaurava-V-Heart-of-the-Hive-0.21.2-preview.1-Win64.zip.sha256)
+[Скачать Kaurava-V.exe](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.6/Kaurava-V.exe) · [SHA-256 приложения](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/app-v1.6/Kaurava-V.exe.sha256) · [Скачать ZIP](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.21.3-preview.1/Kaurava-V-Heart-of-the-Hive-0.21.3-preview.1-Win64.zip) · [SHA-256 архива](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.21.3-preview.1/Kaurava-V-Heart-of-the-Hive-0.21.3-preview.1-Win64.zip.sha256)
 
 Для обычной установки отправьте другу ссылку на **Kaurava-V.exe**. Вход в GitHub не требуется. Автоматические архивы GitHub с пометкой Source code содержат только исходники.
 
-**Крепость тёмных эльдар.** После обновления до 0.21.2-preview.1 загрузите сохранение на стратегической карте перед штурмом. [Как построить Шпиль и завершить бой](BREAKOUT211.md).
+**Крепость тёмных эльдар.** После обновления до 0.21.3-preview.1 загрузите сохранение на стратегической карте перед штурмом. Шпиль доступен с орбиты сразу, клетки можно пропустить. [Как построить Шпиль и завершить бой](BREAKOUT211.md).
 
 ## Приложение
 
@@ -56,13 +56,13 @@
 Сервер отклонил запрос на компонент. Проверьте уже установленную версию кнопкой **Сверить файлы**. Если кампании ещё нет, воспользуйтесь одним из вариантов ниже.
 
 * **В приложении** откройте «Настройки». Скачайте со страниц авторов [Tyranid Mod 0.5b3](https://www.moddb.com/mods/tyranid-mod/downloads/tyranid-mod-v05b3) и [FreeUI 2.78](https://www.moddb.com/mods/unification-mod-dawn-of-war-soulstorm/downloads/freeui). Положите `Tyranid_Mod_v0.5b3.exe` и `FreeUI_2.78.rar` в одну папку, нажмите **Компоненты** и выберите её. Оставьте файлы в исходном виде. Приложение проверяет контрольные суммы и использует 7-Zip для распаковки.
-* **Если уже есть проверенный K5-Cache.zip**, положите его рядом с Kaurava-V.exe. Для установки с локального архива положите рядом `Kaurava-V-Heart-of-the-Hive-0.21.2-preview.1-Win64.zip` без переименования и [K5-Preview.json](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.21.2-preview.1/K5-Preview.json) этого выпуска. Распаковывать эти два архива для приложения не нужно. [Как использовать локальные файлы](#установка-без-сети).
+* **Если уже есть проверенный K5-Cache.zip**, положите его рядом с Kaurava-V.exe. Для установки с локального архива положите рядом `Kaurava-V-Heart-of-the-Hive-0.21.3-preview.1-Win64.zip` без переименования и [K5-Preview.json](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.21.3-preview.1/K5-Preview.json) этого выпуска. Распаковывать эти два архива для приложения не нужно. [Как использовать локальные файлы](#установка-без-сети).
 * **В K5-Setup.exe из ZIP** выберите «Выбрать локальный кэш…» и папку со всеми четырьмя исходными файлами. В распакованном кэше должны лежать `tyr.bin`, `freeui.bin`, [7zr.exe](https://github.com/ip7z/7zip/releases/download/26.06/7zr.exe) и [7z2606-x64.exe](https://github.com/ip7z/7zip/releases/download/26.06/7z2606-x64.exe). Первые два также распознаются по именам, указанным выше. Отдельно запускать их не нужно.
 
 ## Установка без сети
 
 1. Установите игру, запустите её через Steam один раз и закройте. Для переноса мода подготовьте в одной папке лаунчер 1.6, установочный ZIP кампании с исходным именем и проверенные зависимости в K5-Cache.zip или папке K5-Cache. Для штатного обновления неповреждённой 0.19.0 зависимости уже есть на месте.
-2. В лаунчер 1.6 встроено описание кампании 0.19.0. Для офлайн-установки 0.21.2 через лаунчер 1.5 или 1.6 дополнительно скачайте [K5-Preview.json](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.21.2-preview.1/K5-Preview.json) и оставьте его рядом с архивом и программой. Описание и архив должны быть из одного выпуска.
+2. В лаунчер 1.6 встроено описание кампании 0.19.0. Для офлайн-установки 0.21.3 через лаунчер 1.5 или 1.6 дополнительно скачайте [K5-Preview.json](https://github.com/int3re/kaurava-v-heart-of-the-hive/releases/download/v0.21.3-preview.1/K5-Preview.json) и оставьте его рядом с архивом и программой. Описание и архив должны быть из одного выпуска.
 3. Откройте Kaurava-V.exe и после проверки выберите **Установить** или **Обновить**. Без сети автоматическая установка не начинается. При повреждении локального ZIP замените его архивом из того же выпуска. Программа проверяет подпись описания, весь ZIP и извлечённый пакет.
 4. После подключения к сети нажмите **Обновления**. Для запуска самой игры по-прежнему потребуется установленная копия Definitive Edition.
 
@@ -79,16 +79,16 @@
 
 Для приложения выполните `Get-FileHash -Algorithm SHA256 -LiteralPath .\Kaurava-V.exe`. Для приложения 1.6 ожидается `0A1A144248D8098530838122140310E781D7B34AF8D33296D69DF4605C505592`. Размер EXE составляет 50 002 561 байт.
 
-Архив содержит **393 836 931 байт**. Чтобы проверить полученный файл, выполните в папке загрузки команду PowerShell.
+Архив содержит **393 837 320 байт**. Чтобы проверить полученный файл, выполните в папке загрузки команду PowerShell.
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath .\Kaurava-V-Heart-of-the-Hive-0.21.2-preview.1-Win64.zip
+Get-FileHash -Algorithm SHA256 -LiteralPath .\Kaurava-V-Heart-of-the-Hive-0.21.3-preview.1-Win64.zip
 ```
 
 Сверьте полученную сумму с этой строкой.
 
 ```text
-B03F0307786853617C9CF664769AABDCDB292507C7BB7BE7FBAC26D605E8AF0C
+F29B92AD482E6E08486D6347119644C88967D4CD667B93DEA008933A5B1F87F9
 ```
 
 Установщик тестовой сборки без цифровой подписи. Если ОС показывает предупреждение или сумма отличается, остановитесь и уточните источник файла у автора. Оставьте защиту Windows включённой.

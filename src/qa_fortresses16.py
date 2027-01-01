@@ -6,6 +6,7 @@ The model exercises Lua entry points with stand-ins for engine calls. It does no
 play cinematics, simulate a battle, or commit a strategic result.
 """
 from pathlib import Path
+import os
 import re
 import struct
 
@@ -381,6 +382,12 @@ def _controls(key, raw, nis, legacy):
         raise AssertionError((key, name, "negative control went unnoticed"))
 
 
+def _breakout_fixture(fleet):
+    # Exercise the actual race initializer together with the mission.
+    init = re.search(rb"(?ms)^function Influence_StartingResAndBuilders\(\).*?^end\b", fleet)[0]
+    return init + b"\n" + Path(__file__).with_name("test_breakout211.lua").read_bytes()
+
+
 def _breakout(raw, data=None):
     """Run the actual objective chain, including the early Vect death path."""
     import battle_gear12 as gear
@@ -396,24 +403,24 @@ def _breakout(raw, data=None):
     for cage in (7, 8, 9):
         assert f"mkr_prisonerCage_{cage}".encode() + struct.pack("<I", 12) + b"basic_marker" in binary
     init = re.search(rb"g_array_prisonerCage_prisoner\s*=\s*\{\s*g_prisoner_blueprint_1.*?\}", raw, re.S)
-    start = raw.index(b"-- Restrict the Player From Building Bases")
-    end = raw.index(b"-- Remove this rule so that it never runs again", start)
-    setup = raw[raw.rfind(b"\n", 0, raw.rfind(b"\n", 0, start)) + 1:end]
-    assert b"K5Breakout211_Start()" in setup
-    code = b"function TestLock()\n" + setup + b"\nend\n"
-    code += Path(__file__).with_name("test_breakout211.lua").read_bytes()
+    if data is not None:
+        fleet = (data / 'scar/Tyranids.scar').read_bytes()
+    else:
+        import fleet16
+        base = Path(os.environ.get("K5_MODS_ROOT") or os.environ["K5_DEP"])
+        fleet = fleet16._reserve((base/'Tyranids/Tyranids/Data/scar/Tyranids.scar').read_bytes())
+    code = _breakout_fixture(fleet)
     count = 0
     for case in ("manual", "early", "destroy", "refund", "cancel", "defeat",
                  "cpu", "coop", "foreign", "defender"):
-        for first in (7, 8, 9):
+        for first in (0, 7, 8, 9):
             for amount in (0, 20, 72) if case in ("manual", "early") else (20,):
                 for before in (False, True):
                     vm = _vm(raw, K5, before, False)
-                    _initial(vm, False)
                     vm.execute(init[0])
                     vm.execute(code, name="@test_breakout211.lua")
                     try:
-                        vm.globals().TestBreakout211(case, first, amount)
+                        vm.globals().TestBreakout211(case, first, amount, before)
                     except LuaError as err:
                         raise AssertionError((case, first, amount, before, str(err))) from err
                     count += 1

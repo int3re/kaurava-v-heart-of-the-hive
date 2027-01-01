@@ -108,11 +108,32 @@ def _patch(name, original, *, patrol=True):
         hq = _one(text, r"^[ \t]*--Does Player Have HQ\?", name)
         setup = _one(text, r"^[ \t]*-- Restrict the Player From Building Bases", name)
         add(setup.start(), "        K5Breakout211_Start()\n")
-        # Leave the stock HQ unlock intact. Only defer its five siblings.
+        # Tyranids place directly from orbit. Keep only the other structures
+        # locked, even before the first objective check or any prisoner event.
+        def wrap(begin, end, condition, alternative=""):
+            left = _one(text, r"^[ \t]*"+re.escape(begin), name)
+            right = _one(text, r"^[ \t]*"+re.escape(end), name)
+            if not left.start() <= right.start():
+                raise ValueError(f"{name}: reversed guards for {begin}")
+            add(left.start(), f"        if {condition} then\n")
+            add(text.index(nl, right.end()), alternative + "\n        end")
+
+        lock = "Player_RestrictBuilding( g_Player1, g_HQ_blueprint )"
+        wrap(lock, lock, "not K5Breakout211")
+        rescue = "Rule_AddInterval(Rule_FreeBuilders_Objective,1)"
+        wrap(rescue, rescue, "not K5Breakout211",
+             "\n        else\n            Rule_AddInterval(Rule_BuildHQ_Objective,1)"
+             "\n            Rule_AddInterval(Rule_FreeTroops_Objective,1)")
+        remove = "Rule_Remove(Rule_EndGame_Defeat_Builders)"
+        wrap(remove, remove, "not K5Breakout211")
+        # No worker squads, leaders or loss condition for the three stock
+        # worker cells. The retail counter and per-cell reward still apply.
+        leaders = _one(text, r'^[ \t]*SGroup_AddLeaders\("sg_player_freePrisoner"\.\.i\)', name)
+        add(text.index(nl, leaders.end()), "\n        end")
         unlock = _one(text, r"^[ \t]*Player_UnRestrictBuilding\( g_Player1, g_HQ_blueprint \)", name)
-        first = text.index("if g_bonus_generator ~= 0 then", unlock.end())
+        first = text.rindex("if g_HQ_blueprint ~= 0 then", setup.end(), unlock.start())
         last = _one(text, r"^[ \t]*-- if the objective exists & all the player HQ is built", name)
-        assert setup.end() < unlock.start() < first < last.start() < hq.start()
+        assert setup.end() < first < unlock.start() < last.start() < hq.start()
         add(text.rfind('\n', 0, first)+1, "        if not K5Breakout211 then\n")
         add(last.start(), "        end\n")
         add(hq.start(), "    K5Breakout211_Site()\n")
@@ -139,7 +160,8 @@ def _patch(name, original, *, patrol=True):
         condition = _RACE
         args = '"sg_player_mainBase_builder", "mkr_player_mainBase_builder"'
     maker = _one(text, r'^[ \t]*'+pattern, name)
-    add(maker.start(), f'    if {condition} then\n        K5Fortress_Builder({args})\n    else\n')
+    guard = "        if not K5Breakout211 or i < 7 or i > 9 then\n" if name == 'dark_eldar' else ""
+    add(maker.start(), guard + f'    if {condition} then\n        K5Fortress_Builder({args})\n    else\n')
     add(maker.end(), '\n    end')
 
     count = text.count('[g_intelEvent_raceId]')

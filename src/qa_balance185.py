@@ -33,14 +33,14 @@ def _tuning(data):
     # Only the two campaign tables may change, never the skirmish tuning.
     expected = {data / b.TUNING}
     marker=(data.parents[1] / "k5-build.txt").read_text("ascii").strip()
-    titan=marker in ("0.19.0 preview","0.19.1 preview","0.19.2 preview","0.19.3 preview","0.19.4 preview","0.19.5 preview","0.19.6 preview","0.19.7 preview","0.20.0 preview","0.20.4 preview","0.20.5 preview","0.21.0 preview","0.21.2 preview")
+    titan=marker in ("0.19.0 preview","0.19.1 preview","0.19.2 preview","0.19.3 preview","0.19.4 preview","0.19.5 preview","0.19.6 preview","0.19.7 preview","0.20.0 preview","0.20.4 preview","0.20.5 preview","0.21.0 preview","0.21.2 preview","0.21.3 preview")
     if marker=="0.18.8 preview" or titan:
         import difficulty188
         expected.add(data / difficulty188.ENEMY)
     assert set((data / b.TUNING.parent).glob("*.rgd")) == expected
     assert tuned[b.HARD] == vanilla[b.HARD]
     assert set(tuned) == set(vanilla) == {b.EASY, b.NORMAL, b.HARD}
-    if marker in ("0.20.0 preview","0.20.4 preview","0.20.5 preview","0.21.0 preview","0.21.2 preview"):
+    if marker in ("0.20.0 preview","0.20.4 preview","0.20.5 preview","0.21.0 preview","0.21.2 preview","0.21.3 preview"):
         return _fair(data,vanilla,tuned)
     totals = {}
     life = set()

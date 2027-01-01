@@ -25,10 +25,16 @@ function K5Breakout211_Start()
         broods={"tyranids_squad_spore_cluster_orbit","tyranids_squad_ripperswarm_global"}
     }
     K5Breakout211=s
+    -- Objectives are defined before the mission arms its building rules.
+    -- Use existing localized K5 labels without overriding the retail races.
+    Objective_EstablishBaseOfOperation.short_desc_id=18145809
+    Objective_EstablishBaseOfOperation.help_tip_id=18145809
+    Objective_BuildHQ.short_desc_id=18145810
+    Objective_BuildHQ.help_tip_id=18145810
     for i=1,table.getn(s.extra) do Player_RestrictBuilding(g_Player1,s.extra[i]) end
     for i=1,table.getn(s.broods) do Player_RestrictSquad(g_Player1,s.broods[i]) end
-    -- No builder is required to hold the initial reserve. Capacity is
-    -- temporary, including when a Will of the Hive is already present.
+    -- The orbital fleet belongs to the race script, independently of cages.
+    -- Add capacity before the initial credit and release it on completion.
     s.cap=K5Escort_Apply(g_Player1,"faith_max_modifier",60)
     K5Breakout211_Fund()
 end
